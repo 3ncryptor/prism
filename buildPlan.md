@@ -189,6 +189,7 @@ Each is still easy to change before the phase shown.
 | D97 | 2026-12-29 | **One password box with "Show"**, ~~typed twice~~ | People see what they typed, so the second box only adds work. A forgotten password can be reset by email | Active |
 | D98 | 2026-12-29 | **A resume is put in use when it is first read,** and replaces the student's earlier one for that role. "Stop using" takes it out | A student who had to click "publish" could forget, and would never be matched. Missing a student is the worst mistake (§3) | Default, the owner can change it |
 | D99 | 2026-12-29 | **A JD that isn't on the form is first sorted into the form's fields by AI** (prompt `jd_sort.v1`, one more request). Rules read from a scan don't block until the officer turns them on | One path for every JD. A misread cutoff would remove students | Active |
+| D100 | 2026-12-29 | **Changing the password or deleting an account asks for the current password,** and the last officer can't be deleted. The old profile fields (links, roll number, `branch`, `batchYear`) are gone; facts live in `facts` | An unlocked laptop should not be enough. Two places for one fact would drift apart | Active |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -2933,7 +2934,7 @@ speed, package size for Vercel, exact comparison speed.
 | 2.3 | Resume pipeline | §9 | **Built 2026-12-29, but G1 and G2 fail.** Saving, embedding and activating work: killed at 18 points, each retry gave one version with the same entries. On E4 the reader keeps 94.4% of lines (98% needed), merges entries in 21 of 30 files and left 5 addresses and 6 college names. Being fixed |
 | 2.4 | JD form reader, checklist draft, order and role check | §10.0 | **Built 2026-12-29.** 3 made-up JDs through the real models: drafts sensible, the planted order found, no false alarm. Still to do: all fields right on E4; JD part of G11 |
 | 2.5 | New design: directions to choose from, then tokens and base components; restyle sign-in pages | §6.1, §7 | **Done 2026-12-29.** The owner chose Register (D96). Landing, sign-in and account pages use it. 8 pages pass axe (WCAG 2.2 AA) in light and dark at 390 and 1,280 px |
-| 2.6 | Screens S1 and S2 | §6.1, §8 | A student can upload, see what was read, and report a mistake |
+| 2.6 | Screens S1, S4, S2 and A7 | §6.1, §8 | **Done 2026-12-29.** A student can upload, see what was read, report a mistake, replace, stop using and delete a resume, keep their facts, and change or delete the account. Browser tests cover each. Not yet: Prism suggesting the role |
 
 ### Phase 3: Matching engine
 

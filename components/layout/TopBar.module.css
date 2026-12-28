@@ -31,6 +31,12 @@
   outline-offset: -2px;
 }
 
+.end {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+
 /* On a phone the links get a row of their own, below the logo. */
 @media (max-width: 560px) {
   .links {

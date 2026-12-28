@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth/guard";
+import { requireRole, requireSignedIn } from "@/lib/auth/guard";
 import { ApiError, errorResponse } from "@/lib/http/errors";
 import { getClientIp } from "@/lib/http/getClientIp";
 import { isSameOriginChange } from "@/lib/http/origin";
@@ -49,9 +49,9 @@ function route<P>(run: (request: Request, params: P) => Promise<Response>): Rout
   };
 }
 
-function signedInRoute<P>(role: UserRole, handler: (input: SignedInInput<P>) => Promise<Response>): RouteHandler<P> {
+function signedInRoute<P>(role: UserRole | "ANY", handler: (input: SignedInInput<P>) => Promise<Response>): RouteHandler<P> {
   return route(async (request, params) => {
-    const { user } = await requireRole(role);
+    const { user } = role === "ANY" ? await requireSignedIn() : await requireRole(role);
     await checkUserRouteLimit(user.id);
     return handler({ request, params, user: { id: user.id, role: user.role } });
   });
@@ -69,6 +69,13 @@ export function studentRoute<P extends Params = Params>(
   handler: (input: SignedInInput<P>) => Promise<Response>,
 ): RouteHandler<P> {
   return signedInRoute("STUDENT", handler);
+}
+
+/** Anyone signed in, for their own account. The handler must limit its queries to `user.id`. */
+export function accountRoute<P extends Params = Params>(
+  handler: (input: SignedInInput<P>) => Promise<Response>,
+): RouteHandler<P> {
+  return signedInRoute("ANY", handler);
 }
 
 /** No sign-in needed. Limited by address. */

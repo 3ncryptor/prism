@@ -1,7 +1,7 @@
 import type { UserRole } from "@/lib/schemas/user";
 
 export function isProtectedPath(pathname: string): boolean {
-  return pathname.startsWith("/student") || pathname.startsWith("/admin");
+  return ["/student", "/admin", "/account"].some((area) => pathname.startsWith(area));
 }
 
 /** Where to send someone who may not see this page, or null if they may. */
@@ -14,13 +14,8 @@ export function resolveProtectedRouteRedirect(input: {
   const isStudentPath = pathname.startsWith("/student");
   const isAdminPath = pathname.startsWith("/admin");
 
-  if (!isStudentPath && !isAdminPath) {
-    return null;
-  }
-
-  if (!role) {
-    return "/sign-in";
-  }
+  if (!isProtectedPath(pathname)) return null;
+  if (!role) return "/sign-in";
 
   if (isStudentPath && role !== "STUDENT") {
     return role === "ADMIN" ? "/admin" : "/sign-in";

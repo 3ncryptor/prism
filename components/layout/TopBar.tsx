@@ -6,7 +6,7 @@ import styles from "./TopBar.module.css";
 
 interface TopBarProps {
   items: NavItem[];
-  /** At the right end: signing out. */
+  /** At the right end: the account, and signing out. */
   end: ReactNode;
 }
 

@@ -1,0 +1,19 @@
+.entries {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.entries li {
+  border-bottom: 1px solid var(--line);
+}
+
+.entries summary {
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.entries p {
+  padding: 0 0 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
