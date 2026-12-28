@@ -18,6 +18,10 @@ NAME = "Dev Kumar Malhotra"
         ("B.Tech from IIT Bombay, 2028", "B.Tech from [COLLEGE], 2028"),
         ("Date of Birth: 1 Jan 2005", "[PRIVATE]"),
         ("Gender: Male", "[PRIVATE]"),
+        ("Portfolio: devbuilds.dev", "Portfolio: [LINK]"),
+        ("mailto:dev.m@example.com", "[EMAIL]"),
+        ("dev.m (at) example (dot) com", "[EMAIL]"),
+        ("Call ９８７６５ ４３２１０", "Call [PHONE]"),
     ],
 )
 def test_personal_details_are_replaced(text: str, expected: str) -> None:

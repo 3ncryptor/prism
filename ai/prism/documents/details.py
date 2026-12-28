@@ -1,7 +1,6 @@
 """Find personal details in text: email, phone, link and the student's name.
 
-The redaction step (feature 2.3) should use the same patterns. Otherwise a resume it calls clean
-can still be stopped here.
+Shared by redaction, which removes them, and by the gateway, which refuses to send them.
 """
 
 import re
@@ -12,7 +11,7 @@ from collections.abc import Iterable
 EMAIL = re.compile(
     r"[^\s@<>()\[\],;:\"]{1,64}@(?:[\w-]+\.)+[^\W\d_]{2,}"
     # Written to fool a scanner: "asha (at) example (dot) org"
-    r"|\w\s{0,3}(?:\(at\)|\[at\]|\sat\s)\s{0,3}[\w-]{1,64}\s{0,3}(?:\(dot\)|\[dot\]|\sdot\s)\s{0,3}[a-z]{2}",
+    r"|[\w.+-]{1,64}\s{0,3}(?:\(at\)|\[at\]|\sat\s)\s{0,3}[\w-]{1,64}\s{0,3}(?:\(dot\)|\[dot\]|\sdot\s)\s{0,3}[a-z]{2,}",
     re.IGNORECASE,
 )
 PHONE = re.compile(
@@ -24,6 +23,7 @@ PHONE = re.compile(
     r")(?!\d)"
 )
 ADDRESS = re.compile(r"\b[a-z][a-z0-9+.-]{0,20}://\S|\bmailto:|\bwww\.\w", re.IGNORECASE)
+MAIL_SCHEME = re.compile(r"\bmailto:", re.IGNORECASE)
 # Endings are matched in small letters, or all capitals, so "database. In" and "B.Tech" are not
 # links.
 DOMAIN = re.compile(
@@ -34,6 +34,7 @@ DOMAIN = re.compile(
 # Technology names that look like addresses.
 NOT_DOMAINS = {
     *("asp.net", "ado.net", "ml.net", "vb.net", "socket.io", "draw.io", "fast.ai"),
+    *("fly.io", "crates.io", "web.dev"),
     *("b.tech", "m.tech"),
 }
 MIN_NAME_PART = 4
@@ -48,6 +49,15 @@ def normalise(text: str) -> str:
             continue
         plain.append(str(unicodedata.decimal(char)) if char.isdecimal() else char)
     return "".join(plain)
+
+
+def hide_details(text: str) -> str:
+    """Replaces every email, phone and link this file can find, on one line of text."""
+    text = MAIL_SCHEME.sub("", normalise(text))
+    text = PHONE.sub("[PHONE]", EMAIL.sub("[EMAIL]", text))
+    return DOMAIN.sub(
+        lambda found: found.group() if found.group().lower() in NOT_DOMAINS else "[LINK]", text
+    )
 
 
 def has_link(text: str) -> bool:

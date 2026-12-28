@@ -13,7 +13,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from prism.gateway.details import find_details
+from prism.documents.details import find_details
 from prism.gateway.errors import Refused
 from prism.gateway.roles import Role
 

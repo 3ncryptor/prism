@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| **Status** | Phase 0 built; two owner items open (0.2, 0.3). Next: 1.1. Screens (§8) wait for approval. Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
+| **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). Built early: 2.2, most of 2.3, 3.1, 3.2. Next: the rest of Phase 2. Clickable screens are in `design/`; the owner picks a direction (2.5). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
 | **Branch** | Work on `v1`, cut from `main`. `main` stays as v0.1 until Phase 7 |
 | **Last updated** | 2026-12-28 |
 | **Doc version** | 2.4: final prompts written and tested, guardrails and AI-graded evals added (§15.1, §16.14, D76 to D79). 2.3: owner confirmed Pinecone as second search engine for the assistant, Phase 6 (D75). 2.2: AI reader attacked and hardened (§17.1 to §17.4), attack tests enlarged, live checks and real backups added (D71 to D75). 2.1: AI now reads every resume, using a free model made for decisions (D64 to D66); new resumes are sorted by role and matched to open JDs without officer work (D67); fit no longer decides who is read. 2.0: full review |
@@ -184,6 +184,7 @@ Each is still easy to change before the phase shown.
 | D92 | 2026-12-28 | **Phases 1 to 8 are built one after another without stopping after each feature** (owner: "start the process from phase 1 to phase 8 ... you can launch sub agents to work parallelly") | Faster. Each feature still needs its checks to pass before it is merged to `v1`. These still wait for the owner: accounts, deploying, merging to `main`, the design direction, and judging by a person (2.1, E7) | Active |
 | D93 | 2026-12-28 | **Claude writes the first version of `score.py`, `fit.py` and the metrics too,** ~~by the owner, by hand~~ | They would block every later phase, and the owner asked for the whole run. The worked example (§11.9) and tests stay, so the owner can rewrite each file against them. Interview answers still need the owner to know these three well | Default, the owner can take them back |
 | D94 | 2026-12-28 | **One nice-to-have never counts for more than three quarters of a must-have** (`w` in §11.3). ~~Nice-to-have always gets 20%~~ | Fairness pair "must beats nice" failed: with a single nice-to-have, it was worth 20 points and a must-have 13. 0.75 is the ratio the worked example already had, so §11.9 is unchanged | Active, starting value |
+| D95 | 2026-12-28 | **Sign-up, reset and resend are limited to 3 an hour per email and 100 an hour per address** (was 3 per address) | A campus shares one address, so 3 would block a class that signs up together. The email limit still protects each inbox | Active |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -452,7 +453,7 @@ compare table and quota meter exist as components; no new animation library with
 
 ## 8. Screens
 
-**Status:** drawn 2026-12-28, waiting for the owner's approval. Nothing here is built. The owner asked for "a Modern, minimal and a clean design, but no ai-slop", low
+**Status:** drawn 2026-12-28, waiting for the owner's approval. **To click through them, open `design/index.html`**: every screen in three visual directions, light and dark. Nothing here is built. The owner asked for "a Modern, minimal and a clean design, but no ai-slop", low
 cognitive load, proper KPIs, and analytics good enough to find root causes in the placement process.
 
 All people, companies and numbers below are made up. They describe one season, so they add up from screen to screen.
@@ -2899,11 +2900,11 @@ speed, package size for Vercel, exact comparison speed.
 
 | # | Feature | Spec | Done when |
 |---|---|---|---|
-| 1.1 | Close v0.1 holes: seeded password, sign-in limits, session end on reset, CSV, package audit | §24 | ST4, ST5, ST11, ST15 |
-| 1.2 | Signed calls and generated types | §5.1, §24.3 | ST3; CI fails on outdated types |
-| 1.3 | Job runner | §5.3, §19.1 | Killed at 20 random points, results are the same |
-| 1.4 | Files in GridFS; rate limits move to MongoDB (`rateLimits`); then remove Redis | §9, §21 | Upload, read and delete work; the existing rate-limit tests pass on MongoDB; the Redis package is gone |
-| 1.5 | AI gateway: limits, pacing, cache, retry, repair, trace, guardrails before and after each call | §15, §15.1 | ST8, ST12; each guardrail row has a test that breaks it on purpose |
+| 1.1 | Close v0.1 holes: seeded password, sign-in limits, session end on reset, CSV, package audit | §24 | **Done 2026-12-28.** ST4, ST5, ST10, ST11 and ST15 pass, also in a real browser. `npm audit`: 0 critical, 0 high (was 1 and 4). Finish with the first officer screens: ST2 on real routes, ST9 with a script as a name |
+| 1.2 | Signed calls and generated types | §5.1, §24.3 | **Done 2026-12-28.** ST3: missing, wrong, expired, replayed and altered calls all get 401; of 24 copies sent together, 1 passes. CI fails when the types are out of date |
+| 1.3 | Job runner | §5.3, §19.1 | **Done 2026-12-28.** 20 random kills of a real process, three times: results always equal the run that was not stopped |
+| 1.4 | Files in GridFS; rate limits move to MongoDB (`rateLimits`); then remove Redis | §9, §21 | **Done 2026-12-28.** Upload, read and delete work on a real MongoDB; the rate-limit tests pass there; Redis is gone |
+| 1.5 | AI gateway: limits, pacing, cache, retry, repair, trace, guardrails before and after each call | §15, §15.1 | **Done 2026-12-28.** ST8: 20 ways to leak a detail are refused. ST12: exactly 20 of 50 calls pass a limit of 20, across 5 processes. Still open: the circuit breaker (§19.1, with 5.2), and Langfuse with a real account |
 | 1.6 | `python -m evals` with metrics, E1 loader, S1 and S2 | §16 | **Done 2026-12-28.** `python -m evals run` prints both with ranges. S1 keywords: MAP 0.851. S2 one vector: 0.862, no clear difference. Metrics match ranx, the official scorer, on six rankings |
 
 ### Phase 2: Documents

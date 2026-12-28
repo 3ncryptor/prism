@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "ai/**",
+    // Plain HTML pictures of the screens. The product is built in app/.
+    "design/**",
   ]),
 ]);
 

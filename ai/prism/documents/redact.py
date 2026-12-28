@@ -7,13 +7,16 @@ import re
 from collections.abc import Sequence
 from typing import Literal
 
+from prism.documents.details import find_details, hide_details
+
 type Detail = Literal["NAME", "EMAIL", "PHONE", "LINK", "COLLEGE"]
 
+_KINDS: dict[str, Detail] = {"email": "EMAIL", "phone": "PHONE", "link": "LINK", "name": "NAME"}
 MIN_NAME_PART = 3  # shorter parts, such as initials, would remove ordinary words
 
 _EMAIL = re.compile(r"[\w.+\-]+\s?@\s?[\w\-]+(?:\.[\w\-]+)+")
 _LINK = re.compile(
-    r"(?:https?://|www\.)\S+"
+    r"(?:\b[a-z][a-z0-9+.\-]{0,20}://|www\.)\S+"
     r"|\b(?:[\w\-]+\.)*(?:github|gitlab|linkedin|leetcode|hackerrank|codeforces|codechef|kaggle"
     r"|behance|dribbble|medium|twitter|x|instagram|netlify|vercel|herokuapp)\.(?:com|io|app|in)"
     r"(?:/[^\s|,;)]*)?"
@@ -42,7 +45,7 @@ def redact(text: str, name: str, colleges: Sequence[str] = ()) -> str:
     if _PRIVATE_LINE.search(text):
         return "[PRIVATE]"
     text = _LINK.sub("[LINK]", _EMAIL.sub("[EMAIL]", text))
-    text = _PHONE.sub("[PHONE]", text)
+    text = hide_details(_PHONE.sub("[PHONE]", text))
     for college in sorted(colleges, key=len, reverse=True):
         text = re.sub(rf"\b{re.escape(college)}\b", "[COLLEGE]", text, flags=re.I)
     text = _COLLEGE.sub("[COLLEGE]", text)
@@ -69,7 +72,9 @@ def details_left(text: str, name: str) -> frozenset[Detail]:
         "LINK": bool(_LINK.search(text)),
         "COLLEGE": bool(_COLLEGE.search(text)),
     }
-    return frozenset(detail for detail, found in checks.items() if found)
+    ours = {detail for detail, found in checks.items() if found}
+    # The gateway's own check, so a resume that passes here is never refused there.
+    return frozenset(ours | {_KINDS[kind] for kind in find_details(text, [name])})
 
 
 def name_pattern(name: str) -> re.Pattern[str] | None:
