@@ -2,139 +2,72 @@
   "set": "E2",
   "files": 400,
   "lines": 10690,
-  "kept": 0.9497,
-  "rightSection": 0.9463,
-  "rightEntry": 0.9435,
-  "filesWithMergedEntries": 311,
-  "detailsLeft": {
-    "COLLEGE": 51
-  },
-  "filesWithDetailsLeft": 51,
-  "detailsNotNoticed": 51,
+  "kept": 1.0,
+  "rightSection": 1.0,
+  "rightEntry": 1.0,
+  "filesWithMergedEntries": 0,
+  "detailsLeft": {},
+  "filesWithDetailsLeft": 0,
+  "detailsNotNoticed": 0,
   "falseHiddenText": 0,
-  "problemsByLayout": {
-    "latex": 363,
-    "long": 359,
-    "single": 379,
-    "sparse": 335,
-    "table": 349,
-    "two-column": 438
-  },
+  "problemsByLayout": {},
   "worst": [
     {
-      "id": "s023-1",
+      "id": "s001-1",
       "layout": "single",
-      "lines": 44,
-      "lost": [
-        "Course project",
-        "Course project",
-        "Personal project",
-        "Course project",
-        "Personal project",
-        "Course project"
-      ],
+      "lines": 39,
+      "lost": [],
       "wrong_section": [],
       "wrong_entry": [],
-      "merged": [
-        "Fest Passes + Tiffin Service Plan",
-        "Crop Prices + Lost and Found + Rain and Rides"
-      ],
-      "details_left": [
-        "COLLEGE: Brindlemoor"
-      ],
-      "unnoticed": [
-        "COLLEGE: Brindlemoor"
-      ],
+      "merged": [],
+      "details_left": [],
+      "unnoticed": [],
       "false_hidden": false
     },
     {
-      "id": "s137-3",
+      "id": "s001-2",
       "layout": "two-column",
-      "lines": 24,
-      "lost": [
-        "Built a question-answering bot that finds the right passages first and gives them to the language model",
-        "Third-year student who likes making useful things for people nearby. Interested in AI agents and hoping to start soon. Interested in Kubernetes and hoping to start soon.",
-        "Familiar with: Java, video editing, TypeScript",
-        "B.Tech in Computer Science, CGPA 6.3, 2024 - 2028"
-      ],
-      "wrong_section": [
-        "PROJECT read as OTHER: Python, AI evaluation",
-        "PROJECT read as OTHER: Moved the old spreadsheet steps into a Python program",
-        "PROJECT read as OTHER: Wrote an evaluation script that scores every model version",
-        "PROJECT read as SKILL_LIST: Wrote down the open problems at the end",
-        "PROJECT read as SKILL_LIST: Lost and Found",
-        "PROJECT read as SKILL_LIST: Personal project",
-        "PROJECT read as SKILL_LIST: Used MongoDB change streams to update the screen",
-        "PROJECT read as SKILL_LIST: Wrote down the open problems at the end",
-        "PROJECT read as SKILL_LIST: Ran every service of the lost and found site in Docker",
-        "PROJECT read as ACHIEVEMENT: Want to add Django here later"
-      ],
-      "wrong_entry": [],
-      "merged": [
-        "Parcel Desk + Room Swap"
-      ],
-      "details_left": [],
-      "unnoticed": [],
-      "false_hidden": false
-    },
-    {
-      "id": "s110-1",
-      "layout": "single",
-      "lines": 38,
-      "lost": [
-        "Personal project",
-        "Course project",
-        "Personal project",
-        "Course project",
-        "College society"
-      ],
+      "lines": 35,
+      "lost": [],
       "wrong_section": [],
       "wrong_entry": [],
-      "merged": [
-        "Bridge Model + Hostel Helpdesk + Print Shop Rescue + Tiffin Service Plan + Water Use",
-        "Product Intern, Fennimarq Energy + Product Intern, Jindlewick Farms"
-      ],
+      "merged": [],
       "details_left": [],
       "unnoticed": [],
       "false_hidden": false
     },
     {
-      "id": "s187-1",
-      "layout": "sparse",
-      "lines": 32,
-      "lost": [
-        "Course project",
-        "Course project",
-        "Course project",
-        "Personal project",
-        "Personal project"
-      ],
+      "id": "s002-1",
+      "layout": "table",
+      "lines": 29,
+      "lost": [],
       "wrong_section": [],
       "wrong_entry": [],
-      "merged": [
-        "Print Shop Rescue + Used Phones",
-        "Hostel Helpdesk + Shared Rides + Solar Kiosks"
-      ],
+      "merged": [],
       "details_left": [],
       "unnoticed": [],
       "false_hidden": false
     },
     {
-      "id": "s179-2",
-      "layout": "long",
+      "id": "s002-2",
+      "layout": "latex",
       "lines": 27,
-      "lost": [
-        "Personal project",
-        "Course project",
-        "Personal project",
-        "Course project",
-        "College society"
-      ],
+      "lost": [],
       "wrong_section": [],
       "wrong_entry": [],
-      "merged": [
-        "Dairy Growth + Water Use"
-      ],
+      "merged": [],
+      "details_left": [],
+      "unnoticed": [],
+      "false_hidden": false
+    },
+    {
+      "id": "s003-1",
+      "layout": "long",
+      "lines": 29,
+      "lost": [],
+      "wrong_section": [],
+      "wrong_entry": [],
+      "merged": [],
       "details_left": [],
       "unnoticed": [],
       "false_hidden": false

@@ -44,3 +44,4 @@ class Line(Record):
     first_word_width: float
     label: str | None = None  # a few words, then a wide gap: "Projects      Canteen Orders"
     after_label_x0: float | None = None
+    after_label_bold: bool = False
