@@ -4,7 +4,7 @@ import { CompanyHabits } from "@/app/admin/companies/[id]/_components/CompanyHab
 import { CompanyNotes } from "@/app/admin/companies/[id]/_components/CompanyNotes";
 import { JobList } from "@/app/admin/companies/[id]/_components/JobList";
 import { JobUploadForm } from "@/app/admin/companies/[id]/_components/JobUploadForm";
-import { RefreshWhileReading } from "@/app/student/_components/RefreshWhileReading";
+import { RefreshWhileReading } from "@/components/shared/RefreshWhileReading";
 import { Crumb } from "@/components/layout/Crumb";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";

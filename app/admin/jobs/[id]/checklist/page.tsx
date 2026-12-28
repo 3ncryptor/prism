@@ -4,7 +4,7 @@ import { RetryDraft } from "@/app/admin/_components/RetryDraft";
 import { StageStatus } from "@/app/admin/_components/StageStatus";
 import { JobHeader } from "@/app/admin/jobs/[id]/_components/JobHeader";
 import { ChecklistEditor } from "@/app/admin/jobs/[id]/checklist/_components/ChecklistEditor";
-import { RefreshWhileReading } from "@/app/student/_components/RefreshWhileReading";
+import { RefreshWhileReading } from "@/components/shared/RefreshWhileReading";
 import { Message } from "@/components/ui/Status";
 import { FormActions } from "@/components/ui/FormActions";
 import { requireRole } from "@/lib/auth/guard";

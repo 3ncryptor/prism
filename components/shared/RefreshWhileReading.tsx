@@ -7,7 +7,7 @@ const EVERY_MS = 4_000;
 /** Reading takes about 20 seconds. After this long it is stuck in a queue, so asking often is no use. */
 const GIVE_UP_MS = 5 * 60_000;
 
-/** Loads the page's data again until the resume is read. The page renders this only while one is being read. */
+/** Loads the page again until Prism has read the file. The page renders this only while one is being read. */
 export function RefreshWhileReading() {
   const router = useRouter();
 

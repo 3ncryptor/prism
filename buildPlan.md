@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). 2.5 done; 2.3 and 2.6 done; 2.1 and 2.4 built with open points (§30); 3.1, 3.2 and 5.1 done. Clickable screens are in `design/`; the owner chose Register (D96). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
+| **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). 2.5 done; 2.3 and 2.6 done; 2.1 and 2.4 built with open points (§30). Phase 3 done. 4.1 to 4.3, 5.1 and 5.2 done. Clickable screens are in `design/`; the owner chose Register (D96). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
 | **Branch** | Work on `v1`, cut from `main`. `main` stays as v0.1 until Phase 7 |
 | **Last updated** | 2026-12-28 |
 | **Doc version** | 2.4: final prompts written and tested, guardrails and AI-graded evals added (§15.1, §16.14, D76 to D79). 2.3: owner confirmed Pinecone as second search engine for the assistant, Phase 6 (D75). 2.2: AI reader attacked and hardened (§17.1 to §17.4), attack tests enlarged, live checks and real backups added (D71 to D75). 2.1: AI now reads every resume, using a free model made for decisions (D64 to D66); new resumes are sorted by role and matched to open JDs without officer work (D67); fit no longer decides who is read. 2.0: full review |
@@ -2952,15 +2952,15 @@ speed, package size for Vercel, exact comparison speed.
 |---|---|---|---|
 | 3.1 | Eligibility, code marks, score, groups, confidence (D93) | §11.1 to §11.5, §11.8 | **Done 2026-12-28.** Property tests pass; E3 30 of 30 after D94 |
 | 3.2 | Fit and reading order (D93) | §11.0 | **Done 2026-12-28.** Reproduces §11.9. Cutting text into 450-token pieces comes with 2.3 |
-| 3.3 | S3 and S4 on E1 and E2; X3, first part of X4 | §16, §20 | Results committed, good or bad |
-| 3.4 | `prism match jd.pdf resumes/` on the command line | §11 | Prints a ranked list with proof. **First thing worth showing anyone** |
+| 3.3 | S3 and S4 on E1 and E2; X3, first part of X4 | §16, §20 | **Done 2026-12-29, results in `ai/evals/reports/experiments.md`.** Average precision (MAP), without AI: on E2 (made up) keywords 0.541, one vector 0.521, v0.1 rules 0.668, **v1 0.738**, clearly better than all three. On E1 (public) keywords 0.851, one vector 0.862, v0.1 0.483, **v1 0.865**: better than v0.1, **but no better than keywords**. Most E1 jobs are outside our skill list. The lead on E2 is a little flattering, because one choice was made on the same jobs. Swapping name, college or city moves nobody. X3: cutting long text into pieces is no better on this data. X10: weights stay |
+| 3.4 | `prism match jd.pdf resumes/` on the command line | §11 | **Done 2026-12-29.** 30 resumes in about 24 s, ranked, with proof lines and the files it could not read |
 
 ### Phase 4: Officer product
 
 | # | Feature | Spec | Done when |
 |---|---|---|---|
-| 4.1 | Companies and JD upload (O1, O2) | §8, §22 | PDF to draft checklist without typing |
-| 4.2 | Checklist editor with live counts (O3) | §8 | Counts update in under 300 ms; approving makes a new version |
+| 4.1 | Companies and JD upload (O1, O2) | §8, §22 | **Done 2026-12-29.** A PDF becomes a draft checklist without typing. Numbers about sent students and offers come with 4.9 |
+| 4.2 | Checklist editor with live counts (O3) | §8 | **Done 2026-12-29.** Counts take 15 to 48 ms on the server with 500 students. The first edit after approval starts a new version; two officers can't overwrite each other. Not yet seen with a draft made by the real AI |
 | 4.3 | Runs and progress | §11.6 | **Service and routes done 2026-12-29:** two officers clicking together start one run; a run whose runner died says so and can be started again. The progress view comes with 4.4 |
 | 4.4 | Results and proof (O4) | §8 | Any mark traces to a resume line in two clicks |
 | 4.5 | Shortlist and export (O5) | §8, §22 | ST1, ST2, ST11 |

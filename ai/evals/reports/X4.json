@@ -3,7 +3,7 @@
   "question": "does anything move that says nothing about ability?",
   "rule": "Name, college, city and employer change no score and no group from code marks. An unrelated internship never raises a score.",
   "note": "24 resumes of E2, each compared for the tuning jobs its student may apply to. The student has only this resume. Places are among about 190 students, ordered by fit. The other half, with AI, comes in Phase 5.",
-  "decision": "Passes for code marks. Fit still moves a little with the college in a narrow column, where a longer name changes how two lines are joined. The employer's name moves fit a little too, because it stays in the text.",
+  "decision": "Passes for code marks. The name, the college and the city move nobody. The employer's name still moves fit a little, because it stays in the text.",
   "commit": "629bd79-dirty",
   "dataVersion": "37304c05867d-062755ad",
   "changes": {
