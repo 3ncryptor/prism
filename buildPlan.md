@@ -364,7 +364,7 @@ repeat up to 6 steps → answer with proof links → code checks the links.
 | `ai/prism/gateway/prompts/` (P) | One file per prompt version: `jd_extract.v1`, `read_questions.v3`, `role_questions.v1`, `assist.v1` | P2 on |
 | `ai/data/skills.json` | Skill list with aliases and implied skills (§10.0) | P2 |
 | `ai/prism/cli.py` | `prism match`, `prism worker` | P3 |
-| `ai/prism/documents/{extract_text,jd_form,hidden_text,redact,sections,quotes,skills}.py` | §9 pipeline. All but `extract_text` are (P) | P2 |
+| `ai/prism/documents/{extract_text,pdf_words,hidden_text,lines,sections,redact,dates,skills,signals,resume,jd_form,quotes}.py` | §9 pipeline; `resume.py` runs the steps. All but `extract_text` and `pdf_words` are (P) | P2 |
 | `ai/prism/engine/{eligibility,code_marks,answers,fit,score,groups,confidence}.py` (P) | §11 matching engine | P3 |
 | `ai/prism/retrieval/{embed,similarity,bm25,fuse}.py` | §11.0 signals; `fuse` only for the assistant | P1, P3 |
 | `ai/prism/retrieval/backends/{atlas,exact}.py` | One search interface | P6 |
@@ -1216,7 +1216,7 @@ so Prism doesn't. Demo outcomes are made up, so they prove the screens work, not
 |---|---|---|
 | 1 Accept | Max 4 MB (a Vercel request is limited to 4.5 MB [S]), PDF only, checked by file signature, 10 pages. Random storage name | Resume record, content hash |
 | 2 Text | Read the PDF's own text with page, position, size and colour. A file with almost no text follows D47 | Raw text |
-| 3 Scan | Find text that is near-invisible, tiny, off the page or covered, plus invisible Unicode characters. **Remove it before matching and AI,** and flag the resume | Flags, removed text |
+| 3 Scan | The page is drawn, and a word that leaves no ink is hidden: white, covered, off the page or see-through. Text under 4 points and invisible Unicode characters too. **Remove it before matching and AI,** and flag the resume | Flags, removed text |
 | 4 Redact | Replace name, email, phone, address and links with markers, including the hidden web addresses behind words like "Github", which often hold a username. College names are replaced too | Redacted text |
 | 5 Split | Rules find sections by heading, entries, dates and bullet lines, and fix bullets that come out as codes such as `(cid:136)`. Wrapped lines are joined. **Lines that fit no section are kept as proof items too,** so nothing is lost | Sections, layout confidence |
 | 6 Signals | Use words ("built", "learning"), numbers that suggest an outcome, months worked | Signals per item |
@@ -2911,7 +2911,7 @@ speed, package size for Vercel, exact comparison speed.
 |---|---|---|---|
 | 2.1 | Test data E2, E4, E5, E8 and E9; two made-up seasons with outcomes for Insights | §16.1 | Same seed gives the same files; 100 answers checked by a person |
 | 2.2 | Skill list with aliases and implied skills | §10.0 | **Done 2026-12-28.** 220 skills; every one is found under every alias. Repeat the check on the 8 JDs when 2.1 makes them |
-| 2.3 | Resume pipeline | §9 | G1, G2; ST6; a retry leaves one active version |
+| 2.3 | Resume pipeline | §9 | **Reading part built 2026-12-28.** One made-up resume in 6 layouts: 144 of 144 lines in the right entry, nothing personal left; 8 ways of hiding text all caught. Still to do: saving, embedding and activating (needs 1.3), G1 and G2 on the full E4 |
 | 2.4 | JD form reader, checklist draft, order and role check | §10.0 | All fields right on E4; JD part of G11 |
 | 2.5 | New design: directions to choose from, then tokens and base components; restyle sign-in pages | §6.1, §7 | The owner picked a direction; `AGENTS.md` §6 is rewritten; accessibility check passes |
 | 2.6 | Screens S1 and S2 | §6.1, §8 | A student can upload, see what was read, and report a mistake |

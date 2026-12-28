@@ -686,9 +686,11 @@ dependencies = [
     { name = "google-genai" },
     { name = "numpy" },
     { name = "opentelemetry-api" },
+    { name = "pdfminer-six" },
     { name = "pdfplumber" },
     { name = "pydantic-ai-slim", extra = ["google"] },
     { name = "pymongo" },
+    { name = "pypdfium2" },
 ]
 
 [package.dev-dependencies]
@@ -708,9 +710,11 @@ requires-dist = [
     { name = "google-genai", specifier = "==3.12.0" },
     { name = "numpy", specifier = "==2.5.5" },
     { name = "opentelemetry-api", specifier = "==1.46.2" },
+    { name = "pdfminer-six", specifier = "==20260107" },
     { name = "pdfplumber", specifier = "==0.11.11" },
     { name = "pydantic-ai-slim", extras = ["google"], specifier = "==2.85.0" },
     { name = "pymongo", specifier = "==4.20.3" },
+    { name = "pypdfium2", specifier = "==5.16.1" },
 ]
 
 [package.metadata.requires-dev]
