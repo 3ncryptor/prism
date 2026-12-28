@@ -146,6 +146,7 @@ def _swaps(result: dict[str, Any]) -> str:
             f"## X4, first part: {result['question']}",
             f"Rule: {result['rule']}",
             result["note"],
+            f"**Decision:** {result['decision']}",
             "\n".join([head, "|---|" + "---|" * 8, *rows]),
         ]
     )

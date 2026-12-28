@@ -3,7 +3,8 @@
   "question": "Cosine alone: is a resume cut into pieces better than one cut off at 512 tokens?",
   "rule": "Change only if the gain is beyond noise.",
   "note": "The other half of X3, local against Gemini embeddings, needs the network and was not run. No resume in E2 is longer than 512 tokens, so only E1 can show a difference.",
-  "commit": "7c294e0-dirty",
+  "decision": "",
+  "commit": "b13219a-dirty",
   "sets": {
     "E1": {
       "dataVersion": "3437ef0437b0",

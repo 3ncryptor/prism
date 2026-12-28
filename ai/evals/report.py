@@ -96,7 +96,13 @@ def _measure(score: Callable[[np.ndarray], float], hits: dict[str, np.ndarray]) 
 
 
 def current_commit() -> str:
-    """The commit that made this result, marked when the code had unsaved changes."""
-    command = ["git", "describe", "--always", "--dirty", "--exclude=*"]
-    result = subprocess.run(command, capture_output=True, text=True, check=False)  # noqa: S603
-    return result.stdout.strip() or "unknown"
+    """The commit that made this result, marked when the code had unsaved changes. Other reports
+    don't count, or saving the first one would mark all the later ones."""
+    commit = _git("rev-parse", "--short", "HEAD")
+    changed = _git("status", "--porcelain", "--untracked-files=no", "--", ":/", f":!{REPORTS}")
+    return f"{commit or 'unknown'}{'-dirty' if changed else ''}"
+
+
+def _git(*arguments: str) -> str:
+    command = ["git", *arguments]
+    return subprocess.run(command, capture_output=True, text=True, check=False).stdout.strip()  # noqa: S603

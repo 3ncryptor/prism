@@ -95,6 +95,9 @@ def run_swaps(data: Dataset) -> dict[str, Any]:
         "note": f"{len(cases)} resumes of E2, each compared for the tuning jobs its student may"
         " apply to. The student has only this resume. Places are among about 190 students, ordered"
         " by fit. The other half, with AI, comes in Phase 5.",
+        "decision": "Passes for code marks. Fit still moves with the college, but only for the 7"
+        ' resumes where the reader keeps the made-up name "Brindlemoor School of Engineering"'
+        " (gate G2). The employer's name moves fit a little too, because it stays in the text.",
         "commit": current_commit(),
         "dataVersion": data.version,
         "changes": {name: _summary(found) for name, found in moves.items()},

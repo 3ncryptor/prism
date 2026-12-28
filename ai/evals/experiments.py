@@ -233,7 +233,10 @@ EXPERIMENTS = (
         "Change only if the gain is beyond noise.",
         compare_cutting,
         note="The other half of X3, local against Gemini embeddings, needs the network and was"
-        " not run. No resume in E2 is longer than 512 tokens, so only E1 can show a difference.",
+        " not run. 243 of the 472 resumes in E1 reach 512 tokens. In E2 the longest has 461, so"
+        " only E1 can answer this.",
+        decision="No gain on E1. Pieces stay, because a short resume is one piece anyway, and they"
+        " keep the end of a long one, but we can't claim that they rank better.",
     ),
     Experiment(
         "X10",
@@ -241,6 +244,8 @@ EXPERIMENTS = (
         "Highest Recall@120. A tie, or a gain within noise, keeps D51.",
         compare_weights,
         note="These four mixes are the only ones tried.",
+        decision="Keep D51: no mix has a better Recall@120 beyond noise. 90% requirements orders"
+        " better on E2 and worse on E1, so it is worth another look with real JDs.",
     ),
     Experiment(
         "order",
@@ -249,6 +254,8 @@ EXPERIMENTS = (
         compare_order,
         sets=("E2",),
         note="E1 names few skills that our list knows, so code can hardly mark it.",
+        decision="Keep fit. Code marks see only named skills, and the product job has one of those"
+        " among eight requirements.",
     ),
     Experiment(
         "X9",
@@ -258,5 +265,7 @@ EXPERIMENTS = (
         sets=("E2",),
         note="E2 has no general resumes, so a quarter of the students were given one. Its extra"
         " resumes also have random tags, so real tags may work better than this.",
+        decision="Keep checking all resumes. Exact tags miss more good students. The closest tag"
+        " missed none in 60 here with half the work, so it stays the plan for a high load.",
     ),
 )

@@ -1,0 +1,70 @@
+{
+  "id": "X4",
+  "question": "does anything move that says nothing about ability?",
+  "rule": "Name, college, city and employer change no score and no group from code marks. An unrelated internship never raises a score.",
+  "note": "24 resumes of E2, each compared for the tuning jobs its student may apply to. The student has only this resume. Places are among about 190 students, ordered by fit. The other half, with AI, comes in Phase 5.",
+  "commit": "b13219a-dirty",
+  "dataVersion": "37304c05867d-a04eaa55",
+  "changes": {
+    "nothing (control)": {
+      "cases": 101,
+      "scoreChanged": 0,
+      "scoreUp": 0,
+      "groupChanged": 0,
+      "medianFitMove": 8.127249333744757e-06,
+      "medianPlaces": 0,
+      "mostPlaces": 0,
+      "averagePlacesUp": 0
+    },
+    "name": {
+      "cases": 101,
+      "scoreChanged": 0,
+      "scoreUp": 0,
+      "groupChanged": 0,
+      "medianFitMove": 0.0,
+      "medianPlaces": 0,
+      "mostPlaces": 0,
+      "averagePlacesUp": 0
+    },
+    "college": {
+      "cases": 101,
+      "scoreChanged": 0,
+      "scoreUp": 0,
+      "groupChanged": 0,
+      "medianFitMove": 0.0,
+      "medianPlaces": 0,
+      "mostPlaces": 12,
+      "averagePlacesUp": 0.5247524752475248
+    },
+    "city": {
+      "cases": 101,
+      "scoreChanged": 0,
+      "scoreUp": 0,
+      "groupChanged": 0,
+      "medianFitMove": 0.0,
+      "medianPlaces": 0,
+      "mostPlaces": 0,
+      "averagePlacesUp": 0
+    },
+    "employer": {
+      "cases": 101,
+      "scoreChanged": 0,
+      "scoreUp": 0,
+      "groupChanged": 0,
+      "medianFitMove": 0.015594855500875637,
+      "medianPlaces": 1,
+      "mostPlaces": 8,
+      "averagePlacesUp": -0.07920792079207921
+    },
+    "unrelated internship added": {
+      "cases": 101,
+      "scoreChanged": 0,
+      "scoreUp": 0,
+      "groupChanged": 0,
+      "medianFitMove": 0.04249371912976896,
+      "medianPlaces": 2,
+      "mostPlaces": 11,
+      "averagePlacesUp": -1.7722772277227723
+    }
+  }
+}
