@@ -177,6 +177,7 @@ Each is still easy to change before the phase shown.
 | D84 | 2026-12-28 | **One Vercel project holds both apps, using Vercel Services** (owner: "it should ideally be just one vercel project"). ~~Two projects~~ | One deploy and one rollback for web and AI together, and the AI service has no public address [S]. Each service keeps its own size and time limits [S]. Risk: Services is in beta, and its free allowance for calls between services isn't stated ⚠ verify in 7.4. **Fallback:** two projects, by changing `vercel.json` and one URL, no app code | Active |
 | D85 | 2026-12-28 | **The whole frontend is redesigned from zero** (owner: "we will be actually reworking the whole frontend design"). Nothing of the old look, components or animations is reused | The owner rejected the old design. Moving old parts would carry it along | Active |
 | D86 | 2026-12-28 | **All v0.1 code that v1 does not use is deleted now** (owner: "remove everything from the previous version"). Kept: sign-in, accounts, email, rate limits, database client, logging | A clean start is easier to read and build on. ~~The old engine stays until Phase 5~~ It is still needed as baseline S3, so it is run from git commit `638a06d` instead | Active |
+| D87 | 2026-12-28 | **The whole v1 folder tree exists from the start** (owner: "so that one can see the tree structure of the codebase"). Files not built yet hold only a note with their feature and section | The structure can be read before the code exists. Risk: empty files look finished, so each one says "Not built yet", and the note goes when the feature is built. Find what is left with `git grep -l "Not built yet"` | Active |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -2168,6 +2169,7 @@ demo. Extra, in cutting order: X7, X9, quality page, MCP server, student results
 | 0.7 | One Decision request in Python; one typed answer, one tool call and one trace through Pydantic AI | §13, §15, §28 | The trace contains no resume text |
 | 0.8 | Update `AGENTS.md` and `.env.example` to this plan | §29 | No reference to the old sections |
 | 0.9 | Remove everything from v0.1 that v1 does not use: frontend, engine, workers, old routes, their tests, docs and packages | D86 | **Done 2026-12-28.** 21,000 lines and 19 packages gone; sign-up, verify, sign-in, reset and sign-out checked in a browser |
+| 0.10 | Create the v1 folder tree | D87, §6 | **Done 2026-12-28.** 179 files; app builds, all Python modules import |
 
 **Already proven on the owner's Mac [M]:** reading all three real JD forms and one real resume, redaction with nothing left on that resume, embedding
 speed, package size for Vercel, exact comparison speed.

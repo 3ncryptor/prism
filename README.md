@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Prism
 
-## Getting Started
+Prism helps a college placement cell match student resumes to job descriptions, with proof from the resume for every mark.
 
-First, run the development server:
+**Status:** version 1 is being built on the `v1` branch. Sign-up and sign-in work. Most other files only hold a note saying which feature will fill them. To list those files:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git grep -l "Not built yet"
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The full design, with the reason for each decision, is in [buildPlan.md](buildPlan.md).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```text
+app/                 Next.js screens and web API
+  (auth)/            sign-up, sign-in, password reset
+  admin/             placement cell screens
+  student/           student screens
+  api/               web API routes
+components/          shared UI: ui, layout, shared
+lib/                 web backend: auth, services, database, email
+ai/                  Python AI service
+  prism/documents/   read PDFs, remove personal details, find proof
+  prism/engine/      eligibility, fit, marks, score, groups
+  prism/gateway/     AI model calls, limits, prompts
+  prism/judge/       AI reading of resumes
+  prism/retrieval/   embeddings and search
+  prism/assistant/   questions about results
+  evals/             test data, metrics, experiments
+scripts/             setup and seed scripts
+tests/               unit, integration and browser tests
+docs/                product plan and QA reports
+```
 
-## Learn More
+## Run it
 
-To learn more about Next.js, take a look at the following resources:
+Needs Node 24, Docker and, for `ai/`, [uv](https://docs.astral.sh/uv/). Copy `.env.example` to `.env` and set `AUTH_SECRET` first.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm ci
+docker compose up -d mongo redis
+npm run seed
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The AI service has its own notes in [ai/README.md](ai/README.md).
