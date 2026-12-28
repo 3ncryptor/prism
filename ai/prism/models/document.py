@@ -14,11 +14,21 @@ class Word(Record):
     hidden: bool = False
 
 
+class Edge(Record):
+    """A straight line drawn on the page, such as one side of a table cell."""
+
+    x0: float
+    x1: float
+    top: float
+    bottom: float
+
+
 class Page(Record):
     width: float
     height: float
     words: tuple[Word, ...]
     links: tuple[str, ...] = ()
+    edges: tuple[Edge, ...] = ()  # only when asked for: JD forms need them, resumes don't
 
 
 class Line(Record):

@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import Field, model_validator
 
 from prism.models.base import Record
+from prism.models.jd import JdForm, JdSource
 
 MAX_ITEMS = 12
 MAX_CORE = 3
@@ -71,9 +72,14 @@ class Checklist(Record):
     rules: tuple[Rule, ...] = ()
     not_checkable: tuple[str, ...] = ()
     unfair: tuple[str, ...] = ()
-    has_order: bool = False
+    has_order: bool | None = False  # None: the check could not run, so nobody has looked
     role_tags: tuple[str, ...] = Field(default=(), max_length=2)
     jd_text: str
+    # For the officer's screen only
+    source: JdSource = "FORM"
+    drafted_by: Literal["AI", "SKILL_LIST", "NOBODY"] = "AI"
+    notes: tuple[str, ...] = ()
+    form: JdForm | None = None  # the boxes of the form: job facts, shown and never scored
 
     @model_validator(mode="after")
     def _is_consistent(self) -> "Checklist":

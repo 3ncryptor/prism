@@ -15,7 +15,7 @@ os.environ.setdefault("PYDANTIC_AI_NO_VERSION_CHECK", "1")
 
 from google import genai  # noqa: E402
 from google.genai.types import HttpOptions, HttpRetryOptions  # noqa: E402
-from pydantic_ai.messages import ModelMessage, ModelResponse  # noqa: E402
+from pydantic_ai.messages import BinaryContent, ModelMessage, ModelResponse  # noqa: E402
 from pydantic_ai.models import Model, ModelRequestParameters  # noqa: E402
 from pydantic_ai.models.google import GoogleModel  # noqa: E402
 from pydantic_ai.providers.google import GoogleProvider  # noqa: E402
@@ -27,6 +27,7 @@ from prism.gateway.conversation import (  # noqa: E402
     answers_in_run,
     model_in_use,
     texts_in_messages,
+    without_file,
 )
 from prism.gateway.errors import Refused  # noqa: E402
 from prism.gateway.guardrails import Answers, check_outgoing  # noqa: E402
@@ -34,6 +35,8 @@ from prism.gateway.quota import Size  # noqa: E402
 from prism.gateway.roles import Role  # noqa: E402
 
 MAX_OUTPUT_TOKENS = 6_000
+# Google counts a PDF by its pages. A JD has at most 10, so this is a high guess.
+JD_FILE_TOKENS = 6_000
 SETTINGS = ModelSettings(temperature=0, max_tokens=MAX_OUTPUT_TOKENS)
 
 
@@ -102,6 +105,7 @@ class GuardedModel(Model):
         facts: Facts,
         candidates: Sequence[str],
         names: Sequence[str],
+        jd_file: BinaryContent | None = None,
     ) -> None:
         super().__init__(profile=GoogleProvider.model_profile(candidates[0]))
         self._calls = calls
@@ -109,6 +113,7 @@ class GuardedModel(Model):
         self._facts = facts
         self._candidates = candidates
         self._names = names
+        self._jd_file = jd_file  # the only file that may pass (service.py checks what it is)
         self.last_model = candidates[0]
 
     @property
@@ -132,7 +137,10 @@ class GuardedModel(Model):
         try:
             if step >= MAX_STEPS:
                 raise Refused("too-many-steps")
-            tokens = check_outgoing(facts.role, texts_in_messages(messages), self._names)
+            file = self._jd_file
+            to_check = without_file(messages, file) if file else messages
+            tokens = check_outgoing(facts.role, texts_in_messages(to_check), self._names)
+            tokens += JD_FILE_TOKENS if file else 0
         except Refused as refused:
             await self._calls.note(facts, models[0], refused.reason)
             raise

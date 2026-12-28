@@ -10,7 +10,7 @@ from numpy.typing import NDArray
 from pdfminer.pdfdocument import PDFPasswordIncorrect
 from pdfplumber.utils.exceptions import PdfminerException
 
-from prism.models.document import Page, Word
+from prism.models.document import Edge, Page, Word
 
 SMALLEST_READABLE_SIZE = 4.0  # points; the smallest text in real resumes is about 7
 VISIBLE_CONTRAST = 24  # of 255; pale grey (#ddd) on white passes, near-white (#f5f5f5) doesn't
@@ -19,6 +19,8 @@ RENDER_SCALE = 1.5  # 108 dots per inch, enough to see a 4-point letter
 TOUCHING = 0.08  # of the letter size, between two pieces of one word; a real space is over 0.2
 LINE_TOLERANCE = 3.0
 
+MAX_EDGES = 5_000  # a form has a few hundred; a drawing with more is not a form
+
 type Pixels = NDArray[np.uint8]
 
 
@@ -26,7 +28,9 @@ class PdfProblemError(Exception):
     pass
 
 
-def read_pages(pdf: bytes, max_pages: int, max_characters: int) -> tuple[Page, ...]:
+def read_pages(
+    pdf: bytes, max_pages: int, max_characters: int, *, with_edges: bool = False
+) -> tuple[Page, ...]:
     try:
         document = pdfplumber.open(io.BytesIO(pdf))
     except PdfminerException as error:
@@ -41,7 +45,10 @@ def read_pages(pdf: bytes, max_pages: int, max_characters: int) -> tuple[Page, .
             characters += len(page.chars)
             if characters > max_characters:
                 raise PdfProblemError("TOO_LONG")
-            pages.append(_read_page(page, _render(picture)))
+            result = _read_page(page, _render(picture))
+            if with_edges:
+                result = result.model_copy(update={"edges": _read_edges(page)})
+            pages.append(result)
         return tuple(pages)
 
 
@@ -56,6 +63,16 @@ def _read_page(page: Any, pixels: Pixels) -> Page:  # noqa: ANN401 - pdfplumber 
         height=page.height,
         words=tuple(_word(word, pixels) for word in _join_pieces(words)),
         links=tuple(link["uri"] for link in page.hyperlinks if link.get("uri")),
+    )
+
+
+def _read_edges(page: Any) -> tuple[Edge, ...]:  # noqa: ANN401 - pdfplumber has no types
+    straight = [edge for edge in page.edges if edge["orientation"] in ("h", "v")]
+    if len(straight) > MAX_EDGES:
+        return ()
+    return tuple(
+        Edge(x0=edge["x0"], x1=edge["x1"], top=edge["top"], bottom=edge["bottom"])
+        for edge in straight
     )
 
 
