@@ -3,9 +3,11 @@
 To add one, import its function and add a line, for example "resume.read": read_resume_step.
 """
 
+from prism.jobs.jd_draft import draft_jd_step
 from prism.jobs.read_resume import read_resume_step
 from prism.jobs.runner import StepFunction
 
 HANDLERS: dict[str, StepFunction] = {
+    "jd.draft": draft_jd_step,
     "resume.read": read_resume_step,
 }

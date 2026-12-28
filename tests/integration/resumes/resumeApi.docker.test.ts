@@ -74,7 +74,7 @@ describe("resume API with the real AI service and MongoDB", () => {
     await (jest.mocked(after).mock.calls[0][0] as () => Promise<void>)();
 
     const { resume: ready, reading } = dataOf(await api.get(resume.id));
-    expect(ready).toMatchObject({ status: "READY", needsCheck: false, hasHiddenText: false });
+    expect(ready).toMatchObject({ status: "READY", isPublished: true, needsCheck: false, hasHiddenText: false });
     expect(reading?.items).toHaveLength(10);
     expect(reading?.items.map(({ title }) => title)).toContain("Canteen Orders");
     expect(JSON.stringify(reading)).not.toMatch(/Asha|Verma|vector|isPublished/);

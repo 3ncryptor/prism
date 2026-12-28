@@ -17,6 +17,7 @@ from prism.retrieval.embed import MODEL_NAME, VECTOR_SIZE, Vectors
 from prism.store.resumes import ResumeStore, item_vectors
 from tests.pdf import line, make_pdf, pdf_with
 from tests.resumes import (
+    RESUMES,
     add_resume,
     add_student,
     count_words,
@@ -63,7 +64,7 @@ def test_upload_becomes_an_active_version(db: Database) -> None:
         assert item["resumeVersionId"] == version["_id"]
         assert item["vectorModel"] == MODEL_NAME
         assert item_vectors(item).shape == (1, VECTOR_SIZE)
-        assert item["isPublished"] is False
+        assert item["isPublished"] is True
     saved = f"{version}{items}"
     assert not any(part in saved for part in SAMPLE.name.split())
 
@@ -224,10 +225,42 @@ def test_long_entry_keeps_a_vector_for_each_piece(
     assert db["resumes"].count_documents({"status": "READY"}) == 1
 
 
+def test_first_reading_puts_a_resume_in_use_and_replaces_the_earlier_one(db: Database) -> None:
+    student, other = add_student(db), add_student(db, "Ravi Nair")
+    table = (RESUMES / "table.pdf").read_bytes()
+    earlier = add_resume(db, student)
+    for_ai = add_resume(db, student, role="AI")
+    of_other = add_resume(db, other)
+    run_waiting(db)
+
+    newer = add_resume(db, student, table)
+    run_waiting(db)
+
+    in_use = {for_ai, of_other, newer}
+    assert set(db["resumes"].distinct("_id", {"isPublished": True})) == in_use
+    assert set(db["proofItems"].distinct("resumeId", {"isPublished": True})) == in_use
+    assert db["proofItems"].count_documents({"resumeId": earlier}) > 0
+
+
+def test_reading_again_does_not_put_back_a_resume_the_student_stopped_using(
+    db: Database, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    resume_id = add_resume(db, add_student(db))
+    run_waiting(db)
+    db["resumes"].update_one({"_id": resume_id}, {"$set": {"isPublished": False}})
+    monkeypatch.setattr(reader, "PIPELINE_VERSION", 99)
+    db["jobQueue"].update_many({}, {"$set": {"state": "WAITING", "attempts": 0}})
+
+    run_waiting(db)
+
+    assert db["resumes"].count_documents({"isPublished": True}) == 0
+    assert db["proofItems"].count_documents({"isPublished": True}) == 0
+
+
 def test_new_reading_of_a_published_resume_replaces_the_old_one(
     db: Database, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    resume_id = add_resume(db, add_student(db), isPublished=True)
+    resume_id = add_resume(db, add_student(db))
     run_waiting(db)
     monkeypatch.setattr(reader, "PIPELINE_VERSION", 99)
     db["jobQueue"].update_many({}, {"$set": {"state": "WAITING", "attempts": 0}})

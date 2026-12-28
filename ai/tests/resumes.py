@@ -48,6 +48,11 @@ def create_resume_indexes(database: Database) -> None:
         [("resumeId", ASCENDING), ("contentHash", ASCENDING), ("pipelineVersion", ASCENDING)],
         unique=True,
     )
+    database["resumes"].create_index(
+        [("studentId", ASCENDING), ("role", ASCENDING)],
+        unique=True,
+        partialFilterExpression={"isPublished": True},
+    )
     database["proofItems"].create_index(
         [("resumeVersionId", ASCENDING), ("itemKey", ASCENDING)], unique=True
     )

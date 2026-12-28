@@ -19,12 +19,12 @@ def to_lines(pages: Sequence[Page]) -> tuple[Line, ...]:
     return tuple(
         line
         for number, page in enumerate(pages, start=1)
-        for block in _blocks(_rows(page.words), page.width)
+        for block in _blocks(to_rows(page.words), page.width)
         for line in _lines(block, number)
     )
 
 
-def _rows(words: Sequence[Word]) -> list[Row]:
+def to_rows(words: Sequence[Word]) -> list[Row]:
     """Words on the same height, left to right."""
     rows: list[Row] = []
     for word in sorted(words, key=lambda w: ((w.top + w.bottom) / 2, w.x0)):

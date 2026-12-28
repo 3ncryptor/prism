@@ -11,8 +11,6 @@ from typing import Any, Literal
 import numpy as np
 from bson import ObjectId
 from bson.binary import Binary, BinaryVectorDtype
-from gridfs import GridFSBucket
-from gridfs.errors import NoFile
 from pymongo import ASCENDING, ReturnDocument
 from pymongo.client_session import ClientSession
 from pymongo.database import Database
@@ -21,8 +19,6 @@ from prism.jobs.queue import JobRecord, LeaseLostError
 from prism.jobs.results import not_newer_than, save_result, written_by
 from prism.models.proof import ProofItem
 from prism.retrieval.embed import Vectors
-
-FILE_BUCKET = "files"
 
 type Record = dict[str, Any]
 type Reading = Literal["READING", "SPLITTING", "INDEXING"]
@@ -64,15 +60,6 @@ class ResumeStore:
         if resume is None:
             raise ResumeGoneError
         return resume
-
-    def read_file(self, file_id: str) -> bytes | None:
-        try:
-            stream = GridFSBucket(self._database, FILE_BUCKET).open_download_stream(
-                ObjectId(file_id)
-            )
-            return stream.read()
-        except NoFile:
-            return None
 
     def student_name(self, student_id: str) -> str | None:
         user = self._database["users"].find_one({"_id": ObjectId(student_id)}, {"name": 1})
@@ -141,7 +128,12 @@ class ResumeStore:
         self._update_resume(job, resume_id, {"status": "INDEXING"}, save)
 
     def activate(self, job: JobRecord, resume_id: str, version_id: str) -> None:
-        """Switches the one pointer. A published resume stays published with its new entries."""
+        """Switches the one pointer. A resume in use stays in use with its new entries.
+
+        The first time, the resume is put in use and replaces the student's earlier one for that
+        role (D98). A student who had to ask for this could forget, and would never be matched.
+        """
+        is_first = self.find(resume_id)["activeVersionId"] is None
         version = self._versions.find_one({"_id": version_id})
         if version is None:
             raise ResumeGoneError
@@ -154,14 +146,30 @@ class ResumeStore:
         }
 
         def publish(session: ClientSession, resume: Record) -> None:
+            if is_first:
+                self._put_in_use(resume, session)
             for is_active, matches in ((True, version_id), (False, {"$ne": version_id})):
                 self._items.update_many(
                     {"resumeId": resume_id, "resumeVersionId": matches},
-                    {"$set": {"isPublished": is_active and resume["isPublished"]}},
+                    {"$set": {"isPublished": is_active and (is_first or resume["isPublished"])}},
                     session=session,
                 )
 
         self._update_resume(job, resume_id, changes, publish)
+
+    def _put_in_use(self, resume: Record, session: ClientSession) -> None:
+        """Hides the earlier one first, because only one per student and role may be published."""
+        same_role = {"studentId": resume["studentId"], "role": resume["role"], "isPublished": True}
+        earlier = [r["_id"] for r in self._resumes.find(same_role, {"_id": 1}, session=session)]
+        for ids, in_use in ((earlier, False), ([resume["_id"]], True)):
+            self._resumes.update_many(
+                {"_id": {"$in": ids}},
+                {"$set": {"isPublished": in_use}, "$currentDate": {"updatedAt": True}},
+                session=session,
+            )
+        self._items.update_many(
+            {"resumeId": {"$in": earlier}}, {"$set": {"isPublished": False}}, session=session
+        )
 
     def _update_resume(
         self,

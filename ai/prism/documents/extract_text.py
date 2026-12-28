@@ -19,6 +19,7 @@ MAX_CPU_SECONDS = 20
 MAX_BYTES = 4 * 1024 * 1024  # the same as MAX_FILE_BYTES in lib/files/store.ts
 MAX_PAGES = 10
 MAX_CHARACTERS = 200_000
+EDGES_FLAG = "--edges"
 
 type Problem = Literal[
     "NOT_PDF", "TOO_BIG", "TOO_MANY_PAGES", "TOO_LONG", "LOCKED", "SLOW", "BROKEN"
@@ -45,14 +46,20 @@ class UnreadablePdfError(Exception):
         self.problem = problem
 
 
-def extract_pages(pdf: bytes, timeout_seconds: float = TIMEOUT_SECONDS) -> tuple[Page, ...]:
+def extract_pages(
+    pdf: bytes, timeout_seconds: float = TIMEOUT_SECONDS, *, with_edges: bool = False
+) -> tuple[Page, ...]:
+    """`with_edges` also returns the drawn lines, which show the boxes of a form."""
     if not pdf.startswith(b"%PDF"):
         raise UnreadablePdfError("NOT_PDF")
     if len(pdf) > MAX_BYTES:
         raise UnreadablePdfError("TOO_BIG")
     try:
         result = subprocess.run(
-            [sys.executable, "-m", "prism.documents.extract_text"],
+            [
+                *(sys.executable, "-m", "prism.documents.extract_text"),
+                *([EDGES_FLAG] if with_edges else []),
+            ],
             input=pdf,
             capture_output=True,
             timeout=timeout_seconds,
@@ -75,7 +82,9 @@ if __name__ == "__main__":
 
     resource.setrlimit(resource.RLIMIT_CPU, (MAX_CPU_SECONDS, MAX_CPU_SECONDS))
     try:
-        pages = read_pages(sys.stdin.buffer.read(), MAX_PAGES, MAX_CHARACTERS)
+        with_edges = EDGES_FLAG in sys.argv[1:]
+        pdf_bytes = sys.stdin.buffer.read()
+        pages = read_pages(pdf_bytes, MAX_PAGES, MAX_CHARACTERS, with_edges=with_edges)
     except PdfProblemError as problem:
         sys.exit(str(problem))
     sys.stdout.buffer.write(_PAGES.dump_json(pages))

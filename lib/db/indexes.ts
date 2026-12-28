@@ -31,4 +31,7 @@ export async function ensureIndexes(db: Db): Promise<void> {
   // For deleting a resume.
   await db.collection("verdicts").createIndex({ resumeId: 1 }, { sparse: true });
   await db.collection("resumeReports").createIndex({ resumeId: 1 });
+
+  // The AI service writes one draft per version, also when its job repeats a step.
+  await db.collection("checklists").createIndex({ jobId: 1, version: 1 }, { unique: true });
 }

@@ -29,6 +29,7 @@ from prism.jobs.runner import JobError, Step
 from prism.retrieval.embed import MODEL_NAME, count_tokens, embed_texts
 from prism.retrieval.pieces import MAX_TOKENS, CountTokens, cut
 from prism.store.database import get_database
+from prism.store.files import read_file
 from prism.store.resumes import ResumeGoneError, ResumeStore, StoredItem, to_binary
 
 ITEMS_PER_STEP = 16
@@ -60,8 +61,8 @@ def read_resume_step(job: JobRecord) -> Step:
 def _read(store: ResumeStore, job: JobRecord, resume: dict[str, Any], version_id: str) -> Step:
     resume_id, student_id = resume["_id"], resume["studentId"]
     store.show_status(job, resume_id, "READING")
-    pdf = store.read_file(resume["fileId"])
-    if pdf is None:
+    file = read_file(get_database(), resume["fileId"])
+    if file is None:
         _fail(
             store,
             job,
@@ -74,7 +75,7 @@ def _read(store: ResumeStore, job: JobRecord, resume: dict[str, Any], version_id
         # Without the name it can't be removed from the text.
         _fail(store, job, resume_id, "NO_ACCOUNT", "This account no longer exists.")
     try:
-        pages = extract_pages(pdf)
+        pages = extract_pages(file.data)
         store.show_status(job, resume_id, "SPLITTING")
         owner = Owner(student_id, resume_id, version_id, name)
         reading = read_resume(pages, owner, default_skills(), datetime.now(UTC).date())

@@ -1,8 +1,16 @@
 """Look inside an agent's messages before they are sent."""
 
 from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import replace
 
-from pydantic_ai.messages import ModelMessage, ModelMessagesTypeAdapter, ModelResponse
+from pydantic_ai.messages import (
+    BinaryContent,
+    ModelMessage,
+    ModelMessagesTypeAdapter,
+    ModelRequest,
+    ModelResponse,
+    UserPromptPart,
+)
 
 from prism.gateway.errors import Refused
 from prism.gateway.guardrails import texts_in
@@ -19,6 +27,22 @@ FILE_FIELDS = {"media_type", "file_id"}
 def texts_in_messages(messages: Sequence[ModelMessage]) -> Iterator[str]:
     """All text, whatever kind of part it is in, so a new kind of part is checked too."""
     yield from _texts(ModelMessagesTypeAdapter.dump_python(list(messages), mode="json"))
+
+
+def without_file(messages: Sequence[ModelMessage], allowed: BinaryContent) -> list[ModelMessage]:
+    """The messages without this one file, so that everything else is still checked."""
+    return [
+        replace(message, parts=[_part_without(part, allowed) for part in message.parts])
+        if isinstance(message, ModelRequest)
+        else message
+        for message in messages
+    ]
+
+
+def _part_without(part: object, allowed: BinaryContent) -> object:
+    if not isinstance(part, UserPromptPart) or isinstance(part.content, str):
+        return part
+    return replace(part, content=[item for item in part.content if item is not allowed])
 
 
 def _texts(value: object) -> Iterator[str]:

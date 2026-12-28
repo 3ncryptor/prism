@@ -3,6 +3,7 @@
     gateway = get_gateway()
     gateway.decide(prompt, entries, questions, names=[student_name])  # fixed choices
     gateway.extract(prompt, {"jd": text}, Draft, names=[])            # typed answer
+    gateway.extract_jd_file(prompt, file, Draft, names=[])            # a scanned JD, never a resume
     gateway.assist_agent(prompt, names=[], tools=[...])               # agent with tools
 
 `names` is required so that no caller forgets it: the names that must not leave, or [] when the
@@ -14,6 +15,7 @@ import os
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from functools import lru_cache
+from hashlib import sha256
 from typing import Any, Unpack
 
 from opentelemetry.trace import TracerProvider
@@ -46,11 +48,13 @@ from prism.gateway.results import (
 from prism.gateway.roles import Models, Role, is_on
 from prism.gateway.tracing import private_settings
 from prism.store.database import get_database
+from prism.store.files import StoredFile
 from prism.store.usage import Usage, UsageStore
 
 # isort: split
 from pydantic_ai import Agent, ModelRetry
 from pydantic_ai.exceptions import UnexpectedModelBehavior
+from pydantic_ai.messages import BinaryContent
 
 DECISION_TOKENS = 20  # reserved per question for the answer
 READING_TRIES = 2
@@ -98,6 +102,16 @@ class Gateway:
         """`aextract` for code that is not async, such as a job."""
         return asyncio.run(self.aextract(prompt, data, output_type, **options))
 
+    def extract_jd_file[T: BaseModel](
+        self,
+        prompt: Prompt,
+        file: StoredFile,
+        output_type: type[T],
+        **options: Unpack[ExtractOptions[T]],
+    ) -> Extracted[T]:
+        """`aextract_jd_file` for code that is not async, such as a job."""
+        return asyncio.run(self.aextract_jd_file(prompt, file, output_type, **options))
+
     async def adecide(
         self,
         prompt: Prompt,
@@ -141,9 +155,42 @@ class Gateway:
     ) -> Extracted[T]:
         """Get a typed answer. `prompt` is the system instruction, `data` the user message."""
         facts = facts_of(Role.EXTRACT, prompt, options)
+        home = self._models.home(Role.EXTRACT)
+        text, _ = await self._prepare(facts, home, data, [prompt.text], options["names"])
+        return await self._extract(facts, prompt, text, None, output_type, options)
+
+    async def aextract_jd_file[T: BaseModel](
+        self,
+        prompt: Prompt,
+        file: StoredFile,
+        output_type: type[T],
+        **options: Unpack[ExtractOptions[T]],
+    ) -> Extracted[T]:
+        """The only way a file reaches a model: a scanned JD (D47). What is inside a file can't be
+        checked for personal details, so anything not stored as a JD is refused."""
+        facts = facts_of(Role.EXTRACT, prompt, options)
+        home = self._models.home(Role.EXTRACT)
+        self.check_on()
+        if file.kind != "JD" or facts.links.resume_id is not None:
+            await self._calls.note(facts, home, "file")
+            raise Refused("file")
+        about = {"pdf": sha256(file.data).hexdigest()}
+        text, _ = await self._prepare(facts, home, about, [prompt.text], options["names"])
+        pdf = BinaryContent(data=file.data, media_type="application/pdf")
+        return await self._extract(facts, prompt, text, pdf, output_type, options)
+
+    async def _extract[T: BaseModel](
+        self,
+        facts: Facts,
+        prompt: Prompt,
+        text: str,
+        pdf: BinaryContent | None,
+        output_type: type[T],
+        options: ExtractOptions[T],
+    ) -> Extracted[T]:
+        """`text` names the input in the cache, and is the user message unless there is a PDF."""
         candidates, names = self._models.candidates(Role.EXTRACT), options["names"]
         home, check = candidates[0], options.get("check")
-        text, _ = await self._prepare(facts, home, data, [prompt.text], names)
         schema = output_type.model_json_schema()
 
         saved = await self._find(cache_key(facts.role, home, prompt, text, schema))
@@ -152,8 +199,9 @@ class Gateway:
             await self._calls.note(facts, home, "ok", cached=True)
             return Extracted(value, home, cached=True)
 
-        model = GuardedModel(self._calls, self._provider, facts, candidates, names)
-        value = await self._run_extract(model, facts, prompt, text, output_type, check)
+        model = GuardedModel(self._calls, self._provider, facts, candidates, names, pdf)
+        message = [pdf] if pdf else text
+        value = await self._run_extract(model, facts, prompt, message, output_type, check)
         used = model.last_model
         key = cache_key(facts.role, used, prompt, text, schema)
         await self._save(key, facts, used, value.model_dump(mode="json"))
@@ -164,7 +212,7 @@ class Gateway:
         model: GuardedModel,
         facts: Facts,
         prompt: Prompt,
-        text: str,
+        message: str | list[BinaryContent],
         output_type: type[T],
         check: Callable[[T], str | None] | None,
     ) -> T:
@@ -180,7 +228,7 @@ class Gateway:
 
         try:
             async with asyncio.timeout(EXTRACT_S):
-                return (await agent.run(text)).output
+                return (await agent.run(message)).output
         except GatewayError:
             raise
         except TimeoutError:
