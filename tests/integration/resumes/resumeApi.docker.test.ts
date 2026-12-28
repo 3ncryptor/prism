@@ -98,6 +98,20 @@ describe("resume API with the real AI service and MongoDB", () => {
     expect(dataOf(await api.upload(SINGLE, "AI")).resume.id).not.toBe(ids[0]);
   });
 
+  it("reads the same file again when the first reading failed", async () => {
+    const { id } = dataOf(await api.upload(SINGLE)).resume;
+    const error = { code: "BROKEN", message: "The file could not be read.", canRetry: false };
+    await db.collection<{ _id: string }>("resumes").updateOne({ _id: id }, { $set: { status: "FAILED", error } });
+    await db.collection("jobQueue").updateMany({}, { $set: { state: "FAILED" } });
+
+    const again = await api.upload(SINGLE);
+    expect(dataOf(again)).toMatchObject({ isNew: false, resume: { id, status: "UPLOADED", error: null } });
+    await callRunner();
+
+    expect(dataOf(await api.get(id)).resume.status).toBe("READY");
+    expect(await count("files.files")).toBe(1);
+  });
+
   it("refuses bad uploads, keeps nothing and does not count them", async () => {
     const tooBig = Buffer.concat([Buffer.from("%PDF-1.7"), Buffer.alloc(5_000_000)]);
     for (let round = 0; round < 3; round += 1) {

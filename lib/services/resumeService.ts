@@ -52,7 +52,7 @@ function cleanFileName(name: string): string {
   return name.replace(/\p{C}/gu, "").trim().slice(0, MAX_FILE_NAME) || "resume.pdf";
 }
 
-/** Saves the file, then the resume and its job together. The same file for the same role gives the same resume. */
+/** Saves the file, then the resume and its job together. The same file for the same role gives the same resume, read again if that had failed. */
 export async function uploadResume(input: {
   studentId: string;
   role: ResumeRole;
@@ -80,8 +80,13 @@ export async function uploadResume(input: {
     } catch (error) {
       const same = error instanceof SameResumeError && (await resumeRepository.findSame(studentId, role, file.sha256));
       if (!same) throw error;
-      await undo();
-      return { resume: toView(same), isNew: false };
+      if (same.status !== "FAILED") {
+        await undo();
+        return { resume: toView(same), isNew: false };
+      }
+      // Counts as an upload, so a bad file cannot be read without limit.
+      await deleteFile(file.id, { ownerId: studentId });
+      return { resume: await readAgain(same._id, studentId), isNew: false };
     }
   } catch (error) {
     // The first error is the one worth reporting.
@@ -135,13 +140,18 @@ export async function publishResume(id: string, studentId: string, isPublished: 
 }
 
 export async function retryResume(id: string, studentId: string): Promise<ResumeView> {
+  const { status, error } = await findOwn(id, studentId);
+  if (status !== "FAILED") throw new ApiError("CONFLICT", "Only a resume that failed can be tried again.");
+  if (!error?.canRetry) throw new ApiError("CONFLICT", error?.message ?? "Upload another file.");
+  return readAgain(id, studentId);
+}
+
+/** Does nothing when another request already started it. */
+async function readAgain(id: string, studentId: string): Promise<ResumeView> {
   await inTransaction(async (session) => {
     const resume = await resumeRepository.findOwn(id, studentId, session);
     if (!resume) throw new ResumeNotFoundError();
-    if (resume.status !== "FAILED") throw new ApiError("CONFLICT", "Only a resume that failed can be tried again.");
-    if (!resume.error?.canRetry) {
-      throw new ApiError("CONFLICT", resume.error?.message ?? "Upload another file.");
-    }
+    if (resume.status !== "FAILED") return;
     await resumeRepository.markWaiting(id, studentId, session);
     const isBack = await jobQueueRepository.retryFailed(jobKey(id), session);
     if (!isBack) await jobQueueRepository.create(readJob(id, studentId), session);
