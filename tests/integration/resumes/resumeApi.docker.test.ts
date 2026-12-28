@@ -158,7 +158,9 @@ describe("resume API with the real AI service and MongoDB", () => {
 
   it("deletes everything made from a resume, and nothing else", async () => {
     const kept = await addReady(TABLE, "AI");
-    const before = Object.fromEntries(await Promise.all(EVERYTHING.map(async (name) => [name, await count(name)])));
+    // Matching the student's resumes to open jobs belongs to the student, not to one resume.
+    const left = (name: string) => count(name, name === "jobQueue" ? { type: { $ne: "matches.update" } } : {});
+    const before = Object.fromEntries(await Promise.all(EVERYTHING.map(async (name) => [name, await left(name)])));
     const id = await addReady(SINGLE);
     await api.publish(id, true);
     await api.report(id, { itemKey: null, message: "One project is missing" });
@@ -166,7 +168,7 @@ describe("resume API with the real AI service and MongoDB", () => {
 
     expect(dataOf(await api.remove(id))).toEqual({ id });
 
-    for (const name of EVERYTHING) expect([name, await count(name)]).toEqual([name, before[name]]);
+    for (const name of EVERYTHING) expect([name, await left(name)]).toEqual([name, before[name]]);
     expect(codeOf(await api.remove(id))).toEqual([404, "NOT_FOUND"]);
     expect(dataOf(await api.get(kept)).reading).not.toBeNull();
   });

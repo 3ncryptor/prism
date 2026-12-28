@@ -4,6 +4,8 @@ import { getDb } from "@/lib/db/client";
 import { queueJobSchema, type NewQueueJob, type QueueJob } from "@/lib/schemas/queueJob";
 
 const RESTART_PAUSE_MS = 15_000;
+/** The stages of "resume.read" that follow once the resume is ready (ai/prism/jobs/read_resume.py). */
+const AFTER_READY = ["SUGGESTING", "MATCHING"];
 
 /**
  * Adds jobs and asks for restarts. ai/prism/jobs/queue.py writes everything else.
@@ -59,7 +61,20 @@ export class JobQueueRepository {
   /** Stops counting at `limit`. */
   async countWaiting(limit: number, studentId?: string): Promise<number> {
     const collection = await this.getCollection();
-    return collection.countDocuments({ state: "WAITING", ...(studentId && { studentId }) }, { limit });
+    // A resume that is ready may wait a day for the AI limit. That must not stop the student's next upload.
+    const ofStudent = studentId && { studentId, stage: { $nin: AFTER_READY } };
+    return collection.countDocuments({ state: "WAITING", ...ofStudent }, { limit });
+  }
+
+  /**
+   * True when the same work waits and has not started. Writing to that job makes its start wait for
+   * this transaction, so it can't begin without seeing what the transaction saves.
+   */
+  async isPlanned(type: string, payload: Record<string, string>, session: ClientSession): Promise<boolean> {
+    const collection = await this.getCollection();
+    const planned = { type, state: "WAITING" as const, stage: null, attempts: 0, payload };
+    const { matchedCount } = await collection.updateOne(planned, { $currentDate: { updatedAt: true } }, { session });
+    return matchedCount === 1;
   }
 
   /** True for one caller at a time, and only when the job waits or its runner stopped. */
@@ -98,6 +113,12 @@ export class JobQueueRepository {
   async remove(key: string, session?: ClientSession): Promise<void> {
     const collection = await this.getCollection();
     await collection.deleteOne({ key }, { session });
+  }
+
+  /** For deleting an account: these jobs hold the student's ID. */
+  async removeUpdates(studentId: string): Promise<void> {
+    const collection = await this.getCollection();
+    await collection.deleteMany({ type: "matches.update", "payload.studentId": studentId });
   }
 }
 

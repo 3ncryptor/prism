@@ -33,6 +33,7 @@ export default async function ResumePage({ params }: PageProps<"/student/resumes
   const { user } = await requireRole("STUDENT");
   const { resume, reading } = await load((await params).id, user.id);
   const isReading = isBeingRead(resume);
+  const alsoSuits = resume.suggestedRoles.filter((role) => role !== resume.role);
 
   return (
     <div className={styles.page}>
@@ -60,6 +61,12 @@ export default async function ResumePage({ params }: PageProps<"/student/resumes
                 This file has text that people can&apos;t see, such as white or tiny letters. Prism ignores it and tells the
                 placement cell.
               </Status>
+            </p>
+          )}
+          {alsoSuits.length > 0 && (
+            <p>
+              Prism thinks it also suits {new Intl.ListFormat("en").format(alsoSuits.map((role) => RESUME_ROLES[role]))} jobs. You are matched
+              with every job either way.
             </p>
           )}
           <SkillLists skills={reading.skills} />

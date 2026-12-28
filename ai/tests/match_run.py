@@ -15,6 +15,7 @@ from prism.jobs.queue import JobQueue
 from prism.jobs.runner import run_jobs
 from prism.judge.proof import NONE
 from prism.judge.read import OPTIONS, ORDER
+from prism.judge.roles import ROLES
 from prism.models.checklist import Checklist, ChecklistItem, Rule
 from prism.store.checklists import SCHEMA_VERSION
 from prism.store.resumes import pack_vectors
@@ -27,8 +28,9 @@ type Uses = Mapping[str, str]
 
 def create_run_indexes(database: Database) -> None:
     """Copied from lib/db/indexes.ts, which creates the real ones."""
-    results = database["runResults"]
-    results.create_index([("runId", ASCENDING), ("studentId", ASCENDING)], unique=True)
+    for name in ("runResults", "runUpdates"):
+        key = [("runId", ASCENDING), ("studentId", ASCENDING)]
+        database[name].create_index(key, unique=True)
 
 
 def add_checklist(
@@ -138,6 +140,8 @@ class WordReader:
 
 
 def _answer(name: str, question: dict[str, Any], text: str) -> Any:  # noqa: ANN401
+    if name in ROLES:
+        return {"AI": 0.6, "SDE": 0.9}.get(name, 0.1)
     if name == ORDER:
         return 0.9 if "full marks" in text else 0.01
     asked = str(question)

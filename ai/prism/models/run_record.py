@@ -1,6 +1,8 @@
 """What one matching run saves. Spec: buildPlan.md sections 11.6 and 21."""
 
-from typing import Literal
+from collections import Counter
+from collections.abc import Sequence
+from typing import Any, Literal
 
 from prism.models.base import Record
 from prism.models.run import Group, ItemMark, RuleCheck
@@ -62,3 +64,13 @@ class StudentRecord(Record):
     confidence: float | None = None
     marks: tuple[ItemMark, ...] = ()
     notes: tuple[Note, ...] = ()
+
+
+def count_results(records: Sequence[StudentRecord]) -> dict[str, Any]:
+    """What a finished run says about its results."""
+    states = Counter(result.state for record in records for result in record.resumes)
+    return {
+        "groups": dict(Counter(record.group for record in records)),
+        "resumesRead": states["READ"],
+        "resumesNotRead": states["NOT_READ"] + states["WAITING"],
+    }

@@ -14,7 +14,6 @@ Without AI, READING and PROVING are left out and the order is by fit.
 """
 
 import logging
-from collections import Counter
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -51,6 +50,7 @@ from prism.models.run_record import (
     ResumeInRun,
     ResumeResult,
     StudentRecord,
+    count_results,
 )
 from prism.models.settings import Settings
 from prism.retrieval.embed import VECTOR_SIZE, Vectors
@@ -108,7 +108,7 @@ def match_run_step(job: JobRecord) -> Step:
 def _start(store: RunStore, job: JobRecord, run: Fields) -> Step:
     database = get_database()
     applicants, without_resume = read_applicants_for_run(database)
-    _checklist(run)  # fails early when it is not approved
+    checklist_of(run)  # fails early when it is not approved
     if not applicants:
         raise JobError("NO_STUDENTS", "No student has a resume in use yet", can_retry=False)
     changes = {
@@ -140,13 +140,13 @@ def _can_use_ai() -> bool:
 
 
 def _place(store: RunStore, job: JobRecord, run: Fields) -> Step:
-    checklist, settings = _checklist(run), _settings(run)
+    checklist, settings = checklist_of(run), settings_of(run)
     applicants = [Applicant.model_validate(a) for a in store.read_list(run["_id"], "applicants")]
     versions = [resume.version_id for a in applicants for resume in a.resumes]
-    entries = read_entries(get_database(), versions, _added_skills(run))
+    entries = read_entries(get_database(), versions, added_skills_of(run))
     vectors = read_match_vectors(get_database(), versions)
     matching = embed_job(checklist)
-    students = [_to_student(applicant, entries, vectors) for applicant in applicants]
+    students = [to_student(applicant, entries, vectors) for applicant in applicants]
     in_run = {resume.resume_id: resume for a in applicants for resume in a.resumes}
     uses_ai = run["usesAi"]
 
@@ -159,14 +159,14 @@ def _place(store: RunStore, job: JobRecord, run: Fields) -> Step:
             rules=place.rules,
             group="NOT_ELIGIBLE",  # until rank_records says otherwise
             resumes=tuple(
-                _first_result(in_run[resume.id], resume, place.fits, checklist, settings, uses_ai)
+                first_result(in_run[resume.id], resume, place.fits, checklist, settings, uses_ai)
                 for resume in place.student.resumes
                 if resume.id in place.fits
             ),
         )
         for place in place_by_fit(matching, students, settings)
     ]
-    ranked = rank_records(checklist, records, entries, settings, _order(uses_ai), is_final=False)
+    ranked = rank_records(checklist, records, entries, settings, order_of(uses_ai), is_final=False)
     store.save_students(job, ranked)
     waiting = [r for record in ranked for r in record.resumes if r.state == "WAITING"]
     waiting.sort(key=lambda result: (-result.fit, result.resume.resume_id))
@@ -174,7 +174,7 @@ def _place(store: RunStore, job: JobRecord, run: Fields) -> Step:
     return Step.next("READING" if waiting else "RANKING", {"next": 0, "failed": 0})
 
 
-def _to_student(
+def to_student(
     applicant: Applicant,
     entries: dict[str, tuple[ProofItem, ...]],
     vectors: dict[str, tuple[Vectors, Vectors]],
@@ -190,7 +190,7 @@ def _to_student(
     return Student(applicant.student_id, facts, tuple(resumes))
 
 
-def _first_result(
+def first_result(
     in_run: ResumeInRun,
     resume: Resume,
     fits: Any,  # noqa: ANN401
@@ -227,13 +227,13 @@ def _read(store: RunStore, job: JobRecord, run: Fields) -> Step:
     if record is None:
         return Step.next("READING", {"next": place + 1, "failed": failed})
 
-    checklist, settings = _checklist(run), _settings(run)
+    checklist, settings = checklist_of(run), settings_of(run)
     versions = [result.resume.version_id for result in record.resumes]
-    entries = read_entries(get_database(), versions, _added_skills(run))
+    entries = read_entries(get_database(), versions, added_skills_of(run))
     before = next(r for r in record.resumes if r.resume.resume_id == resume_id)
     own = entries.get(before.resume.version_id, ())
     try:
-        after = _read_one(job, run, record, before, own, checklist, settings)
+        after = read_one(job, run, record, before, own, checklist, settings)
     except (AiOff, SettingMissing) as error:
         logger.warning("Run %s: AI is not available: %s", run["_id"], error)
         if place == 0:
@@ -249,7 +249,7 @@ def _read(store: RunStore, job: JobRecord, run: Fields) -> Step:
     return Step.next("READING", {"next": place + 1, "failed": failed + 1 if is_failure else 0})
 
 
-def _read_one(
+def read_one(
     job: JobRecord,
     run: Fields,
     record: StudentRecord,
@@ -266,7 +266,7 @@ def _read_one(
             get_gateway(), resume, checklist.items, settings, run_id=run["_id"]
         )
     except TryLater as error:
-        raise _wait(error) from None
+        raise wait_for(error) from None
     except ModelFailed:
         if job.attempts < MAX_ATTEMPTS:
             raise JobError("AI_FAILED", "The AI model did not answer") from None
@@ -299,7 +299,7 @@ def _resume_to_read(
     return ResumeToRead(resume.resume_id, name, entries, resume.can_send_to_ai)
 
 
-def _wait(error: TryLater) -> PostponeJob:
+def wait_for(error: TryLater) -> PostponeJob:
     seconds = (error.retry_at - datetime.now(UTC)).total_seconds()
     return PostponeJob(max(1.0, seconds), type(error).__name__)
 
@@ -321,15 +321,14 @@ def _by_code(result: ResumeResult) -> ResumeResult:
 
 
 def _rank(store: RunStore, job: JobRecord, run: Fields) -> Step:
-    checklist, settings, uses_ai = _checklist(run), _settings(run), run["usesAi"]
+    checklist, settings, uses_ai = checklist_of(run), settings_of(run), run["usesAi"]
     records = store.students(run["_id"])
     if len(records) != run["students"]:
         raise JobError("STUDENTS_MISSING", "Some students have no result. Start the run again")
     versions = [r.resume.version_id for record in records for r in record.resumes]
-    entries = read_entries(get_database(), versions, _added_skills(run))
-    ranked = rank_records(checklist, records, entries, settings, _order(uses_ai), is_final=True)
+    entries = read_entries(get_database(), versions, added_skills_of(run))
+    ranked = rank_records(checklist, records, entries, settings, order_of(uses_ai), is_final=True)
     store.save_students(job, ranked)
-    states = Counter(result.state for record in ranked for result in record.resumes)
     proof_for = [
         record.student_id
         for record in ranked
@@ -337,9 +336,7 @@ def _rank(store: RunStore, job: JobRecord, run: Fields) -> Step:
         or record.group == "NEEDS_LOOK"
     ]
     changes = {
-        "groups": dict(Counter(record.group for record in ranked)),
-        "resumesRead": states["READ"],
-        "resumesNotRead": states["NOT_READ"] + states["WAITING"],
+        **count_results(ranked),
         "proofQueue": proof_for if uses_ai else [],
         "applicants": [],  # facts about students are not kept longer than needed
     }
@@ -354,25 +351,25 @@ def _prove(store: RunStore, job: JobRecord, run: Fields) -> Step:
         return Step.finish()
     record = store.student(run["_id"], student_id)
     if record:
-        store.save_students(job, [_with_proof(run, record)])
+        store.save_students(job, [with_proof(run, record)])
     return Step.next("PROVING", {"next": place + 1})
 
 
-def _with_proof(run: Fields, record: StudentRecord) -> StudentRecord:
+def with_proof(run: Fields, record: StudentRecord) -> StudentRecord:
     chosen = next((r for r in record.resumes if r.resume.resume_id == record.resume_id), None)
     if chosen is None or chosen.state != "READ":
         return record
     shown = {mark.item_id for mark in record.marks if mark.mark > 0}
-    items = [item for item in _checklist(run).items if item.id in shown]
+    items = [item for item in checklist_of(run).items if item.id in shown]
     version_id = chosen.resume.version_id
-    entries = read_entries(get_database(), [version_id], _added_skills(run)).get(version_id, ())
+    entries = read_entries(get_database(), [version_id], added_skills_of(run)).get(version_id, ())
     resume = _resume_to_read(record, chosen.resume, entries)
     if resume is None:
         return record
     try:
         proof = pick_proof(get_gateway(), resume, items, run_id=run["_id"])
     except TryLater as error:
-        raise _wait(error) from None
+        raise wait_for(error) from None
     except GatewayError as error:
         # The mark stands and keeps the entry that code found, if any.
         logger.warning("Run %s: no proof picked: %s", run["_id"], type(error).__name__)
@@ -388,22 +385,22 @@ def _proved(mark: ItemMark, proof: dict[str, str]) -> ItemMark:
     return mark.model_copy(update={"proof_item_id": proof.get(mark.item_id, mark.proof_item_id)})
 
 
-def _checklist(run: Fields) -> Checklist:
+def checklist_of(run: Fields) -> Checklist:
     checklist = read_checklist(get_database(), run["jobId"], run["checklistVersion"])
     if checklist is None:
         raise JobError("NO_CHECKLIST", "Approve the checklist first", can_retry=False)
     return checklist
 
 
-def _settings(run: Fields) -> Settings:
+def settings_of(run: Fields) -> Settings:
     return Settings.model_validate(run["settings"])
 
 
-def _added_skills(run: Fields) -> AddedSkills:
+def added_skills_of(run: Fields) -> AddedSkills:
     return AddedSkills.model_validate(run.get("addedSkills", {}))
 
 
-def _order(uses_ai: bool) -> Order:
+def order_of(uses_ai: bool) -> Order:
     return "SCORE" if uses_ai else "FIT"
 
 

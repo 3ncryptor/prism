@@ -1,0 +1,79 @@
+.filters {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 14px;
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+.more {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0 14px;
+}
+
+.end {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.tick {
+  width: 34px;
+}
+
+.tick input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+/* Stays in view, because the ticks may be far apart. */
+.selection {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: center;
+  margin-top: 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line-strong);
+  background: var(--bg);
+}
+
+@media (max-width: 640px) {
+  .none {
+    display: none !important;
+  }
+
+  .row {
+    position: relative;
+  }
+
+  .row > .tick {
+    position: absolute;
+    top: 9px;
+    right: 0;
+    width: auto;
+  }
+
+  .row > .name {
+    padding-right: 34px;
+  }
+
+  .more {
+    grid-template-columns: 1fr 1fr;
+  }
+}

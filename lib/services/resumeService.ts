@@ -8,6 +8,7 @@ import { checkJob, enqueueJob } from "@/lib/jobs/enqueue";
 import { logger } from "@/lib/logger";
 import type { NewQueueJob } from "@/lib/schemas/queueJob";
 import { isBeingRead, type ProofItem, type ReportInput, type Resume, type ResumeRole } from "@/lib/schemas/resume";
+import { updateMatches } from "@/lib/services/openJobService";
 import { reserveUpload } from "@/lib/services/rateLimitService";
 import { getSkills } from "@/lib/services/skillService";
 import { summariseSkills, type SkillSummary } from "@/lib/services/skillSummary";
@@ -18,7 +19,7 @@ const MAX_FILE_NAME = 120;
 /** What a student sees of a resume. Lists the fields, so a new private one stays private. */
 export type ResumeView = Pick<
   Resume,
-  "role" | "fileName" | "status" | "error" | "isPublished" | "needsCheck" | "hasHiddenText" | "createdAt" | "updatedAt"
+  "role" | "fileName" | "status" | "error" | "isPublished" | "needsCheck" | "hasHiddenText" | "suggestedRoles" | "createdAt" | "updatedAt"
 > & { id: string };
 
 export interface ResumeReading {
@@ -34,8 +35,8 @@ export class ResumeNotFoundError extends ApiError {
 }
 
 function toView(resume: Resume): ResumeView {
-  const { _id: id, role, fileName, status, error, isPublished, needsCheck, hasHiddenText, createdAt, updatedAt } = resume;
-  return { id, role, fileName, status, error, isPublished, needsCheck, hasHiddenText, createdAt, updatedAt };
+  const { _id: id, role, fileName, status, error, isPublished, needsCheck, hasHiddenText, suggestedRoles, createdAt, updatedAt } = resume;
+  return { id, role, fileName, status, error, isPublished, needsCheck, hasHiddenText, suggestedRoles, createdAt, updatedAt };
 }
 
 const jobKey = (resumeId: string) => `${JOB_KEY_PREFIX}${resumeId}`;
@@ -128,6 +129,7 @@ export async function publishResume(id: string, studentId: string, isPublished: 
       throw new ApiError("CONFLICT", "This resume is not ready yet.");
     }
     await resumeRepository.setPublished(resume, isPublished, session);
+    if (isPublished) await updateMatches({ studentId }, session);
   });
   return toView(await findOwn(id, studentId));
 }

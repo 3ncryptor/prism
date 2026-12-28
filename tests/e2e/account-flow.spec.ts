@@ -50,7 +50,8 @@ test("sign up, verify, sign in, get blocked, reset, and lose the old session", a
     await page.goto("/forgot-password");
     await page.getByLabel("Email").fill(EMAIL);
     await page.getByRole("button", { name: "Send the link" }).click();
-    await expect(page.getByRole("status")).toBeVisible();
+    // By its words, because the dev server shows a status of its own while it compiles.
+    await expect(page.getByRole("status").filter({ hasText: "If that email address" })).toBeVisible();
 
     await page.goto(await latestEmailLink("reset-password"));
     await page.getByLabel("New password", { exact: true }).fill(SECOND_PASSWORD);

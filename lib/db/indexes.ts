@@ -54,4 +54,7 @@ export async function ensureIndexes(db: Db): Promise<void> {
   // For the results screen, and for everything about one student.
   await runResults.createIndex({ runId: 1, group: 1, position: 1 });
   await runResults.createIndex({ studentId: 1 });
+  // Results of later resumes, which wait beside a published run.
+  await db.collection("runUpdates").createIndex({ runId: 1, studentId: 1 }, { unique: true });
+  await db.collection("runUpdates").createIndex({ studentId: 1 });
 }

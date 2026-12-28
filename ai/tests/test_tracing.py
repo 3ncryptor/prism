@@ -1,3 +1,5 @@
+import asyncio
+
 import pytest
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
@@ -30,7 +32,8 @@ def test_agent_trace_has_no_text(traced: tuple[TracerProvider, InMemorySpanExpor
     def get_proof(student: str) -> str:
         return f"proof {PRIVATE_TEXT} {student}"
 
-    agent.run_sync(f"question {PRIVATE_TEXT}")
+    # Not run_sync, which leaves its event loop open: Python then complains when the tests end.
+    asyncio.run(agent.run(f"question {PRIVATE_TEXT}"))
 
     spans = exporter.get_finished_spans()
     assert spans

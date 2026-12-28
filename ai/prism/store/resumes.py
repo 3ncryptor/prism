@@ -199,6 +199,9 @@ class ResumeStore:
 
         self._update_resume(job, resume_id, changes, publish)
 
+    def save_suggested_roles(self, job: JobRecord, resume_id: str, roles: Sequence[str]) -> None:
+        self._update_resume(job, resume_id, {"suggestedRoles": list(roles)})
+
     def _put_in_use(self, resume: Record, session: ClientSession) -> None:
         """Hides the earlier one first, because only one per student and role may be published."""
         same_role = {"studentId": resume["studentId"], "role": resume["role"], "isPublished": True}

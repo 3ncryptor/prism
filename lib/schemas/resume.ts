@@ -14,7 +14,7 @@ export type ResumeError = z.infer<typeof resumeErrorSchema>;
 
 /**
  * One document in `resumes`. The web app creates it and owns `isPublished`. The AI service writes
- * `status`, `error`, `activeVersionId`, `needsCheck` and `hasHiddenText` (ai/prism/store/resumes.py).
+ * `status`, `error`, `activeVersionId`, `needsCheck`, `hasHiddenText` and `suggestedRoles` (ai/prism/store/resumes.py).
  */
 export const resumeSchema = z.object({
   _id: z.string(),
@@ -32,6 +32,8 @@ export const resumeSchema = z.object({
   /** The layout was hard to read, so the student should check it. */
   needsCheck: z.boolean(),
   hasHiddenText: z.boolean(),
+  /** What AI thinks the resume also suits, likeliest first. Empty without AI. */
+  suggestedRoles: z.array(resumeRoleSchema).default([]),
   createdAt: z.date(),
   updatedAt: z.date(),
 });

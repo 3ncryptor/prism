@@ -25,6 +25,8 @@ export const runSchema = z.object({
   /** Available students with no resume in use. They are counted, and are in no group. */
   withoutResume: z.number().optional(),
   resumesNotRead: z.number().optional(),
+  /** Results of later resumes that wait in `runUpdates`, because this run is published. */
+  newResults: z.number().optional(),
   groups: z.partialRecord(z.enum(GROUPS), z.number()).optional(),
   error: z.object({ code: z.string(), message: z.string() }).nullish(),
   finishedAt: z.date().optional(),

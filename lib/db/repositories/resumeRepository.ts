@@ -55,6 +55,7 @@ export class ResumeRepository {
       activeVersionId: null,
       needsCheck: false,
       hasHiddenText: false,
+      suggestedRoles: [],
       createdAt: now,
       updatedAt: now,
     };

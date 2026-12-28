@@ -15,6 +15,9 @@ export type AuditAction =
   | "CHECKLIST_EDITED"
   | "CHECKLIST_APPROVED"
   | "RUN_STARTED"
+  | "JOB_OPENED"
+  | "JOB_CLOSED"
+  | "STUDENTS_EXPORTED"
   | "SKILLS_CHANGED"
   | "OFFICER_INVITED";
 

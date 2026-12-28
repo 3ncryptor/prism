@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { startAiService } from "../integration/aiService";
 import { expectAccessible, LOOKS } from "./accessibility";
 import { latestEmailLink, signIn } from "./helpers";
-import { addOfficer } from "./records";
+import { addClass, addOfficer, addReadyResume, addStudent, withDatabase } from "./records";
 
 // One worker, so the AI service starts once.
 test.describe.configure({ mode: "default" });
@@ -81,7 +81,69 @@ test("an invited officer chooses a password and signs in", async ({ page, browse
   await context.close();
 });
 
+test("an officer finds students, keeps the view in the address, copies emails and exports", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const group = `Class ${randomUUID().slice(0, 8)}`;
+  await addClass(group, 60);
+  const asha = await addStudent({ name: `${group} Asha` });
+  const resumeId = await addReadyResume(asha.id);
+  await withDatabase((db) => db.collection<{ _id: string }>("resumes").updateOne({ _id: resumeId }, { $set: { suggestedRoles: ["SDE", "AI"] } }));
+  await openAsOfficer(page);
+  await page.getByRole("link", { name: "Students" }).click();
+
+  await test.step("search and page through", async () => {
+    await page.getByRole("searchbox").fill(group);
+    await page.waitForURL(/q=Class/);
+    await expect(page.getByText("50 of 61")).toBeVisible();
+    await page.getByRole("button", { name: "Show more" }).click();
+    await expect(page.getByText("61 of 61")).toBeVisible();
+    await expect(page.getByRole("row", { name: `${group} Asha` })).toContainText("SDE, AI suggested");
+  });
+
+  await test.step("copy the emails of the ticked students", async () => {
+    await page.getByLabel(`Select ${group} 000`).check();
+    await page.getByLabel(`Select ${group} Asha`).check();
+    await page.getByRole("button", { name: "Copy emails" }).click();
+    await expect(page.getByText("Emails of 2 students copied")).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^\S+@college\.example, \S+@college\.example$/);
+  });
+
+  await test.step("filters are in the address and survive a reload", async () => {
+    await page.getByRole("button", { name: "More filters" }).click();
+    await page.getByLabel("Role").selectOption("AI");
+    await expect(page.getByText("1 of 1")).toBeVisible();
+    await expect(page).toHaveURL(/role=AI/);
+    await page.reload();
+    await expect(page.getByText("1 of 1")).toBeVisible();
+    await expect(page.getByLabel("Role")).toHaveValue("AI");
+    const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Export CSV" }).click()]);
+    expect(file.suggestedFilename()).toBe("students.csv");
+    await page.getByLabel("Branch").selectOption("ME");
+    await expect(page.getByText("No students match")).toBeVisible();
+    await page.getByRole("link", { name: "Clear filters" }).click();
+    await expect(page).toHaveURL(/students$/);
+    await expect(page.getByRole("searchbox")).toHaveValue("");
+  });
+});
+
 for (const look of LOOKS) {
+  test(`the students page meets WCAG 2.2 AA and fits, ${look.colorScheme}, ${look.viewport.width} px`, async ({ browser, baseURL }) => {
+    const student = await addStudent({ name: "Venkatanarasimharajuvaripeta Subrahmanyam Lakshminarayanan", facts: { cgpa: { value: 8.25, source: "STUDENT" } } });
+    await addReadyResume(student.id);
+    const context = await browser.newContext({ baseURL, ...look });
+    const page = await context.newPage();
+    await openAsOfficer(page);
+    for (const path of ["", "?q=Venkata&minCgpa=8", "?q=nobody+has+this+name"]) {
+      await page.goto(`/admin/students${path}`);
+      await expectAccessible(page, path);
+    }
+    await page.goto("/admin/students");
+    await page.getByRole("checkbox").first().check();
+    await expectAccessible(page, "with a selection");
+    await context.close();
+  });
+
+
   test(`settings meet WCAG 2.2 AA and fit, ${look.colorScheme}, ${look.viewport.width} px`, async ({ browser, baseURL }) => {
     const context = await browser.newContext({ baseURL, ...look });
     const page = await context.newPage();

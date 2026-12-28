@@ -10,14 +10,13 @@ from prism.gateway.calls import Links
 from prism.gateway.guardrails import YesNo
 from prism.gateway.prompt_files import Prompt, load_prompt
 from prism.gateway.service import Gateway
-from prism.judge.roles import ROLES
+from prism.judge.roles import ROLE_SLOT, ROLES
 from prism.models.jd import JdDraft, JdForm, JdReading, SortedJd
 from prism.store.files import StoredFile
 
 ORDER_FROM = 0.5
 ROLE_FROM = 0.6
 MAX_ROLES = 2
-ROLE_SLOT = "{role description}"
 
 
 @dataclass(frozen=True)

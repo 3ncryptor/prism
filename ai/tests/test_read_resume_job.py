@@ -8,14 +8,26 @@ import numpy as np
 import pytest
 from pymongo.database import Database
 
+import prism.jobs.match_run as match_run
 import prism.jobs.read_resume as reader
+import prism.jobs.suggest_roles as suggest_roles
+import prism.jobs.update_matches as update_matches
 import prism.retrieval.match_vectors as match_vectors
+import tests.build as build
 from evals.data.sample_resume import SAMPLE
 from prism.documents.extract_text import UnreadablePdfError
 from prism.jobs.queue import JobQueue, LeaseLostError
 from prism.jobs.read_resume import read_resume_step
 from prism.retrieval.embed import MODEL_NAME, VECTOR_SIZE, Vectors
 from prism.store.resumes import ResumeStore, item_vectors, unpack_vectors
+from tests.gateway.fakes import HttpError, make_rig
+from tests.match_run import (
+    WordReader,
+    add_applicant,
+    add_checklist,
+    add_run,
+    create_run_indexes,
+)
 from tests.pdf import line, make_pdf, pdf_with
 from tests.resumes import (
     RESUMES,
@@ -95,7 +107,7 @@ def test_every_kill_point_gives_the_same_single_version(db: Database) -> None:
     expected = without_ids(saved_items(db, clean_id))
 
     died_at = []
-    for number in range(4, 200, 3):
+    for number in range(4, 260, 3):
         # Another student each time, so no vector is reused.
         resume_id = add_resume(db, add_student(db))
         runner = subprocess.run(  # noqa: S603
@@ -123,7 +135,13 @@ def test_every_kill_point_gives_the_same_single_version(db: Database) -> None:
     else:
         pytest.fail("the runner never finished")
     print(died_at)
-    assert {place.rpartition(" ")[2] for place in died_at} == {"None", "INDEXING", "ACTIVATING"}
+    assert {place.rpartition(" ")[2] for place in died_at} == {
+        "None",
+        "INDEXING",
+        "ACTIVATING",
+        "SUGGESTING",
+        "MATCHING",
+    }
 
 
 @pytest.mark.parametrize("broken", ["extract_pages", "read_resume", "embed_texts"])
@@ -362,3 +380,52 @@ def test_real_vectors(jobs_database: Database) -> None:
 
     rows = np.concatenate([item_vectors(item) for item in saved_items(jobs_database, resume_id)])
     assert np.linalg.norm(rows, axis=1) == pytest.approx(1, abs=1e-5)
+
+
+def test_a_ready_resume_gets_roles_and_joins_open_jobs(
+    db: Database, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rig = make_rig(provider=WordReader())
+    embed = match_vectors.embed_job
+    for module in (match_run, suggest_roles):
+        monkeypatch.setattr(module, "get_gateway", lambda: rig.gateway)
+    for module in (match_run, update_matches):
+        monkeypatch.setattr(module, "embed_job", lambda checklist: embed(checklist, fake_embed))
+    create_run_indexes(db)
+    job_id = add_checklist(db, [build.item("react", "MUST", "react")])
+    db["jobs"].insert_one({"_id": job_id, "isOpen": True})
+    add_applicant(db, "Asha", {"react": "USED"})
+    run_id = add_run(db, job_id)
+    run_waiting(db)
+    student = add_student(db)
+    resume_id = add_resume(db, student)
+
+    assert run_waiting(db) == 1
+
+    resume = db["resumes"].find_one({"_id": resume_id})
+    assert resume
+    assert (resume["status"], resume["suggestedRoles"]) == ("READY", ["SDE", "AI"])
+    assert db["runResults"].count_documents({"runId": run_id, "studentId": student}) == 1
+
+
+@pytest.mark.parametrize("can_send", [True, False])
+def test_a_problem_with_suggestions_leaves_the_resume_ready(
+    db: Database, monkeypatch: pytest.MonkeyPatch, can_send: bool
+) -> None:
+    reader_model = WordReader()
+    reader_model.problems = [HttpError(500)] * 50
+    rig = make_rig(provider=reader_model)
+    monkeypatch.setattr(suggest_roles, "get_gateway", lambda: rig.gateway)
+    if not can_send:
+        details = lambda _text, _name: frozenset({"PHONE"})  # noqa: E731
+        monkeypatch.setattr("prism.documents.resume.details_left", details)
+    resume_id = add_resume(db, add_student(db))
+
+    for _ in range(3):
+        run_waiting(db)
+        resume = db["resumes"].find_one({"_id": resume_id})
+        assert resume and (resume["status"], resume["isPublished"]) == ("READY", True)
+        db["jobQueue"].update_many({}, [{"$set": {"runAfter": "$$NOW"}}])
+
+    assert "suggestedRoles" not in resume
+    assert bool(reader_model.asked) is can_send, "a resume with details left is never sent"

@@ -24,17 +24,32 @@ export async function addStudent(fields: object = {}) {
 
 export const addOfficer = () => addStudent({ name: "Test Officer", role: "ADMIN" });
 
+/** Students of one class, named so that a search finds only them. */
+export async function addClass(name: string, size: number): Promise<void> {
+  const students = Array.from({ length: size }, (_, n) => ({
+    _id: new ObjectId(),
+    name: `${name} ${String(n).padStart(3, "0")}`,
+    email: `${randomUUID()}@college.example`,
+    role: "STUDENT",
+    facts: { cgpa: { value: 6 + (n % 40) / 10, source: "STUDENT" }, branch: { value: n % 2 ? "CSE" : "ECE", source: "STUDENT" } },
+  }));
+  await withDatabase((db) => db.collection("users").insertMany(students));
+}
+
 /** Students with a resume in use and these facts. They can't sign in. */
 export async function addApplicants(facts: { cgpa?: number; branch: string; batch: number }[]): Promise<void> {
-  const students = facts.map((values) => ({
+  const students = facts.map((values, n) => ({
     _id: new ObjectId(),
+    name: `Applicant ${n}`,
     email: `${randomUUID()}@college.example`,
     role: "STUDENT",
     facts: Object.fromEntries(Object.entries(values).map(([name, value]) => [name, { value, source: "STUDENT" }])),
   }));
   await withDatabase(async (db) => {
     await db.collection("users").insertMany(students);
-    const resumes = students.map(({ _id }) => ({ studentId: _id.toHexString(), role: "SDE", isPublished: true, contentHash: randomUUID() }));
+    const resumes = students.map(({ _id }) => ({
+      studentId: _id.toHexString(), role: "SDE", isPublished: true, contentHash: randomUUID(), activeVersionId: randomUUID(), createdAt: new Date(),
+    }));
     await db.collection("resumes").insertMany(resumes);
   });
 }

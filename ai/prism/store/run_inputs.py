@@ -37,10 +37,17 @@ def read_settings(database: Database[Fields]) -> Settings:
     return Settings.model_validate(found["values"]) if found else Settings()
 
 
-def read_applicants_for_run(database: Database[Fields]) -> tuple[list[Applicant], int]:
-    """Students who are available and have a resume in use, and how many have none in use."""
-    resumes = _resumes_in_use(database)
-    available = {"role": "STUDENT", "availableForPlacement": {"$ne": False}}
+def read_applicants_for_run(
+    database: Database[Fields], student_id: str | None = None
+) -> tuple[list[Applicant], int]:
+    """Students who are available and have a resume in use, and how many have none in use.
+
+    Everyone, or only one student.
+    """
+    resumes = _resumes_in_use(database, {"studentId": student_id} if student_id else {})
+    available: Fields = {"role": "STUDENT", "availableForPlacement": {"$ne": False}}
+    if student_id:
+        available = {**available, "_id": ObjectId(student_id)}
     applicants, without = [], 0
     for user in database["users"].find(available, {"facts": 1}).sort("_id"):
         own = resumes.get(str(user["_id"]))
@@ -53,8 +60,8 @@ def read_applicants_for_run(database: Database[Fields]) -> tuple[list[Applicant]
     return applicants, without
 
 
-def _resumes_in_use(database: Database[Fields]) -> dict[str, list[ResumeInRun]]:
-    chosen = {"isPublished": True, "activeVersionId": {"$ne": None}}
+def _resumes_in_use(database: Database[Fields], whose: Fields) -> dict[str, list[ResumeInRun]]:
+    chosen = {**whose, "isPublished": True, "activeVersionId": {"$ne": None}}
     fields = {"studentId": 1, "role": 1, "activeVersionId": 1, "hasHiddenText": 1}
     found = list(database["resumes"].find(chosen, fields).sort("_id"))
     versions = {"_id": {"$in": [resume["activeVersionId"] for resume in found]}}

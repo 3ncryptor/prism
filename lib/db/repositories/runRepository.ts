@@ -17,6 +17,8 @@ export class RunRepository {
   constructor(
     private readonly getRuns: () => Promise<Collection<Run>>,
     private readonly getResults: () => Promise<Collection<StoredResult>>,
+    /** Newer results of published runs. ai/prism/store/runs.py writes them. */
+    private readonly getUpdates: () => Promise<Collection<StoredResult>>,
   ) {}
 
   /** Throws a duplicate key error while another run of this job is at work. */
@@ -58,6 +60,11 @@ export class RunRepository {
   async removeStudent(studentId: string): Promise<void> {
     const results = await this.getResults();
     const runs = await this.getRuns();
+    const updates = await this.getUpdates();
+    for (const { runId } of await updates.find({ studentId }).toArray()) {
+      const { deletedCount } = await updates.deleteOne({ runId, studentId });
+      if (deletedCount === 1) await runs.updateOne({ _id: runId }, { $inc: { newResults: -1 } });
+    }
     for (const { runId } of await results.find({ studentId }).toArray()) {
       const { deletedCount } = await results.deleteOne({ runId, studentId });
       if (deletedCount === 1) await runs.updateOne({ _id: runId, ...isActive }, { $inc: { students: -1 } });
@@ -70,4 +77,5 @@ const parse = (run: Run | null) => (run ? runSchema.parse(run) : null);
 export const runRepository = new RunRepository(
   async () => (await getDb()).collection<Run>("runs"),
   async () => (await getDb()).collection<StoredResult>("runResults"),
+  async () => (await getDb()).collection<StoredResult>("runUpdates"),
 );

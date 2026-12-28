@@ -8,6 +8,7 @@ import { SignOutButton } from "@/components/layout/SignOutButton";
 const LINKS: NavItem[] = [
   { href: "/admin", label: "Today" },
   { href: "/admin/companies", label: "Companies", covers: "/admin/jobs" },
+  { href: "/admin/students", label: "Students" },
   { href: "/admin/settings", label: "Settings" },
 ];
 

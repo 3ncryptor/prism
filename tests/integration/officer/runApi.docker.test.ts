@@ -5,6 +5,7 @@ import { ensureIndexes } from "@/lib/db/indexes";
 import { runRepository } from "@/lib/db/repositories/runRepository";
 import { callRunner } from "@/lib/jobs/enqueue";
 import type { ChecklistItem } from "@/lib/schemas/checklist";
+import { setJobOpen } from "@/lib/services/openJobService";
 import { startAiService } from "../aiService";
 import { api as students, codeOf, dataOf } from "../resumes/api";
 import { signedIn } from "../resumes/session";
@@ -21,7 +22,7 @@ const JD = readFileSync(`${FOLDER}/jd-06-any-one-of.pdf`);
 const RESUMES = ["resume-01-single.pdf", "resume-07-single.pdf"].map((name) => readFileSync(`${FOLDER}/${name}`));
 const COLLECTIONS = [
   "companies", "jobs", "checklists", "jobQueue", "files.files", "files.chunks", "auditLogs", "users",
-  "resumes", "resumeVersions", "proofItems", "runs", "runResults", "rateLimits",
+  "resumes", "resumeVersions", "proofItems", "runs", "runResults", "runUpdates", "rateLimits",
 ];
 
 jest.setTimeout(60_000);
@@ -102,6 +103,34 @@ describe("matching students with the real AI service and MongoDB, AI off", () =>
 
     // A second run may follow the first.
     expect((await api.startRun(jobId)).status).toBe(202);
+  });
+
+  it("takes in a resume that comes later, unless the job is closed or its results are published", async () => {
+    await addStudent("Asha Verma", RESUMES[0]);
+    const jobId = await addJob();
+    const { run } = dataOf(await api.startRun(jobId));
+    await callRunner();
+    const matched = () => db.collection("runResults").distinct("studentId", { runId: run.id });
+
+    const ravi = await addStudent("Ravi Nair", RESUMES[1]);
+    await callRunner();
+    expect(await matched()).toContain(ravi);
+    expect(dataOf(await api.run(run.id)).run).toMatchObject({ stage: "DONE", students: 2 });
+
+    await db.collection("runs").updateOne({}, { $set: { isPublished: true } });
+    const meera = await addStudent("Meera Iyer", RESUMES[1]);
+    await callRunner();
+    expect(await matched()).toHaveLength(2);
+    expect(await db.collection("runUpdates").distinct("studentId", { runId: run.id })).toEqual([meera]);
+
+    await db.collection("runs").updateOne({}, { $set: { isPublished: false } });
+    await setJobOpen(jobId, false, officer);
+    const kabir = await addStudent("Kabir Sen", RESUMES[1]);
+    await callRunner();
+    expect(await matched()).toHaveLength(2);
+    await setJobOpen(jobId, true, officer);
+    await callRunner();
+    expect(await matched()).toEqual(expect.arrayContaining([meera, kabir]));
   });
 
   it("needs an approved checklist, an officer and a job that exists", async () => {

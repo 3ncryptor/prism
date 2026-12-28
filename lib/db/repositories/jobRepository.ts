@@ -32,6 +32,10 @@ export class JobRepository {
     return jobs.map((job) => jobSchema.parse(job));
   }
 
+  async setOpen(id: string, isOpen: boolean, session: ClientSession): Promise<void> {
+    await (await this.getCollection()).updateOne({ _id: id }, { $set: { isOpen, updatedAt: new Date() } }, { session });
+  }
+
   /** After its checklist changed. Also counts as activity for the company. */
   async setChecklistVersion(id: string, checklistVersion: number, session: ClientSession): Promise<void> {
     await (await this.getCollection()).updateOne({ _id: id }, { $set: { checklistVersion, updatedAt: new Date() } }, { session });

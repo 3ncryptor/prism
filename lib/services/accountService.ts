@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
 import { userRepository, type UserRepository } from "@/lib/db/repositories/userRepository";
+import { jobQueueRepository } from "@/lib/db/repositories/jobQueueRepository";
 import { runRepository } from "@/lib/db/repositories/runRepository";
 import { ApiError } from "@/lib/http/errors";
 import type { User } from "@/lib/schemas/user";
@@ -47,7 +48,10 @@ const defaultDeps: Deps = {
   users: userRepository,
   audit: recordAudit,
   deleteAllResumes,
-  deleteResults: (studentId) => runRepository.removeStudent(studentId),
+  deleteResults: async (studentId) => {
+    await jobQueueRepository.removeUpdates(studentId);
+    await runRepository.removeStudent(studentId);
+  },
 };
 
 const toAccount = ({ name, email, role }: User): Account => ({ name, email, role });
