@@ -57,10 +57,7 @@ numbered "phase" or "step" from a build plan. Do not batch an entire phase into 
 pipeline run. If a build plan groups several features under one phase heading, treat
 each feature inside it as its own PM → Backend → Frontend → QA cycle.
 
-**Stop after each feature.** Once a feature has passed QA, the agent stops and
-reports back to the user — it does not automatically start the next feature. Work
-only resumes on the next feature once the user gives an explicit green light (e.g.
-"go ahead", "next", "approved"). See Cross-Cutting Rule 9.
+**Don't stop after each feature.** See Cross-Cutting Rule 9.
 
 ---
 
@@ -318,14 +315,11 @@ PASS. No agent, including Backend or Frontend under time pressure, may skip this
    adds, per §9 below. Push to `v1` on the remote configured in
    `git remote -v` (never assume a different URL). `v1` is merged to `main`
    once it is stable and the user says so (user decision, 2026-12-28).
-9. **One feature at a time, then stop for review.** Work moves through the
-   pipeline one feature at a time (see "Feature-wise, not phase-wise" above), not
-   phase-by-phase and not the whole build in one pass. Do not start the next
-   feature — and do not silently bundle several features into one task — until
-   the current feature has an explicit QA `PASS`. Even after QA `PASS`, the agent
-   stops and reports the result to the user rather than auto-continuing; it only
-   starts the next feature once the user gives an explicit green light. If it's
-   ever unclear which feature is next, ask rather than assume.
+9. **One feature at a time, without stopping between them (user override, 2026-12-28).**
+   Work still moves feature by feature, and a feature is merged to `v1` only after its
+   checks pass. The agent then starts the next one by itself, through Phase 8, and may run
+   independent features in parallel subagents. It still stops for: accounts and keys,
+   deploying, merging to `main`, choosing the design direction, and anything that costs money.
 
 ---
 

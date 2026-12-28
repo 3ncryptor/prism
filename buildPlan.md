@@ -179,8 +179,10 @@ Each is still easy to change before the phase shown.
 | D87 | 2026-12-28 | **The whole v1 folder tree exists from the start** (owner: "so that one can see the tree structure of the codebase"). Files not built yet hold only a note with their feature and section | The structure can be read before the code exists. Risk: empty files look finished, so each one says "Not built yet", and the note goes when the feature is built. Find what is left with `git grep -l "Not built yet"` | Active |
 | D88 | 2026-12-28 | **`buildPlan.md` is the only major document; `docs/` is removed** (owner: "the whole major documentation would be buildPlan only"). The product case moved to Appendix D. QA results go in the feature's commit message and its row in §30 | One place to look and nothing to keep in step. Old files stay in git history | Active |
 | D89 | 2026-12-28 | **Prism merges keyword and vector results itself (`fuse.py`). `$rankFusion` is not used** | The local MongoDB 8.0.40 refuses it ("not allowed with the current configuration"), and Atlas Free also runs 8.0 [S]. Our own merge is a few lines, works on any server and with Pinecone, and allows a weighted mix | Active |
-| D90 | 2026-12-28 | **Prism records what happens after sending** (interviewed, offer, accepted, stopped by) **and gets an Insights area** (owner: "placement portals need tonn of data analysis, to actually find the RCA of different situations") | Without outcomes, analysis stops at the shortlist and can't explain a bad season. It stays a record: no scheduling, no offer management | Waiting for owner, with the screens |
-| D91 | 2026-12-28 | **Insights states causes only when they are exact arithmetic;** other patterns are called "likely" and carry a range. No prediction of who will be placed | 500 students and a few hundred outcomes can't support more. A confident wrong cause would hurt students | Waiting for owner, with the screens |
+| D90 | 2026-12-28 | **Prism records what happens after sending** (interviewed, offer, accepted, stopped by) **and gets an Insights area** (owner: "placement portals need tonn of data analysis, to actually find the RCA of different situations") | Without outcomes, analysis stops at the shortlist and can't explain a bad season. It stays a record: no scheduling, no offer management | Active, built with Phase 4 |
+| D91 | 2026-12-28 | **Insights states causes only when they are exact arithmetic;** other patterns are called "likely" and carry a range. No prediction of who will be placed | 500 students and a few hundred outcomes can't support more. A confident wrong cause would hurt students | Active, built with Phase 4 |
+| D92 | 2026-12-28 | **Phases 1 to 8 are built one after another without stopping after each feature** (owner: "start the process from phase 1 to phase 8 ... you can launch sub agents to work parallelly") | Faster. Each feature still needs its checks to pass before it is merged to `v1`. These still wait for the owner: accounts, deploying, merging to `main`, the design direction, and judging by a person (2.1, E7) | Active |
+| D93 | 2026-12-28 | **Claude writes the first version of `score.py`, `fit.py` and the metrics too,** ~~by the owner, by hand~~ | They would block every later phase, and the owner asked for the whole run. The worked example (§11.9) and tests stay, so the owner can rewrite each file against them. Interview answers still need the owner to know these three well | Default, the owner can take them back |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -2915,8 +2917,8 @@ speed, package size for Vercel, exact comparison speed.
 
 | # | Feature | Spec | Done when |
 |---|---|---|---|
-| 3.1 | Eligibility, code marks, score, groups, confidence. **Owner writes `score.py`** | §11.1 to §11.5, §11.8 | Property tests pass; E3 30 of 30 |
-| 3.2 | Fit and reading order. **Owner writes `fit.py`** | §11.0 | The example in §11.9 is reproduced exactly |
+| 3.1 | Eligibility, code marks, score, groups, confidence (D93) | §11.1 to §11.5, §11.8 | Property tests pass; E3 30 of 30 |
+| 3.2 | Fit and reading order (D93) | §11.0 | The example in §11.9 is reproduced exactly |
 | 3.3 | S3 and S4 on E1 and E2; X3, first part of X4 | §16, §20 | Results committed, good or bad |
 | 3.4 | `prism match jd.pdf resumes/` on the command line | §11 | Prints a ranked list with proof. **First thing worth showing anyone** |
 
