@@ -48,7 +48,7 @@ class Resume:
     entries: tuple[ProofItem, ...]
     vectors: Vectors  # of the entries. A long entry has more than one row
     role: str | None = None
-    has_hidden_text: bool = False
+    needs_look: bool = False  # hidden text, or AI could not read it
 
 
 @dataclass(frozen=True)
@@ -221,7 +221,7 @@ def _score(
         items, marks, settings.score, _experience(checklist, resume, marks, settings)
     )
     grouping = group_student(
-        place.eligible, resume.has_hidden_text, items, marks, score, settings.groups
+        place.eligible, resume.needs_look, items, marks, score, settings.groups
     )
     return StudentResult(
         student_id=place.student.id,

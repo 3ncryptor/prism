@@ -38,4 +38,15 @@ export async function ensureIndexes(db: Db): Promise<void> {
   // One company per name, whatever its case and spaces.
   await db.collection("companies").createIndex({ nameKey: 1 }, { unique: true });
   await db.collection("jobs").createIndex({ companyId: 1, createdAt: -1 });
+
+  const runs = db.collection("runs");
+  // One run at a time for a job, even when two officers click together.
+  await runs.createIndex({ jobId: 1 }, { unique: true, partialFilterExpression: { status: { $in: ["WAITING", "RUNNING"] } } });
+  await runs.createIndex({ jobId: 1, createdAt: -1 });
+  const runResults = db.collection("runResults");
+  await runResults.createIndex({ runId: 1, studentId: 1 }, { unique: true });
+  await runResults.createIndex({ runId: 1, "resumes.resume.resumeId": 1 });
+  // For the results screen, and for everything about one student.
+  await runResults.createIndex({ runId: 1, group: 1, position: 1 });
+  await runResults.createIndex({ studentId: 1 });
 }

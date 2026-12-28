@@ -165,9 +165,7 @@ def _read_one(file: Path) -> ResumeReading:
 
 
 def _to_resume(name: str, reading: ResumeReading, vectors: Vectors) -> Resume:
-    return Resume(
-        name, reading.text, reading.items, vectors, has_hidden_text=reading.has_hidden_text
-    )
+    return Resume(name, reading.text, reading.items, vectors, needs_look=reading.has_hidden_text)
 
 
 def _bytes(file: Path) -> bytes:

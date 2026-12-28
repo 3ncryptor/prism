@@ -85,7 +85,7 @@ def test_an_unknown_fact_is_scored_but_needs_a_look() -> None:
 
 
 def test_hidden_text_needs_a_look() -> None:
-    odd = make_student("odd", make_resume("r5", USED, has_hidden_text=True))
+    odd = make_student("odd", make_resume("r5", USED, needs_look=True))
     assert run(make_job(), odd, SOME)["odd"].group == "NEEDS_LOOK"
 
 
