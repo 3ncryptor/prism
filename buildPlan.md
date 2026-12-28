@@ -183,6 +183,7 @@ Each is still easy to change before the phase shown.
 | D91 | 2026-12-28 | **Insights states causes only when they are exact arithmetic;** other patterns are called "likely" and carry a range. No prediction of who will be placed | 500 students and a few hundred outcomes can't support more. A confident wrong cause would hurt students | Active, built with Phase 4 |
 | D92 | 2026-12-28 | **Phases 1 to 8 are built one after another without stopping after each feature** (owner: "start the process from phase 1 to phase 8 ... you can launch sub agents to work parallelly") | Faster. Each feature still needs its checks to pass before it is merged to `v1`. These still wait for the owner: accounts, deploying, merging to `main`, the design direction, and judging by a person (2.1, E7) | Active |
 | D93 | 2026-12-28 | **Claude writes the first version of `score.py`, `fit.py` and the metrics too,** ~~by the owner, by hand~~ | They would block every later phase, and the owner asked for the whole run. The worked example (§11.9) and tests stay, so the owner can rewrite each file against them. Interview answers still need the owner to know these three well | Default, the owner can take them back |
+| D94 | 2026-12-28 | **One nice-to-have never counts for more than three quarters of a must-have** (`w` in §11.3). ~~Nice-to-have always gets 20%~~ | Fairness pair "must beats nice" failed: with a single nice-to-have, it was worth 20 points and a must-have 13. 0.75 is the ratio the worked example already had, so §11.9 is unchanged | Active, starting value |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -364,7 +365,7 @@ repeat up to 6 steps → answer with proof links → code checks the links.
 | `ai/data/skills.json` | Skill list with aliases and implied skills (§10.0) | P2 |
 | `ai/prism/cli.py` | `prism match`, `prism worker` | P3 |
 | `ai/prism/documents/{extract_text,jd_form,hidden_text,redact,sections,quotes,skills}.py` | §9 pipeline. All but `extract_text` are (P) | P2 |
-| `ai/prism/engine/{eligibility,code_marks,answers,fit,score,groups,confidence,settings}.py` (P) | §11 matching engine | P3 |
+| `ai/prism/engine/{eligibility,code_marks,answers,fit,score,groups,confidence}.py` (P) | §11 matching engine | P3 |
 | `ai/prism/retrieval/{embed,similarity,bm25,fuse}.py` | §11.0 signals; `fuse` only for the assistant | P1, P3 |
 | `ai/prism/retrieval/backends/{atlas,exact}.py` | One search interface | P6 |
 | `ai/prism/retrieval/backends/pinecone.py`, `ai/prism/retrieval/sync.py` | Second engine; keeps it in step with MongoDB and repairs it | P6 |
@@ -372,7 +373,7 @@ repeat up to 6 steps → answer with proof links → code checks the links.
 | `ai/prism/assistant/{tools,loop,context}.py` | Tools, step loop, context limits | P6 |
 | `ai/prism/mcp_server.py` | MCP wrapper around the same tools | P6 |
 | `ai/prism/store/` | Database access for collections the AI service writes | P1 on |
-| `ai/evals/{make_data,datasets,metrics,systems,experiments,gates,cli}` | §16 and §20 | P1 on |
+| `ai/evals/{make_data,datasets,metrics,systems,report,experiments,gates,cli}` | §16 and §20 | P1 on |
 | `ai/evals/reports/*.json` | Committed results that the README quotes | P1 on |
 | `ai/tests/` | pytest | P1 on |
 | `lib/db/redis.ts`, `lib/services/rateLimit*` | Rate limits on Redis; move to MongoDB, then `redis.ts` is deleted | P1 |
@@ -1520,7 +1521,9 @@ check and rarely changes the order [J].
 ```text
 M = Σ(weight × mark) / Σ(weight) over must-have items       core 2, other 1
 N = average mark of nice-to-have items
-S = 100 × (0.8 × M + 0.2 × N)                                no nice-to-have items: S = 100 × M
+S = 100 × ((1 − w) × M + w × N)                              no nice-to-have items: S = 100 × M
+w = min(0.2, 0.75n / (W + 0.75n))                            n nice-to-have items, W = Σ(weight) of the must-have items (D94)
+Items nobody checked (AI off) are left out of every sum.
 An any-one-of item takes the mark of its best option.
 If the JD asks for experience:  S = 0.9 × S + 10 × H
 H = min(1, (relevant months + project credit) / months asked)
@@ -1580,7 +1583,7 @@ one upload costs 20 requests and about 50,000 tokens, so it takes about a minute
            "listed": 0.6, "similar": 0.5, "bm25": { "k1": 1.2, "b": 0.75 } },
   "read": { "students": "all", "resumesPerRequest": 1, "proofFor": 60, "unclearBelow": 0.6 },
   "marks": { "a_result": 1.0, "b_used": 0.8, "c_related": 0.5, "d_listed": 0.35, "e_not_shown": 0 },
-  "score": { "must": 0.8, "nice": 0.2, "coreWeight": 2, "experienceMax": 0.1 },
+  "score": { "nice": 0.2, "niceItemMax": 0.75, "coreWeight": 2, "experienceMax": 0.1 },
   "groups": { "strong": 75, "strongCoreUsed": 0.5, "good": 55, "goodCoreMin": 0.5, "goodCoreMisses": 1, "partial": 35 },
   "confidence": { "high": 75, "medium": 40 }, "show": 60 }
 ```
@@ -2026,13 +2029,13 @@ These targets are judgement [J] and may be missed. The real numbers are publishe
 ### 16.5 Commands, reports and CI
 
 ```text
-uv run prism-eval make-data                       builds E2 to E6 from a fixed seed
-uv run prism-eval run --system S5 --set E2        saves answers and scores; safe to stop and continue
-uv run prism-eval compare S4 S5 --set E2          paired table with ranges and the worst JD
-uv run prism-eval replay --settings new.json      re-scores saved answers, no requests
-uv run prism-eval gates                           prints G1 to G11, pass or fail
-uv run prism-eval prompts --unseen                runs E9 and the grader
-uv run prism-eval attack --family all             runs E5 and E8, prints gain per family
+uv run python -m evals make-data                       builds E2 to E6 from a fixed seed
+uv run python -m evals run --system S5 --set E2        saves answers and scores; safe to stop and continue
+uv run python -m evals compare S4 S5 --set E2          paired table with ranges and the worst JD
+uv run python -m evals replay --settings new.json      re-scores saved answers, no requests
+uv run python -m evals gates                           prints G1 to G11, pass or fail
+uv run python -m evals prompts --unseen                runs E9 and the grader
+uv run python -m evals attack --family all             runs E5 and E8, prints gain per family
 ```
 
 ```ts
@@ -2900,7 +2903,7 @@ speed, package size for Vercel, exact comparison speed.
 | 1.3 | Job runner | §5.3, §19.1 | Killed at 20 random points, results are the same |
 | 1.4 | Files in GridFS; rate limits move to MongoDB (`rateLimits`); then remove Redis | §9, §21 | Upload, read and delete work; the existing rate-limit tests pass on MongoDB; the Redis package is gone |
 | 1.5 | AI gateway: limits, pacing, cache, retry, repair, trace, guardrails before and after each call | §15, §15.1 | ST8, ST12; each guardrail row has a test that breaks it on purpose |
-| 1.6 | `prism-eval` with metrics, E1 loader, S1 and S2 | §16 | One command prints S1 and S2 with ranges; metrics match the official scorer |
+| 1.6 | `python -m evals` with metrics, E1 loader, S1 and S2 | §16 | One command prints S1 and S2 with ranges; metrics match the official scorer |
 
 ### Phase 2: Documents
 

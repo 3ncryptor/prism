@@ -1,4 +1,57 @@
-"""Not built yet. Feature 3.1: marks without AI.
+"""Marks from code alone, for named skills. Spec: buildPlan.md section 11.2, AI-off mode."""
 
-Spec: buildPlan.md section 11.2.
-"""
+from collections.abc import Sequence
+
+from prism.engine.confidence import is_clear
+from prism.engine.score import mark_from_chances
+from prism.models.checklist import ChecklistItem
+from prism.models.proof import ProofItem
+from prism.models.run import Chances, ItemMark
+from prism.models.settings import Settings
+
+
+def code_mark(item: ChecklistItem, entries: Sequence[ProofItem], settings: Settings) -> ItemMark:
+    """Finds a skill by name, so it can't tell that a different tool is closely related."""
+    if item.check == "NEEDS_READING":
+        return ItemMark(item_id=item.id, mark=0, chances=None, basis="NOT_CHECKED", clear=False)
+    found = [_find(skill, entries) for skill in item.skills]
+    accepted = [_find(skill, entries) for skill in item.accept_equivalents]
+    if item.any_of or accepted:
+        found = [max([*found, *accepted], key=lambda pair: _mark(pair[0], settings))]
+    # Without any_of every skill is needed, so the answer is their average.
+    chances = _average([pair[0] for pair in found])
+    best = max(found, key=lambda pair: _mark(pair[0], settings))
+    return ItemMark(
+        item_id=item.id,
+        mark=_mark(chances, settings),
+        chances=chances,
+        basis="CODE_ONLY",
+        clear=is_clear(chances, settings.confidence),
+        proof_item_id=best[1],
+    )
+
+
+def _find(skill: str, entries: Sequence[ProofItem]) -> tuple[Chances, str | None]:
+    """The strongest answer for one skill, and the entry that shows it."""
+    listed: str | None = None
+    used: str | None = None
+    for entry in entries:
+        uses = {use.use for use in entry.skills if use.name == skill}
+        if entry.is_work and "USED" in uses:
+            if entry.has_outcome:
+                return Chances(a=1), entry.id
+            used = used or entry.id
+        elif uses & {"USED", "LISTED"}:
+            listed = listed or entry.id
+    if used:
+        return Chances(b=1), used
+    return (Chances(d=1), listed) if listed else (Chances(e=1), None)
+
+
+def _mark(chances: Chances, settings: Settings) -> float:
+    return mark_from_chances(chances, settings.marks)
+
+
+def _average(chances: Sequence[Chances]) -> Chances:
+    size = len(chances)
+    return Chances(**{n: sum(getattr(c, n) for c in chances) / size for n in "abcde"})
