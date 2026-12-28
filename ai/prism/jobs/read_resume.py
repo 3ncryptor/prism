@@ -3,7 +3,7 @@
 Spec: buildPlan.md section 9. Three kinds of step, each safe to run twice:
 
 1. No stage yet: read the file, split it and save the entries.
-2. INDEXING: embed the next few entries. Runs until all have a vector.
+2. INDEXING: embed the next few entries until all have a vector, then the lines for matching.
 3. ACTIVATING: point the resume at the new version.
 
 The web app adds the job (lib/services/resumeService.ts) with the payload {"resumeId": ...}.
@@ -27,12 +27,14 @@ from prism.documents.skills import default_skills
 from prism.jobs.queue import JobRecord
 from prism.jobs.runner import JobError, Step
 from prism.retrieval.embed import MODEL_NAME, count_tokens, embed_texts
-from prism.retrieval.pieces import texts_to_embed
+from prism.retrieval.match_vectors import embed_resumes
+from prism.retrieval.pieces import MAX_TOKENS, CountTokens, cut
 from prism.store.database import get_database
 from prism.store.files import read_file
-from prism.store.resumes import ResumeGoneError, ResumeStore, to_binary
+from prism.store.resumes import ResumeGoneError, ResumeStore, StoredItem, to_binary
 
 ITEMS_PER_STEP = 16
+MAX_HEADING = 200  # characters
 MAX_HIDDEN_TEXT = 5_000  # characters, enough for a person to see what was hidden
 NO_TEXT = (
     "This PDF is a picture of a page, so Prism can't read it. "
@@ -116,6 +118,8 @@ def _embed(store: ResumeStore, job: JobRecord, resume: dict[str, Any], version_i
     done = job.progress["done"]
     items = store.items_from(version_id, done, ITEMS_PER_STEP)
     if not items:
+        ((pieces, lines),) = embed_resumes([store.text_of(version_id)], embed_texts)
+        store.save_match_vectors(job, resume["_id"], version_id, MODEL_NAME, pieces, lines)
         return Step.next("ACTIVATING", {"versionId": version_id})
 
     texts = {item.id: texts_to_embed(item, count_tokens) for item in items}
@@ -133,6 +137,18 @@ def _embed(store: ResumeStore, job: JobRecord, resume: dict[str, Any], version_i
         {item_id: (text_hash, vectors[text_hash]) for item_id, text_hash in hashes.items()},
     )
     return Step.next("INDEXING", {"versionId": version_id, "done": done + len(items)})
+
+
+def texts_to_embed(item: StoredItem, count: CountTokens) -> list[str]:
+    """The entry in pieces. Each starts with its type and title, so it makes sense alone."""
+    kind = item.type.replace("_", " ").capitalize()
+    title = item.title[:MAX_HEADING]
+    room = MAX_TOKENS - count(f"{kind}: {title}")
+    pieces = cut(item.text, count, room)
+    return [
+        f"{kind}: {piece}" if piece.startswith(title) else f"{kind}: {title}\n{piece}"
+        for piece in pieces
+    ]
 
 
 def _hash(pieces: list[str]) -> str:

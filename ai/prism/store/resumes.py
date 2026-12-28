@@ -18,7 +18,7 @@ from pymongo.database import Database
 from prism.jobs.queue import JobRecord, LeaseLostError
 from prism.jobs.results import not_newer_than, save_result, written_by
 from prism.models.proof import ProofItem
-from prism.retrieval.embed import Vectors
+from prism.retrieval.embed import VECTOR_SIZE, Vectors
 
 type Record = dict[str, Any]
 type Reading = Literal["READING", "SPLITTING", "INDEXING"]
@@ -40,6 +40,15 @@ class StoredItem:
 
 def to_binary(vector: np.ndarray) -> Binary:
     return Binary.from_vector(vector.tolist(), BinaryVectorDtype.FLOAT32)
+
+
+def pack_vectors(vectors: Vectors) -> bytes:
+    """Rows after each other as 16-bit numbers: half the space, and the same order of students."""
+    return vectors.astype("<f2").tobytes()
+
+
+def unpack_vectors(packed: bytes) -> Vectors:
+    return np.frombuffer(packed, dtype="<f2").reshape(-1, VECTOR_SIZE).astype(np.float32)
 
 
 def item_vectors(item: Record) -> Vectors:
@@ -124,6 +133,30 @@ class ResumeStore:
                     "moreVectors": more,
                 }
                 save_result(self._items, {"_id": item_id}, values, job, session)
+
+        self._update_resume(job, resume_id, {"status": "INDEXING"}, save)
+
+    def text_of(self, version_id: str) -> str:
+        """The whole resume without personal details, as it is matched."""
+        found = self._items.find({"resumeVersionId": version_id}, {"text": 1})
+        return "\n\n".join(item["text"] for item in found.sort("position", ASCENDING))
+
+    def save_match_vectors(
+        self,
+        job: JobRecord,
+        resume_id: str,
+        version_id: str,
+        model: str,
+        pieces: Vectors,
+        lines: Vectors,
+    ) -> None:
+        """What a run compares with a job, so that no run has to embed resumes."""
+        vectors = {"model": model, "pieces": pack_vectors(pieces), "lines": pack_vectors(lines)}
+
+        def save(session: ClientSession, _resume: Record) -> None:
+            save_result(
+                self._versions, {"_id": version_id}, {"matchVectors": vectors}, job, session
+            )
 
         self._update_resume(job, resume_id, {"status": "INDEXING"}, save)
 

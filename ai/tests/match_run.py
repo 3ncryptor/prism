@@ -17,7 +17,7 @@ from prism.judge.proof import NONE
 from prism.judge.read import OPTIONS, ORDER
 from prism.models.checklist import Checklist, ChecklistItem, Rule
 from prism.store.checklists import SCHEMA_VERSION
-from prism.store.resumes import to_binary
+from prism.store.resumes import pack_vectors
 from tests.build import entry
 from tests.jobs import add_job
 from tests.resumes import fake_embed
@@ -74,13 +74,16 @@ def add_ready_resume(
             "hasHiddenText": version.pop("hasHiddenText", False),
         }
     )
-    database["resumeVersions"].insert_one({"_id": version_id, "canSendToAi": True, **version})
     text = f"Built an app with {' and '.join(uses)}"
+    packed = pack_vectors(fake_embed([text]))
+    vectors = {"matchVectors": {"pieces": packed, "lines": packed}}
+    database["resumeVersions"].insert_one(
+        {"_id": version_id, "canSendToAi": True, **vectors, **version}
+    )
     project = entry("project-1", "PROJECT", uses).model_copy(update={"text": text})
     record = project.model_dump(by_alias=True, exclude={"id"})
     owner = {"studentId": student_id, "resumeId": resume_id, "resumeVersionId": version_id}
-    vector = to_binary(fake_embed([text])[0])
-    place = {"_id": f"{version_id}:project-1", "position": 0, "vector": vector, "moreVectors": []}
+    place = {"_id": f"{version_id}:project-1", "position": 0}
     database["proofItems"].insert_one({**record, **owner, **place})
     return resume_id
 

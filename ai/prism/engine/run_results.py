@@ -44,7 +44,8 @@ def _to_placed(record: StudentRecord, entries: Entries, is_final: bool) -> Place
             id=result.resume.resume_id,
             text="",
             entries=entries.get(result.resume.version_id, ()),
-            vectors=_NO_VECTORS,
+            pieces=_NO_VECTORS,
+            lines=_NO_VECTORS,
             role=result.resume.role,
             needs_look=_needs_look(result, is_final),
         )

@@ -1,0 +1,301 @@
+{
+  "id": "X9",
+  "question": "Do role tags help or hurt, when they decide which resumes are looked at?",
+  "rule": "Tags may never raise the number of missed students.",
+  "note": "E2 has no general resumes, so a quarter of the students were given one. Its extra resumes also have random tags, so real tags may work better than this.",
+  "decision": "Keep checking all resumes. Exact tags miss more good students. The closest tag missed none in 60 here with half the work, so it stays the plan for a high load.",
+  "commit": "2989498",
+  "sets": {
+    "E2": {
+      "dataVersion": "37304c05867d-a04eaa55",
+      "trials": {
+        "all resumes (today)": {
+          "MAP": {
+            "mean": 0.7420814781421627,
+            "low": 0.6695772251176411,
+            "high": 0.8013860378927898,
+            "perJob": {
+              "fullstack-ai": 0.8293590752785782,
+              "ml": 0.7873795319061356,
+              "frontend": 0.7525176311506907,
+              "data-analyst": 0.6096777206533304,
+              "product": 0.731473431722079
+            },
+            "gap": null
+          },
+          "Recall@24": {
+            "mean": 0.7308512970405554,
+            "low": 0.6649689440993789,
+            "high": 0.7731092436974789,
+            "perJob": {
+              "fullstack-ai": 0.6,
+              "ml": 0.7647058823529411,
+              "frontend": 0.7391304347826086,
+              "data-analyst": 0.7857142857142857,
+              "product": 0.7647058823529411
+            },
+            "gap": null
+          },
+          "Recall@60": {
+            "mean": 0.9933333333333334,
+            "low": 0.9800000000000001,
+            "high": 1.0,
+            "perJob": {
+              "fullstack-ai": 0.9666666666666667,
+              "ml": 1.0,
+              "frontend": 1.0,
+              "data-analyst": 1.0,
+              "product": 1.0
+            },
+            "gap": null
+          },
+          "Recall@120": {
+            "mean": 1.0,
+            "low": 1.0,
+            "high": 1.0,
+            "perJob": {
+              "fullstack-ai": 1.0,
+              "ml": 1.0,
+              "frontend": 1.0,
+              "data-analyst": 1.0,
+              "product": 1.0
+            },
+            "gap": null
+          }
+        },
+        "exact tag": {
+          "MAP": {
+            "mean": 0.6523723597640898,
+            "low": 0.5641973137988988,
+            "high": 0.7137010557428259,
+            "perJob": {
+              "fullstack-ai": 0.7150612947087827,
+              "ml": 0.7175028560843688,
+              "frontend": 0.6371391498941436,
+              "data-analyst": 0.4887815210053271,
+              "product": 0.7033769771278268
+            },
+            "gap": {
+              "mean": -0.08970911837807301,
+              "low": -0.11736942847577927,
+              "high": -0.054984859258548485
+            }
+          },
+          "Recall@24": {
+            "mean": 0.6838119595664353,
+            "low": 0.6130020703933747,
+            "high": 0.7546218487394958,
+            "perJob": {
+              "fullstack-ai": 0.5666666666666667,
+              "ml": 0.7647058823529411,
+              "frontend": 0.6086956521739131,
+              "data-analyst": 0.7142857142857143,
+              "product": 0.7647058823529411
+            },
+            "gap": {
+              "mean": -0.047039337474120056,
+              "low": -0.09254658385093162,
+              "high": -0.006666666666666665
+            }
+          },
+          "Recall@60": {
+            "mean": 0.8491828035562051,
+            "low": 0.7689440993788821,
+            "high": 0.932992327365729,
+            "perJob": {
+              "fullstack-ai": 0.8666666666666667,
+              "ml": 0.8823529411764706,
+              "frontend": 0.782608695652174,
+              "data-analyst": 0.7142857142857143,
+              "product": 1.0
+            },
+            "gap": {
+              "mean": -0.14415052977712822,
+              "low": -0.23105590062111797,
+              "high": -0.0634782608695652
+            }
+          },
+          "Recall@120": {
+            "mean": 0.9559420289855073,
+            "low": 0.9026086956521739,
+            "high": 1.0,
+            "perJob": {
+              "fullstack-ai": 0.8666666666666667,
+              "ml": 1.0,
+              "frontend": 0.9130434782608695,
+              "data-analyst": 1.0,
+              "product": 1.0
+            },
+            "gap": {
+              "mean": -0.044057971014492756,
+              "low": -0.09739130434782609,
+              "high": 0.0
+            }
+          }
+        },
+        "exact tag or general (v0.1)": {
+          "MAP": {
+            "mean": 0.7104016060831615,
+            "low": 0.6044282174739776,
+            "high": 0.7941158780548386,
+            "perJob": {
+              "fullstack-ai": 0.8161884838886362,
+              "ml": 0.8088562106488675,
+              "frontend": 0.7137632249983524,
+              "data-analyst": 0.5000423829205342,
+              "product": 0.7131577279594176
+            },
+            "gap": {
+              "mean": -0.031679872059001225,
+              "low": -0.0731074841447423,
+              "high": 0.0025010077371830476
+            }
+          },
+          "Recall@24": {
+            "mean": 0.7339203507489952,
+            "low": 0.6573913043478261,
+            "high": 0.7966386554621848,
+            "perJob": {
+              "fullstack-ai": 0.6,
+              "ml": 0.8235294117647058,
+              "frontend": 0.6956521739130435,
+              "data-analyst": 0.7857142857142857,
+              "product": 0.7647058823529411
+            },
+            "gap": {
+              "mean": 0.003069053708439906,
+              "low": -0.02608695652173911,
+              "high": 0.03529411764705883
+            }
+          },
+          "Recall@60": {
+            "mean": 0.9627329192546583,
+            "low": 0.9055900621118014,
+            "high": 1.0,
+            "perJob": {
+              "fullstack-ai": 1.0,
+              "ml": 1.0,
+              "frontend": 0.9565217391304348,
+              "data-analyst": 0.8571428571428571,
+              "product": 1.0
+            },
+            "gap": {
+              "mean": -0.030600414078674955,
+              "low": -0.08774327122153211,
+              "high": 0.01333333333333333
+            }
+          },
+          "Recall@120": {
+            "mean": 0.9913043478260869,
+            "low": 0.9739130434782609,
+            "high": 1.0,
+            "perJob": {
+              "fullstack-ai": 1.0,
+              "ml": 1.0,
+              "frontend": 0.9565217391304348,
+              "data-analyst": 1.0,
+              "product": 1.0
+            },
+            "gap": {
+              "mean": -0.008695652173913038,
+              "low": -0.02608695652173911,
+              "high": 0.0
+            }
+          }
+        },
+        "closest tag": {
+          "MAP": {
+            "mean": 0.7168920909985308,
+            "low": 0.6403584272778776,
+            "high": 0.7816639982007401,
+            "perJob": {
+              "fullstack-ai": 0.809953357789613,
+              "ml": 0.7731396791085373,
+              "frontend": 0.7421339172073994,
+              "data-analyst": 0.5847094781968732,
+              "product": 0.6745240226902308
+            },
+            "gap": {
+              "mean": -0.025189387143632037,
+              "low": -0.0412400366990586,
+              "high": -0.013730570194148894
+            }
+          },
+          "Recall@24": {
+            "mean": 0.7103909389842894,
+            "low": 0.652071611253197,
+            "high": 0.7635001826817682,
+            "perJob": {
+              "fullstack-ai": 0.6,
+              "ml": 0.7647058823529411,
+              "frontend": 0.6956521739130435,
+              "data-analyst": 0.7857142857142857,
+              "product": 0.7058823529411765
+            },
+            "gap": {
+              "mean": -0.02046035805626596,
+              "low": -0.0439897698209718,
+              "high": 0.0
+            }
+          },
+          "Recall@60": {
+            "mean": 1.0,
+            "low": 1.0,
+            "high": 1.0,
+            "perJob": {
+              "fullstack-ai": 1.0,
+              "ml": 1.0,
+              "frontend": 1.0,
+              "data-analyst": 1.0,
+              "product": 1.0
+            },
+            "gap": {
+              "mean": 0.006666666666666665,
+              "low": 0.0,
+              "high": 0.019999999999999997
+            }
+          },
+          "Recall@120": {
+            "mean": 1.0,
+            "low": 1.0,
+            "high": 1.0,
+            "perJob": {
+              "fullstack-ai": 1.0,
+              "ml": 1.0,
+              "frontend": 1.0,
+              "data-analyst": 1.0,
+              "product": 1.0
+            },
+            "gap": {
+              "mean": 0.0,
+              "low": 0.0,
+              "high": 0.0
+            }
+          }
+        }
+      },
+      "reach": {
+        "all resumes (today)": {
+          "resumesChecked": 400.0,
+          "studentsNeverLookedAt": 0.0,
+          "goodStudentsNeverLookedAt": 0.0
+        },
+        "exact tag": {
+          "resumesChecked": 99.4,
+          "studentsNeverLookedAt": 107.6,
+          "goodStudentsNeverLookedAt": 3.0
+        },
+        "exact tag or general (v0.1)": {
+          "resumesChecked": 149.4,
+          "studentsNeverLookedAt": 71.4,
+          "goodStudentsNeverLookedAt": 0.6
+        },
+        "closest tag": {
+          "resumesChecked": 212.8,
+          "studentsNeverLookedAt": 0.0,
+          "goodStudentsNeverLookedAt": 0.0
+        }
+      }
+    }
+  }
+}

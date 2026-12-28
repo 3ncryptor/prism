@@ -23,7 +23,7 @@ import numpy as np
 from prism.engine.answers import names_many_tools
 from prism.engine.eligibility import StudentFacts
 from prism.engine.groups import Order
-from prism.engine.match import Job, Resume, Student, code_marks, place_by_fit
+from prism.engine.match import Resume, Student, code_marks, place_by_fit
 from prism.engine.run_results import rank_records
 from prism.gateway.errors import (
     AiOff,
@@ -52,13 +52,14 @@ from prism.models.run_record import (
     StudentRecord,
 )
 from prism.models.settings import Settings
+from prism.retrieval.embed import VECTOR_SIZE, Vectors
 from prism.retrieval.match_vectors import embed_job
 from prism.store.database import get_database
 from prism.store.run_inputs import (
     read_applicants_for_run,
     read_checklist,
     read_entries,
-    read_entries_and_vectors,
+    read_match_vectors,
     read_name,
     read_settings,
 )
@@ -139,9 +140,10 @@ def _place(store: RunStore, job: JobRecord, run: Fields) -> Step:
     checklist, settings = _checklist(run), _settings(run)
     applicants = [Applicant.model_validate(a) for a in store.read_list(run["_id"], "applicants")]
     versions = [resume.version_id for a in applicants for resume in a.resumes]
-    found = read_entries_and_vectors(get_database(), versions)
+    entries = read_entries(get_database(), versions)
+    vectors = read_match_vectors(get_database(), versions)
     matching = embed_job(checklist)
-    students = [_to_student(applicant, found, matching) for applicant in applicants]
+    students = [_to_student(applicant, entries, vectors) for applicant in applicants]
     in_run = {resume.resume_id: resume for a in applicants for resume in a.resumes}
     uses_ai = run["usesAi"]
 
@@ -161,7 +163,6 @@ def _place(store: RunStore, job: JobRecord, run: Fields) -> Step:
         )
         for place in place_by_fit(matching, students, settings)
     ]
-    entries = {version_id: items for version_id, (items, _) in found.items()}
     ranked = rank_records(checklist, records, entries, settings, _order(uses_ai), is_final=False)
     store.save_students(job, ranked)
     waiting = [r for record in ranked for r in record.resumes if r.state == "WAITING"]
@@ -170,15 +171,19 @@ def _place(store: RunStore, job: JobRecord, run: Fields) -> Step:
     return Step.next("READING" if waiting else "RANKING", {"next": 0, "failed": 0})
 
 
-def _to_student(applicant: Applicant, found: dict[str, Any], matching: Job) -> Student:
+def _to_student(
+    applicant: Applicant,
+    entries: dict[str, tuple[ProofItem, ...]],
+    vectors: dict[str, tuple[Vectors, Vectors]],
+) -> Student:
     facts = StudentFacts(cgpa=applicant.cgpa, branch=applicant.branch, batch=applicant.batch)
-    nothing = np.zeros((0, matching.item_vectors.shape[1]), dtype=np.float32)
+    nothing = np.zeros((0, VECTOR_SIZE), dtype=np.float32)
     resumes = []
     for resume in applicant.resumes:
-        entries, vectors = found.get(resume.version_id, ((), []))
-        text = "\n\n".join(entry.text for entry in entries)
-        rows = np.concatenate(vectors) if vectors else nothing
-        resumes.append(Resume(resume.resume_id, text, entries, rows, resume.role))
+        own = entries.get(resume.version_id, ())
+        pieces, lines = vectors.get(resume.version_id, (nothing, nothing))
+        text = "\n\n".join(entry.text for entry in own)
+        resumes.append(Resume(resume.resume_id, text, own, pieces, lines, resume.role))
     return Student(applicant.student_id, facts, tuple(resumes))
 
 

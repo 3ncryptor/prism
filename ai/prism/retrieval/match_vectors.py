@@ -1,4 +1,4 @@
-"""The vectors one matching run needs. Spec: buildPlan.md section 11.0."""
+"""The vectors that one matching run needs. Spec: buildPlan.md section 11.0."""
 
 from collections.abc import Callable, Sequence
 
@@ -7,7 +7,7 @@ import numpy as np
 from prism.engine.match import Job
 from prism.models.checklist import Checklist
 from prism.retrieval.embed import QUERY_PREFIX, Vectors, count_tokens, embed_texts
-from prism.retrieval.pieces import Entry, cut, texts_to_embed
+from prism.retrieval.pieces import cut
 
 type Embed = Callable[[Sequence[str]], Vectors]
 
@@ -28,6 +28,18 @@ def embed_groups(groups: Sequence[Sequence[str]], embed: Embed = embed_texts) ->
     return np.split(vectors, ends[:-1]) if groups else []
 
 
-def entry_texts(entries: Sequence[Entry]) -> list[str]:
-    """The same texts that are embedded when a student uploads a resume."""
-    return [text for entry in entries for text in texts_to_embed(entry, count_tokens)]
+def embed_resumes(
+    texts: Sequence[str], embed: Embed = embed_texts
+) -> list[tuple[Vectors, Vectors]]:
+    """For each resume, its pieces and its lines.
+
+    Pieces are compared with the whole JD, lines with one requirement. One vector per entry for
+    both would be simpler, but ordered worse on both test sets (evals/reports/vectors.json).
+    """
+    pieces = embed_groups([cut(text, count_tokens) for text in texts], embed)
+    lines = embed_groups([_lines(text) for text in texts], embed)
+    return list(zip(pieces, lines, strict=True))
+
+
+def _lines(text: str) -> list[str]:
+    return [line for line in text.split("\n") if line.strip()]

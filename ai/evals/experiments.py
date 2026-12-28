@@ -1,7 +1,7 @@
 """Experiments that need no AI: X3, X9, X10, and two choices inside our own matching.
 
-Each is a set of trials: the same matching with one thing changed. The first trial is what we have
-today, and `rule` was written before the first run. All trials are saved, not only the best one.
+Each is a set of trials: the same matching with one thing changed. The others are compared with the
+first trial, and `rule` was written before the first run. All trials are saved, not only the best.
 Spec: buildPlan.md section 20. The first part of X4 is in fairness_swaps.py.
 """
 
@@ -25,6 +25,7 @@ from prism.engine.match import (
     rank_students,
     requirement_values,
 )
+from prism.jobs.read_resume import texts_to_embed
 from prism.models.settings import FitSettings, Settings
 from prism.retrieval.embed import count_tokens
 from prism.retrieval.match_vectors import embed_groups
@@ -39,9 +40,12 @@ class Experiment:
     id: str
     question: str
     rule: str
-    run: Callable[[Dataset], dict[str, Scores]]  # trial name to scores. The first is today's
+    run: Callable[
+        [Dataset], dict[str, Scores]
+    ]  # trial name to scores. The others are compared with the first
     sets: tuple[str, ...] = ("E1", "E2")
     note: str = ""
+    decision: str = ""  # written after the run
 
 
 @dataclass(frozen=True)
@@ -71,20 +75,26 @@ def make_pools(data: Dataset) -> dict[str, Pool]:
 
 
 def compare_vectors(data: Dataset) -> dict[str, Scores]:
-    """One vector per entry, as stored, against the plan: pieces for `cos`, lines for `near`."""
+    """One vector per entry, as stored for search, against the plan: pieces of the text for `cos`
+    and lines for `near`."""
     ids = list(data.parts)
-    pieces = _embed_parts(data, lambda text: cut(text, count_tokens))
-    lines = _embed_parts(data, lambda text: [line for line in text.split("\n") if line.strip()])
+    entries = embed_groups(
+        [
+            [text for entry in part.entries for text in texts_to_embed(entry, count_tokens)]
+            for part in data.parts.values()
+        ],
+        cached_embed,
+    )
     pools = make_pools(data)
     trials: dict[str, Scores] = {
         name: {} for name in ("entries", "pieces and lines (plan)", "pieces only", "lines only")
     }
     for job_id, pool in pools.items():
         rows = [ids.index(resume.id) for resume in pool.resumes]
-        cos = np.array([text_similarity(pool.job.text_vectors, pieces[row]) for row in rows])
-        near = np.array([closest(pool.job.item_vectors, lines[row]) for row in rows], dtype=float)
+        cos = np.array([text_similarity(pool.job.text_vectors, entries[row]) for row in rows])
+        near = np.array([closest(pool.job.item_vectors, entries[row]) for row in rows], dtype=float)
         req = requirement_values(pool.job.checklist, pool.resumes, near, SETTINGS)
-        mixes = ((pool.req, pool.cos), (req, cos), (pool.req, cos), (req, pool.cos))
+        mixes = ((req, cos), (pool.req, pool.cos), (req, pool.cos), (pool.req, cos))
         for name, (some_req, some_cos) in zip(trials, mixes, strict=True):
             fit = fit_scores(some_req, some_cos, pool.kw, SETTINGS.fit)
             trials[name][job_id] = pool.scores(fit)
@@ -115,7 +125,7 @@ def compare_weights(data: Dataset) -> dict[str, Scores]:
     for title, (job_id, pool) in zip(titles, make_pools(data).items(), strict=True):
         for name, mix in mixes.items():
             trials[name][job_id] = pool.scores(fit_scores(pool.req, pool.cos, pool.kw, mix))
-        closest_title = np.array([closest(title[None], r.vectors)[0] for r in pool.resumes])
+        closest_title = np.array([closest(title[None], r.lines)[0] for r in pool.resumes])
         signals = (pool.req, pool.cos, pool.kw, closest_title.astype(float))
         total = np.sum([z_scores(signal) for signal in signals], axis=0)
         trials["equal, with title"][job_id] = pool.scores(total / len(signals))
@@ -214,6 +224,8 @@ EXPERIMENTS = (
         " Recall@60 with a range above zero.",
         compare_vectors,
         note="The last two trials change one half each, to show where a difference comes from.",
+        decision="The plan's version is better on both sets, so the engine uses it. Pieces help on"
+        " E2, lines on E1.",
     ),
     Experiment(
         "X3",
@@ -221,7 +233,10 @@ EXPERIMENTS = (
         "Change only if the gain is beyond noise.",
         compare_cutting,
         note="The other half of X3, local against Gemini embeddings, needs the network and was"
-        " not run. No resume in E2 is longer than 512 tokens, so only E1 can show a difference.",
+        " not run. 243 of the 472 resumes in E1 reach 512 tokens. In E2 the longest has 461, so"
+        " only E1 can answer this.",
+        decision="No gain on E1. Pieces stay, because a short resume is one piece anyway, and they"
+        " keep the end of a long one, but we can't claim that they rank better.",
     ),
     Experiment(
         "X10",
@@ -229,6 +244,8 @@ EXPERIMENTS = (
         "Highest Recall@120. A tie, or a gain within noise, keeps D51.",
         compare_weights,
         note="These four mixes are the only ones tried.",
+        decision="Keep D51: no mix has a better Recall@120 beyond noise. 90% requirements orders"
+        " better on E2 and worse on E1, so it is worth another look with real JDs.",
     ),
     Experiment(
         "order",
@@ -237,6 +254,8 @@ EXPERIMENTS = (
         compare_order,
         sets=("E2",),
         note="E1 names few skills that our list knows, so code can hardly mark it.",
+        decision="Keep fit. Code marks see only named skills, and the product job has one of those"
+        " among eight requirements.",
     ),
     Experiment(
         "X9",
@@ -246,5 +265,7 @@ EXPERIMENTS = (
         sets=("E2",),
         note="E2 has no general resumes, so a quarter of the students were given one. Its extra"
         " resumes also have random tags, so real tags may work better than this.",
+        decision="Keep checking all resumes. Exact tags miss more good students. The closest tag"
+        " missed none in 60 here with half the work, so it stays the plan for a high load.",
     ),
 )

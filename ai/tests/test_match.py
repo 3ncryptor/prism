@@ -42,7 +42,7 @@ def make_job(*rules: object, role_tags: tuple[str, ...] = ()) -> Job:
 
 def make_resume(id: str, uses: dict[str, str], vector: list[float] = UP, **more: object) -> Resume:
     entries: tuple[ProofItem, ...] = (entry(f"{id}-e", "PROJECT", uses),)
-    return Resume(id, " ".join(uses), entries, np.array([vector]), **more)
+    return Resume(id, " ".join(uses), entries, np.array([vector]), np.array([vector]), **more)
 
 
 def make_student(id: str, *resumes: Resume, **facts: object) -> Student:
@@ -110,8 +110,8 @@ def test_asked_experience_counts_only_when_it_proves_a_requirement() -> None:
     rows = np.array([UP])
     results = run(
         job,
-        make_student("related", Resume("r6", "python", entries, rows)),
-        make_student("unrelated", Resume("r7", "python docker", unrelated, rows)),
+        make_student("related", Resume("r6", "python", entries, rows, rows)),
+        make_student("unrelated", Resume("r7", "python docker", unrelated, rows, rows)),
     )
     # python 0.8 with double weight, docker 0: 53.3. Then 90% of it, and 10 for the months.
     assert results["related"].score == pytest.approx(0.9 * 160 / 3 + 10)

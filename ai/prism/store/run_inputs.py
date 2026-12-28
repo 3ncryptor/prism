@@ -12,7 +12,7 @@ from prism.models.proof import ProofItem
 from prism.models.run_record import Applicant, ResumeInRun
 from prism.models.settings import Settings
 from prism.retrieval.embed import Vectors
-from prism.store.resumes import item_vectors
+from prism.store.resumes import unpack_vectors
 
 type Fields = dict[str, Any]
 
@@ -85,16 +85,18 @@ def read_entries(
     }
 
 
-def read_entries_and_vectors(
+def read_match_vectors(
     database: Database[Fields], version_ids: Sequence[str]
-) -> dict[str, tuple[tuple[ProofItem, ...], list[Vectors]]]:
-    fields = {**_PROOF_FIELDS, "vector": 1, "moreVectors": 1}
+) -> dict[str, tuple[Vectors, Vectors]]:
+    """Pieces and lines by version. A deleted version is left out."""
+    chosen = {"_id": {"$in": list(version_ids)}}
+    found = database["resumeVersions"].find(chosen, {"matchVectors": 1})
     return {
-        version_id: (
-            tuple(_to_entry(record) for record in records),
-            [item_vectors(record) for record in records],
+        version["_id"]: (
+            unpack_vectors(version["matchVectors"]["pieces"]),
+            unpack_vectors(version["matchVectors"]["lines"]),
         )
-        for version_id, records in _records(database, version_ids, fields).items()
+        for version in found
     }
 
 

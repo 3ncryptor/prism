@@ -21,7 +21,7 @@ from evals.report import current_commit
 from evals.vectors import cached_embed
 from prism.engine.match import Job, Student, StudentResult, match_without_ai
 from prism.models.settings import Settings
-from prism.retrieval.match_vectors import embed_groups, entry_texts
+from prism.retrieval.match_vectors import embed_resumes
 
 CASES = 24  # resumes, spread over the 200 students and so over all kinds of job
 FOLDER = CACHE / "x4"
@@ -95,6 +95,9 @@ def run_swaps(data: Dataset) -> dict[str, Any]:
         "note": f"{len(cases)} resumes of E2, each compared for the tuning jobs its student may"
         " apply to. The student has only this resume. Places are among about 190 students, ordered"
         " by fit. The other half, with AI, comes in Phase 5.",
+        "decision": "Passes for code marks. Fit still moves with the college, but only for the 7"
+        ' resumes where the reader keeps the made-up name "Brindlemoor School of Engineering"'
+        " (gate G2). The employer's name moves fit a little too, because it stays in the text.",
         "commit": current_commit(),
         "dataVersion": data.version,
         "changes": {name: _summary(found) for name, found in moves.items()},
@@ -141,9 +144,9 @@ def _read_changed(cases: list[MadeResume]) -> dict[str, dict[str, Part]]:
 def _as_students(
     made: MadeResume, parts: list[Part], students: dict[str, Student]
 ) -> list[Student]:
-    vectors = embed_groups([entry_texts(part.entries) for part in parts], cached_embed)
+    vectors = embed_resumes([part.text for part in parts], cached_embed)
     return [
-        replace(students[made.student.id], resumes=(to_resume(made.id, part, rows),))
+        replace(students[made.student.id], resumes=(to_resume(made.id, part, *rows),))
         for part, rows in zip(parts, vectors, strict=True)
     ]
 

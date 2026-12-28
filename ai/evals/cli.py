@@ -1,8 +1,10 @@
 """The evaluation command. Spec: buildPlan.md section 16.5."""
 
 import argparse
+import json
 from itertools import combinations
 
+from evals.check_marks import check_marks
 from evals.check_reader import SETS as READER_SETS
 from evals.check_reader import check_reader
 from evals.datasets import load_e1
@@ -43,6 +45,10 @@ def _run(options: argparse.Namespace) -> None:
         _print_comparison(first, second)
 
 
+def _check_marks(_options: argparse.Namespace) -> None:
+    print(json.dumps(check_marks(load_e2()), indent=2))
+
+
 def _experiment(options: argparse.Namespace) -> None:
     sets = {name: load() for name, load in DATASETS.items()}
     for experiment in EXPERIMENTS:
@@ -63,6 +69,9 @@ def _parse(arguments: list[str] | None) -> argparse.Namespace:
     run.add_argument("--set", choices=DATASETS, default="E1")
     run.add_argument("--save", action="store_true", help="write the reports to evals/reports")
     run.set_defaults(command=_run)
+
+    marks = commands.add_parser("check-marks", help="what S4 gets wrong on E2, and why")
+    marks.set_defaults(command=_check_marks)
 
     names = [*(experiment.id for experiment in EXPERIMENTS), "X4"]
     trial = commands.add_parser("experiment", help="run experiments and save every trial")

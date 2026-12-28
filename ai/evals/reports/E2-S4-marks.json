@@ -1,0 +1,52 @@
+{
+  "commit": "2989498",
+  "dataVersion": "37304c05867d-a04eaa55",
+  "marks": {
+    "all": 6800,
+    "right": 5709,
+    "wrongly used": 8,
+    "really used": 2363,
+    "missed, though named": 78,
+    "missed, tool never named": 537
+  },
+  "groups": {
+    "fullstack-ai": {
+      "STRONG": 14,
+      "GOOD": 15,
+      "PARTIAL": 1
+    },
+    "ml": {
+      "GOOD": 15,
+      "NEEDS_LOOK": 1,
+      "FEW": 1
+    },
+    "frontend": {
+      "STRONG": 17,
+      "FEW": 1,
+      "GOOD": 3,
+      "PARTIAL": 2
+    },
+    "data-analyst": {
+      "NEEDS_LOOK": 1,
+      "STRONG": 5,
+      "GOOD": 5,
+      "PARTIAL": 2,
+      "FEW": 1
+    },
+    "product": {
+      "GOOD": 7,
+      "FEW": 7,
+      "PARTIAL": 3
+    }
+  },
+  "bestResume": {
+    "FIT": {
+      "students": 520,
+      "right": 444
+    },
+    "SCORE": {
+      "students": 520,
+      "right": 430
+    }
+  }
+}
