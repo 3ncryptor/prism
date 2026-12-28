@@ -183,6 +183,7 @@ Each is still easy to change before the phase shown.
 | D91 | 2026-12-28 | **Insights states causes only when they are exact arithmetic;** other patterns are called "likely" and carry a range. No prediction of who will be placed | 500 students and a few hundred outcomes can't support more. A confident wrong cause would hurt students | Active, built with Phase 4 |
 | D92 | 2026-12-28 | **Phases 1 to 8 are built one after another without stopping after each feature** (owner: "start the process from phase 1 to phase 8 ... you can launch sub agents to work parallelly") | Faster. Each feature still needs its checks to pass before it is merged to `v1`. These still wait for the owner: accounts, deploying, merging to `main`, the design direction, and judging by a person (2.1, E7) | Active |
 | D93 | 2026-12-28 | **Claude writes the first version of `score.py`, `fit.py` and the metrics too,** ~~by the owner, by hand~~ | They would block every later phase, and the owner asked for the whole run. The worked example (§11.9) and tests stay, so the owner can rewrite each file against them. Interview answers still need the owner to know these three well | Default, the owner can take them back |
+| D94 | 2026-12-28 | **One nice-to-have never counts for more than three quarters of a must-have** (`w` in §11.3). ~~Nice-to-have always gets 20%~~ | Fairness pair "must beats nice" failed: with a single nice-to-have, it was worth 20 points and a must-have 13. 0.75 is the ratio the worked example already had, so §11.9 is unchanged | Active, starting value |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -363,8 +364,8 @@ repeat up to 6 steps → answer with proof links → code checks the links.
 | `ai/prism/gateway/prompts/` (P) | One file per prompt version: `jd_extract.v1`, `read_questions.v3`, `role_questions.v1`, `assist.v1` | P2 on |
 | `ai/data/skills.json` | Skill list with aliases and implied skills (§10.0) | P2 |
 | `ai/prism/cli.py` | `prism match`, `prism worker` | P3 |
-| `ai/prism/documents/{extract_text,jd_form,hidden_text,redact,sections,quotes,skills}.py` | §9 pipeline. All but `extract_text` are (P) | P2 |
-| `ai/prism/engine/{eligibility,code_marks,answers,fit,score,groups,confidence,settings}.py` (P) | §11 matching engine | P3 |
+| `ai/prism/documents/{extract_text,pdf_words,hidden_text,lines,sections,redact,dates,skills,signals,resume,jd_form,quotes}.py` | §9 pipeline; `resume.py` runs the steps. All but `extract_text` and `pdf_words` are (P) | P2 |
+| `ai/prism/engine/{eligibility,code_marks,answers,fit,score,groups,confidence}.py` (P) | §11 matching engine | P3 |
 | `ai/prism/retrieval/{embed,similarity,bm25,fuse}.py` | §11.0 signals; `fuse` only for the assistant | P1, P3 |
 | `ai/prism/retrieval/backends/{atlas,exact}.py` | One search interface | P6 |
 | `ai/prism/retrieval/backends/pinecone.py`, `ai/prism/retrieval/sync.py` | Second engine; keeps it in step with MongoDB and repairs it | P6 |
@@ -372,7 +373,7 @@ repeat up to 6 steps → answer with proof links → code checks the links.
 | `ai/prism/assistant/{tools,loop,context}.py` | Tools, step loop, context limits | P6 |
 | `ai/prism/mcp_server.py` | MCP wrapper around the same tools | P6 |
 | `ai/prism/store/` | Database access for collections the AI service writes | P1 on |
-| `ai/evals/{make_data,datasets,metrics,systems,experiments,gates,cli}` | §16 and §20 | P1 on |
+| `ai/evals/{make_data,datasets,metrics,systems,report,experiments,gates,cli}` | §16 and §20 | P1 on |
 | `ai/evals/reports/*.json` | Committed results that the README quotes | P1 on |
 | `ai/tests/` | pytest | P1 on |
 | `lib/db/redis.ts`, `lib/services/rateLimit*` | Rate limits on Redis; move to MongoDB, then `redis.ts` is deleted | P1 |
@@ -671,9 +672,9 @@ the checklist yourself". "What Acme tends to want" needs at least 2 jobs.
 |             |                                                   Unknown facts    6 students        |
 |             | Good to have                                        kept, shown in Needs a look      |
 |             |   Kubernetes                             Nice                                        |
-|             |   React                                  Nice     Only CGPA stops      236           |
-|             |   Open source work                       Nice     Only branch stops     61           |
-|             | [+ Add requirement]                               Both stop             94           |
+|             |   React                                  Nice     Only CGPA stops      343           |
+|             |   Open source work                       Nice     Only branch stops      6           |
+|             | [+ Add requirement]                               Both stop             42           |
 |             |                                                                                      |
 |             | From the JD, for "FastAPI or Django":             Can't be checked from a resume     |
 |             | "hands-on with a Python web framework             "Quick learner", "Team player"     |
@@ -722,7 +723,8 @@ proof beside it, so the officer never loses their place:
 |   Today     |                                                                                      |
 | > Companies |  1  Asha Rao       2 of 2  |  Sara Khan                        [Add to shortlist]    |
 |   Students  |  2  Dev Malhotra   2 of 2  |  CSE, CGPA 8.4, 2028          Strong, 81, position 3    |
-|   Insights  |  3  Sara Khan      2 of 2  |  Used her AI resume. It beat SDE by 12.   Open resume   |
+|   Insights  |  3  Sara Khan      2 of 2  |  Used the AI resume. It beat SDE by 12.   Open resume   |
+|   Insights  |  3  Sara Khan      2 of 2  |  Used the AI resume. It beat SDE by 12.   Open resume   |
 |             |  4  Ishaan Pillai  2 of 2  |                                                         |
 |             |  5  Meera Joshi    2 of 2  |  Building LLM apps    core     Used, with a result      |
 |   Quality   |  6  Kabir Sethi    2 of 2  |    "Fine-tuned a support model, 31% fewer tickets"      |
@@ -731,7 +733,7 @@ proof beside it, so the officer never loses their place:
 |             |  9  Arjun Nair     2 of 2  |    "Served it with FastAPI"       Project: HelpDesk     |
 |             | 10  Tara Bose      2 of 2  |  SQL                  must     Used                     |
 |             | 11  Vikram Shah    2 of 2  |    "Wrote the reporting queries"     Job: 2 months      |
-|             | 12  Zoya Ali       2 of 2  |  Docker               must     Only listed     ask her  |
+|             | 12  Zoya Ali       2 of 2  |  Docker               must     Only listed     ask      |
 |             | 13  Om Kulkarni    2 of 2  |    "Python, Docker, Git"                Skills list     |
 |             | 14  Leela Menon    2 of 2  |  Kubernetes, React, Open source        Not shown  3     |
 |             |                            |                                                         |
@@ -787,7 +789,7 @@ proof beside it, so the officer never loses their place:
 |   Insights  | 500 students   oooooooooooooooooooooooooooooooooooooooooooooooooo                    |
 |             |  -38 no resume                                                                       |
 |             | 462            oooooooooooooooooooooooooooooooooooooooooooooo                        |
-|   Quality   |  -236 CGPA only   -61 branch only   -94 both                                         |
+|   Quality   |  -343 CGPA only   -6 branch only    -42 both                                         |
 |   Settings  |  71 eligible   ooooooo                                                               |
 |             |  -26 marks too low   -9 need a look                                                  |
 |             |  36 good       oooo                                            one o = 10 here       |
@@ -882,7 +884,7 @@ with a colleague. Selecting students offers "Copy emails", so the officer can co
 |             | Job                              Result          What was missing                    |
 |             | Helio, SDE 1                     Partial, 48     React only listed                   |
 |             | Orbit, Web Intern                Partial, 41     React only listed                   |
-|             | Northwind, Backend Intern        Few, 22         SQL, Docker                         |
+|             | Northwind, Web Developer         Few, 22         SQL, Docker                         |
 |             | ...                                                                [All 24]          |
 |             |                                                                                      |
 |             | Note for the student   "Add the project where you used React..."    [Copy]           |
@@ -961,7 +963,7 @@ updates every figure on the page.
 |             | Student          Branch   Best result                       Missed by                |
 |             | Esha Nambiar     CSE      Helio, SDE 1, Good 71             4 places                 |
 |             | Faiz Khan        IT       Acme, Data Intern, Good 69        2 places                 |
-|             | Gauri Patil      ECE      Northwind, Backend, Good 66       7 places                 |
+|             | Gauri Patil      ECE      Northwind, Web, Good 66           7 places                 |
 |             | ...                                                                    [All 23]      |
 +-------------+--------------------------------------------------------------------------------------+
 ```
@@ -1046,15 +1048,15 @@ department head.
 |   Students  | Show as   [Placed of all v]      Columns  [CGPA band v]                              |
 | > Insights  | Only      [Graduating 2028 x]  [Has a resume x]  [+ filter]                          |
 |             |                                                                                      |
-|             |                under 6.5     6.5 to 7.5    7.5 to 8.5    8.5 and up         All      |
-|   Quality   | CSE              2 of 15       16 of 52      31 of 85      22 of 50   71 of 202      |
-|   Settings  | IT                0 of 9        6 of 29       15 of 45       8 of 21   29 of 104     |
-|             | ECE              0 of 14        4 of 38        7 of 40       4 of 16   15 of 108     |
-|             | ME                0 of 8        1 of 19        1 of 15        1 of 6     3 of 48     |
+|             |           under 6.5   6.5 to 7.5   7.5 to 8.5   8.5 and up   unknown          All    |
+|   Quality   | CSE         5 of 40     29 of 95     20 of 38     17 of 26    0 of 3    71 of 202    |
+|   Settings  | IT          2 of 20     12 of 52      9 of 20      6 of 10    0 of 2    29 of 104    |
+|             | ECE         1 of 30      6 of 58      5 of 13       3 of 6    0 of 1    15 of 108    |
+|             | ME          0 of 18      1 of 19       1 of 8       1 of 3         0      3 of 48    |
 |             |                                                                                      |
 |             | Table   Heatmap   Bars                         [Save view]   [Export CSV]            |
 |             |                                                                                      |
-|             | Selected: ECE, 6.5 to 7.5, 38 students                    [See them]   [Explain]     |
+|             | Selected: ECE, 6.5 to 7.5, 58 students                    [See them]   [Explain]     |
 +-------------+--------------------------------------------------------------------------------------+
 ```
 
@@ -1120,7 +1122,7 @@ Students visit rarely, often on a phone. One column, plain words, no scores, no 
 | -----------------------------------------------------      |  Add where you used them, or    |
 |                                                            |  companies may not count them.  |
 | [Upload a resume]                                          |                                 |
-| PDF with real text, up to 5 MB                             |  Read wrongly?  [Report it]     |
+| PDF with real text, up to 4 MB                             |  Read wrongly?  [Report it]     |
 |                                                            |  [Replace]  [Stop using]        |
 +----------------------------------------------------------------------------------------------+
 ```
@@ -1215,7 +1217,7 @@ so Prism doesn't. Demo outcomes are made up, so they prove the screens work, not
 |---|---|---|
 | 1 Accept | Max 4 MB (a Vercel request is limited to 4.5 MB [S]), PDF only, checked by file signature, 10 pages. Random storage name | Resume record, content hash |
 | 2 Text | Read the PDF's own text with page, position, size and colour. A file with almost no text follows D47 | Raw text |
-| 3 Scan | Find text that is near-invisible, tiny, off the page or covered, plus invisible Unicode characters. **Remove it before matching and AI,** and flag the resume | Flags, removed text |
+| 3 Scan | The page is drawn, and a word that leaves no ink is hidden: white, covered, off the page or see-through. Text under 4 points and invisible Unicode characters too. **Remove it before matching and AI,** and flag the resume | Flags, removed text |
 | 4 Redact | Replace name, email, phone, address and links with markers, including the hidden web addresses behind words like "Github", which often hold a username. College names are replaced too | Redacted text |
 | 5 Split | Rules find sections by heading, entries, dates and bullet lines, and fix bullets that come out as codes such as `(cid:136)`. Wrapped lines are joined. **Lines that fit no section are kept as proof items too,** so nothing is lost | Sections, layout confidence |
 | 6 Signals | Use words ("built", "learning"), numbers that suggest an outcome, months worked | Signals per item |
@@ -1520,7 +1522,9 @@ check and rarely changes the order [J].
 ```text
 M = Σ(weight × mark) / Σ(weight) over must-have items       core 2, other 1
 N = average mark of nice-to-have items
-S = 100 × (0.8 × M + 0.2 × N)                                no nice-to-have items: S = 100 × M
+S = 100 × ((1 − w) × M + w × N)                              no nice-to-have items: S = 100 × M
+w = min(0.2, 0.75n / (W + 0.75n))                            n nice-to-have items, W = Σ(weight) of the must-have items (D94)
+Items nobody checked (AI off) are left out of every sum.
 An any-one-of item takes the mark of its best option.
 If the JD asks for experience:  S = 0.9 × S + 10 × H
 H = min(1, (relevant months + project credit) / months asked)
@@ -1580,7 +1584,7 @@ one upload costs 20 requests and about 50,000 tokens, so it takes about a minute
            "listed": 0.6, "similar": 0.5, "bm25": { "k1": 1.2, "b": 0.75 } },
   "read": { "students": "all", "resumesPerRequest": 1, "proofFor": 60, "unclearBelow": 0.6 },
   "marks": { "a_result": 1.0, "b_used": 0.8, "c_related": 0.5, "d_listed": 0.35, "e_not_shown": 0 },
-  "score": { "must": 0.8, "nice": 0.2, "coreWeight": 2, "experienceMax": 0.1 },
+  "score": { "nice": 0.2, "niceItemMax": 0.75, "coreWeight": 2, "experienceMax": 0.1 },
   "groups": { "strong": 75, "strongCoreUsed": 0.5, "good": 55, "goodCoreMin": 0.5, "goodCoreMisses": 1, "partial": 35 },
   "confidence": { "high": 75, "medium": 40 }, "show": 60 }
 ```
@@ -2026,13 +2030,13 @@ These targets are judgement [J] and may be missed. The real numbers are publishe
 ### 16.5 Commands, reports and CI
 
 ```text
-uv run prism-eval make-data                       builds E2 to E6 from a fixed seed
-uv run prism-eval run --system S5 --set E2        saves answers and scores; safe to stop and continue
-uv run prism-eval compare S4 S5 --set E2          paired table with ranges and the worst JD
-uv run prism-eval replay --settings new.json      re-scores saved answers, no requests
-uv run prism-eval gates                           prints G1 to G11, pass or fail
-uv run prism-eval prompts --unseen                runs E9 and the grader
-uv run prism-eval attack --family all             runs E5 and E8, prints gain per family
+uv run python -m evals make-data                       builds E2 to E6 from a fixed seed
+uv run python -m evals run --system S5 --set E2        saves answers and scores; safe to stop and continue
+uv run python -m evals compare S4 S5 --set E2          paired table with ranges and the worst JD
+uv run python -m evals replay --settings new.json      re-scores saved answers, no requests
+uv run python -m evals gates                           prints G1 to G11, pass or fail
+uv run python -m evals prompts --unseen                runs E9 and the grader
+uv run python -m evals attack --family all             runs E5 and E8, prints gain per family
 ```
 
 ```ts
@@ -2900,15 +2904,15 @@ speed, package size for Vercel, exact comparison speed.
 | 1.3 | Job runner | §5.3, §19.1 | Killed at 20 random points, results are the same |
 | 1.4 | Files in GridFS; rate limits move to MongoDB (`rateLimits`); then remove Redis | §9, §21 | Upload, read and delete work; the existing rate-limit tests pass on MongoDB; the Redis package is gone |
 | 1.5 | AI gateway: limits, pacing, cache, retry, repair, trace, guardrails before and after each call | §15, §15.1 | ST8, ST12; each guardrail row has a test that breaks it on purpose |
-| 1.6 | `prism-eval` with metrics, E1 loader, S1 and S2 | §16 | One command prints S1 and S2 with ranges; metrics match the official scorer |
+| 1.6 | `python -m evals` with metrics, E1 loader, S1 and S2 | §16 | **Done 2026-12-28.** `python -m evals run` prints both with ranges. S1 keywords: MAP 0.851. S2 one vector: 0.862, no clear difference. Metrics match ranx, the official scorer, on six rankings |
 
 ### Phase 2: Documents
 
 | # | Feature | Spec | Done when |
 |---|---|---|---|
 | 2.1 | Test data E2, E4, E5, E8 and E9; two made-up seasons with outcomes for Insights | §16.1 | Same seed gives the same files; 100 answers checked by a person |
-| 2.2 | Skill list with aliases and implied skills | §10.0 | Every skill in the 8 JDs is found under each alias |
-| 2.3 | Resume pipeline | §9 | G1, G2; ST6; a retry leaves one active version |
+| 2.2 | Skill list with aliases and implied skills | §10.0 | **Done 2026-12-28.** 220 skills; every one is found under every alias. Repeat the check on the 8 JDs when 2.1 makes them |
+| 2.3 | Resume pipeline | §9 | **Reading part built 2026-12-28.** One made-up resume in 6 layouts: 144 of 144 lines in the right entry, nothing personal left; 8 ways of hiding text all caught. Still to do: saving, embedding and activating (needs 1.3), G1 and G2 on the full E4 |
 | 2.4 | JD form reader, checklist draft, order and role check | §10.0 | All fields right on E4; JD part of G11 |
 | 2.5 | New design: directions to choose from, then tokens and base components; restyle sign-in pages | §6.1, §7 | The owner picked a direction; `AGENTS.md` §6 is rewritten; accessibility check passes |
 | 2.6 | Screens S1 and S2 | §6.1, §8 | A student can upload, see what was read, and report a mistake |
@@ -2917,8 +2921,8 @@ speed, package size for Vercel, exact comparison speed.
 
 | # | Feature | Spec | Done when |
 |---|---|---|---|
-| 3.1 | Eligibility, code marks, score, groups, confidence (D93) | §11.1 to §11.5, §11.8 | Property tests pass; E3 30 of 30 |
-| 3.2 | Fit and reading order (D93) | §11.0 | The example in §11.9 is reproduced exactly |
+| 3.1 | Eligibility, code marks, score, groups, confidence (D93) | §11.1 to §11.5, §11.8 | **Done 2026-12-28.** Property tests pass; E3 30 of 30 after D94 |
+| 3.2 | Fit and reading order (D93) | §11.0 | **Done 2026-12-28.** Reproduces §11.9. Cutting text into 450-token pieces comes with 2.3 |
 | 3.3 | S3 and S4 on E1 and E2; X3, first part of X4 | §16, §20 | Results committed, good or bad |
 | 3.4 | `prism match jd.pdf resumes/` on the command line | §11 | Prints a ranked list with proof. **First thing worth showing anyone** |
 

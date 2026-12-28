@@ -1,1 +1,1 @@
-`skills.json`, the skill list with aliases and implied skills, is added in feature 2.2. Spec: buildPlan.md section 10.0.
+`skills.json` holds 220 skills: standard name, aliases, and the skills each one implies (one way). `ambiguous` marks names that are also ordinary words. Rules: buildPlan.md section 10.0.

@@ -11,6 +11,7 @@ Python 3.12 and FastAPI. It reads documents, scores students and calls the AI mo
 | Add a dev package | `uv add --dev --bounds exact <name>` | `npm install -D <name>` |
 | Start with reload | `uv run --env-file ../.env uvicorn main:app --reload --port 8000` | `npm run dev` |
 | Test | `uv run pytest` | `npm test` |
+| Measure the matching | `uv run python -m evals run` | none |
 | Lint, then format | `uv run ruff check .` and `uv run ruff format .` | `eslint`, `prettier` |
 
 **First run:** the embedding model (about 67 MB) is downloaded once. `uv run pytest -m "not model"` skips the tests that need it.
