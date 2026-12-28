@@ -13,7 +13,12 @@ Python 3.12 and FastAPI. It reads documents, scores students and calls the AI mo
 | Test | `uv run pytest` | `npm test` |
 | Lint, then format | `uv run ruff check .` and `uv run ruff format .` | `eslint`, `prettier` |
 
-**First run:** the embedding model (about 67 MB) is downloaded once. `uv run pytest -m "not model"` skips the tests that need it.
+**First run:** the embedding model (about 67 MB) is downloaded once. Tests marked `model` need it, and tests marked `integration` need Docker.
+`uv run pytest -m "not model and not integration"` skips both, as CI does.
+
+**After changing a route or its input or output:** run `npm run types:ai` in the main folder. CI fails if the TypeScript types are out of date.
+
+**A new route:** use `APIRouter(route_class=SignedRoute)` from `prism/api/security.py`, so only the web app can call it. Raise `ApiError` for expected errors.
 
 **Checks against real services** (made-up data only):
 

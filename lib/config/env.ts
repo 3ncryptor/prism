@@ -26,6 +26,11 @@ export function getAiServiceUrl(): string {
   return requireEnv("AI_SERVICE_URL");
 }
 
+/** Signs calls to the AI service. While changing it, two are set with a comma between: the first one signs. */
+export function getAiServiceSecret(): string {
+  return requireEnv("AI_SERVICE_SECRET").split(",")[0];
+}
+
 /** Address used in verification and password-reset links. */
 export function getAppBaseUrl(): string {
   return process.env.APP_BASE_URL || "http://localhost:3000";

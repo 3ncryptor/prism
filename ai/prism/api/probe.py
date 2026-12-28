@@ -11,13 +11,14 @@ from typing import Annotated
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
+from prism.api.security import SignedRoute
 from prism.documents.extract_text import extract_pages
 from prism.store.database import ping
 
 MAX_SECONDS = 240
 BYTES_PER_MB = 1024 * 1024
 
-router = APIRouter()
+router = APIRouter(route_class=SignedRoute)
 
 
 class ProbeRequest(BaseModel):

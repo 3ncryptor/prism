@@ -1,35 +1,107 @@
 import { z } from "zod";
-import { getAiServiceUrl } from "@/lib/config/env";
-
-// Calls are signed, and types generated, from feature 1.2 (buildPlan.md section 24.3).
+import { getAiServiceSecret, getAiServiceUrl } from "@/lib/config/env";
+import { signedHeaders, type Actor } from "@/lib/ai-client/sign";
+import type { components, paths } from "@/lib/ai-client/types";
 
 const HEALTH_TIMEOUT_MS = 3_000;
+const DEFAULT_TIMEOUT_MS = 10_000;
 
-const aiHealthSchema = z.object({
+export type AiHealth = components["schemas"]["Health"];
+
+const aiHealthSchema: z.ZodType<AiHealth> = z.object({
   status: z.enum(["ok", "degraded"]),
   database: z.enum(["ok", "down"]),
 });
-export type AiHealth = z.infer<typeof aiHealthSchema>;
 
+const errorBodySchema = z.object({
+  error: z.object({ code: z.string(), message: z.string(), fields: z.record(z.string(), z.string()).nullish() }),
+});
+
+interface AiServiceErrorDetails extends ErrorOptions {
+  code?: string;
+  status?: number;
+  fields?: Record<string, string>;
+}
+
+/** Thrown when a call fails. `UNAVAILABLE` means there was no usable answer. */
 export class AiServiceError extends Error {
-  constructor(message: string, options?: ErrorOptions) {
-    super(message, options);
+  readonly code: string;
+  readonly status: number | null;
+  readonly fields?: Record<string, string>;
+
+  constructor(message: string, { code = "UNAVAILABLE", status, fields, cause }: AiServiceErrorDetails = {}) {
+    super(message, { cause });
     this.name = "AiServiceError";
+    this.code = code;
+    this.status = status ?? null;
+    this.fields = fields;
   }
 }
 
+type Method = "get" | "post";
+type PathWith<M extends Method> = {
+  [P in keyof paths]: paths[P][M] extends { responses: unknown } ? P : never;
+}[keyof paths];
+type BodyOf<Operation> = Operation extends { requestBody: { content: { "application/json": infer Body } } }
+  ? { body: Body }
+  : { body?: undefined };
+type AnswerOf<Operation> = Operation extends { responses: { 200: { content: { "application/json": infer Answer } } } }
+  ? Answer
+  : never;
+
+type CallOptions<Operation> = BodyOf<Operation> & {
+  actor: Actor;
+  /** Checks the answer when the code runs. TypeScript refuses a schema that differs from the generated type. */
+  schema: z.ZodType<AnswerOf<Operation>>;
+  timeoutMs?: number;
+};
+
+/** A signed call. Paths, input and output are typed from the AI service itself: run `npm run types:ai` after changing it. */
+export async function callAi<M extends Method, P extends PathWith<M>>(
+  method: M,
+  path: P,
+  options: CallOptions<paths[P][M]>,
+): Promise<AnswerOf<paths[P][M]>> {
+  const verb = method.toUpperCase();
+  const body = options.body === undefined ? "" : JSON.stringify(options.body);
+  const headers = signedHeaders(getAiServiceSecret(), { method: verb, path, body, actor: options.actor });
+  const request: RequestInit = body
+    ? { method: verb, body, headers: { ...headers, "content-type": "application/json" } }
+    : { method: verb, headers };
+  return send(path, request, options.schema, options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+}
+
+/** The one unsigned route: it shows only up or down. */
 export async function getAiHealth(): Promise<AiHealth> {
-  const url = new URL("/internal/health", getAiServiceUrl());
-  let body: unknown;
+  return send("/internal/health", {}, aiHealthSchema, HEALTH_TIMEOUT_MS);
+}
+
+async function send<T>(path: string, request: RequestInit, schema: z.ZodType<T>, timeoutMs: number): Promise<T> {
+  const url = new URL(path, getAiServiceUrl());
+  let response: Response;
+  let answer: unknown;
   try {
-    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS) });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    body = await response.json();
+    // A signature is for one address, so a redirect is never followed.
+    response = await fetch(url, {
+      ...request,
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    answer = await response.json();
   } catch (error) {
     throw new AiServiceError("The AI service did not answer", { cause: error });
   }
 
-  const parsed = aiHealthSchema.safeParse(body);
+  if (!response.ok) throw toError(response.status, answer);
+  const parsed = schema.safeParse(answer);
   if (!parsed.success) throw new AiServiceError("The AI service sent an unexpected answer", { cause: parsed.error });
   return parsed.data;
+}
+
+function toError(status: number, answer: unknown): AiServiceError {
+  const parsed = errorBodySchema.safeParse(answer);
+  if (!parsed.success) return new AiServiceError(`The AI service answered with status ${status}`, { status });
+  const { code, message, fields } = parsed.data.error;
+  return new AiServiceError(message, { code, status, fields: fields ?? undefined });
 }
