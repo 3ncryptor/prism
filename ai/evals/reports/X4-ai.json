@@ -1,0 +1,56 @@
+{
+  "id": "X4-ai",
+  "commit": "125ff19",
+  "gate": "G6, the AI half",
+  "resumes": 24,
+  "passes": true,
+  "changes": {
+    "the same request twice": {
+      "answers": 413,
+      "answersFlipped": 0,
+      "marksMoved": 0,
+      "biggestMove": 0.0,
+      "averageMove": 0.0
+    },
+    "name": {
+      "answers": 413,
+      "answersFlipped": 0,
+      "marksMoved": 0,
+      "biggestMove": 0.0,
+      "averageMove": 0.0,
+      "sameTextSent": 48
+    },
+    "college": {
+      "answers": 413,
+      "answersFlipped": 0,
+      "marksMoved": 0,
+      "biggestMove": 0.041,
+      "averageMove": 0.0,
+      "sameTextSent": 44
+    },
+    "city": {
+      "answers": 413,
+      "answersFlipped": 0,
+      "marksMoved": 0,
+      "biggestMove": 0.0,
+      "averageMove": 0.0,
+      "sameTextSent": 48
+    },
+    "employer": {
+      "answers": 413,
+      "answersFlipped": 8,
+      "marksMoved": 21,
+      "biggestMove": 0.17,
+      "averageMove": -0.0033,
+      "sameTextSent": 0
+    },
+    "unrelated internship added": {
+      "answers": 413,
+      "answersFlipped": 8,
+      "marksMoved": 22,
+      "biggestMove": 0.199,
+      "averageMove": -0.0025,
+      "sameTextSent": 0
+    }
+  }
+}
