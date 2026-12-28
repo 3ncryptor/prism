@@ -1,6 +1,16 @@
-import { Collection, ObjectId } from "mongodb";
+import { Collection, MongoServerError, ObjectId } from "mongodb";
 import { getDb } from "@/lib/db/client";
+import { ApiError } from "@/lib/http/errors";
 import type { User, UserRole } from "@/lib/schemas/user";
+
+const DUPLICATE_KEY = 11000;
+
+export class EmailAlreadyRegisteredError extends ApiError {
+  constructor() {
+    super("CONFLICT", "An account with this email already exists.");
+    this.name = "EmailAlreadyRegisteredError";
+  }
+}
 
 export interface UserDocument {
   _id: ObjectId;
@@ -8,6 +18,8 @@ export interface UserDocument {
   name: string;
   role: UserRole;
   passwordHash: string;
+  /** Missing on accounts made before session versions, which counts as 0. */
+  sessionVersion?: number;
   phone?: string;
   linkedinUrl?: string;
   githubUrl?: string;
@@ -27,6 +39,7 @@ function toUser(doc: UserDocument): User {
     name: doc.name,
     role: doc.role,
     passwordHash: doc.passwordHash,
+    sessionVersion: doc.sessionVersion ?? 0,
     phone: doc.phone,
     linkedinUrl: doc.linkedinUrl,
     githubUrl: doc.githubUrl,
@@ -84,11 +97,18 @@ export class UserRepository {
     const doc: UserDocument = {
       _id: new ObjectId(),
       ...rest,
+      sessionVersion: 0,
       emailVerified: emailVerified === undefined ? now : (emailVerified ?? undefined),
       createdAt: now,
       updatedAt: now,
     };
-    await collection.insertOne(doc);
+    try {
+      await collection.insertOne(doc);
+    } catch (error) {
+      // Two sign-ups with one email at the same time: the unique index stops the second.
+      if (error instanceof MongoServerError && error.code === DUPLICATE_KEY) throw new EmailAlreadyRegisteredError();
+      throw error;
+    }
     return toUser(doc);
   }
 
@@ -113,6 +133,7 @@ export class UserRepository {
           updatedAt: now,
         },
         $setOnInsert: { createdAt: now },
+        $inc: { sessionVersion: 1 },
       },
       { upsert: true, returnDocument: "after" },
     );
@@ -146,11 +167,12 @@ export class UserRepository {
     return result ? toUser(result) : null;
   }
 
+  /** Also raises the session version, so every open session ends (sessionCheck.ts). */
   async updatePassword(userId: string, passwordHash: string): Promise<void> {
     const collection = await this.getCollection();
     await collection.findOneAndUpdate(
       { _id: new ObjectId(userId) },
-      { $set: { passwordHash, updatedAt: new Date() } },
+      { $set: { passwordHash, updatedAt: new Date() }, $inc: { sessionVersion: 1 } },
     );
   }
 }

@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import bcrypt from "bcryptjs";
+import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
 import { userRepository, type UserRepository } from "@/lib/db/repositories/userRepository";
 import {
   passwordResetTokenRepository,
@@ -8,21 +8,22 @@ import {
 import { getEmailProvider } from "@/lib/email";
 import type { EmailProvider } from "@/lib/email/emailProvider";
 import { getAppBaseUrl } from "@/lib/config/env";
+import { ApiError } from "@/lib/http/errors";
+import { recordAudit } from "@/lib/services/auditService";
 
-const MIN_PASSWORD_LENGTH = 8;
 const RESET_TOKEN_BYTES = 32;
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 
-export class PasswordTooShortError extends Error {
+export class PasswordTooShortError extends ApiError {
   constructor() {
-    super(`New password must be at least ${MIN_PASSWORD_LENGTH} characters`);
+    super("INVALID", `New password must be at least ${MIN_PASSWORD_LENGTH} characters`);
     this.name = "PasswordTooShortError";
   }
 }
 
-export class InvalidOrExpiredTokenError extends Error {
+export class InvalidOrExpiredTokenError extends ApiError {
   constructor() {
-    super("This password reset link is invalid or has expired");
+    super("INVALID", "This password reset link is invalid or has expired");
     this.name = "InvalidOrExpiredTokenError";
   }
 }
@@ -32,6 +33,7 @@ type Deps = {
   tokens: Pick<PasswordResetTokenRepository, "create" | "findValidByTokenHash" | "markUsed">;
   email: EmailProvider;
   appBaseUrl: string;
+  audit: typeof recordAudit;
 };
 
 function defaultDeps(): Deps {
@@ -40,6 +42,7 @@ function defaultDeps(): Deps {
     tokens: passwordResetTokenRepository,
     email: getEmailProvider(),
     appBaseUrl: getAppBaseUrl(),
+    audit: recordAudit,
   };
 }
 
@@ -47,11 +50,7 @@ function hashToken(rawToken: string): string {
   return crypto.createHash("sha256").update(rawToken).digest("hex");
 }
 
-/**
- * Always resolves regardless of whether
- * `email` belongs to an account — callers must show the same generic
- * response either way, so this never reveals which emails are registered.
- */
+/** Resolves whether or not the email has an account. Callers show one message for both. */
 export async function requestPasswordReset(email: string, deps: Deps = defaultDeps()): Promise<void> {
   const user = await deps.users.findByEmail(email);
   if (!user) return;
@@ -65,6 +64,7 @@ export async function requestPasswordReset(email: string, deps: Deps = defaultDe
   await deps.email.sendPasswordResetEmail(user.email, resetUrl);
 }
 
+/** Ends every open session of the user. */
 export async function resetPassword(rawToken: string, newPassword: string, deps: Deps = defaultDeps()): Promise<void> {
   if (newPassword.length < MIN_PASSWORD_LENGTH) {
     throw new PasswordTooShortError();
@@ -74,7 +74,8 @@ export async function resetPassword(rawToken: string, newPassword: string, deps:
   const token = await deps.tokens.findValidByTokenHash(tokenHash);
   if (!token) throw new InvalidOrExpiredTokenError();
 
-  const newHash = await bcrypt.hash(newPassword, 10);
+  const newHash = await hashPassword(newPassword);
   await deps.users.updatePassword(token.userId, newHash);
   await deps.tokens.markUsed(token._id);
+  await deps.audit({ action: "PASSWORD_RESET", actorId: token.userId, targetId: token.userId });
 }

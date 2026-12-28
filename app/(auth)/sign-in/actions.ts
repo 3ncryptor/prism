@@ -19,6 +19,9 @@ export async function authenticate(formData: FormData) {
     if (error instanceof CredentialsSignin && error.code === "email-not-verified") {
       redirect("/sign-in?error=2");
     }
+    if (error instanceof CredentialsSignin && error.code === "too-many-attempts") {
+      redirect("/sign-in?error=3");
+    }
     if (error instanceof AuthError) {
       redirect("/sign-in?error=1");
     }

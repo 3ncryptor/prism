@@ -110,4 +110,14 @@ describe("UserRepository", () => {
     expect(found?.passwordHash).toBe("new-hash");
     expect(found?.email).toBe("student4@prism.dev");
   });
+
+  it("updatePassword raises the session version, which ends open sessions", async () => {
+    const { repository } = makeRepository();
+    const created = await repository.create({ email: "s5@prism.dev", name: "S", passwordHash: "old", role: "STUDENT" });
+    expect(created.sessionVersion).toBe(0);
+
+    await repository.updatePassword(created._id, "new");
+
+    expect((await repository.findById(created._id))?.sessionVersion).toBe(1);
+  });
 });

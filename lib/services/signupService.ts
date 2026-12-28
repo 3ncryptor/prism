@@ -1,6 +1,10 @@
 import crypto from "crypto";
-import bcrypt from "bcryptjs";
-import { userRepository, type UserRepository } from "@/lib/db/repositories/userRepository";
+import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
+import {
+  EmailAlreadyRegisteredError,
+  userRepository,
+  type UserRepository,
+} from "@/lib/db/repositories/userRepository";
 import {
   emailVerificationTokenRepository,
   type EmailVerificationTokenRepository,
@@ -8,35 +12,30 @@ import {
 import { getEmailProvider } from "@/lib/email";
 import type { EmailProvider } from "@/lib/email/emailProvider";
 import { getAppBaseUrl, getSignupAllowedEmailDomain } from "@/lib/config/env";
+import { ApiError } from "@/lib/http/errors";
 
-const MIN_PASSWORD_LENGTH = 8;
+export { EmailAlreadyRegisteredError };
+
 const VERIFICATION_TOKEN_BYTES = 32;
 const VERIFICATION_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 
-export class PasswordTooShortError extends Error {
+export class PasswordTooShortError extends ApiError {
   constructor() {
-    super(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
+    super("INVALID", `Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
     this.name = "PasswordTooShortError";
   }
 }
 
-export class EmailDomainNotAllowedError extends Error {
+export class EmailDomainNotAllowedError extends ApiError {
   constructor(public readonly domain: string) {
-    super(`Sign up with your @${domain} email address.`);
+    super("INVALID", `Sign up with your @${domain} email address.`);
     this.name = "EmailDomainNotAllowedError";
   }
 }
 
-export class EmailAlreadyRegisteredError extends Error {
+export class InvalidOrExpiredTokenError extends ApiError {
   constructor() {
-    super("An account with this email already exists.");
-    this.name = "EmailAlreadyRegisteredError";
-  }
-}
-
-export class InvalidOrExpiredTokenError extends Error {
-  constructor() {
-    super("This verification link is invalid or has expired");
+    super("INVALID", "This verification link is invalid or has expired");
     this.name = "InvalidOrExpiredTokenError";
   }
 }
@@ -73,11 +72,7 @@ async function issueAndSendVerification(userId: string, email: string, deps: Dep
   await deps.email.sendVerificationEmail(email, verifyUrl);
 }
 
-/**
- * Always creates a STUDENT account
- * — role is never a parameter here, that's the security boundary: this
- * path can never produce an ADMIN account.
- */
+/** Always creates a student. The role is not a parameter, so sign-up can never make an officer. */
 export async function registerUser(
   name: string,
   email: string,
@@ -94,7 +89,7 @@ export async function registerUser(
   const existing = await deps.users.findByEmail(email);
   if (existing) throw new EmailAlreadyRegisteredError();
 
-  const passwordHash = await bcrypt.hash(password, 10);
+  const passwordHash = await hashPassword(password);
   const user = await deps.users.create({ email, name, passwordHash, role: "STUDENT", emailVerified: null });
 
   await issueAndSendVerification(user._id, user.email, deps);
@@ -109,11 +104,7 @@ export async function verifyEmail(rawToken: string, deps: Deps = defaultDeps()):
   await deps.tokens.markUsed(token._id);
 }
 
-/**
- * Always resolves regardless of
- * whether `email` belongs to an account or is already verified — same
- * non-enumerating shape as passwordResetService.requestPasswordReset.
- */
+/** Resolves whether or not the email has an account. Callers show one message for both. */
 export async function resendVerification(email: string, deps: Deps = defaultDeps()): Promise<void> {
   const user = await deps.users.findByEmail(email);
   if (!user || user.emailVerified) return;

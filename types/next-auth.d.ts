@@ -4,6 +4,8 @@ import type { UserRole } from "@/lib/schemas/user";
 declare module "next-auth" {
   interface User {
     role: UserRole;
+    /** Optional, because Auth.js uses this type for the session too, which never carries it. */
+    sessionVersion?: number;
   }
 
   interface Session {
@@ -24,5 +26,6 @@ declare module "next-auth" {
 declare module "@auth/core/jwt" {
   interface JWT {
     role: UserRole;
+    sessionVersion?: number;
   }
 }

@@ -18,6 +18,10 @@ export default async function SignInPage(props: PageProps<"/sign-in">) {
             </button>
           </form>
         </div>
+      ) : error === "3" ? (
+        <p id="signin-error" role="alert">
+          Too many failed attempts. Try again in 15 minutes.
+        </p>
       ) : error ? (
         <p id="signin-error" role="alert">
           Invalid email or password.

@@ -17,6 +17,7 @@ function makeUser(overrides: Partial<User> = {}): User {
     name: "Student One",
     role: "STUDENT",
     passwordHash: "irrelevant",
+    sessionVersion: 0,
     emailVerified: undefined,
     createdAt: new Date(),
     updatedAt: new Date(),

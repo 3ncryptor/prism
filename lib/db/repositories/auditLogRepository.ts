@@ -1,3 +1,36 @@
-// Not built yet. Feature 4.5: reads and writes the auditLogs collection
-// Spec: buildPlan.md section 21.
-export {};
+import { randomUUID } from "node:crypto";
+import type { Collection } from "mongodb";
+import { getDb } from "@/lib/db/client";
+
+/** Later features add their own actions here: approvals, runs, publishing, exports, file access, settings. */
+export type AuditAction = "SIGN_IN_FAILED" | "PASSWORD_RESET" | "PASSWORD_CHANGED" | "OFFICER_CREATED";
+
+/** IDs only. Never put an email, name, token or request body in an entry (buildPlan.md section 24.5). */
+export interface AuditEntry {
+  action: AuditAction;
+  /** Who did it. Null when nobody was signed in. */
+  actorId: string | null;
+  /** The record it was done to. Null when there is none, such as a sign-in with an unknown email. */
+  targetId: string | null;
+}
+
+export interface AuditLogDocument extends AuditEntry {
+  _id: string;
+  createdAt: Date;
+}
+
+export class AuditLogRepository {
+  constructor(private readonly getCollection: () => Promise<Collection<AuditLogDocument>>) {}
+
+  async add({ action, actorId, targetId }: AuditEntry): Promise<void> {
+    const collection = await this.getCollection();
+    await collection.insertOne({ _id: randomUUID(), action, actorId, targetId, createdAt: new Date() });
+  }
+}
+
+async function defaultCollection(): Promise<Collection<AuditLogDocument>> {
+  const db = await getDb();
+  return db.collection<AuditLogDocument>("auditLogs");
+}
+
+export const auditLogRepository = new AuditLogRepository(defaultCollection);

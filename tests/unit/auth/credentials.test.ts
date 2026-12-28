@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { verifyCredentials, EmailNotVerifiedError } from "@/lib/auth/credentials";
+import { hashPassword } from "@/lib/auth/password";
 import type { User } from "@/lib/schemas/user";
 
 function makeUser(overrides: Partial<User> = {}): User {
@@ -9,6 +10,7 @@ function makeUser(overrides: Partial<User> = {}): User {
     name: "Student One",
     role: "STUDENT",
     passwordHash: "",
+    sessionVersion: 3,
     emailVerified: new Date(),
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -31,6 +33,16 @@ describe("verifyCredentials", () => {
     const result = await verifyCredentials("nobody@prism.dev", "anything", users);
 
     expect(result).toBeNull();
+  });
+
+  it("does the same password work for an unknown email, so the time taken gives nothing away", async () => {
+    const compare = jest.spyOn(bcrypt, "compare");
+    await verifyCredentials("nobody@prism.dev", "anything", { findByEmail: jest.fn().mockResolvedValue(null) });
+
+    expect(compare).toHaveBeenCalledTimes(1);
+    const hash = compare.mock.calls[0][1];
+    expect(bcrypt.getRounds(hash)).toBe(bcrypt.getRounds(await hashPassword("x")));
+    compare.mockRestore();
   });
 
   it("returns null when the password does not match", async () => {
@@ -57,6 +69,7 @@ describe("verifyCredentials", () => {
       email: "student1@prism.dev",
       name: "Student One",
       role: "ADMIN",
+      sessionVersion: 3,
     });
   });
 

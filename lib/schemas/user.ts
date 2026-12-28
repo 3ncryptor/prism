@@ -13,6 +13,8 @@ export const userSchema = z.object({
   name: z.string().min(1),
   role: userRoleSchema,
   passwordHash: z.string().min(1),
+  /** Goes up when the password changes, which ends every open session. */
+  sessionVersion: z.number().int(),
   phone: nullish(z.string()),
   linkedinUrl: nullish(z.string()),
   githubUrl: nullish(z.string()),

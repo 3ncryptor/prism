@@ -14,6 +14,7 @@ function makeUser(overrides: Partial<User> = {}): User {
     name: "Student One",
     role: "STUDENT",
     passwordHash: "irrelevant",
+    sessionVersion: 0,
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,
@@ -38,6 +39,7 @@ function baseDeps() {
     tokens: { create: jest.fn(), findValidByTokenHash: jest.fn(), markUsed: jest.fn() },
     email: { sendPasswordResetEmail: jest.fn(), sendVerificationEmail: jest.fn() },
     appBaseUrl: "https://prism.example.edu",
+    audit: jest.fn(),
   };
 }
 
@@ -138,5 +140,6 @@ describe("resetPassword", () => {
     expect(storedHash).not.toBe("newpassword1");
 
     expect(deps.tokens.markUsed).toHaveBeenCalledWith("token-42");
+    expect(deps.audit).toHaveBeenCalledWith({ action: "PASSWORD_RESET", actorId: "user-7", targetId: "user-7" });
   });
 });

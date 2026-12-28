@@ -12,13 +12,7 @@ function matches<T extends Doc>(doc: T, filter: Partial<T>): boolean {
   });
 }
 
-/**
- * Minimal in-memory stand-in for a MongoDB `Collection<T>`, implementing
- * only the operations Prism's repositories actually use. Used in place of
- * a real database in tests — `mongodb-memory-server` hit a handshake
- * incompatibility with this environment's MongoDB driver version, so real
- * integration testing is deferred until a real MONGODB_URI (Atlas) exists.
- */
+/** In-memory stand-in for a MongoDB collection, with only the calls the repositories use. */
 export class FakeCollection<T extends Doc> {
   private docs: T[] = [];
 
@@ -33,7 +27,7 @@ export class FakeCollection<T extends Doc> {
 
   async findOneAndUpdate(
     filter: Partial<T>,
-    update: { $set?: Partial<T>; $setOnInsert?: Partial<T> },
+    update: { $set?: Partial<T>; $setOnInsert?: Partial<T>; $inc?: Record<string, number> },
     options: { upsert?: boolean } = {},
   ): Promise<T | null> {
     const existing = this.docs.find((doc) => matches(doc, filter));
@@ -47,11 +41,14 @@ export class FakeCollection<T extends Doc> {
         ...filter,
         ...(update.$setOnInsert ?? {}),
         ...(update.$set ?? {}),
-      } as T;
+        ...(update.$inc ?? {}),
+      } as unknown as T;
       this.docs.push(created);
       return created;
     }
     Object.assign(existing, update.$set ?? {});
+    const counters = existing as Record<string, unknown>;
+    for (const [key, by] of Object.entries(update.$inc ?? {})) counters[key] = Number(counters[key] ?? 0) + by;
     return existing;
   }
 
