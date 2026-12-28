@@ -14,8 +14,8 @@ async function findFreePort(): Promise<number> {
 }
 
 /** The real Python service, with the test-only job type from ai/tests/jobs.py. Needs `uv sync` in ai/. */
-export async function startAiService(env: { MONGODB_URI: string; AI_SERVICE_SECRET: string }) {
-  const port = await findFreePort();
+export async function startAiService(env: { MONGODB_URI: string; AI_SERVICE_SECRET: string }, fixedPort?: number) {
+  const port = fixedPort ?? (await findFreePort());
   const python = path.join(AI_FOLDER, ".venv/bin/python");
   const service = spawn(python, ["-m", "uvicorn", "tests.jobs_app:app", "--port", String(port)], {
     cwd: AI_FOLDER,

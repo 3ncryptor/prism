@@ -22,6 +22,23 @@ export async function addStudent(fields: object = {}) {
   return { id: _id.toHexString(), email, password };
 }
 
+export const addOfficer = () => addStudent({ name: "Test Officer", role: "ADMIN" });
+
+/** Students with a resume in use and these facts. They can't sign in. */
+export async function addApplicants(facts: { cgpa?: number; branch: string; batch: number }[]): Promise<void> {
+  const students = facts.map((values) => ({
+    _id: new ObjectId(),
+    email: `${randomUUID()}@college.example`,
+    role: "STUDENT",
+    facts: Object.fromEntries(Object.entries(values).map(([name, value]) => [name, { value, source: "STUDENT" }])),
+  }));
+  await withDatabase(async (db) => {
+    await db.collection("users").insertMany(students);
+    const resumes = students.map(({ _id }) => ({ studentId: _id.toHexString(), role: "SDE", isPublished: true, contentHash: randomUUID() }));
+    await db.collection("resumes").insertMany(resumes);
+  });
+}
+
 const ITEMS = [
   {
     type: "PROJECT",
