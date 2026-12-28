@@ -1,0 +1,30 @@
+.progress {
+  margin-top: 16px;
+}
+
+.bar {
+  display: block;
+  width: 100%;
+  max-width: 424px;
+  height: 6px;
+  margin: 8px 0;
+  border: 0;
+  appearance: none;
+  background: var(--data-none);
+}
+
+.bar::-webkit-progress-bar {
+  background: var(--data-none);
+}
+
+.bar::-webkit-progress-value {
+  background: var(--data-1);
+}
+
+.bar::-moz-progress-bar {
+  background: var(--data-1);
+}
+
+.line {
+  margin-bottom: 8px;
+}

@@ -1,6 +1,7 @@
 import type { ClientSession, Collection } from "mongodb";
 import { getDb } from "@/lib/db/client";
 import { ACTIVE_STATUSES, runSchema, type Run } from "@/lib/schemas/run";
+import { viewSettingsSchema, type ViewSettings } from "@/lib/schemas/runResult";
 
 /** Only what this repository asks for. The full record is in ai/prism/models/run_record.py. */
 interface StoredResult {
@@ -35,6 +36,34 @@ export class RunRepository {
 
   async findLatest(jobId: string): Promise<Run | null> {
     return parse(await (await this.getRuns()).findOne({ jobId }, { projection: HIDDEN, sort: { createdAt: -1 } }));
+  }
+
+  /** The newest run that has results, or soon will. A run that failed or only waits must not hide an earlier one. */
+  async findShown(jobId: string): Promise<Run | null> {
+    const filter = { jobId, status: { $in: ["RUNNING" as const, "DONE" as const] } };
+    return parse(await (await this.getRuns()).findOne(filter, { projection: HIDDEN, sort: { createdAt: -1 } }));
+  }
+
+  /** The run whose results students can see. */
+  async findPublishedId(jobId: string): Promise<string | null> {
+    const run = await (await this.getRuns()).findOne({ jobId, isPublished: true }, { projection: { _id: 1 } });
+    return run?._id ?? null;
+  }
+
+  /** The numbers this run was made with, which may have changed since. Null until the run has begun. */
+  async findSettings(id: string): Promise<ViewSettings | null> {
+    const run = await (await this.getRuns()).findOne<{ settings?: unknown }>({ _id: id }, { projection: { settings: 1 } });
+    return run?.settings ? viewSettingsSchema.parse(run.settings) : null;
+  }
+
+  /** Shows or hides a finished run. Showing one hides the job's other one. False when it isn't finished. */
+  async setPublished({ _id, jobId }: Pick<Run, "_id" | "jobId">, isPublished: boolean, session: ClientSession): Promise<boolean> {
+    const runs = await this.getRuns();
+    if (isPublished) {
+      await runs.updateMany({ jobId, isPublished: true, _id: { $ne: _id } }, { $set: { isPublished: false } }, { session });
+    }
+    const { matchedCount } = await runs.updateOne({ _id, status: "DONE" }, { $set: { isPublished } }, { session });
+    return matchedCount === 1;
   }
 
   /** For a run whose work ended without being able to say so itself. */

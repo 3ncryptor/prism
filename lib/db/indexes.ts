@@ -43,10 +43,17 @@ export async function ensureIndexes(db: Db): Promise<void> {
   // One run at a time for a job, even when two officers click together.
   await runs.createIndex({ jobId: 1 }, { unique: true, partialFilterExpression: { status: { $in: ["WAITING", "RUNNING"] } } });
   await runs.createIndex({ jobId: 1, createdAt: -1 });
+  // Students see one run of a job, even when two officers publish different ones together.
+  await runs.createIndex({ jobId: 1 }, { name: "one_published_run", unique: true, partialFilterExpression: { isPublished: true } });
   const runResults = db.collection("runResults");
   await runResults.createIndex({ runId: 1, studentId: 1 }, { unique: true });
   await runResults.createIndex({ runId: 1, "resumes.resume.resumeId": 1 });
   // For the results screen, and for everything about one student.
   await runResults.createIndex({ runId: 1, group: 1, position: 1 });
   await runResults.createIndex({ studentId: 1 });
+
+  const shortlists = db.collection("shortlists");
+  await shortlists.createIndex({ jobId: 1, studentId: 1 }, { unique: true });
+  // Everything about one student, also for deleting an account.
+  await shortlists.createIndex({ studentId: 1 });
 }

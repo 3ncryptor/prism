@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). 2.5 done; 2.3 and 2.6 done; 2.1 and 2.4 built with open points (§30). Phase 3 done. 4.1 to 4.3, 5.1 and 5.2 done. Clickable screens are in `design/`; the owner chose Register (D96). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
+| **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). 2.5 done; 2.3 and 2.6 done; 2.1 and 2.4 built with open points (§30). Phase 3 done. 4.1 to 4.5, 5.1 and 5.2 done. Clickable screens are in `design/`; the owner chose Register (D96). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
 | **Branch** | Work on `v1`, cut from `main`. `main` stays as v0.1 until Phase 7 |
 | **Last updated** | 2026-12-28 |
 | **Doc version** | 2.4: final prompts written and tested, guardrails and AI-graded evals added (§15.1, §16.14, D76 to D79). 2.3: owner confirmed Pinecone as second search engine for the assistant, Phase 6 (D75). 2.2: AI reader attacked and hardened (§17.1 to §17.4), attack tests enlarged, live checks and real backups added (D71 to D75). 2.1: AI now reads every resume, using a free model made for decisions (D64 to D66); new resumes are sorted by role and matched to open JDs without officer work (D67); fit no longer decides who is read. 2.0: full review |
@@ -235,6 +235,7 @@ Latest versions checked on npm and PyPI on 2026-12-28. Pin exact versions in Pha
 | Embeddings, reranker | `fastembed`, `numpy` | none | 0.10, 2.5 | Runs `bge-small-en-v1.5` (67 MB) in process [S]. The reranker (80 MB) is only a trial (D42) |
 | Text models | `pydantic-ai-slim` with Google support | none | 2.84 | Replaces `@google/generative-ai` |
 | Web validation | `zod` | 4 | 4.6.7 | Kept for forms and web routes |
+| Page of a quote | `unpdf` | 3 | 3.1.0 | Free (MIT). Reads the text of each PDF page in the web app, to open a resume at the right one |
 | Tracing | `langfuse` (Python) | none | 5.3 | Python SDK v5 is current [S] |
 | MCP | `mcp` (Python) | none | 2.4 | Needs Python 3.11 or later [S] |
 | Auth | `next-auth` 5 beta | beta.32 | beta.32 | Still beta; stay pinned |
@@ -365,6 +366,7 @@ repeat up to 6 steps → answer with proof links → code checks the links.
 | `lib/insights/` (P) | Range for a percentage, mix and rate split, "Explain", list of allowed measures (§8.6) | P4 |
 | `lib/services/*` | Company, job, checklist, resume, shortlist, export | P2 to P4 |
 | `lib/db/repositories/*` (S) | One per collection the web app writes (§21) | P2 to P4 |
+| `scripts/graphify.sh`, `.graphifyignore` | Code map for people and coding agents: `npm run graph` | P5 |
 | `scripts/{seed,seed-demo,migrate-v1,create-officer}.ts` | Setup, demo data, migration, first officer | P0 to P7 |
 | `vercel.json` | Declares the web and AI services; only web is public. Web gets the AI address in `AI_SERVICE_URL` | P7 |
 | `ai/pyproject.toml`, `ai/main.py` | Python project; FastAPI entry point | P0 |
@@ -746,8 +748,8 @@ proof beside it, so the officer never loses their place:
 |   Today     |                                                                                      |
 | > Companies |  1  Asha Rao       2 of 2  |  Sara Khan                        [Add to shortlist]    |
 |   Students  |  2  Dev Malhotra   2 of 2  |  CSE, CGPA 8.4, 2028          Strong, 81, position 3    |
-|   Insights  |  3  Sara Khan      2 of 2  |  Used the AI resume. It beat SDE by 12.   Open resume   |
-|   Insights  |  3  Sara Khan      2 of 2  |  Used the AI resume. It beat SDE by 12.   Open resume   |
+|   Insights  |  3  Sara Khan      2 of 2  |  Used the AI resume. Also has SDE.        Open resume   |
+|   Insights  |  3  Sara Khan      2 of 2  |  Used the AI resume. Also has SDE.        Open resume   |
 |             |  4  Ishaan Pillai  2 of 2  |                                                         |
 |             |  5  Meera Joshi    2 of 2  |  Building LLM apps    core     Used, with a result      |
 |   Quality   |  6  Kabir Sethi    2 of 2  |    "Fine-tuned a support model, 31% fewer tickets"      |
@@ -768,7 +770,7 @@ proof beside it, so the officer never loses their place:
 - **Two clicks from any mark to the resume line:** open the student, then click the quote. The PDF opens at that line.
 - **Compare:** tick two or three students, press `C`. One table, one row per requirement, and only the rows that differ are shown first.
 - **Needs a look** opens as a queue: one student at a time with the reason ("CGPA unknown", "hidden text found") and two or three possible answers. Finishing one opens the next.
-- **While reading:** results appear as they come, with "Reading 412 of 640, best matches first, about 14 minutes left". The page can be closed.
+- **While reading:** results appear as they come, with "Reading 412 of 640, best matches first". No "minutes left": the free limit makes any guess wrong. The page can be closed.
 - **States:** no AI ("Marks come from skill matching only"), waiting for tomorrow's free quota, failed (which step, and Retry), nobody Strong (says so, and links to Why).
 
 **O5 Shortlist and outcomes.** *Is this list ready to send, and later, what happened to them?* Drawn after the officer recorded Lumen's reply.
@@ -2589,10 +2591,10 @@ documents that hold AI output. Types come from Zod for web data and Pydantic for
 | `resumes` | Student, role, suggested roles with chances, file, hash, status, active version, flags | `{studentId, role}` unique where published |
 | `resumeVersions` | Layout confidence, hidden text, pipeline version, vectors of the whole text and of each line for matching (D101) | `{resumeId, contentHash, pipelineVersion}` unique |
 | `proofItems` | Type, text, skills, outcome flag, vector | `{resumeVersionId, itemKey}` unique; search and vector indexes |
-| `runs` | Frozen inputs, status, counts per group, reading queues, published or not. The stage is on its queue job | `jobId` unique where active; `{jobId, createdAt}` |
+| `runs` | Frozen inputs, status, counts per group, reading queues, published or not. The stage is on its queue job. Optional `warnings` (§17.4) | `jobId` unique where active; `{jobId, createdAt}`; one published run per `jobId` |
 | `runResults` | One per run and student: group, score, marks and proof, and the marks of each resume | `{runId, studentId}` unique; `{runId, group, score}` for O4 |
 | `verdicts` | Careful-read cache | `cacheKey` unique |
-| `shortlists` | Student, note, override reason; after sending: stage, stopped by, date of each stage (D90) | `{jobId, studentId}` unique; `{studentId}` for O10; `{season, stage}` for Insights |
+| `shortlists` | Student, note, override reason; after sending: stage, stopped by, date of each stage (D90) | `{jobId, studentId}` unique; `{studentId}` for O10; `{season, stage}` for Insights comes with 4.9, when a season is stored |
 | `dailyStats`, `savedViews` | One record a day of KPI totals; an officer's saved Explore tables | `{season, day}` unique; `{officerId}` |
 | `assistantThreads` | Turns, summary, cited proof | `{jobId, officerId, updatedAt}` |
 | `aiCalls`, `aiQuota` | Usage; daily counts | `{createdAt}`; `{model, day}` unique |
@@ -2664,10 +2666,11 @@ Input is validated with Zod in the web app and Pydantic in the AI service. Lists
 | `POST /api/admin/jobs/:id/checklist/approve` | O | version | approved version | needs one must-have |
 | `POST /api/admin/jobs/:id/runs` | O | none | run (202) | `CONFLICT` run active; not approved |
 | `GET /api/admin/runs/:id` | O | none | stage, progress, quota used; also resumes a waiting job | none |
-| `GET /api/admin/runs/:id/results` | O | group, cursor | results | none |
+| `GET /api/admin/runs/:id/results` | O | group, cursor, search | results | none |
 | `GET /api/admin/runs/:id/results/:studentId` | O | none | all marks and proof | none |
 | `POST /api/admin/runs/:id/publish` | O | on or off | run | run not finished |
 | `PUT, DELETE /api/admin/jobs/:id/shortlist/:studentId` | O | note, override reason | entry | reason needed outside Strong and Good |
+| `GET /api/admin/resumes/:id/file` | O | none | the PDF of a resume in use; logged | none |
 | `GET /api/admin/jobs/:id/export` | O | format | CSV or printable page | none |
 | `POST /api/admin/jobs/:id/assistant` | O | message, thread | text stream | `QUOTA_REACHED` |
 | `GET /api/admin/students` | O | role, skill, batch, cursor | students by role, new since last visit | none |
@@ -2988,8 +2991,8 @@ speed, package size for Vercel, exact comparison speed.
 | 4.1 | Companies and JD upload (O1, O2) | §8, §22 | **Done 2026-12-29.** A PDF becomes a draft checklist without typing. Numbers about sent students and offers come with 4.9 |
 | 4.2 | Checklist editor with live counts (O3) | §8 | **Done 2026-12-29.** Counts take 15 to 48 ms on the server with 500 students. The first edit after approval starts a new version; two officers can't overwrite each other. Not yet seen with a draft made by the real AI |
 | 4.3 | Runs and progress | §11.6 | **Service and routes done 2026-12-29:** two officers clicking together start one run; a run whose runner died says so and can be started again. The progress view comes with 4.4 |
-| 4.4 | Results and proof (O4) | §8 | Any mark traces to a resume line in two clicks |
-| 4.5 | Shortlist and export (O5) | §8, §22 | ST1, ST2, ST11 |
+| 4.4 | Results and proof (O4) | §8 | **Done 2026-12-29.** Two clicks from the list to the line in the resume, checked in Chromium's PDF viewer; the web app finds the page with `unpdf`. If the line isn't found, the page says so. Still open: a student in Needs a look can't be marked as settled. AI marks were tested with made-up records only |
+| 4.5 | Shortlist and export (O5) | §8, §22 | **Done 2026-12-29.** ST2 and ST11 pass. CSV and a printed page show the same columns as the screen |
 | 4.6 | Student results (S3), settings (O8) | §8 | No score, rank or other student is ever shown to a student |
 | 4.7 | Role suggestions, Students by role (O9), new resumes matched to open JDs | §11.6, §11.7 | A new resume appears in the right roles and open JDs with no officer action |
 | 4.8 | Landing page in the new design | §6.1, §7 | The owner approves it; it says what Prism does in one screen |

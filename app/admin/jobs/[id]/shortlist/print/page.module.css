@@ -1,0 +1,18 @@
+.sheet {
+  margin-top: 20px;
+}
+
+.sheet :is(th, td) {
+  overflow-wrap: break-word;
+}
+
+/* Names and emails can be one very long word. */
+.sheet tbody :is(th, td:nth-child(2)) {
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  .sheet tr {
+    break-inside: avoid;
+  }
+}

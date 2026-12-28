@@ -1,0 +1,5 @@
+@media print {
+  .onScreen {
+    display: none;
+  }
+}

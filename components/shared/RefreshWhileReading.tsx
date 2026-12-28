@@ -8,19 +8,19 @@ const EVERY_MS = 4_000;
 const GIVE_UP_MS = 5 * 60_000;
 
 /** Loads the page again until Prism has read the file. The page renders this only while one is being read. */
-export function RefreshWhileReading() {
+export function RefreshWhileReading({ everyMs = EVERY_MS, giveUpMs = GIVE_UP_MS }: { everyMs?: number; giveUpMs?: number }) {
   const router = useRouter();
 
   useEffect(() => {
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") router.refresh();
-    }, EVERY_MS);
-    const stop = setTimeout(() => clearInterval(timer), GIVE_UP_MS);
+    }, everyMs);
+    const stop = setTimeout(() => clearInterval(timer), giveUpMs);
     return () => {
       clearInterval(timer);
       clearTimeout(stop);
     };
-  }, [router]);
+  }, [router, everyMs, giveUpMs]);
 
   return null;
 }

@@ -1,0 +1,28 @@
+# graphify reads this file instead of .gitignore, so ignored folders are repeated here.
+node_modules/
+.next/
+coverage/
+test-results/
+playwright-report/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+graphify-out/
+.env*
+.agents/
+.vscode/
+
+# copies of this repo made by coding agents
+.claude/
+
+# data and generated files, not code
+ai/evals/.cache/
+ai/evals/data/
+ai/evals/reports/
+package-lock.json
+ai/uv.lock
+lib/ai-client/types.ts
+
+# the clickable drawing of the screens
+design/
