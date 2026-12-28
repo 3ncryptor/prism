@@ -117,3 +117,12 @@ def test_a_locked_file_is_named_as_locked() -> None:
 def test_a_file_that_takes_too_long_is_stopped() -> None:
     with pytest.raises(UnreadablePdfError, match="too long"):
         extract_pages(make_pdf("slow"), timeout_seconds=0.01)
+
+
+def test_accepts_the_largest_file_the_web_app_accepts() -> None:
+    """4 MiB, MAX_FILE_BYTES in lib/files/store.ts."""
+    text = line("Built order pages in React")
+    padding = 4 * 1024 * 1024 - len(pdf_with(text, extra=b"%\n"))
+    pdf = pdf_with(text, extra=b"%" + b"0" * (padding - 100) + b"\n")
+    assert 4_100_000 < len(pdf) <= MAX_BYTES
+    assert len(extract_pages(pdf)) == 1

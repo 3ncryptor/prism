@@ -62,7 +62,13 @@ def _read(store: ResumeStore, job: JobRecord, resume: dict[str, Any], version_id
     store.show_status(job, resume_id, "READING")
     pdf = store.read_file(resume["fileId"])
     if pdf is None:
-        _fail(store, job, resume_id, "FILE_MISSING", "The file is gone. Delete this resume and upload it again.")
+        _fail(
+            store,
+            job,
+            resume_id,
+            "FILE_MISSING",
+            "The file is gone. Delete this resume and upload it again.",
+        )
     name = store.student_name(student_id)
     if name is None:
         # Without the name it can't be removed from the text.
