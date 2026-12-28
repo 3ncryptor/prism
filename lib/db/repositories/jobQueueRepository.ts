@@ -77,13 +77,21 @@ export class JobQueueRepository {
   }
 
   /** For a retry button. The job continues after its last saved step. False if it had not failed. */
-  async retryFailed(key: string): Promise<boolean> {
+  async retryFailed(key: string, session?: ClientSession): Promise<boolean> {
     const collection = await this.getCollection();
     const fresh = { state: "WAITING", attempts: 0, error: null, finishedAt: null, restartAskedAt: null };
-    const result = await collection.updateOne({ key, state: "FAILED" }, [
-      { $set: { ...fresh, runAfter: "$$NOW", updatedAt: "$$NOW" } },
-    ]);
+    const result = await collection.updateOne(
+      { key, state: "FAILED" },
+      [{ $set: { ...fresh, runAfter: "$$NOW", updatedAt: "$$NOW" } }],
+      { session },
+    );
     return result.modifiedCount === 1;
+  }
+
+  /** When the record the job works on is deleted. A runner that has the job loses it. */
+  async remove(key: string, session?: ClientSession): Promise<void> {
+    const collection = await this.getCollection();
+    await collection.deleteOne({ key }, { session });
   }
 }
 

@@ -1,3 +1,199 @@
-// Not built yet. Feature 2.6: upload, publish, delete
-// Spec: buildPlan.md section 9.
-export {};
+import { randomUUID } from "node:crypto";
+import { inTransaction } from "@/lib/db/client";
+import { jobQueueRepository } from "@/lib/db/repositories/jobQueueRepository";
+import { resumeRepository, SameResumeError } from "@/lib/db/repositories/resumeRepository";
+import { deleteFile, saveFile } from "@/lib/files/store";
+import { ApiError } from "@/lib/http/errors";
+import { checkJob, enqueueJob } from "@/lib/jobs/enqueue";
+import { logger } from "@/lib/logger";
+import type { NewQueueJob } from "@/lib/schemas/queueJob";
+import { UNFINISHED, type ProofItem, type ReportInput, type Resume, type ResumeRole } from "@/lib/schemas/resume";
+import { reserveUpload } from "@/lib/services/rateLimitService";
+import { summariseSkills, type SkillSummary } from "@/lib/services/skillSummary";
+
+const JOB_KEY_PREFIX = "resume.read:";
+const MAX_FILE_NAME = 120;
+
+/** What a student sees of a resume. Lists the fields, so a new private one stays private. */
+export type ResumeView = Pick<
+  Resume,
+  "role" | "fileName" | "status" | "error" | "isPublished" | "needsCheck" | "hasHiddenText" | "createdAt" | "updatedAt"
+> & { id: string };
+
+export interface ResumeReading {
+  items: Omit<ProofItem, "resumeVersionId">[];
+  skills: SkillSummary;
+}
+
+export class ResumeNotFoundError extends ApiError {
+  constructor() {
+    super("NOT_FOUND", "This resume does not exist.");
+    this.name = "ResumeNotFoundError";
+  }
+}
+
+function toView(resume: Resume): ResumeView {
+  const { _id: id, role, fileName, status, error, isPublished, needsCheck, hasHiddenText, createdAt, updatedAt } = resume;
+  return { id, role, fileName, status, error, isPublished, needsCheck, hasHiddenText, createdAt, updatedAt };
+}
+
+const jobKey = (resumeId: string) => `${JOB_KEY_PREFIX}${resumeId}`;
+const readJob = (resumeId: string, studentId: string): NewQueueJob => ({
+  key: jobKey(resumeId),
+  type: "resume.read",
+  payload: { resumeId },
+  studentId,
+});
+const isUnfinished = ({ status }: Resume) => (UNFINISHED as readonly string[]).includes(status);
+
+/** For showing it back to the student. Control characters could disturb a page or a terminal. */
+function cleanFileName(name: string): string {
+  return name.replace(/\p{C}/gu, "").trim().slice(0, MAX_FILE_NAME) || "resume.pdf";
+}
+
+/** Saves the file, then the resume and its job together. The same file for the same role gives the same resume. */
+export async function uploadResume(input: {
+  studentId: string;
+  role: ResumeRole;
+  fileName: string;
+  data: Uint8Array;
+}): Promise<{ resume: ResumeView; isNew: boolean }> {
+  const { studentId, role, data } = input;
+  const release = await reserveUpload(studentId);
+  let undo = release;
+  try {
+    const file = await saveFile({ data, ownerId: studentId, kind: "RESUME" });
+    undo = async () => {
+      await release();
+      await deleteFile(file.id, { ownerId: studentId });
+    };
+    const id = randomUUID();
+    const fields = { id, studentId, role, fileId: file.id, fileName: cleanFileName(input.fileName), contentHash: file.sha256 };
+    try {
+      const resume = await inTransaction(async (session) => {
+        const created = await resumeRepository.create(fields, session);
+        await enqueueJob(readJob(id, studentId), session);
+        return created;
+      });
+      return { resume: toView(resume), isNew: true };
+    } catch (error) {
+      const same = error instanceof SameResumeError && (await resumeRepository.findSame(studentId, role, file.sha256));
+      if (!same) throw error;
+      await undo();
+      return { resume: toView(same), isNew: false };
+    }
+  } catch (error) {
+    // The first error is the one worth reporting.
+    await undo().catch((err: unknown) => logger.error({ err }, "A refused upload was not cleaned up"));
+    throw error;
+  }
+}
+
+export async function listResumes(studentId: string): Promise<(ResumeView & { skillsWithoutProof: number })[]> {
+  await sweepStuckResumes();
+  const resumes = await resumeRepository.listOwn(studentId);
+  await Promise.all(resumes.filter(isUnfinished).map((resume) => checkJob(jobKey(resume._id))));
+
+  const versionIds = resumes.flatMap(({ activeVersionId }) => activeVersionId ?? []);
+  const items = await resumeRepository.findItems(versionIds);
+  return resumes.map((resume) => {
+    const own = items.filter((item) => item.resumeVersionId === resume.activeVersionId);
+    return { ...toView(resume), skillsWithoutProof: summariseSkills(own).listed.length };
+  });
+}
+
+/** One resume and what Prism read, or `reading: null` before the first reading is ready. */
+export async function getResume(id: string, studentId: string): Promise<{ resume: ResumeView; reading: ResumeReading | null }> {
+  await sweepStuckResumes();
+  const resume = await findOwn(id, studentId);
+  if (isUnfinished(resume)) await checkJob(jobKey(id));
+  if (!resume.activeVersionId) return { resume: toView(resume), reading: null };
+
+  const items = await resumeRepository.findItems([resume.activeVersionId]);
+  return {
+    resume: toView(resume),
+    reading: { items: items.map(withoutVersion), skills: summariseSkills(items) },
+  };
+}
+
+function withoutVersion({ itemKey, type, title, text, skills, months, hasOutcome }: ProofItem) {
+  return { itemKey, type, title, text, skills, months, hasOutcome };
+}
+
+export async function publishResume(id: string, studentId: string, isPublished: boolean): Promise<ResumeView> {
+  await inTransaction(async (session) => {
+    const resume = await resumeRepository.findOwn(id, studentId, session);
+    if (!resume) throw new ResumeNotFoundError();
+    if (isPublished && !resume.activeVersionId) {
+      throw new ApiError("CONFLICT", "This resume is not ready yet.");
+    }
+    await resumeRepository.setPublished(resume, isPublished, session);
+  });
+  return toView(await findOwn(id, studentId));
+}
+
+export async function retryResume(id: string, studentId: string): Promise<ResumeView> {
+  await inTransaction(async (session) => {
+    const resume = await resumeRepository.findOwn(id, studentId, session);
+    if (!resume) throw new ResumeNotFoundError();
+    if (resume.status !== "FAILED") throw new ApiError("CONFLICT", "Only a resume that failed can be tried again.");
+    if (!resume.error?.canRetry) {
+      throw new ApiError("CONFLICT", resume.error?.message ?? "Upload another file.");
+    }
+    await resumeRepository.markWaiting(id, studentId, session);
+    const isBack = await jobQueueRepository.retryFailed(jobKey(id), session);
+    if (!isBack) await jobQueueRepository.create(readJob(id, studentId), session);
+  });
+  await checkJob(jobKey(id));
+  return toView(await findOwn(id, studentId));
+}
+
+/** Removes the file first. If the rest then fails, the student still sees the resume and can delete it again. */
+export async function deleteResume(id: string, studentId: string): Promise<void> {
+  const resume = await findOwn(id, studentId);
+  await deleteFile(resume.fileId, { ownerId: studentId });
+  await inTransaction(async (session) => {
+    await resumeRepository.remove(id, studentId, session);
+    await jobQueueRepository.remove(jobKey(id), session);
+  });
+}
+
+export async function reportReading(id: string, studentId: string, report: ReportInput): Promise<void> {
+  const resume = await findOwn(id, studentId);
+  if (!resume.activeVersionId) throw new ApiError("CONFLICT", "This resume is not ready yet.");
+  if (report.itemKey !== null) {
+    const items = await resumeRepository.findItems([resume.activeVersionId]);
+    if (!items.some(({ itemKey }) => itemKey === report.itemKey)) {
+      throw new ApiError("INVALID", "Check the values you entered.", { itemKey: "This entry does not exist." });
+    }
+  }
+  await resumeRepository.addReport(resume, report);
+}
+
+async function findOwn(id: string, studentId: string): Promise<Resume> {
+  const resume = await resumeRepository.findOwn(id, studentId);
+  if (!resume) throw new ResumeNotFoundError();
+  return resume;
+}
+
+/**
+ * Repairs resumes that nobody is reading (buildPlan.md section 19.1), whoever owns them: a lost job is
+ * made again, and a job that gave up shows its reason. There is no scheduler, so each visit to a
+ * resume page does it. A failure here must not hide the student's page.
+ */
+export async function sweepStuckResumes(): Promise<void> {
+  try {
+    const stuck = await resumeRepository.findStuck(JOB_KEY_PREFIX);
+    for (const { resume, jobError } of stuck) {
+      if (jobError) {
+        await resumeRepository.markFailed(resume, { ...jobError, canRetry: true });
+        continue;
+      }
+      logger.warn({ resumeId: resume._id }, "A resume had no job");
+      await jobQueueRepository.create(readJob(resume._id, resume.studentId));
+      await checkJob(jobKey(resume._id));
+    }
+  } catch (error) {
+    logger.error({ err: error }, "The sweep for stuck resumes failed");
+  }
+}
