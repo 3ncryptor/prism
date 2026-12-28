@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     "ai/**",
     // Plain HTML pictures of the screens. The product is built in app/.
     "design/**",
+    // Other checkouts of this repo, made by coding agents.
+    ".claude/**",
   ]),
 ]);
 

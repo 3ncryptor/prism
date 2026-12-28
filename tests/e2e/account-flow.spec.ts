@@ -12,12 +12,11 @@ test("sign up, verify, sign in, get blocked, reset, and lose the old session", a
 
   await test.step("sign up and verify", async () => {
     await page.goto("/sign-up");
-    await page.getByLabel("Name").fill("Asha <img src=x onerror=alert(1)>");
+    await page.getByLabel("Full name").fill("Asha <img src=x onerror=alert(1)>");
     await page.getByLabel("Email").fill(EMAIL);
     await page.getByLabel("Password", { exact: true }).fill(FIRST_PASSWORD);
-    await page.getByLabel("Confirm password").fill(FIRST_PASSWORD);
     await page.getByRole("button", { name: "Create account" }).click();
-    await expect(page.getByRole("status")).toContainText("Check your email");
+    await expect(page.getByRole("heading", { name: "Check your email" })).toBeFocused();
 
     await signIn(page, EMAIL, FIRST_PASSWORD);
     await expect(alert).toContainText("isn't verified");
@@ -38,11 +37,10 @@ test("sign up, verify, sign in, get blocked, reset, and lose the old session", a
   await test.step("the sixth wrong attempt is blocked, and so is the right password", async () => {
     for (let attempt = 1; attempt <= 5; attempt++) {
       await signIn(page, EMAIL, `wrong-${attempt}`);
-      await expect(page).toHaveURL(/error=1/);
-      await expect(alert).toHaveText("Invalid email or password.");
+      await expect(alert).toHaveText("That email or password isn't right.");
+      await expect(page.getByLabel("Email")).toHaveValue(EMAIL);
     }
     await signIn(page, EMAIL, "wrong-6");
-    await expect(page).toHaveURL(/error=3/);
     await expect(alert).toContainText("Too many failed attempts");
     await signIn(page, EMAIL, FIRST_PASSWORD);
     await expect(alert).toContainText("Too many failed attempts");
@@ -51,14 +49,13 @@ test("sign up, verify, sign in, get blocked, reset, and lose the old session", a
   await test.step("reset the password", async () => {
     await page.goto("/forgot-password");
     await page.getByLabel("Email").fill(EMAIL);
-    await page.getByRole("button", { name: "Send reset link" }).click();
+    await page.getByRole("button", { name: "Send the link" }).click();
     await expect(page.getByRole("status")).toBeVisible();
 
     await page.goto(await latestEmailLink("reset-password"));
     await page.getByLabel("New password", { exact: true }).fill(SECOND_PASSWORD);
-    await page.getByLabel("Confirm new password").fill(SECOND_PASSWORD);
-    await page.getByRole("button", { name: "Reset password" }).click();
-    await expect(page.getByRole("status")).toContainText("has been reset");
+    await page.getByRole("button", { name: "Save password" }).click();
+    await expect(page.getByRole("heading", { name: "Password saved" })).toBeVisible();
   });
 
   await test.step("the old session is refused by the API and the pages", async () => {

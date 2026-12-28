@@ -1,0 +1,8 @@
+.brand {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  color: var(--ink);
+  font-size: var(--text-medium);
+  font-weight: 700;
+}

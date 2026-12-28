@@ -1,23 +1,25 @@
+import { AppShell } from "@/components/layout/AppShell";
+import type { NavItem } from "@/components/layout/NavLinks";
+import { SignOutButton } from "@/components/layout/SignOutButton";
 import { requireRole } from "@/lib/auth/guard";
-import { signOut } from "@/lib/auth/config";
 
-async function handleSignOut() {
-  "use server";
-  await signOut({ redirectTo: "/" });
-}
+/** Each Phase 4 feature adds its screen here when the screen works. */
+const LINKS: NavItem[] = [{ href: "/admin", label: "Today" }];
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const session = await requireRole("ADMIN");
 
   return (
-    <>
-      <header>
-        <p>{session.user.email}</p>
-        <form action={handleSignOut}>
-          <button type="submit">Sign out</button>
-        </form>
-      </header>
-      <main>{children}</main>
-    </>
+    <AppShell
+      items={LINKS}
+      footer={
+        <>
+          <p>{session.user.email}</p>
+          <SignOutButton />
+        </>
+      }
+    >
+      {children}
+    </AppShell>
   );
 }

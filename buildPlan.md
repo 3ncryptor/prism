@@ -185,6 +185,8 @@ Each is still easy to change before the phase shown.
 | D93 | 2026-12-28 | **Claude writes the first version of `score.py`, `fit.py` and the metrics too,** ~~by the owner, by hand~~ | They would block every later phase, and the owner asked for the whole run. The worked example (§11.9) and tests stay, so the owner can rewrite each file against them. Interview answers still need the owner to know these three well | Default, the owner can take them back |
 | D94 | 2026-12-28 | **One nice-to-have never counts for more than three quarters of a must-have** (`w` in §11.3). ~~Nice-to-have always gets 20%~~ | Fairness pair "must beats nice" failed: with a single nice-to-have, it was worth 20 points and a must-have 13. 0.75 is the ratio the worked example already had, so §11.9 is unchanged | Active, starting value |
 | D95 | 2026-12-28 | **Sign-up, reset and resend are limited to 3 an hour per email and 100 an hour per address** (was 3 per address) | A campus shares one address, so 3 would block a class that signs up together. The email limit still protects each inbox | Active |
+| D96 | 2026-12-29 | **The look is Register** (owner: "Register. Book serif, ruled lines, dots in tens. I build all screens this way") | Chosen from three directions shown on all 28 screens. Dots in tens can be counted | Active |
+| D97 | 2026-12-29 | **One password box with "Show"**, ~~typed twice~~ | People see what they typed, so the second box only adds work. A forgotten password can be reset by email | Active |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -445,15 +447,27 @@ we write and test them. The official TalentCLEF scorer, also Python, checks our 
 
 ## 7. Design system
 
-**Open until 2.5 (D85),** apart from the rules in §8.1. The old palette, components and motion rules, including `AGENTS.md` §6, no longer apply. In 2.5 the owner picks one of two or
-three directions shown on a real screen (O4 with made-up students), before any component is built.
+**The look is Register (D96):** a college register. The rules in §8.1 apply on top. Nothing of the old look is reused (D85). The two directions that lost stay in `design/` until Phase 7.
+
+| Part | Choice | Why |
+|---|---|---|
+| Type | One serif family already on the computer: Charter on Mac, Cambria on Windows, Noto Serif on Android. Three sizes and a figure size | Nothing to download, and long lists of names and quotes read like a book. The letters differ a little between systems |
+| Structure | Ruled lines and space. No boxes, no shadows | The data is rows of people, as in a register |
+| Colour | Blue for actions and selection. Green, strongest first, for data. Red, amber and green only for status, always with an icon and a word | A colour never has two meanings |
+| Dots | One dot is one student, with a gap after every tenth | An officer can count at a glance |
+| Light and dark | Follows the computer's setting | No switch to build or remember |
+| Movement | 140 to 250 ms, only when something changes. Off when the system asks | §8.1 |
+
+**Where it lives:** colours and sizes are variables in `app/globals.css`. Each component keeps its styles beside it in a `.module.css` file, so no class can affect another screen. No CSS framework: the variables already give one place to change things.
+
+**Checked by a test:** `tests/e2e/accessibility.spec.ts` runs every page made so far through axe (WCAG 2.2 AA), light and dark, at 390 and 1,280 px. New screens are added to its list.
 
 **Fixed whatever the look:** WCAG 2.2 AA; works at 390 px; status never shown by colour alone; proof quote with its source, confidence with its reason,
 compare table and quota meter exist as components; no new animation library without the owner's yes.
 
 ## 8. Screens
 
-**Status:** drawn 2026-12-28, waiting for the owner's approval. **To click through them, open `design/index.html`**: every screen in three visual directions, light and dark. Nothing here is built. The owner asked for "a Modern, minimal and a clean design, but no ai-slop", low
+**Status:** drawn 2026-12-28; the owner chose Register on 2026-12-29 (D96). **To click through them, open `design/index.html`**: every screen in three visual directions, light and dark. Nothing here is built. The owner asked for "a Modern, minimal and a clean design, but no ai-slop", low
 cognitive load, proper KPIs, and analytics good enough to find root causes in the placement process.
 
 All people, companies and numbers below are made up. They describe one season, so they add up from screen to screen.
@@ -473,7 +487,7 @@ Taken from the Emil Kowalski, Impeccable and data visualisation guides, and cut 
 | **Keyboard first for officers** | `J` `K` move, `Enter` open, `S` shortlist, `/` search, `Cmd K` go anywhere. Keyboard actions never animate |
 | **Motion only for change of state** | 150 to 250 ms, fades and small moves. None on page load. Off when the system asks for reduced motion |
 
-**Look, whatever direction wins in 2.5:** one type family with fixed sizes; numbers in equal-width digits; space and thin lines instead of boxes; one accent colour, used only for
+**Look:** one type family with fixed sizes; numbers in equal-width digits; space and thin lines instead of boxes; one accent colour, used only for
 actions and selection; status shown with an icon and a word, never colour alone.
 
 **Not allowed:** cards inside cards, rows of identical icon cards, gradients, glass blur, giant numbers with a tiny label, decorative sparklines and rings, small caps labels above
@@ -2915,7 +2929,7 @@ speed, package size for Vercel, exact comparison speed.
 | 2.2 | Skill list with aliases and implied skills | §10.0 | **Done 2026-12-28.** 220 skills; every one is found under every alias. Repeat the check on the 8 JDs when 2.1 makes them |
 | 2.3 | Resume pipeline | §9 | **Reading part built 2026-12-28.** One made-up resume in 6 layouts: 144 of 144 lines in the right entry, nothing personal left; 8 ways of hiding text all caught. Still to do: saving, embedding and activating (needs 1.3), G1 and G2 on the full E4 |
 | 2.4 | JD form reader, checklist draft, order and role check | §10.0 | All fields right on E4; JD part of G11 |
-| 2.5 | New design: directions to choose from, then tokens and base components; restyle sign-in pages | §6.1, §7 | The owner picked a direction; `AGENTS.md` §6 is rewritten; accessibility check passes |
+| 2.5 | New design: directions to choose from, then tokens and base components; restyle sign-in pages | §6.1, §7 | **Done 2026-12-29.** The owner chose Register (D96). Landing, sign-in and account pages use it. 8 pages pass axe (WCAG 2.2 AA) in light and dark at 390 and 1,280 px |
 | 2.6 | Screens S1 and S2 | §6.1, §8 | A student can upload, see what was read, and report a mistake |
 
 ### Phase 3: Matching engine

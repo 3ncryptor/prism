@@ -1,92 +1,48 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { EmailForm } from "@/app/(auth)/_components/EmailForm";
+import { FocusHeading } from "@/app/(auth)/_components/FocusHeading";
+import { ButtonLink } from "@/components/ui/Button";
 import { postJson } from "@/lib/http/postJson";
-
-type Status = "verifying" | "success" | "invalid";
 
 interface VerifyEmailStatusProps {
   token: string | null;
 }
 
 export function VerifyEmailStatus({ token }: VerifyEmailStatusProps) {
-  const [status, setStatus] = useState<Status>(token ? "verifying" : "invalid");
-  const [resendEmail, setResendEmail] = useState("");
-  const [resendMessage, setResendMessage] = useState<string | null>(null);
-  const [showResendForm, setShowResendForm] = useState(false);
+  const [status, setStatus] = useState<"checking" | "verified" | "invalid">(token ? "checking" : "invalid");
 
   useEffect(() => {
     if (!token) return;
-    let cancelled = false;
-
+    let hasLeft = false;
     void postJson("/api/auth/verify-email", { token }).then((result) => {
-      if (!cancelled) setStatus(result.ok ? "success" : "invalid");
+      if (!hasLeft) setStatus(result.ok ? "verified" : "invalid");
     });
-
     return () => {
-      cancelled = true;
+      hasLeft = true;
     };
   }, [token]);
 
-  async function handleResend(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setResendMessage(null);
-    const result = await postJson<{ message: string }>("/api/auth/resend-verification", { email: resendEmail });
-    setResendMessage(result.ok ? result.data.message : result.error.message);
-  }
+  if (status === "checking") return <h1>Checking your link…</h1>;
 
-  if (status === "verifying") {
+  if (status === "verified") {
     return (
-      <div>
-        <h1>Verifying your email…</h1>
-      </div>
-    );
-  }
-
-  if (status === "success") {
-    return (
-      <div>
-        <h1>Email verified</h1>
-        <p role="status">
-          Your account is ready. Sign in to continue.
-        </p>
-        <Link
-          href="/sign-in"
-        >
+      <>
+        <FocusHeading>Email verified</FocusHeading>
+        <p>Your account is ready.</p>
+        <ButtonLink href="/sign-in" look="main" wide>
           Sign in
-        </Link>
-      </div>
+        </ButtonLink>
+      </>
     );
   }
 
   return (
-    <div>
-      <h1>Link invalid</h1>
-      <p role="alert">
-        This link is invalid or has expired.
-      </p>
-
-      {!showResendForm ? (
-        <button type="button" onClick={() => setShowResendForm(true)}>
-          Request a new link
-        </button>
-      ) : resendMessage ? (
-        <p role="status">
-          {resendMessage}
-        </p>
-      ) : (
-        <form onSubmit={handleResend}>
-          <input
-            type="email"
-            required
-            placeholder="Your email"
-            value={resendEmail}
-            onChange={(e) => setResendEmail(e.target.value)}
-          />
-          <button type="submit">Send new link</button>
-        </form>
-      )}
-    </div>
+    <>
+      <FocusHeading>This link doesn&apos;t work</FocusHeading>
+      <p>A link works once, for 24 hours. Enter your email and we&apos;ll send another.</p>
+      <EmailForm sendTo="/api/auth/resend-verification" button="Send a new link" />
+    </>
   );
 }

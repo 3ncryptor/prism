@@ -1,0 +1,64 @@
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table :is(th, td) {
+  padding: var(--space-row) 14px var(--space-row) 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.table th {
+  font-weight: 400;
+}
+
+.table thead th {
+  border-bottom-width: 2px;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  vertical-align: bottom;
+}
+
+/* Numbers line up on the right in digits of equal width. */
+.table [data-number] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* On a phone each row becomes a short record: the row's name, then its cells below. */
+@media (max-width: 640px) {
+  .stacks thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .stacks tr {
+    display: block;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stacks tbody :is(th, td) {
+    display: block;
+    padding: 1px 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .stacks tbody th {
+    font-weight: 700;
+  }
+}

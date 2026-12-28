@@ -1,44 +1,27 @@
 "use server";
 
-import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import { AuthError, CredentialsSignin } from "next-auth";
 import { signIn } from "@/lib/auth/config";
-import { resendVerification } from "@/lib/services/signupService";
-import { checkResendVerificationLimit, RateLimitExceededError } from "@/lib/services/rateLimitService";
-import { getClientIp } from "@/lib/http/getClientIp";
 
-export async function authenticate(formData: FormData) {
-  try {
-    await signIn("credentials", {
-      email: formData.get("email"),
-      password: formData.get("password"),
-      redirectTo: "/",
-    });
-  } catch (error) {
-    if (error instanceof CredentialsSignin && error.code === "email-not-verified") {
-      redirect("/sign-in?error=2");
-    }
-    if (error instanceof CredentialsSignin && error.code === "too-many-attempts") {
-      redirect("/sign-in?error=3");
-    }
-    if (error instanceof AuthError) {
-      redirect("/sign-in?error=1");
-    }
-    throw error;
-  }
+export interface SignInState {
+  problem: "WRONG" | "BLOCKED" | "UNVERIFIED" | null;
+  /** Given back so the person doesn't have to type it again. */
+  email: string;
 }
 
-export async function resendVerificationAction(formData: FormData) {
-  const email = formData.get("email");
-  if (typeof email === "string" && email) {
-    try {
-      const ip = getClientIp({ headers: await headers() });
-      await checkResendVerificationLimit(email, ip);
-      await resendVerification(email);
-    } catch (error) {
-      if (!(error instanceof RateLimitExceededError)) throw error;
-    }
+/** On success `signIn` redirects, which Next.js does by throwing, so this only returns a problem. */
+export async function authenticate(_previous: SignInState, formData: FormData): Promise<SignInState> {
+  const typedEmail = formData.get("email");
+  const email = typeof typedEmail === "string" ? typedEmail : "";
+
+  try {
+    await signIn("credentials", { email, password: formData.get("password"), redirectTo: "/" });
+  } catch (error) {
+    if (!(error instanceof AuthError)) throw error;
+    const code = error instanceof CredentialsSignin ? error.code : null;
+    if (code === "email-not-verified") return { problem: "UNVERIFIED", email };
+    if (code === "too-many-attempts") return { problem: "BLOCKED", email };
+    return { problem: "WRONG", email };
   }
-  redirect("/sign-in?resent=1");
+  return { problem: null, email };
 }

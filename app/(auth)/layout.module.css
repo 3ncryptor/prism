@@ -1,0 +1,18 @@
+/* One narrow column, one job per page. */
+.page {
+  max-width: 372px;
+  margin: 0 auto;
+  padding: 56px 20px 80px;
+}
+
+.page h1 {
+  margin: 26px 0 12px;
+}
+
+.page h1:focus {
+  outline: none;
+}
+
+.page p {
+  margin-top: 12px;
+}

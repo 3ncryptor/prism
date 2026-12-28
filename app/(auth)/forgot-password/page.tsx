@@ -1,56 +1,18 @@
-"use client";
-
-import { useState } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { postJson } from "@/lib/http/postJson";
+import { EmailForm } from "@/app/(auth)/_components/EmailForm";
+
+export const metadata: Metadata = { title: "Forgot password" };
 
 export default function ForgotPasswordPage() {
-  const [email, setEmail] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    setIsSubmitting(true);
-    const result = await postJson<{ message: string }>("/api/auth/forgot-password", { email });
-    setIsSubmitting(false);
-    if (result.ok) setMessage(result.data.message);
-    else setError(result.error.message);
-  }
-
   return (
-    <div>
-      <h1>Forgot password</h1>
+    <>
+      <h1>Forgot your password?</h1>
+      <p className="muted">Enter your email and we&apos;ll send a link to choose a new one.</p>
+      <EmailForm sendTo="/api/auth/forgot-password" button="Send the link" />
       <p>
-        Enter your account email and we&apos;ll send you a link to reset your password.
+        <Link href="/sign-in">Back to sign in</Link>
       </p>
-
-      {message ? (
-        <p role="status">
-          {message}
-        </p>
-      ) : (
-        <form onSubmit={handleSubmit}>
-          {error && (
-            <p role="alert">
-              {error}
-            </p>
-          )}
-          <label>
-            Email
-            <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          </label>
-          <button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Sending…" : "Send reset link"}
-          </button>
-        </form>
-      )}
-
-      <Link href="/sign-in">
-        Back to sign in
-      </Link>
-    </div>
+    </>
   );
 }

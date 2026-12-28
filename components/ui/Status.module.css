@@ -1,0 +1,35 @@
+.status {
+  display: inline-flex;
+  gap: 5px;
+  align-items: baseline;
+}
+
+.status svg {
+  flex: none;
+  width: 0.82em;
+  height: 0.82em;
+  transform: translateY(0.08em);
+}
+
+.good svg {
+  color: var(--good);
+}
+
+.warning svg {
+  color: var(--warning);
+}
+
+.bad svg {
+  color: var(--bad);
+}
+
+.quiet svg {
+  color: var(--ink-soft);
+}
+
+.message {
+  display: flex;
+  margin-top: 16px;
+  padding: 9px 0;
+  border-block: 1px solid var(--line);
+}

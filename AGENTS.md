@@ -333,8 +333,9 @@ PASS. No agent, including Backend or Frontend under time pressure, may skip this
 - **Checks:** `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`,
   `npm run test:e2e`; in `ai/`: `uv run ruff check .`, `uv run pytest`.
 - **Branch:** work on `v1` (Cross-Cutting Rule 8).
-- **Design:** new for v1. Directions, colours and type are chosen with the user in feature
-  2.5 and recorded in `buildPlan.md` §7. Until then, screens are plain HTML.
+- **Design:** Register (`buildPlan.md` §7 and D96). Colours and sizes come from the variables in
+  `app/globals.css`; component styles sit beside the component in a `.module.css` file.
+  `design/index.html` shows every screen. Add each new screen to `tests/e2e/accessibility.spec.ts`.
 
 ---
 

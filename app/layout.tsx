@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Prism",
+  title: { default: "Prism", template: "%s | Prism" },
   description: "Match student resumes to job descriptions, with proof for every mark.",
 };
 

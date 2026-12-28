@@ -1,4 +1,200 @@
-/* The new design system starts here in feature 2.5 (buildPlan.md section 7). */
+/*
+ * "Register", the look the owner chose on 2026-12-29 (buildPlan.md section 7):
+ * a college register. One serif family, ruled lines instead of boxes, one blue for actions.
+ *
+ * Every colour and size in the app comes from here. Component styles live beside
+ * the component in a .module.css file.
+ */
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
+
+  /* Fonts already on the computer, so nothing is downloaded: Mac, Windows, Android, then any serif. */
+  --font: Charter, "Bitstream Charter", "Iowan Old Style", Cambria, "Noto Serif", Georgia, serif;
+  --text-small: 0.84375rem;
+  --text: 0.96875rem;
+  --text-medium: 1.125rem;
+  --text-large: 1.4375rem;
+  --text-figure: 1.625rem;
+
+  --space-page: 32px;
+  --space-block: 30px;
+  --space-row: 7px;
+  --control: 32px;
+  --radius: 2px;
+  --sidebar: 184px;
+
+  /* Text and lines */
+  --bg: #f9fbfc;
+  --raised: #edf3f7;
+  --ink: #17212b;
+  --ink-soft: #4d5b68;
+  --line: #cbd9e4;
+  --line-strong: #6f8597;
+
+  /* Actions and selection only, never data */
+  --accent: #1b4f9c;
+  --on-accent: #ffffff;
+  --selected: #e3ecf8;
+
+  /* Data, strongest first */
+  --data-1: #0e4f47;
+  --data-2: #2a7f72;
+  --data-3: #55a596;
+  --data-4: #7fb9ae;
+  --data-none: #d5e0e6;
+  --proof: #cfe6df;
+
+  /* Status. Always shown with an icon and a word. */
+  --good: #1c6b3c;
+  --warning: #8a5200;
+  --bad: #b0232a;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #10171d;
+    --raised: #17212a;
+    --ink: #e4ebf0;
+    --ink-soft: #9fb0bd;
+    --line: #2a3944;
+    --line-strong: #6e8494;
+    --accent: #8db6f2;
+    --on-accent: #0c1420;
+    --selected: #1c2f4a;
+    --data-1: #a9e3d7;
+    --data-2: #6bbcad;
+    --data-3: #418f82;
+    --data-4: #2d665c;
+    --data-none: #26343d;
+    --proof: #1f4a43;
+    --good: #7fd09c;
+    --warning: #e8b565;
+    --bad: #f59a94;
+  }
+}
+
+/* Phones get larger touch targets and less padding. 16px text stops iOS zooming into fields. */
+@media (max-width: 640px) {
+  :root {
+    --text: 1rem;
+    --control: 44px;
+    --space-page: 16px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--text);
+  line-height: 1.45;
+}
+
+h1 {
+  font-size: var(--text-large);
+  font-weight: 400;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--text-medium);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+h3 {
+  font-size: var(--text);
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+/* Inside a sentence, colour alone doesn't show what is a link. */
+p :is(a, button) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* The few classes any screen may use. Everything else belongs to a component. */
+.muted {
+  color: var(--ink-soft);
+}
+
+.small {
+  font-size: var(--text-small);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
 }

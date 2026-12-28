@@ -1,23 +1,21 @@
+import type { NavItem } from "@/components/layout/NavLinks";
+import { SignOutButton } from "@/components/layout/SignOutButton";
+import { TopBar } from "@/components/layout/TopBar";
 import { requireRole } from "@/lib/auth/guard";
-import { signOut } from "@/lib/auth/config";
+import styles from "./layout.module.css";
 
-async function handleSignOut() {
-  "use server";
-  await signOut({ redirectTo: "/" });
-}
+/** Each feature adds its screen here when the screen works. */
+const LINKS: NavItem[] = [{ href: "/student", label: "My resumes" }];
 
 export default async function StudentLayout({ children }: LayoutProps<"/student">) {
-  const session = await requireRole("STUDENT");
+  await requireRole("STUDENT");
 
   return (
     <>
-      <header>
-        <p>{session.user.email}</p>
-        <form action={handleSignOut}>
-          <button type="submit">Sign out</button>
-        </form>
-      </header>
-      <main>{children}</main>
+      <TopBar items={LINKS} end={<SignOutButton />} />
+      <main id="main" className={styles.page}>
+        {children}
+      </main>
     </>
   );
 }

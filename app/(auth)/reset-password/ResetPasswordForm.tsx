@@ -1,7 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { FocusHeading } from "@/app/(auth)/_components/FocusHeading";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { PasswordInput } from "@/components/ui/PasswordInput";
+import { Message } from "@/components/ui/Status";
 import { postJson } from "@/lib/http/postJson";
 
 interface ResetPasswordFormProps {
@@ -10,75 +14,51 @@ interface ResetPasswordFormProps {
 
 export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [step, setStep] = useState<"form" | "saving" | "saved">("form");
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setError(null);
-    if (newPassword !== confirmPassword) {
-      setError("New password and confirmation don't match.");
-      return;
-    }
-    setIsSubmitting(true);
+    setStep("saving");
     const result = await postJson("/api/auth/reset-password", { token, newPassword });
-    setIsSubmitting(false);
-    if (result.ok) setSuccess(true);
-    else setError(result.error.message);
+    setStep(result.ok ? "saved" : "form");
+    if (!result.ok) setError(result.error.message);
   }
 
-  if (success) {
+  if (step === "saved") {
     return (
-      <div>
-        <h1>Reset password</h1>
-        <p role="status">
-          Your password has been reset.
-        </p>
-        <Link href="/sign-in">
+      <>
+        <FocusHeading>Password saved</FocusHeading>
+        <p>You were signed out everywhere. Sign in with the new password.</p>
+        <ButtonLink href="/sign-in" look="main" wide>
           Sign in
-        </Link>
-      </div>
+        </ButtonLink>
+      </>
     );
   }
 
   return (
-    <div>
-      <h1>Reset password</h1>
-
+    <>
+      <h1>Choose a new password</h1>
+      {error && <Message tone="bad">{error}</Message>}
       <form onSubmit={handleSubmit}>
-        {error && (
-          <p role="alert">
-            {error}
-          </p>
-        )}
-        <label>
-          New password
-          <input
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={8}
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-          />
-        </label>
-        <label>
-          Confirm new password
-          <input
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={8}
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-          />
-        </label>
-        <button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Resetting…" : "Reset password"}
-        </button>
+        <PasswordInput
+          label="New password"
+          hint="At least 8 characters"
+          autoComplete="new-password"
+          required
+          minLength={8}
+          value={newPassword}
+          onChange={(event) => setNewPassword(event.target.value)}
+        />
+        <Button type="submit" look="main" wide disabled={step === "saving"}>
+          {step === "saving" ? "Saving…" : "Save password"}
+        </Button>
       </form>
-    </div>
+      <p>
+        Link expired? <Link href="/forgot-password">Get a new one</Link>
+      </p>
+    </>
   );
 }
