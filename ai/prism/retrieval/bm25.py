@@ -3,7 +3,8 @@
 import math
 import re
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
+from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
@@ -19,21 +20,38 @@ def words(text: str) -> list[str]:
     return _WORD.findall(text.lower())
 
 
+@dataclass(frozen=True)
+class WordCounts:
+    """All that a score needs from one text, so that the text itself needn't stay in memory."""
+
+    found: Counter[str]  # only the words asked for
+    length: int
+
+
+def count_words(document: str, asked: Collection[str]) -> WordCounts:
+    all_words = words(document)
+    return WordCounts(Counter(word for word in all_words if word in asked), len(all_words))
+
+
 def bm25_scores(query: str, documents: Sequence[str]) -> NDArray[np.float64]:
     """One score per document. Word rarity is counted inside the documents given."""
-    if not documents:
+    asked = frozenset(words(query))
+    return scores_from_counts(query, [count_words(document, asked) for document in documents])
+
+
+def scores_from_counts(query: str, counts: Sequence[WordCounts]) -> NDArray[np.float64]:
+    if not counts:
         return np.empty(0)
-    counts = [Counter(words(document)) for document in documents]
-    lengths = np.array([count.total() for count in counts], dtype=np.float64)
+    lengths = np.array([count.length for count in counts], dtype=np.float64)
     relative_length = lengths / (lengths.mean() or 1)
-    scores = np.zeros(len(documents))
+    scores = np.zeros(len(counts))
     for word, times_asked in Counter(words(query)).items():
-        found = np.array([count[word] for count in counts], dtype=np.float64)
+        found = np.array([count.found[word] for count in counts], dtype=np.float64)
         documents_with_word = np.count_nonzero(found)
         if documents_with_word == 0:
             continue
         rarity = math.log(
-            1 + (len(documents) - documents_with_word + 0.5) / (documents_with_word + 0.5)
+            1 + (len(counts) - documents_with_word + 0.5) / (documents_with_word + 0.5)
         )
         saturation = found * (K1 + 1) / (found + K1 * (1 - B + B * relative_length))
         scores += times_asked * rarity * saturation
