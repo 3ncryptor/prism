@@ -391,6 +391,7 @@ def test_a_ready_resume_gets_roles_and_joins_open_jobs(
         monkeypatch.setattr(module, "get_gateway", lambda: rig.gateway)
     for module in (match_run, update_matches):
         monkeypatch.setattr(module, "embed_job", lambda checklist: embed(checklist, fake_embed))
+    monkeypatch.setattr(match_run, "known_resumes", tuple)  # tested in test_match_run_job.py
     create_run_indexes(db)
     job_id = add_checklist(db, [build.item("react", "MUST", "react")])
     db["jobs"].insert_one({"_id": job_id, "isOpen": True})

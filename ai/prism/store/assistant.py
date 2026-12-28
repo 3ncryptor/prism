@@ -9,6 +9,7 @@ from pydantic import ValidationError
 from pymongo.database import Database
 
 from prism.assistant.people import People, Person
+from prism.documents.added_skills import AddedSkills
 from prism.engine.eligibility import StudentFacts
 from prism.models.assistant import AssistantTurn
 from prism.models.checklist import Checklist
@@ -47,6 +48,7 @@ class SavedRun:
         self.uses_ai: bool = run["usesAi"]
         self.groups: Mapping[Group, int] = run["groups"]
         self.settings = Settings.model_validate(run["settings"])
+        self._added_skills = AddedSkills.model_validate(run.get("addedSkills") or {})
         self.title = title
         self.checklist = checklist
 
@@ -65,7 +67,8 @@ class SavedRun:
         return self._students
 
     def entries(self, version_ids: Sequence[str]) -> Mapping[str, tuple[ProofItem, ...]]:
-        return read_entries(self._database, sorted(self._versions.intersection(version_ids)))
+        versions = sorted(self._versions.intersection(version_ids))
+        return read_entries(self._database, versions, self._added_skills)
 
     def search(
         self, query: str, version_ids: Collection[str], *, only_work: bool, limit: int

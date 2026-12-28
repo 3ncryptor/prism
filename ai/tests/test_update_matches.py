@@ -41,6 +41,7 @@ def db(jobs_database: Database, monkeypatch: pytest.MonkeyPatch) -> Database:
     for module in (match_run, update_matches):
         monkeypatch.setattr(module, "embed_job", lambda checklist: embed(checklist, fake_embed))
     monkeypatch.setattr(match_vectors, "count_tokens", count_words)
+    monkeypatch.setattr(match_run, "known_resumes", tuple)  # tested in test_match_run_job.py
     create_run_indexes(jobs_database)
     return jobs_database
 
