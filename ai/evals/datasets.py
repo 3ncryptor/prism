@@ -1,14 +1,17 @@
-"""Load the test sets. Spec: buildPlan.md section 16.1. E2 to E9 are added in feature 2.1."""
+"""Load the test sets that rank resumes: E1 and E2. Spec: buildPlan.md section 16.1."""
 
 import hashlib
 import io
+import json
 import re
 import urllib.request
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 CACHE = Path(__file__).parent / ".cache"
+MADE = Path(__file__).parent / "data" / "made"
 
 E1_URL = "https://zenodo.org/api/records/19652670/files/TaskA.zip/content"
 E1_SHA256 = "3437ef0437b0f603a15c5e3f8e62e3450ba24cb2bbbdbc5ad328829bbce0e179"
@@ -60,6 +63,25 @@ def parse_e1(archive: bytes) -> Dataset:
     if set(right) != set(jobs) or not all(ids <= resumes.keys() for ids in right.values()):
         raise ValueError("E1 answers name a job or resume that is not in the files")
     return Dataset("E1", E1_SHA256[:12], jobs, resumes, right)
+
+
+def load_e2(split: Literal["tuning", "final"] = "tuning") -> Dataset:
+    """The made-up campus set. The right resumes for a job are those of its good students that
+    show enough themselves. Use "final" once per milestone, and write down each use.
+    """
+    texts = CACHE / "made" / "e2" / "resumes.json"
+    if not texts.exists():
+        raise SystemExit("E2 is not built yet. Run: uv run python -m evals make-data")
+    answers = json.loads((MADE / "e2" / "answers.json").read_text())
+    jobs = {job["id"]: job for job in json.loads((MADE / "e2" / "jobs.json").read_text())}
+    chosen = [job_id for job_id, job in jobs.items() if job["split"] == split]
+    return Dataset(
+        name="E2" if split == "tuning" else "E2-final",
+        version=json.loads((MADE / "manifest.json").read_text())["version"],
+        jobs={job_id: jobs[job_id]["checklist"]["jdText"] for job_id in chosen},
+        resumes={row["id"]: row["text"] for row in json.loads(texts.read_text())},
+        right={job_id: set(answers["jobs"][job_id]["goodResumes"]) for job_id in chosen},
+    )
 
 
 def without_personal_details(text: str) -> str:

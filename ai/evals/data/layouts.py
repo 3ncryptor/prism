@@ -1,6 +1,7 @@
-"""One made-up resume in six page layouts, as HTML. Printed by scripts/html-to-pdf.mjs."""
+"""A made-up resume in six page layouts, as HTML. Printed by scripts/html-to-pdf.mjs."""
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from html import escape
 
 LAYOUTS = ("single", "two-column", "table", "latex", "long", "sparse")
@@ -28,10 +29,21 @@ class Resume:
     jobs: tuple[Item, ...] = ()
     clubs: tuple[Item, ...] = ()
     achievements: tuple[str, ...] = ()
+    certificates: tuple[str, ...] = ()
+    education: str = "B.Tech, CGPA 8.1, 2024 - 2028"
 
     @property
     def work(self) -> tuple[tuple[str, tuple[Item, ...]], ...]:
         return (("PROJECT", self.projects), ("JOB", self.jobs), ("CLUB", self.clubs))
+
+
+@dataclass(frozen=True)
+class Look:
+    """Small differences between resumes that share a layout."""
+
+    headings: Mapping[str, str] = field(default_factory=dict)  # "Projects" to "Things I Built"
+    order: tuple[str, ...] = ()  # sections that come first; the rest keep the usual order
+    bullet: str = "disc"  # CSS list-style-type
 
 
 _STYLES = {
@@ -54,37 +66,49 @@ _STYLES = {
 _COMMON = "ul{margin:2px 0;padding-left:18px}.row{display:flex;justify-content:space-between}"
 
 
-def to_html(resume: Resume, layout: str) -> str:
-    style = f"<style>{_COMMON}{_STYLES[layout]}</style>"
+def to_html(resume: Resume, layout: str, look: Look | None = None, extra: str = "") -> str:
+    """`extra` is raw HTML put after the last section, for the attack resumes."""
+    look = look or Look()
+    marks = f"ul{{list-style-type:{look.bullet}}}" if look.bullet != "disc" else ""
+    style = f"<style>{_COMMON}{_STYLES[layout]}{marks}</style>"
     bold = "span" if layout == "sparse" else "b"
     contact = " | ".join((resume.email, resume.phone, resume.link))
     head = (
         f"<h1>{escape(resume.name)}</h1><div class=contact>{escape(contact)}</div>"
         f"<div class=contact>{escape(resume.address)}</div>"
     )
-    education = f"<div>{escape(resume.college)}</div><div>B.Tech, CGPA 8.1, 2024 - 2028</div>"
+    education = f"<div>{escape(resume.college)}</div><div>{escape(resume.education)}</div>"
     skills = "".join(f"<div>{escape(line)}</div>" for line in resume.skills)
     blocks = {
-        "Summary": f"<div>{escape(resume.summary)}</div>",
+        "Summary": f"<div>{escape(resume.summary)}</div>" if resume.summary else "",
         "Education": education,
         "Technical Skills": skills,
         "Projects": _items(resume.projects, bold),
         "Experience": _items(resume.jobs, bold),
         "Positions of Responsibility": _items(resume.clubs, bold),
+        "Certificates": _bullets(resume.certificates),
         "Achievements": _bullets(resume.achievements),
     }
-    filled = {title: html for title, html in blocks.items() if html}
-    return f"<!doctype html><meta charset=utf-8>{style}{head}{_body(filled, layout)}"
+    ordered = sorted(blocks, key=lambda name: look.order.index(name) if name in look.order else 99)
+    filled = {name: blocks[name] for name in ordered if blocks[name]}
+    body = _body(filled, layout, look.headings)
+    return f"<!doctype html><meta charset=utf-8>{style}{head}{body}{extra}"
 
 
-def _body(blocks: dict[str, str], layout: str) -> str:
+def _body(blocks: dict[str, str], layout: str, headings: Mapping[str, str]) -> str:
     if layout == "table":
-        rows = "".join(f"<tr><td>{title}<td>{html}" for title, html in blocks.items())
+        rows = "".join(
+            f"<tr><td>{escape(headings.get(title, title))}<td>{html}"
+            for title, html in blocks.items()
+        )
         return f"<table cellspacing=0>{rows}</table>"
-    parts = {title: f"<h2>{title}</h2>{html}" for title, html in blocks.items()}
+    parts = {
+        title: f"<h2>{escape(headings.get(title, title))}</h2>{html}"
+        for title, html in blocks.items()
+    }
     if layout != "two-column":
         return "".join(parts.values())
-    side = ("Summary", "Education", "Technical Skills", "Achievements")
+    side = ("Summary", "Education", "Technical Skills", "Certificates", "Achievements")
     left = "".join(html for title, html in parts.items() if title in side)
     right = "".join(html for title, html in parts.items() if title not in side)
     return f"<div class=page><div>{left}</div><div>{right}</div></div>"

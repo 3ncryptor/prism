@@ -1,0 +1,32 @@
+{
+ "themes": {
+  "software": [["Canteen Orders", "the ordering app"], ["Hostel Helpdesk", "the helpdesk"], ["Bus Finder", "the bus app"], ["Notes Corner", "the notes site"], ["Lab Booking", "the booking site"], ["Lost and Found", "the lost and found site"], ["Mess Menu", "the menu app"], ["Club Finder", "the club site"], ["Seat Map", "the seating app"], ["Book Swap", "the book swap site"], ["Quiz Night", "the quiz app"], ["Parcel Desk", "the parcel app"], ["Fest Passes", "the pass system"], ["Room Swap", "the room swap site"]],
+  "data": [["Library Footfall", "the footfall study"], ["Crop Prices", "the crop price study"], ["Attendance Patterns", "the attendance study"], ["Bike Rides", "the bike ride study"], ["Canteen Waste", "the food waste study"], ["Water Use", "the water use study"], ["Bus Delays", "the bus delay study"], ["Exam Stress Survey", "the survey study"], ["Night Lights", "the street light study"], ["Used Phones", "the used phone study"], ["Rain and Rides", "the weather study"]],
+  "product": [["Laundry Slots", "the laundry app"], ["Shared Rides", "the ride app"], ["Study Rooms", "the study room app"], ["Hostel Repairs", "the repairs app"], ["Mentor Match", "the mentor app"], ["Campus Jobs", "the campus jobs board"], ["First Week Guide", "the first-week guide"], ["Clinic Queue", "the clinic queue app"]],
+  "business": [["Tiffin Service Plan", "the tiffin service plan"], ["Campus Store Plan", "the store plan"], ["Village Tourism", "the tourism plan"], ["Used Books Shop", "the bookshop plan"], ["Solar Kiosks", "the solar kiosk plan"], ["Dairy Growth", "the dairy plan"], ["Print Shop Rescue", "the print shop plan"], ["Clinic Chain", "the clinic plan"]],
+  "club": [["Coding Club", "the club"], ["Drama Society", "the society"], ["Robotics Club", "the club"], ["Film Society", "the society"], ["Quiz Club", "the club"]],
+  "other": [["Bridge Model", "the bridge model"], ["Annual Fest Film", "the fest film"], ["Gearbox Study", "the gearbox"], ["Workshop Layout", "the workshop plan"]]
+ },
+ "jobThemes": {"software": ["the billing tool", "the stock app", "the delivery app"], "data": ["the sales study", "the returns study", "the delivery study"], "product": ["the seller app", "the support page", "the refund flow"], "business": ["the expansion plan", "the supplier review", "the price review"]},
+ "jobTitles": {"software": "Software Intern", "data": "Data Intern", "product": "Product Intern", "business": "Business Intern"},
+ "results": {
+  "software": ["Used by {n} students every week", "Cut the average waiting time from {a} minutes to {b}", "Page load time fell from {a} seconds to {b}", "Handled {n} orders during the college fest", "Reduced manual work by {p}%", "{n} people signed up in the first month", "The hostel office now uses it for every request"],
+  "data": ["Cut the time to make the weekly report from {a} hours to {b}", "The library changed its opening hours because of the findings", "Reduced food waste by {p}% in one term", "Saved the office {b} hours every week", "{n} students read the published summary", "The college now uses the result to plan its buses"],
+  "product": ["Weekly users grew from {b} to {n}", "{n} students joined in the first month", "Support messages fell by {p}%", "The share of people who finish sign-up rose by {p}%", "The faculty office approved it and opened it to all students"],
+  "business": ["The shop followed the plan and monthly sales rose by {p}%", "Saved the owner Rs {n}00 a month", "The owner opened a second outlet based on this work", "Cut unsold stock by {p}%", "Waiting time at the counter fell from {a} minutes to {b}"],
+  "club": ["{n} people took part", "Membership grew from {a} to {n}", "Raised Rs {n}00 for the next event", "Attendance rose by {p}%", "It was the first year the event paid for itself"],
+  "other": ["The workshop used it for the final build", "{n} people watched it in the first week", "Cut material use by {p}%", "Finished {b} days before the deadline", "It was shown at the college open day to {n} visitors"]
+ },
+ "fillers": ["Worked on it with two classmates over one semester", "Wrote a short guide for the next group", "Chose this topic for the course project", "Spent the first weeks agreeing on what to build", "Wrote down the open problems at the end"],
+ "plainEntry": [["Science Fair Model", "School project", "Made a working model of a water wheel with two friends"], ["Tree Survey", "Course project", "Counted and labelled the trees on campus with a class group"], ["Reading Circle", "Course project", "Met each month to discuss one book and wrote short notes"]],
+ "projectKinds": ["Course project", "Personal project", "Team project"],
+ "clubKinds": ["Student club", "College society"],
+ "places": ["Remote", "Pune", "Nashik", "Indore"],
+ "listed": ["Tools: {x}", "Skills: {x}", "Familiar with: {x}", "Also know: {x}", "Comfortable with: {x}", "Coursework: {x}"],
+ "certificates": ["{x}, online course certificate", "Short course in {x}"],
+ "learningSummary": ["Currently learning {x}.", "Planning to learn {x} next semester.", "Interested in {x} and hoping to start soon."],
+ "learningSkills": ["Learning now: {x}", "Next on my list: {x}"],
+ "learningEntry": ["Want to add {x} here later", "Still learning {x}, so that part is not done yet"],
+ "summaries": ["Third-year student who likes making useful things for people nearby.", "Curious student who enjoys small teams and clear goals.", "Final-year student looking for a first internship.", "Student who likes turning vague problems into finished work.", "Careful worker who writes things down and asks early.", "Student who learns best by making things and showing them to people."],
+ "achievements": ["Runner-up in the inter-college chess event", "Second place in the college quiz", "Volunteer at the blood donation camp for two years", "Played for the college badminton team", "Finished a half marathon", "School topper in mathematics"]
+}
