@@ -672,9 +672,9 @@ the checklist yourself". "What Acme tends to want" needs at least 2 jobs.
 |             |                                                   Unknown facts    6 students        |
 |             | Good to have                                        kept, shown in Needs a look      |
 |             |   Kubernetes                             Nice                                        |
-|             |   React                                  Nice     Only CGPA stops      236           |
-|             |   Open source work                       Nice     Only branch stops     61           |
-|             | [+ Add requirement]                               Both stop             94           |
+|             |   React                                  Nice     Only CGPA stops      343           |
+|             |   Open source work                       Nice     Only branch stops      6           |
+|             | [+ Add requirement]                               Both stop             42           |
 |             |                                                                                      |
 |             | From the JD, for "FastAPI or Django":             Can't be checked from a resume     |
 |             | "hands-on with a Python web framework             "Quick learner", "Team player"     |
@@ -723,7 +723,8 @@ proof beside it, so the officer never loses their place:
 |   Today     |                                                                                      |
 | > Companies |  1  Asha Rao       2 of 2  |  Sara Khan                        [Add to shortlist]    |
 |   Students  |  2  Dev Malhotra   2 of 2  |  CSE, CGPA 8.4, 2028          Strong, 81, position 3    |
-|   Insights  |  3  Sara Khan      2 of 2  |  Used her AI resume. It beat SDE by 12.   Open resume   |
+|   Insights  |  3  Sara Khan      2 of 2  |  Used the AI resume. It beat SDE by 12.   Open resume   |
+|   Insights  |  3  Sara Khan      2 of 2  |  Used the AI resume. It beat SDE by 12.   Open resume   |
 |             |  4  Ishaan Pillai  2 of 2  |                                                         |
 |             |  5  Meera Joshi    2 of 2  |  Building LLM apps    core     Used, with a result      |
 |   Quality   |  6  Kabir Sethi    2 of 2  |    "Fine-tuned a support model, 31% fewer tickets"      |
@@ -732,7 +733,7 @@ proof beside it, so the officer never loses their place:
 |             |  9  Arjun Nair     2 of 2  |    "Served it with FastAPI"       Project: HelpDesk     |
 |             | 10  Tara Bose      2 of 2  |  SQL                  must     Used                     |
 |             | 11  Vikram Shah    2 of 2  |    "Wrote the reporting queries"     Job: 2 months      |
-|             | 12  Zoya Ali       2 of 2  |  Docker               must     Only listed     ask her  |
+|             | 12  Zoya Ali       2 of 2  |  Docker               must     Only listed     ask      |
 |             | 13  Om Kulkarni    2 of 2  |    "Python, Docker, Git"                Skills list     |
 |             | 14  Leela Menon    2 of 2  |  Kubernetes, React, Open source        Not shown  3     |
 |             |                            |                                                         |
@@ -788,7 +789,7 @@ proof beside it, so the officer never loses their place:
 |   Insights  | 500 students   oooooooooooooooooooooooooooooooooooooooooooooooooo                    |
 |             |  -38 no resume                                                                       |
 |             | 462            oooooooooooooooooooooooooooooooooooooooooooooo                        |
-|   Quality   |  -236 CGPA only   -61 branch only   -94 both                                         |
+|   Quality   |  -343 CGPA only   -6 branch only    -42 both                                         |
 |   Settings  |  71 eligible   ooooooo                                                               |
 |             |  -26 marks too low   -9 need a look                                                  |
 |             |  36 good       oooo                                            one o = 10 here       |
@@ -883,7 +884,7 @@ with a colleague. Selecting students offers "Copy emails", so the officer can co
 |             | Job                              Result          What was missing                    |
 |             | Helio, SDE 1                     Partial, 48     React only listed                   |
 |             | Orbit, Web Intern                Partial, 41     React only listed                   |
-|             | Northwind, Backend Intern        Few, 22         SQL, Docker                         |
+|             | Northwind, Web Developer         Few, 22         SQL, Docker                         |
 |             | ...                                                                [All 24]          |
 |             |                                                                                      |
 |             | Note for the student   "Add the project where you used React..."    [Copy]           |
@@ -962,7 +963,7 @@ updates every figure on the page.
 |             | Student          Branch   Best result                       Missed by                |
 |             | Esha Nambiar     CSE      Helio, SDE 1, Good 71             4 places                 |
 |             | Faiz Khan        IT       Acme, Data Intern, Good 69        2 places                 |
-|             | Gauri Patil      ECE      Northwind, Backend, Good 66       7 places                 |
+|             | Gauri Patil      ECE      Northwind, Web, Good 66           7 places                 |
 |             | ...                                                                    [All 23]      |
 +-------------+--------------------------------------------------------------------------------------+
 ```
@@ -1047,15 +1048,15 @@ department head.
 |   Students  | Show as   [Placed of all v]      Columns  [CGPA band v]                              |
 | > Insights  | Only      [Graduating 2028 x]  [Has a resume x]  [+ filter]                          |
 |             |                                                                                      |
-|             |                under 6.5     6.5 to 7.5    7.5 to 8.5    8.5 and up         All      |
-|   Quality   | CSE              2 of 15       16 of 52      31 of 85      22 of 50   71 of 202      |
-|   Settings  | IT                0 of 9        6 of 29       15 of 45       8 of 21   29 of 104     |
-|             | ECE              0 of 14        4 of 38        7 of 40       4 of 16   15 of 108     |
-|             | ME                0 of 8        1 of 19        1 of 15        1 of 6     3 of 48     |
+|             |           under 6.5   6.5 to 7.5   7.5 to 8.5   8.5 and up   unknown          All    |
+|   Quality   | CSE         5 of 40     29 of 95     20 of 38     17 of 26    0 of 3    71 of 202    |
+|   Settings  | IT          2 of 20     12 of 52      9 of 20      6 of 10    0 of 2    29 of 104    |
+|             | ECE         1 of 30      6 of 58      5 of 13       3 of 6    0 of 1    15 of 108    |
+|             | ME          0 of 18      1 of 19       1 of 8       1 of 3         0      3 of 48    |
 |             |                                                                                      |
 |             | Table   Heatmap   Bars                         [Save view]   [Export CSV]            |
 |             |                                                                                      |
-|             | Selected: ECE, 6.5 to 7.5, 38 students                    [See them]   [Explain]     |
+|             | Selected: ECE, 6.5 to 7.5, 58 students                    [See them]   [Explain]     |
 +-------------+--------------------------------------------------------------------------------------+
 ```
 
@@ -1121,7 +1122,7 @@ Students visit rarely, often on a phone. One column, plain words, no scores, no 
 | -----------------------------------------------------      |  Add where you used them, or    |
 |                                                            |  companies may not count them.  |
 | [Upload a resume]                                          |                                 |
-| PDF with real text, up to 5 MB                             |  Read wrongly?  [Report it]     |
+| PDF with real text, up to 4 MB                             |  Read wrongly?  [Report it]     |
 |                                                            |  [Replace]  [Stop using]        |
 +----------------------------------------------------------------------------------------------+
 ```
