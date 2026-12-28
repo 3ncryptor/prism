@@ -10,8 +10,8 @@ import numpy as np
 from numpy.typing import NDArray
 
 from evals.datasets import Dataset
+from evals.vectors import cached_embed
 from prism.retrieval.bm25 import bm25_scores
-from prism.retrieval.embed import embed_texts
 
 type Scores = dict[str, dict[str, float]]  # job ID to resume ID to score
 type Embed = Callable[[Sequence[str]], NDArray[np.float32]]
@@ -22,7 +22,7 @@ def keywords(data: Dataset) -> Scores:
     return {job: _by_id(data, bm25_scores(text, texts)) for job, text in data.jobs.items()}
 
 
-def whole_resume_cosine(data: Dataset, embed: Embed = embed_texts) -> Scores:
+def whole_resume_cosine(data: Dataset, embed: Embed = cached_embed) -> Scores:
     """The common first idea: one vector per resume. Text past 512 tokens is ignored."""
     resumes = embed(list(data.resumes.values()))
     jobs = embed(list(data.jobs.values()))

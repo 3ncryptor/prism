@@ -2903,7 +2903,7 @@ speed, package size for Vercel, exact comparison speed.
 | 1.3 | Job runner | §5.3, §19.1 | Killed at 20 random points, results are the same |
 | 1.4 | Files in GridFS; rate limits move to MongoDB (`rateLimits`); then remove Redis | §9, §21 | Upload, read and delete work; the existing rate-limit tests pass on MongoDB; the Redis package is gone |
 | 1.5 | AI gateway: limits, pacing, cache, retry, repair, trace, guardrails before and after each call | §15, §15.1 | ST8, ST12; each guardrail row has a test that breaks it on purpose |
-| 1.6 | `python -m evals` with metrics, E1 loader, S1 and S2 | §16 | One command prints S1 and S2 with ranges; metrics match the official scorer |
+| 1.6 | `python -m evals` with metrics, E1 loader, S1 and S2 | §16 | **Done 2026-12-28.** `python -m evals run` prints both with ranges. S1 keywords: MAP 0.851. S2 one vector: 0.862, no clear difference. Metrics match ranx, the official scorer, on six rankings |
 
 ### Phase 2: Documents
 
@@ -2920,8 +2920,8 @@ speed, package size for Vercel, exact comparison speed.
 
 | # | Feature | Spec | Done when |
 |---|---|---|---|
-| 3.1 | Eligibility, code marks, score, groups, confidence (D93) | §11.1 to §11.5, §11.8 | Property tests pass; E3 30 of 30 |
-| 3.2 | Fit and reading order (D93) | §11.0 | The example in §11.9 is reproduced exactly |
+| 3.1 | Eligibility, code marks, score, groups, confidence (D93) | §11.1 to §11.5, §11.8 | **Done 2026-12-28.** Property tests pass; E3 30 of 30 after D94 |
+| 3.2 | Fit and reading order (D93) | §11.0 | **Done 2026-12-28.** Reproduces §11.9. Cutting text into 450-token pieces comes with 2.3 |
 | 3.3 | S3 and S4 on E1 and E2; X3, first part of X4 | §16, §20 | Results committed, good or bad |
 | 3.4 | `prism match jd.pdf resumes/` on the command line | §11 | Prints a ranked list with proof. **First thing worth showing anyone** |
 
