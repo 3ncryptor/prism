@@ -1,19 +1,20 @@
 {
-  "commit": "2989498",
-  "dataVersion": "37304c05867d-a04eaa55",
+  "commit": "629bd79-dirty",
+  "dataVersion": "37304c05867d-062755ad",
   "marks": {
     "all": 6800,
-    "right": 5709,
-    "wrongly used": 8,
+    "right": 5936,
+    "wrongly used": 7,
     "really used": 2363,
-    "missed, though named": 78,
-    "missed, tool never named": 537
+    "missed, though named": 64,
+    "missed, tool never named": 536
   },
   "groups": {
     "fullstack-ai": {
       "STRONG": 14,
-      "GOOD": 15,
-      "PARTIAL": 1
+      "GOOD": 13,
+      "PARTIAL": 2,
+      "FEW": 1
     },
     "ml": {
       "GOOD": 15,
@@ -21,10 +22,10 @@
       "FEW": 1
     },
     "frontend": {
-      "STRONG": 17,
-      "FEW": 1,
-      "GOOD": 3,
-      "PARTIAL": 2
+      "STRONG": 14,
+      "FEW": 3,
+      "GOOD": 5,
+      "PARTIAL": 1
     },
     "data-analyst": {
       "NEEDS_LOOK": 1,
@@ -34,19 +35,19 @@
       "FEW": 1
     },
     "product": {
-      "GOOD": 7,
-      "FEW": 7,
+      "GOOD": 6,
+      "FEW": 8,
       "PARTIAL": 3
     }
   },
   "bestResume": {
     "FIT": {
       "students": 520,
-      "right": 444
+      "right": 448
     },
     "SCORE": {
       "students": 520,
-      "right": 430
+      "right": 438
     }
   }
 }

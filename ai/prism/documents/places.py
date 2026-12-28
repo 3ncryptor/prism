@@ -37,9 +37,10 @@ _KIND_OF_SCHOOL = _any(
     *("Central", "Grammar", "Matriculation", "Residential", "Boarding"),
 )
 _OF = _any("of", "for", "and") + "|&"
-_REST = rf"\s+(?!(?:B|M|Ph)\.|Bachelor|Master|Diploma|Class){_WORD}"  # not the degree after it
+_DEGREE = r"(?:(?:B|M|Ph)\.|[BM](?:Tech|Sc|CA|BA|Com|E|S)\b|Bachelor|Master|Diploma|Class)"
+_REST = rf"\s+(?!{_DEGREE}){_WORD}"
 _MORE = rf"(?:,?\s+(?:{_OF})(?:{_REST}){{1,4}}){{0,4}}"  # "of Science and Technology"
-_CITY = rf"(?:,{_REST}(?:{_REST})?(?=\s*(?:$|[,|(;\d–-]|\.(?!\w))))?"
+_CITY = rf"(?:,{_REST}(?:{_REST})?(?=\s*(?:$|[,|(;\d–-]|\.(?!\w)|{_DEGREE})))?"
 
 COLLEGE = re.compile(
     rf"\b(?:{_NAME}{_PLACE_OF_STUDY}\b{_MORE}{_CITY}"

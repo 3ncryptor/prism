@@ -30,7 +30,7 @@ NAME = "Dev Kumar Malhotra"
         ("Pandit Oakes Mahavidyalaya", "[COLLEGE]"),
         ("College of Engineering, Larkfield", "[COLLEGE]"),
         ("Larkfield Engineering College", "[COLLEGE]"),
-        ("Larkfield Institute of Technology, Pune B.Tech, 2028", "[COLLEGE], Pune B.Tech, 2028"),
+        ("Larkfield Institute of Technology, Pune B.Tech, 2028", "[COLLEGE] B.Tech, 2028"),
         ("Larkfield Academy of Higher Education", "[COLLEGE]"),
         ("MNNIT Allahabad", "[COLLEGE]"),
         ("Built a portal for Larkfield College students", "Built a portal for [COLLEGE] students"),
@@ -94,3 +94,10 @@ def test_the_check_reports_what_is_still_there() -> None:
 )
 def test_the_check_notices_what_removal_misses(text: str, kind: str) -> None:
     assert kind in details_left(text, NAME)
+
+
+@pytest.mark.parametrize("degree", ["B.Tech in Civil", "BTech", "BSc Physics", "Bachelor of Arts"])
+def test_a_city_between_college_and_degree_goes_with_the_college(degree: str) -> None:
+    """In a narrow column the city wraps onto the line of the degree."""
+    text = f"Northfield Institute of Technology, Pune {degree}, 2024 - 2028"
+    assert redact(text, "Asha Verma") == f"[COLLEGE] {degree}, 2024 - 2028"

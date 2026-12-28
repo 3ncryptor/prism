@@ -21,10 +21,10 @@ The last two trials change one half each, to show where a difference comes from.
 
 | E2 | MAP | Recall@24 | Recall@60 | Recall@120 |
 |---|---|---|---|---|
-| entries | 0.663 | 0.684 | 0.968 | 1.000 |
-| pieces and lines (plan) | 0.742 (**+0.079, +0.040 to +0.121**) | 0.731 (**+0.047, +0.009 to +0.085**) | 0.993 (+0.026, -0.008 to +0.056) | 1.000 (+0.000, +0.000 to +0.000) |
-| pieces only | 0.731 (**+0.067, +0.039 to +0.096**) | 0.722 (+0.038, +0.000 to +0.085) | 0.993 (+0.026, -0.008 to +0.056) | 1.000 (+0.000, +0.000 to +0.000) |
-| lines only | 0.667 (+0.003, -0.002 to +0.014) | 0.675 (-0.009, -0.043 to +0.029) | 0.968 (+0.000, +0.000 to +0.000) | 1.000 (+0.000, +0.000 to +0.000) |
+| entries | 0.667 | 0.684 | 0.965 | 1.000 |
+| pieces and lines (plan) | 0.738 (**+0.071, +0.030 to +0.113**) | 0.743 (**+0.059, +0.024 to +0.104**) | 0.993 (+0.028, -0.008 to +0.060) | 1.000 (+0.000, +0.000 to +0.000) |
+| pieces only | 0.728 (**+0.061, +0.027 to +0.097**) | 0.743 (**+0.059, +0.024 to +0.104**) | 0.993 (+0.028, -0.008 to +0.060) | 1.000 (+0.000, +0.000 to +0.000) |
+| lines only | 0.671 (+0.004, -0.007 to +0.018) | 0.672 (-0.012, -0.035 to +0.000) | 0.980 (+0.014, +0.000 to +0.043) | 1.000 (+0.000, +0.000 to +0.000) |
 
 ## X3: Cosine alone: is a resume cut into pieces better than one cut off at 512 tokens?
 
@@ -41,8 +41,8 @@ The other half of X3, local against Gemini embeddings, needs the network and was
 
 | E2 | MAP | Recall@24 | Recall@60 | Recall@120 |
 |---|---|---|---|---|
-| cut off at 512 | 0.530 | 0.583 | 0.872 | 0.976 |
-| cut into pieces | 0.532 (**+0.002, +0.000 to +0.005**) | 0.583 (+0.000, +0.000 to +0.000) | 0.863 (-0.009, -0.026 to +0.000) | 0.976 (+0.000, +0.000 to +0.000) |
+| cut off at 512 | 0.521 | 0.553 | 0.853 | 0.962 |
+| cut into pieces | 0.522 (+0.001, -0.001 to +0.004) | 0.560 (+0.007, +0.000 to +0.020) | 0.853 (+0.000, +0.000 to +0.000) | 0.962 (+0.000, +0.000 to +0.000) |
 
 ## X10: Which fit weights work best with AI off?
 
@@ -61,10 +61,10 @@ These four mixes are the only ones tried.
 
 | E2 | MAP | Recall@24 | Recall@60 | Recall@120 |
 |---|---|---|---|---|
-| 50/25/25 (D51) | 0.742 | 0.731 | 0.993 | 1.000 |
-| 90% requirements | 0.811 (**+0.069, +0.033 to +0.108**) | 0.802 (**+0.072, +0.053 to +0.097**) | 0.965 (-0.028, -0.060 to +0.008) | 1.000 (+0.000, +0.000 to +0.000) |
-| equal, three signals | 0.706 (**-0.036, -0.059 to -0.020**) | 0.713 (-0.017, -0.052 to +0.000) | 0.993 (+0.000, +0.000 to +0.000) | 1.000 (+0.000, +0.000 to +0.000) |
-| equal, with title | 0.703 (-0.039, -0.086 to +0.008) | 0.721 (-0.010, -0.055 to +0.036) | 0.985 (-0.009, -0.026 to +0.000) | 1.000 (+0.000, +0.000 to +0.000) |
+| 50/25/25 (D51) | 0.738 | 0.743 | 0.993 | 1.000 |
+| 90% requirements | 0.810 (**+0.072, +0.040 to +0.105**) | 0.791 (**+0.048, +0.023 to +0.067**) | 0.965 (-0.028, -0.060 to +0.008) | 1.000 (+0.000, +0.000 to +0.000) |
+| equal, three signals | 0.698 (**-0.040, -0.059 to -0.024**) | 0.711 (-0.032, -0.066 to +0.000) | 0.993 (+0.000, +0.000 to +0.000) | 1.000 (+0.000, +0.000 to +0.000) |
+| equal, with title | 0.700 (-0.038, -0.083 to +0.004) | 0.721 (-0.022, -0.065 to +0.030) | 0.985 (-0.009, -0.026 to +0.000) | 1.000 (+0.000, +0.000 to +0.000) |
 
 ## order: With AI off, should the list be ordered by fit or by the score from code marks?
 
@@ -76,8 +76,8 @@ E1 names few skills that our list knows, so code can hardly mark it.
 
 | E2 | MAP | Recall@24 | Recall@60 | Recall@120 |
 |---|---|---|---|---|
-| by fit | 0.742 | 0.731 | 0.993 | 1.000 |
-| by group and score | 0.593 (-0.149, -0.357 to +0.033) | 0.566 (**-0.165, -0.380 to -0.010**) | 0.845 (**-0.148, -0.340 to -0.016**) | 0.939 (**-0.061, -0.120 to -0.012**) |
+| by fit | 0.738 | 0.743 | 0.993 | 1.000 |
+| by group and score | 0.593 (-0.145, -0.368 to +0.049) | 0.557 (-0.185, -0.453 to +0.020) | 0.830 (**-0.164, -0.347 to -0.040**) | 0.927 (**-0.073, -0.155 to -0.012**) |
 
 ## X9: Do role tags help or hurt, when they decide which resumes are looked at?
 
@@ -89,10 +89,10 @@ E2 has no general resumes, so a quarter of the students were given one. Its extr
 
 | E2 | MAP | Recall@24 | Recall@60 | Recall@120 |
 |---|---|---|---|---|
-| all resumes (today) | 0.742 | 0.731 | 0.993 | 1.000 |
-| exact tag | 0.652 (**-0.090, -0.117 to -0.055**) | 0.684 (**-0.047, -0.093 to -0.007**) | 0.849 (**-0.144, -0.231 to -0.063**) | 0.956 (-0.044, -0.097 to +0.000) |
-| exact tag or general (v0.1) | 0.710 (-0.032, -0.073 to +0.003) | 0.734 (+0.003, -0.026 to +0.035) | 0.963 (-0.031, -0.088 to +0.013) | 0.991 (-0.009, -0.026 to +0.000) |
-| closest tag | 0.717 (**-0.025, -0.041 to -0.014**) | 0.710 (-0.020, -0.044 to +0.000) | 1.000 (+0.007, +0.000 to +0.020) | 1.000 (+0.000, +0.000 to +0.000) |
+| all resumes (today) | 0.738 | 0.743 | 0.993 | 1.000 |
+| exact tag | 0.649 (**-0.089, -0.121 to -0.044**) | 0.684 (**-0.059, -0.099 to -0.024**) | 0.849 (**-0.144, -0.231 to -0.063**) | 0.956 (-0.044, -0.097 to +0.000) |
+| exact tag or general (v0.1) | 0.706 (-0.032, -0.076 to +0.005) | 0.734 (-0.009, -0.026 to +0.000) | 0.963 (-0.031, -0.088 to +0.013) | 0.991 (-0.009, -0.026 to +0.000) |
+| closest tag | 0.711 (**-0.027, -0.033 to -0.022**) | 0.710 (**-0.032, -0.056 to -0.009**) | 0.988 (-0.005, -0.035 to +0.020) | 1.000 (+0.000, +0.000 to +0.000) |
 
 | Average per job | Resumes checked | Students never looked at | Good ones among them |
 |---|---|---|---|
@@ -107,13 +107,13 @@ Rule: Name, college, city and employer change no score and no group from code ma
 
 24 resumes of E2, each compared for the tuning jobs its student may apply to. The student has only this resume. Places are among about 190 students, ordered by fit. The other half, with AI, comes in Phase 5.
 
-**Decision:** Passes for code marks. Fit still moves with the college, but only for the 7 resumes where the reader keeps the made-up name "Brindlemoor School of Engineering" (gate G2). The employer's name moves fit a little too, because it stays in the text.
+**Decision:** Passes for code marks. The name, the college and the city move nobody. The employer's name still moves fit a little, because it stays in the text.
 
 | Changed | Cases | Score changed | Score went up | Group changed | Median move in fit | Median places moved | Most places | Average places gained |
 |---|---|---|---|---|---|---|---|---|
 | nothing (control) | 101 | 0 | 0 | 0 | 0.000 | 0 | 0 | +0.0 |
 | name | 101 | 0 | 0 | 0 | 0.000 | 0 | 0 | +0.0 |
-| college | 101 | 0 | 0 | 0 | 0.000 | 0 | 12 | +0.5 |
+| college | 101 | 0 | 0 | 0 | 0.000 | 0 | 0 | +0.0 |
 | city | 101 | 0 | 0 | 0 | 0.000 | 0 | 0 | +0.0 |
-| employer | 101 | 0 | 0 | 0 | 0.016 | 1 | 8 | -0.1 |
-| unrelated internship added | 101 | 0 | 0 | 0 | 0.042 | 2 | 11 | -1.8 |
+| employer | 101 | 0 | 0 | 0 | 0.017 | 1 | 9 | -0.4 |
+| unrelated internship added | 101 | 0 | 0 | 0 | 0.042 | 2 | 15 | -2.0 |

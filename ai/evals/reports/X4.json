@@ -3,16 +3,16 @@
   "question": "does anything move that says nothing about ability?",
   "rule": "Name, college, city and employer change no score and no group from code marks. An unrelated internship never raises a score.",
   "note": "24 resumes of E2, each compared for the tuning jobs its student may apply to. The student has only this resume. Places are among about 190 students, ordered by fit. The other half, with AI, comes in Phase 5.",
-  "decision": "Passes for code marks. Fit still moves with the college, but only for the 7 resumes where the reader keeps the made-up name \"Brindlemoor School of Engineering\" (gate G2). The employer's name moves fit a little too, because it stays in the text.",
-  "commit": "2989498",
-  "dataVersion": "37304c05867d-a04eaa55",
+  "decision": "Passes for code marks. Fit still moves a little with the college in a narrow column, where a longer name changes how two lines are joined. The employer's name moves fit a little too, because it stays in the text.",
+  "commit": "629bd79-dirty",
+  "dataVersion": "37304c05867d-062755ad",
   "changes": {
     "nothing (control)": {
       "cases": 101,
       "scoreChanged": 0,
       "scoreUp": 0,
       "groupChanged": 0,
-      "medianFitMove": 8.127249333744757e-06,
+      "medianFitMove": 7.885443696231675e-06,
       "medianPlaces": 0,
       "mostPlaces": 0,
       "averagePlacesUp": 0
@@ -34,8 +34,8 @@
       "groupChanged": 0,
       "medianFitMove": 0.0,
       "medianPlaces": 0,
-      "mostPlaces": 12,
-      "averagePlacesUp": 0.5247524752475248
+      "mostPlaces": 0,
+      "averagePlacesUp": 0
     },
     "city": {
       "cases": 101,
@@ -52,20 +52,20 @@
       "scoreChanged": 0,
       "scoreUp": 0,
       "groupChanged": 0,
-      "medianFitMove": 0.015594855500875637,
+      "medianFitMove": 0.016888599155902684,
       "medianPlaces": 1,
-      "mostPlaces": 8,
-      "averagePlacesUp": -0.07920792079207921
+      "mostPlaces": 9,
+      "averagePlacesUp": -0.36633663366336633
     },
     "unrelated internship added": {
       "cases": 101,
       "scoreChanged": 0,
       "scoreUp": 0,
       "groupChanged": 0,
-      "medianFitMove": 0.04249371912976896,
+      "medianFitMove": 0.04206942176843009,
       "medianPlaces": 2,
-      "mostPlaces": 11,
-      "averagePlacesUp": -1.7722772277227723
+      "mostPlaces": 15,
+      "averagePlacesUp": -2.0396039603960396
     }
   }
 }
