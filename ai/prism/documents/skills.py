@@ -58,6 +58,11 @@ class SkillList:
         """The one name for a skill typed by a person or a model, or None if it isn't listed."""
         return self._written.get(_key(written)) or self._written.get(_key(written).rstrip("s"))
 
+    def label(self, name: str) -> str:
+        """As people write it: "node.js" is "Node.js". An unknown name stays as it is."""
+        skill = self.by_name.get(name)
+        return skill.label if skill else name
+
     def find(self, text: str, is_list: bool = False) -> tuple[FoundSkill, ...]:
         """Skills named in the text. In a skills list, every name counts without other context."""
         return tuple(
