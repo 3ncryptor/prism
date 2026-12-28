@@ -57,3 +57,6 @@ class Labels:
     @property
     def students(self) -> tuple[str, ...]:
         return tuple(self._students)
+
+    def all_proof(self) -> dict[str, Proof]:
+        return dict(self._proof)
