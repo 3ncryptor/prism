@@ -30,7 +30,6 @@ ai/                  Python AI service
   evals/             test data, metrics, experiments
 scripts/             setup and seed scripts
 tests/               unit, integration and browser tests
-docs/                product plan and QA reports
 ```
 
 ## Run it

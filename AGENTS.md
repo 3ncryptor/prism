@@ -41,9 +41,11 @@ User Request
    FAIL → route back to the owning agent (Backend or Frontend) with a bug report
 ```
 
-Each stage produces a **written artifact** before the next stage starts. Artifacts
-live in `/docs/agent-artifacts/<task-id>/` so there's a paper trail and any stage can
-be re-run independently without re-deriving context from scratch.
+Each stage writes its **artifact** before the next stage starts. There is no `docs/`
+folder (user decision, 2026-12-28): the spec is the feature's row and sections in
+`buildPlan.md`, handoffs are written in the session, and the QA result goes in the
+commit message and the feature's row in `buildPlan.md` §30. The file names below
+(`spec.md` and so on) are the formats to follow, not files to commit.
 
 **Backend-first, per feature.** For every feature, Backend is fully implemented,
 tested against the seed data, and hands off before Frontend work on that feature
@@ -181,8 +183,7 @@ backend layer to patch it in.
   wireframe/outline is enough; no need for full visual mockups). Wait for the
   user's approval before building. If the user asks for changes, revise the
   outline and re-confirm rather than building the unapproved version.
-- Follow the project's design system (see `Design System / Visual Style` in
-  `AGENTS.md` §6) for color, typography, and status colors — do not invent a
+- Follow the project's design system (`buildPlan.md` §7) for color, typography, and status colors — do not invent a
   different palette.
 - Build against the **actual implemented** API (from the handoff doc), not the
   original spec, if the two diverged — the handoff doc is the source of truth for
@@ -280,7 +281,7 @@ PASS. No agent, including Backend or Frontend under time pressure, may skip this
 3. **No silent scope changes.** Any deviation from the spec, in either direction, is
    written down in the handoff doc, not just done quietly.
 4. **Tests are not optional — for deterministic logic. (User override,
-   2026-09-11, see buildPlan.md §118 addendum item 13.)** Write real unit
+   2026-09-11.)** Write real unit
    tests for anything that is pure/deterministic and doesn't need real
    content to verify (the matching engine's scoring, bucketing, penalty,
    and eligibility logic — features #17-#21 — plus any similar rule-based
@@ -330,52 +331,16 @@ PASS. No agent, including Backend or Frontend under time pressure, may skip this
 
 ## 6. Repo-Specific Conventions
 
-Prism is a **single Next.js project**, not a turborepo/monorepo — see
-`buildPlan.md` §115 for the finalized directory layout and the rationale for
-not using the `apps/`+`packages/` split originally sketched in `buildPlan.md`
-§7.
-
-- **Language(s) / framework(s):** TypeScript + Next.js (App Router) + React,
-  used for both the web app and the API (Route Handlers). A separately
-  deployable Node worker process (not a serverless function) handles resume/JD
-  processing and matching — see `buildPlan.md` §92, §115.
-- **Package manager:** npm
-- **Test runner(s):** Jest (unit + integration), Playwright (E2E, per
-  `buildPlan.md` §77)
-- **Lint/format:** ESLint (already configured via `eslint.config.mjs`), run
-  via `npm run lint`
-- **Build command:** `npm run build`
-- **Directory layout:** see `buildPlan.md` §115 for the full finalized tree
-  (`app/`, `lib/{db,schemas,services,matching,extraction,embeddings,qdrant,
-  queue,auth,config}`, `workers/`, `scripts/`, `tests/{unit,integration,
-  evaluation}`, `docs/agent-artifacts/<task-id>/`).
-- **Branching:** feature branches off `main`, named `agent/<task-id>-<short-desc>`
-- **PR requirement:** PR description auto-populated from `qa-report.md` verdict +
-  links to the four artifacts.
-
-### Design System / Visual Style (revised 2026-09-10 — see feature 27a2)
-
-- **Palette:** light surfaces (near-white background, white cards) with a
-  grayscale range for borders/dividers/secondary text, **plus a navy/indigo
-  brand accent** used deliberately on structural chrome — active sidebar
-  items (tinted pill background), primary buttons, key headings, brand-
-  adjacent badges (e.g. a role badge). This supersedes the original
-  "grayscale-only, no accent on structural chrome" rule, adopted after user
-  review of a reference admin panel design (screenshots discussed in-session,
-  not committed to the repo). Body text stays black/near-black on light
-  surfaces; the brand accent is for emphasis and interactive/active elements,
-  not for large surface fills.
-- **Color still carries meaning first:** statuses/badges/alerts (green
-  success, red error, amber warning/pending) are unchanged and stay visually
-  distinct from the brand accent — never reuse the brand blue for a status
-  meaning, and never use a status color for plain branding/navigation.
-- **Typography:** a clean, modern sans-serif font. Comfortable, readable sizing
-  (avoid cramped small text) — establish a clear type scale (e.g. distinct sizes
-  for page titles, section headings, body text, captions) and use it
-  consistently rather than one-off sizes per component.
-- Frontend Agent applies this palette/typography to every new page or component
-  by default; deviations require explicit user approval as part of the page
-  structure sign-off (see Frontend Agent responsibilities above).
+- **Shape:** one repo with two parts. Next.js (TypeScript) is the frontend and the normal
+  backend; `ai/` (Python, FastAPI) does the document and AI work. See `buildPlan.md` §5.
+- **Folders:** see `buildPlan.md` §6. A file that says "Not built yet" names the feature
+  that fills it; remove the note when you build it.
+- **Package managers:** npm at the root, uv in `ai/`.
+- **Checks:** `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`,
+  `npm run test:e2e`; in `ai/`: `uv run ruff check .`, `uv run pytest`.
+- **Branch:** work on `v1` (Cross-Cutting Rule 8).
+- **Design:** new for v1. Directions, colours and type are chosen with the user in feature
+  2.5 and recorded in `buildPlan.md` §7. Until then, screens are plain HTML.
 
 ---
 

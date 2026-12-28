@@ -1,9 +1,8 @@
 # buildPlan.md: Prism v1
 
 > **The single source of truth for building Prism v1**: architecture, AI design, data, APIs,
-> files and phases. The product case lives in `docs/product-plan.md`; if they disagree on how
-> something is built, this file wins. The v0.1 plan is kept in `docs/archive/buildPlan-v0.1.md`,
-> and old code comments that cite "buildPlan.md §n" refer to that archive.
+> files, phases and the product case (Appendix D). There is no `docs/` folder (D88). The v0.1 plan
+> is in git history: `git show 638a06d:buildPlan.md`.
 
 | | |
 |---|---|
@@ -19,7 +18,7 @@
 12 Retrieval · 13 AI reading · 14 Assistant and MCP · 15 AI gateway · 16 Evaluation ·
 17 AI security · 18 Why each choice · 19 Scale · 20 Experiments · 21 Data model · 22 API · 23 Caching · 24 Security · 25 Privacy ·
 26 Performance and free limits · 27 Testing · 28 Observability · 29 Configuration · 30 Phases ·
-31 Open questions · 32 Glossary · Appendix A Evidence · Appendix B AI skills map · Appendix C Target role
+31 Open questions · 32 Glossary · Appendix A Evidence · Appendix B AI skills map · Appendix C Target role · Appendix D Product case
 
 ## The final design on one page
 
@@ -178,6 +177,7 @@ Each is still easy to change before the phase shown.
 | D85 | 2026-12-28 | **The whole frontend is redesigned from zero** (owner: "we will be actually reworking the whole frontend design"). Nothing of the old look, components or animations is reused | The owner rejected the old design. Moving old parts would carry it along | Active |
 | D86 | 2026-12-28 | **All v0.1 code that v1 does not use is deleted now** (owner: "remove everything from the previous version"). Kept: sign-in, accounts, email, rate limits, database client, logging | A clean start is easier to read and build on. ~~The old engine stays until Phase 5~~ It is still needed as baseline S3, so it is run from git commit `638a06d` instead | Active |
 | D87 | 2026-12-28 | **The whole v1 folder tree exists from the start** (owner: "so that one can see the tree structure of the codebase"). Files not built yet hold only a note with their feature and section | The structure can be read before the code exists. Risk: empty files look finished, so each one says "Not built yet", and the note goes when the feature is built. Find what is left with `git grep -l "Not built yet"` | Active |
+| D88 | 2026-12-28 | **`buildPlan.md` is the only major document; `docs/` is removed** (owner: "the whole major documentation would be buildPlan only"). The product case moved to Appendix D. QA results go in the feature's commit message and its row in §30 | One place to look and nothing to keep in step. Old files stay in git history | Active |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -2167,7 +2167,7 @@ demo. Extra, in cutting order: X7, X9, quality page, MCP server, student results
 | 0.5 | Run both parts on the Mac, deploy later (D80): web calls Python; it embeds one line, reads MongoDB, parses a PDF in a separate process, runs 240 s | §5.3, §24 | Cold start, size and time per resume are written down |
 | 0.6 | Search test on the local Atlas image (about 630 MB download): 10,000 vectors, `$search`, `$vectorSearch`, `$rankFusion`, a transaction | §12.1, §21 | Each works, or its fallback is chosen |
 | 0.7 | One Decision request in Python; one typed answer, one tool call and one trace through Pydantic AI | §13, §15, §28 | The trace contains no resume text |
-| 0.8 | Update `AGENTS.md` and `.env.example` to this plan | §29 | No reference to the old sections |
+| 0.8 | Update `AGENTS.md` and `.env.example` to this plan | §29 | **Done 2026-12-28.** No reference to the old sections; each later feature adds its own env vars |
 | 0.9 | Remove everything from v0.1 that v1 does not use: frontend, engine, workers, old routes, their tests, docs and packages | D86 | **Done 2026-12-28.** 21,000 lines and 19 packages gone; sign-up, verify, sign-in, reset and sign-out checked in a browser |
 | 0.10 | Create the v1 folder tree | D87, §6 | **Done 2026-12-28.** 179 files; app builds, all Python modules import |
 
@@ -2263,8 +2263,8 @@ speed, package size for Vercel, exact comparison speed.
 | ~~Q1~~ | ~~MongoDB for vectors, or keep Pinecone?~~ Answered 2026-12-28: both, with MongoDB as the truth (D75) | Done | none |
 | ~~Q2~~ | ~~Monthly AI budget?~~ Answered 2026-12-28: zero (D22) | Done | none |
 | ~~Q3~~ | ~~Host?~~ Answered 2026-12-28 by D22: Vercel Hobby and Atlas Free | Done | none |
-| Q4 | Same repo and branch, or a new repo? | Same repo | P0 |
-| Q5 | Should this plan be committed? The repo is public and has no licence | Not committed yet | P0 |
+| ~~Q4~~ | ~~Same repo and branch, or a new repo?~~ Answered 2026-12-28: same repo, branch `v1` (D81) | Done | none |
+| ~~Q5~~ | ~~Should this plan be committed?~~ Answered 2026-12-28: yes, on `v1` (D88). It holds no personal details. The repo still has no licence | Done | none |
 | Q6 | Who will answer the 60 pairs in E7, and check 100 answers in E2, without seeing Prism's results? | None | P3 results |
 | Q7 | Will the placement cell share past JDs with permission, ideally 10, and give about an hour of labelling each? | No | P8 pilot |
 | Q8 | Is there real student data in any current database? | Assumed none ⚠ | P2 migration |
@@ -2295,7 +2295,7 @@ speed, package size for Vercel, exact comparison speed.
 ## Appendix A: Evidence
 
 **Measured here, 2026-12-28 [M]**
-- Five made-up students through the v0.1 engine with real embeddings, plus 480 weight combinations: `docs/product-plan.md` §6. The prototype was designed around this case.
+- Five made-up students through the v0.1 engine with real embeddings, plus 480 weight combinations: Appendix D.2.
 - Exact cosine: 45,000 random 768-number vectors against 12 queries, five runs, 384 to 470 ms.
 - Public data test: §16.13. Role tags: 300 simulated runs (§11.7). An earlier simulation with invented signal quality favoured trained weights; the public data didn't, so its table was removed.
 - Real files, read by a prototype: 3 JD forms and 1 resume (§9, §10.0). Python packages for Linux: 287 MB; model: 67 MB.
@@ -2379,3 +2379,62 @@ subject fits too.
 
 **If the role is hiring now,** don't wait for Phase 8. Phase 3.4 gives a working ranked list with measured results, which is enough to apply with. Say clearly what is
 built and what is planned.
+
+## Appendix D: Product case
+
+### D.1 Similar products
+
+From their READMEs and product pages, 2026-12-28. We did not run them.
+
+| Product | What it does | What we take from it |
+|---|---|---|
+| [Resume Matcher](https://github.com/srbhr/Resume-Matcher) (about 29,700 stars) | Helps one applicant tailor a resume to a JD | The opposite side of the problem. A clear demo and easy setup matter |
+| [Resurface](https://github.com/dolevhayut/resurface) | A model writes screening questions once per job; a classifier answers them per resume and quotes the line | **Closest to our method** |
+| [Semantic Resume Ranking](https://github.com/Muskanbawistale/semantic-resume-ranking-system) | Model reads the JD, embeddings compare, code scores | Close to v0.1, so this alone won't stand out |
+| [PlaceWise](https://github.com/Prathamesh02092004/Placewise-Smart-Campus-Placement-Management-System), [CampusHire AI](https://github.com/hiteshkr25/Campushire-ai) | Full placement portals | A common student project. Don't build another |
+| [OpenCATS](https://github.com/opencats/OpenCATS) | Open-source applicant tracking | Tracking is solved. Skip it |
+| [Superset](https://joinsuperset.com/university.html) | Runs campus placements end to end | Don't compete on breadth. [Its blog](https://joinsuperset.com/blogs/intelligent-eligibility-matching-using-a-placement-portal-to-align-student-profiles-with-recruiter-requirements/) covers AI eligibility matching, so don't claim it lacks that |
+| [Greenhouse Talent Matching](https://support.greenhouse.io/hc/en-us/articles/41131886674075) | The team sets criteria; candidates land in groups; people decide | **Best product model** |
+| [Eightfold](https://eightfold.ai/engineering-blog/ai-powered-talent-matching-the-tech-behind-smarter-and-fairer-hiring/) | Embeddings plus explained scores | Explanations are expected, not a bonus |
+
+**Where Prism fits:** built for the placement cell and checks **all** students; picks the best of several resumes per student;
+quoted proof for each requirement; published accuracy, quota and fairness results. The search was limited, so say "I didn't find
+one that combines these", not "nobody has built this".
+
+### D.2 The case that shaped the scoring
+
+Five made-up students, one DevOps JD that prefers 6 months of experience, real embeddings.
+
+| Student | v0.1 | Whole-resume cosine | New rules (early prototype) |
+|---|---|---|---|
+| A: all skills, proven in projects, no internship | 75.2 | 0.756 | **96.7** |
+| B: unrelated internship, no matching skills | 53.0 | 0.643 | **0** |
+| C: lists every skill, no proof | 75.1 | 0.767 | **31.5** |
+| D: skills and a relevant internship | 90.2 | 0.823 | 89.5 |
+| E: relevant internship, missing two must-haves | 79.5 | **0.847** | **44.6** |
+
+v0.1 failed for five reasons: experience was its own 15% block; any internship could count; a listed skill equalled a proven one;
+similar was treated as the same ("Docker" earned credit for Kubernetes); so the missing-skill penalty never fired. Cosine put E first,
+because it shows topic and not whether a requirement is met.
+
+A stayed ahead of B, C and E, and D ahead of C and E, in all 480 weight combinations tried. **Limits:** one constructed case, and the prototype was designed
+around it. The final rules are in §11 and are judged by §16.
+
+**A consequence to accept:** a student with a thin resume scores low even if skilled. That is why students see what Prism read and what lacks proof.
+
+### D.3 Ask the placement cell
+
+1. For your last JD, how did you build the shortlist and how long did it take?
+2. What would make you distrust a suggested shortlist?
+3. Do students already keep different resumes for different roles?
+4. What must the company receive, and in what format?
+5. Can we test on one past JD, with consent, and see who was picked?
+
+### D.4 How to present it
+
+**In one sentence:** "I built a system that checks every student's role-specific resumes against a JD and gives placement staff a shortlist with
+proof, then measured whether each AI step was worth it."
+
+**Resume line, filled in only after measuring:** "Improved Recall@20 from __ to __ over an embedding baseline on a public benchmark, with every match backed by a verified quote."
+
+Say "designed for 600 students" until 600 have been tested, and "piloted" only after a real pilot. State the dataset beside every number.
