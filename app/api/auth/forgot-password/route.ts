@@ -1,37 +1,19 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requestPasswordReset } from "@/lib/services/passwordResetService";
-import { checkForgotPasswordLimit, RateLimitExceededError } from "@/lib/services/rateLimitService";
+import { publicRoute } from "@/lib/http/apiRoute";
+import { readJson } from "@/lib/http/errors";
 import { getClientIp } from "@/lib/http/getClientIp";
+import { ok } from "@/lib/http/result";
+import { requestPasswordReset } from "@/lib/services/passwordResetService";
+import { checkForgotPasswordLimit } from "@/lib/services/rateLimitService";
 
-const bodySchema = z.object({ email: z.email() });
+const bodySchema = z.object({ email: z.email("Enter a valid email") });
 
-/**
- * Always returns the same generic
- * message regardless of whether `email` belongs to an account, so this
- * endpoint can't be used to enumerate registered emails.
- */
-const GENERIC_MESSAGE = "If that email address is registered, a password reset link has been sent.";
+/** The same for every email, so this can't be used to find out who has an account. */
+const MESSAGE = "If that email address is registered, a password reset link has been sent.";
 
-export async function POST(request: Request) {
-  try {
-    const body = await request.json().catch(() => ({}));
-    const parsed = bodySchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ error: "A valid email is required" }, { status: 400 });
-    }
-
-    await checkForgotPasswordLimit(parsed.data.email, getClientIp(request));
-    await requestPasswordReset(parsed.data.email);
-
-    return NextResponse.json({ message: GENERIC_MESSAGE });
-  } catch (error) {
-    if (error instanceof RateLimitExceededError) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: 429, headers: { "Retry-After": String(error.retryAfterSeconds) } },
-      );
-    }
-    throw error;
-  }
-}
+export const POST = publicRoute(async ({ request }) => {
+  const { email } = await readJson(request, bodySchema);
+  await checkForgotPasswordLimit(email, getClientIp(request));
+  await requestPasswordReset(email);
+  return ok({ message: MESSAGE });
+});

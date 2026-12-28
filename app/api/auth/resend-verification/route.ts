@@ -1,37 +1,19 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
-import { resendVerification } from "@/lib/services/signupService";
-import { checkResendVerificationLimit, RateLimitExceededError } from "@/lib/services/rateLimitService";
+import { publicRoute } from "@/lib/http/apiRoute";
+import { readJson } from "@/lib/http/errors";
 import { getClientIp } from "@/lib/http/getClientIp";
+import { ok } from "@/lib/http/result";
+import { checkResendVerificationLimit } from "@/lib/services/rateLimitService";
+import { resendVerification } from "@/lib/services/signupService";
 
-const bodySchema = z.object({ email: z.email() });
+const bodySchema = z.object({ email: z.email("Enter a valid email") });
 
-/**
- * Always returns the same generic
- * message regardless of whether `email` belongs to an account or is
- * already verified — same non-enumerating shape as forgot-password.
- */
-const GENERIC_MESSAGE = "If that account needs verifying, we've sent a new link.";
+/** The same for every email, so this can't be used to find out who has an account. */
+const MESSAGE = "If that account needs verifying, we've sent a new link.";
 
-export async function POST(request: Request) {
-  try {
-    const body = await request.json().catch(() => ({}));
-    const parsed = bodySchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ error: "A valid email is required" }, { status: 400 });
-    }
-
-    await checkResendVerificationLimit(parsed.data.email, getClientIp(request));
-    await resendVerification(parsed.data.email);
-
-    return NextResponse.json({ message: GENERIC_MESSAGE });
-  } catch (error) {
-    if (error instanceof RateLimitExceededError) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: 429, headers: { "Retry-After": String(error.retryAfterSeconds) } },
-      );
-    }
-    throw error;
-  }
-}
+export const POST = publicRoute(async ({ request }) => {
+  const { email } = await readJson(request, bodySchema);
+  await checkResendVerificationLimit(email, getClientIp(request));
+  await resendVerification(email);
+  return ok({ message: MESSAGE });
+});

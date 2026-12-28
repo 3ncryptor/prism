@@ -1,48 +1,22 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
-import {
-  registerUser,
-  EmailDomainNotAllowedError,
-  EmailAlreadyRegisteredError,
-  PasswordTooShortError,
-} from "@/lib/services/signupService";
-import { checkSignupLimit, RateLimitExceededError } from "@/lib/services/rateLimitService";
+import { publicRoute } from "@/lib/http/apiRoute";
+import { readJson } from "@/lib/http/errors";
 import { getClientIp } from "@/lib/http/getClientIp";
+import { ok } from "@/lib/http/result";
+import { checkSignupLimit } from "@/lib/services/rateLimitService";
+import { registerUser } from "@/lib/services/signupService";
 
 const bodySchema = z.object({
-  name: z.string().min(1),
-  email: z.email(),
-  password: z.string().min(1),
+  name: z.string().trim().min(1, "Enter your name").max(200),
+  email: z.email("Enter a valid email"),
+  password: z.string().min(1, "Enter a password"),
 });
 
-const GENERIC_MESSAGE = "Check your email to verify your account.";
+const MESSAGE = "Check your email to verify your account.";
 
-export async function POST(request: Request) {
-  try {
-    const body = await request.json().catch(() => ({}));
-    const parsed = bodySchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ error: "Name, a valid email, and a password are required" }, { status: 400 });
-    }
-
-    await checkSignupLimit(getClientIp(request));
-    await registerUser(parsed.data.name, parsed.data.email, parsed.data.password);
-
-    return NextResponse.json({ message: GENERIC_MESSAGE });
-  } catch (error) {
-    if (
-      error instanceof EmailDomainNotAllowedError ||
-      error instanceof EmailAlreadyRegisteredError ||
-      error instanceof PasswordTooShortError
-    ) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
-    if (error instanceof RateLimitExceededError) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: 429, headers: { "Retry-After": String(error.retryAfterSeconds) } },
-      );
-    }
-    throw error;
-  }
-}
+export const POST = publicRoute(async ({ request }) => {
+  const { name, email, password } = await readJson(request, bodySchema);
+  await checkSignupLimit(getClientIp(request));
+  await registerUser(name, email, password);
+  return ok({ message: MESSAGE });
+});

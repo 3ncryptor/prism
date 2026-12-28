@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { postJson } from "@/lib/http/postJson";
 
 export default function SignUpPage() {
   const [name, setName] = useState("");
@@ -24,25 +25,14 @@ export default function SignUpPage() {
     }
 
     setIsSubmitting(true);
-    try {
-      const response = await fetch("/api/auth/signup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
-      });
-      const body = await response.json();
-      if (!response.ok) {
-        if (typeof body.error === "string" && body.error.includes("already exists")) {
-          setShowSignInInstead(true);
-        }
-        throw new Error(body.error ?? "Something went wrong.");
-      }
-      setMessage(body.message);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
-    } finally {
-      setIsSubmitting(false);
+    const result = await postJson<{ message: string }>("/api/auth/signup", { name, email, password });
+    setIsSubmitting(false);
+    if (result.ok) {
+      setMessage(result.data.message);
+      return;
     }
+    setShowSignInInstead(result.error.code === "CONFLICT");
+    setError(result.error.message);
   }
 
   return (

@@ -1,41 +1,23 @@
-import { NextResponse } from "next/server";
-import { requireRole, UnauthorizedError, ForbiddenError } from "@/lib/auth/guard";
-import {
-  changePassword,
-  UserNotFoundError,
-  IncorrectPasswordError,
-  PasswordTooShortError,
-} from "@/lib/services/profileService";
+import { z } from "zod";
+import { studentRoute } from "@/lib/http/apiRoute";
+import { readJson } from "@/lib/http/errors";
+import { ok } from "@/lib/http/result";
+import { changePassword, IncorrectPasswordError } from "@/lib/services/profileService";
+import { reservePasswordCheck } from "@/lib/services/rateLimitService";
 
-/** "Account settings" → Change password. */
-export async function POST(request: Request) {
+const bodySchema = z.object({ currentPassword: z.string().min(1), newPassword: z.string().min(1) });
+
+/** Signs the student out everywhere, so they sign in again with the new password. */
+export const POST = studentRoute(async ({ request, user }) => {
+  const { currentPassword, newPassword } = await readJson(request, bodySchema);
+
+  const releaseAttempt = await reservePasswordCheck(user.id);
   try {
-    const session = await requireRole("STUDENT");
-    const body = await request.json().catch(() => ({}));
-
-    if (typeof body.currentPassword !== "string" || typeof body.newPassword !== "string") {
-      return NextResponse.json({ error: "currentPassword and newPassword are required" }, { status: 400 });
-    }
-
-    await changePassword(session.user.id, body.currentPassword, body.newPassword);
-
-    return NextResponse.json({ success: true });
+    await changePassword(user.id, currentPassword, newPassword);
   } catch (error) {
-    if (error instanceof UnauthorizedError) {
-      return NextResponse.json({ error: error.message }, { status: 401 });
-    }
-    if (error instanceof ForbiddenError) {
-      return NextResponse.json({ error: error.message }, { status: 403 });
-    }
-    if (error instanceof UserNotFoundError) {
-      return NextResponse.json({ error: error.message }, { status: 404 });
-    }
-    if (error instanceof IncorrectPasswordError) {
-      return NextResponse.json({ error: error.message }, { status: 403 });
-    }
-    if (error instanceof PasswordTooShortError) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
+    if (!(error instanceof IncorrectPasswordError)) await releaseAttempt();
     throw error;
   }
-}
+  await releaseAttempt();
+  return ok(null);
+});

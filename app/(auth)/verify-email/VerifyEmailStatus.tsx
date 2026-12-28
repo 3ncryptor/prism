@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { postJson } from "@/lib/http/postJson";
 
 type Status = "verifying" | "success" | "invalid";
 
@@ -19,18 +20,9 @@ export function VerifyEmailStatus({ token }: VerifyEmailStatusProps) {
     if (!token) return;
     let cancelled = false;
 
-    fetch("/api/auth/verify-email", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token }),
-    })
-      .then((response) => {
-        if (cancelled) return;
-        setStatus(response.ok ? "success" : "invalid");
-      })
-      .catch(() => {
-        if (!cancelled) setStatus("invalid");
-      });
+    void postJson("/api/auth/verify-email", { token }).then((result) => {
+      if (!cancelled) setStatus(result.ok ? "success" : "invalid");
+    });
 
     return () => {
       cancelled = true;
@@ -40,17 +32,8 @@ export function VerifyEmailStatus({ token }: VerifyEmailStatusProps) {
   async function handleResend(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setResendMessage(null);
-    try {
-      const response = await fetch("/api/auth/resend-verification", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: resendEmail }),
-      });
-      const body = await response.json();
-      setResendMessage(body.message ?? "If that account needs verifying, we've sent a new link.");
-    } catch {
-      setResendMessage("Something went wrong. Try again.");
-    }
+    const result = await postJson<{ message: string }>("/api/auth/resend-verification", { email: resendEmail });
+    setResendMessage(result.ok ? result.data.message : result.error.message);
   }
 
   if (status === "verifying") {

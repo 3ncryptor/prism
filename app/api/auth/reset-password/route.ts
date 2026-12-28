@@ -1,31 +1,13 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
-import {
-  resetPassword,
-  PasswordTooShortError,
-  InvalidOrExpiredTokenError,
-} from "@/lib/services/passwordResetService";
+import { publicRoute } from "@/lib/http/apiRoute";
+import { readJson } from "@/lib/http/errors";
+import { ok } from "@/lib/http/result";
+import { resetPassword } from "@/lib/services/passwordResetService";
 
-const bodySchema = z.object({
-  token: z.string().min(1),
-  newPassword: z.string().min(1),
+const bodySchema = z.object({ token: z.string().min(1), newPassword: z.string().min(1) });
+
+export const POST = publicRoute(async ({ request }) => {
+  const { token, newPassword } = await readJson(request, bodySchema);
+  await resetPassword(token, newPassword);
+  return ok(null);
 });
-
-export async function POST(request: Request) {
-  try {
-    const body = await request.json().catch(() => ({}));
-    const parsed = bodySchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ error: "token and newPassword are required" }, { status: 400 });
-    }
-
-    await resetPassword(parsed.data.token, parsed.data.newPassword);
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    if (error instanceof PasswordTooShortError || error instanceof InvalidOrExpiredTokenError) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
-    throw error;
-  }
-}

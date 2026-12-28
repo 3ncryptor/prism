@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { postJson } from "@/lib/http/postJson";
 
 interface ResetPasswordFormProps {
   token: string;
@@ -22,20 +23,10 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       return;
     }
     setIsSubmitting(true);
-    try {
-      const response = await fetch("/api/auth/reset-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, newPassword }),
-      });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error ?? "Something went wrong.");
-      setSuccess(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
-    } finally {
-      setIsSubmitting(false);
-    }
+    const result = await postJson("/api/auth/reset-password", { token, newPassword });
+    setIsSubmitting(false);
+    if (result.ok) setSuccess(true);
+    else setError(result.error.message);
   }
 
   if (success) {

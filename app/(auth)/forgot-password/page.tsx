@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { postJson } from "@/lib/http/postJson";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -13,20 +14,10 @@ export default function ForgotPasswordPage() {
     event.preventDefault();
     setError(null);
     setIsSubmitting(true);
-    try {
-      const response = await fetch("/api/auth/forgot-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error ?? "Something went wrong.");
-      setMessage(body.message);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
-    } finally {
-      setIsSubmitting(false);
-    }
+    const result = await postJson<{ message: string }>("/api/auth/forgot-password", { email });
+    setIsSubmitting(false);
+    if (result.ok) setMessage(result.data.message);
+    else setError(result.error.message);
   }
 
   return (
