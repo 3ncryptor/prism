@@ -16,7 +16,7 @@ from prism.models.document import Page
 SERVICE_FOLDER = Path(__file__).parents[2]
 TIMEOUT_SECONDS = 20.0
 MAX_CPU_SECONDS = 20
-MAX_BYTES = 4_000_000
+MAX_BYTES = 4 * 1024 * 1024  # the same as MAX_FILE_BYTES in lib/files/store.ts
 MAX_PAGES = 10
 MAX_CHARACTERS = 200_000
 
