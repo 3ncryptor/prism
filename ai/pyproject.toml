@@ -9,9 +9,12 @@ dependencies = [
     "google-genai==3.12.0",
     "numpy==2.5.5",
     "opentelemetry-api==1.46.2",
+    "opentelemetry-exporter-otlp-proto-http==1.46.2",
+    "opentelemetry-sdk==1.46.2",
     "pdfplumber==0.11.11",
     "pydantic-ai-slim[google]==2.85.0",
     "pymongo==4.20.3",
+    "tzdata==2026.6",
 ]
 
 [tool.uv]
@@ -24,7 +27,10 @@ entrypoint = "main:app"
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "--strict-markers"
-markers = ["model: loads the embedding model, about 67 MB on first use; not run in CI"]
+markers = [
+    "model: loads the embedding model, about 67 MB on first use; not run in CI",
+    "integration: needs a real MongoDB in Docker; not run in CI",
+]
 filterwarnings = ["error"]
 
 [tool.ruff]
@@ -35,7 +41,7 @@ line-length = 100
 select = ["E", "F", "I", "UP", "B", "S", "ANN"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
+"tests/**" = ["S101", "ANN401"]
 "prism/documents/extract_text.py" = ["S603"] # runs only this interpreter with fixed arguments
 
 [dependency-groups]
