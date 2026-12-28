@@ -6,11 +6,20 @@ from main import app
 client = TestClient(app)
 
 
-def test_health_returns_ok() -> None:
+@pytest.mark.parametrize(("database_up", "status"), [(True, "ok"), (False, "degraded")])
+def test_health_reports_the_database(
+    monkeypatch: pytest.MonkeyPatch, database_up: bool, status: str
+) -> None:
+    monkeypatch.setattr("prism.api.health.ping", lambda: database_up)
+
     response = client.get("/internal/health")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    assert response.json() == {"status": status, "database": "ok" if database_up else "down"}
+
+
+def test_probe_is_off_unless_switched_on() -> None:
+    assert client.post("/internal/probe", json={"seconds": 0}).status_code == 404
 
 
 @pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json"])

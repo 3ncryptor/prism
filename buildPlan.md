@@ -178,6 +178,7 @@ Each is still easy to change before the phase shown.
 | D86 | 2026-12-28 | **All v0.1 code that v1 does not use is deleted now** (owner: "remove everything from the previous version"). Kept: sign-in, accounts, email, rate limits, database client, logging | A clean start is easier to read and build on. ~~The old engine stays until Phase 5~~ It is still needed as baseline S3, so it is run from git commit `638a06d` instead | Active |
 | D87 | 2026-12-28 | **The whole v1 folder tree exists from the start** (owner: "so that one can see the tree structure of the codebase"). Files not built yet hold only a note with their feature and section | The structure can be read before the code exists. Risk: empty files look finished, so each one says "Not built yet", and the note goes when the feature is built. Find what is left with `git grep -l "Not built yet"` | Active |
 | D88 | 2026-12-28 | **`buildPlan.md` is the only major document; `docs/` is removed** (owner: "the whole major documentation would be buildPlan only"). The product case moved to Appendix D. QA results go in the feature's commit message and its row in §30 | One place to look and nothing to keep in step. Old files stay in git history | Active |
+| D89 | 2026-12-28 | **Prism merges keyword and vector results itself (`fuse.py`). `$rankFusion` is not used** | The local MongoDB 8.0.40 refuses it ("not allowed with the current configuration"), and Atlas Free also runs 8.0 [S]. Our own merge is a few lines, works on any server and with Pinecone, and allows a weighted mix | Active |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -975,14 +976,14 @@ who gets read: with a short reading list, R could have been left out.
 |---|---|
 | **Fit** (§11.0) | Exact maths over every eligible resume: named skills, cosine, BM25. No index, no minimum score |
 | **AI reading** (§13) | **No retrieval.** AI gets the whole resume, because it is short: the sample has about 500 words |
-| **Assistant, across the college** (§14) | `$search` for words and `$vectorSearch` for meaning, joined with `$rankFusion`, which needs MongoDB 8.0 or later [S] |
+| **Assistant, across the college** (§14) | `$search` for words and `$vectorSearch` for meaning, merged by `fuse.py` (D89) |
 
 **Why no retrieval for the AI reading?** An earlier version sent the 3 closest texts per requirement. If retrieval missed the right line,
 the student lost marks and nobody knew. Twelve requirements × 3 texts is also longer than most resumes. So retrieval added a way to
 fail and saved nothing.
 
-For the assistant, filters for batch, branch and published resumes are applied before ranking. ⚠ verify in P0 that `$rankFusion` works on Atlas
-Free. **Fallback:** run both queries and merge with `fuse.py`, or compute exact similarity in memory.
+For the assistant, filters for batch, branch and published resumes are applied before ranking. 
+**Fallback** if search is down: exact similarity in memory.
 
 **Embeddings:** `bge-small-en-v1.5` running in Python through FastEmbed. 384 numbers, 512 tokens of text at most, MIT
 licence [S]. Text beyond that limit is ignored by the model, so whole resumes and JDs are cut into pieces (§11.0). The public test
@@ -1191,7 +1192,7 @@ choices depend on them.
 - **Settings for every call:** temperature 0, typed output, 30 s time limit, output capped at 6,000 tokens (text models only).
 - **Pacing:** Decision 2 allows 50,000 input tokens a minute [M]. Going over returns error 429 with `retry-after`. So requests are spaced evenly at 40,000 a minute, and the
   runner waits as told. A burst of parallel requests stopped our own test this way.
-- **Decisions** use `client.decisions.create` from `google-genai` 3.2 or later, on the `v1beta` address [S]. Pydantic AI covers the other two roles.
+- **Decisions** use `client.decisions.create` from `google-genai` 3.12. Set `api_version="v1beta"`: the default address gives a 404 [M]. Keep the client in a variable; a discarded client closes during the call [M]. Pydantic AI covers the other two roles.
 - **Flash-Lite needs are now small:** one request per JD draft, plus assistant questions.
 - **Daily limits:** each call reserves one request and its likely tokens atomically in MongoDB. Our
   limit is 80% of Google's, so we stop first. Pacific midnight resets the count.
@@ -2164,9 +2165,9 @@ demo. Extra, in cutting order: X7, X9, quality page, MCP server, student results
 | 0.2 | **Owner:** ~~no billing~~ (confirmed 2026-12-28) and ~~Decision 2 works on the key~~ (tested 2026-12-28); note the Flash-Lite limits; check Google's usage rules on hiring | §13.2, §15 | Numbers are in `AI_LIMITS`; the rule is written down |
 | 0.3 | **Owner:** ~~Vercel Hobby account~~ (set up, 2026-12-28). Atlas Free moves to 7.4 (D80) | §26.2 | Atlas made without a card, or the fallback is chosen |
 | 0.4 | `ai/` project with uv, FastAPI, pytest, ruff; short Python notes for a Node developer | §6 | **Built 2026-12-28.** `uv run pytest` passes in CI |
-| 0.5 | Run both parts on the Mac, deploy later (D80): web calls Python; it embeds one line, reads MongoDB, parses a PDF in a separate process, runs 240 s | §5.3, §24 | Cold start, size and time per resume are written down |
-| 0.6 | Search test on the local Atlas image (about 630 MB download): 10,000 vectors, `$search`, `$vectorSearch`, `$rankFusion`, a transaction | §12.1, §21 | Each works, or its fallback is chosen |
-| 0.7 | One Decision request in Python; one typed answer, one tool call and one trace through Pydantic AI | §13, §15, §28 | The trace contains no resume text |
+| 0.5 | Run both parts on the Mac, deploy later (D80): web calls Python; it embeds one line, reads MongoDB, parses a PDF in a separate process, runs 240 s | §5.3, §24 | **Done 2026-12-28.** Web health shows the AI service. Results in Appendix A. `/internal/probe` repeats it on Vercel in 7.4 |
+| 0.6 | Search test on the local Atlas image: 10,000 vectors, `$search`, `$vectorSearch`, `$rankFusion`, a transaction | §12.1, §21 | **Done 2026-12-28.** All work except `$rankFusion`; fallback chosen (D89). `python -m checks.search` repeats it on Atlas in 7.4 |
+| 0.7 | One Decision request in Python; one typed answer, one tool call and one trace through Pydantic AI | §13, §15, §28 | **Done 2026-12-28.** All three models answer; no private text in 7 trace spans. Traces stay local until the owner makes a Langfuse account (1.5) |
 | 0.8 | Update `AGENTS.md` and `.env.example` to this plan | §29 | **Done 2026-12-28.** No reference to the old sections; each later feature adds its own env vars |
 | 0.9 | Remove everything from v0.1 that v1 does not use: frontend, engine, workers, old routes, their tests, docs and packages | D86 | **Done 2026-12-28.** 21,000 lines and 19 packages gone; sign-up, verify, sign-in, reset and sign-out checked in a browser |
 | 0.10 | Create the v1 folder tree | D87, §6 | **Done 2026-12-28.** 179 files; app builds, all Python modules import |
@@ -2304,6 +2305,22 @@ speed, package size for Vercel, exact comparison speed.
 - Stored size with 384 and 768 numbers, as lists and as binary, calculated with the MongoDB driver.
 - The production build passes. The Gemini key works and lists the models in §15; its free limits weren't visible.
 - v0.1: 255 unit tests pass; 13 known package vulnerabilities, 2 critical.
+
+**Phase 0 on the owner's Mac, 2026-12-28 [M]**
+
+| Check | Result |
+|---|---|
+| Python service starts | 0.9 s |
+| First embedding, model load included | 1.1 s |
+| Later embeddings | 3 to 5 ms |
+| One-page PDF in its own process | 160 to 220 ms |
+| Memory, web request process | 298 MB at most |
+| One request kept open | 241 s, finished normally |
+| 10,000 proof items with vectors | 17 MB; search indexes ready in 3 to 4 s |
+| `$vectorSearch` with two filters | 100% of the exact top 10 over 20 queries, median 8 ms. Made-up vectors in 8 groups, easier than real ones |
+| Transaction | Commits and undoes as one |
+| Decision 2: used / not shown | 0.91 and 0.01 on one made-up entry |
+| JD draft with Flash-Lite; assistant question with one tool | 2 to 10 s; 5 to 12 s, over 3 runs |
 
 **Official sources [S]**
 - [Gemini Decision 2](https://aistudio.google.com/docs/models/gemini-decision-2), [Decisions API](https://aistudio.google.com/docs/decisions-api), limits as pasted by the owner on 2026-12-28

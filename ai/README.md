@@ -9,9 +9,18 @@ Python 3.12 and FastAPI. It reads documents, scores students and calls the AI mo
 | Install | `uv sync` | `npm ci` |
 | Add a package | `uv add --bounds exact <name>` | `npm install --save-exact <name>` |
 | Add a dev package | `uv add --dev --bounds exact <name>` | `npm install -D <name>` |
-| Start with reload | `uv run uvicorn main:app --reload --port 8000` | `npm run dev` |
+| Start with reload | `uv run --env-file ../.env uvicorn main:app --reload --port 8000` | `npm run dev` |
 | Test | `uv run pytest` | `npm test` |
 | Lint, then format | `uv run ruff check .` and `uv run ruff format .` | `eslint`, `prettier` |
+
+**First run:** the embedding model (about 67 MB) is downloaded once. `uv run pytest -m "not model"` skips the tests that need it.
+
+**Checks against real services** (made-up data only):
+
+| Command | What it proves |
+|---|---|
+| `uv run --env-file ../.env python -m checks.search` | This MongoDB has search, vector search and transactions. Uses its own temporary database |
+| `uv run --env-file ../.env python -m checks.models` | The three free AI models answer, and traces hold no text. Uses about 4 free requests |
 
 Health check: http://localhost:8000/internal/health
 

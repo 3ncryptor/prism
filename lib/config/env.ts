@@ -21,6 +21,11 @@ export function getRedisUrl(): string {
   return requireEnv("REDIS_URL");
 }
 
+/** Address of the Python service in ai/. */
+export function getAiServiceUrl(): string {
+  return requireEnv("AI_SERVICE_URL");
+}
+
 /** Address used in verification and password-reset links. */
 export function getAppBaseUrl(): string {
   return process.env.APP_BASE_URL || "http://localhost:3000";
