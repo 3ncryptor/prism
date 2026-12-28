@@ -1,0 +1,143 @@
+{
+  "system": "S4",
+  "set": "E2",
+  "commit": "629bd79-dirty",
+  "data_version": "37304c05867d-062755ad",
+  "metrics": {
+    "MAP": {
+      "range": {
+        "mean": 0.7381468276331259,
+        "low": 0.66896154190218,
+        "high": 0.7949737787522047
+      },
+      "worst_job": "data-analyst",
+      "per_job": {
+        "fullstack-ai": 0.8236334331218623,
+        "ml": 0.7853822874845418,
+        "frontend": 0.7495190722765094,
+        "data-analyst": 0.6136130383718211,
+        "product": 0.7185863069108945
+      }
+    },
+    "nDCG@10": {
+      "range": {
+        "mean": 0.8326766117107374,
+        "low": 0.7378232189444275,
+        "high": 0.9143700351712404
+      },
+      "worst_job": "data-analyst",
+      "per_job": {
+        "fullstack-ai": 0.9363792118010483,
+        "ml": 0.9363792118010483,
+        "frontend": 0.8200685179888284,
+        "data-analyst": 0.6442227883107536,
+        "product": 0.8263333286520084
+      }
+    },
+    "Recall@20": {
+      "range": {
+        "mean": 0.6699305809280235,
+        "low": 0.5823529411764706,
+        "high": 0.7430398246255023
+      },
+      "worst_job": "fullstack-ai",
+      "per_job": {
+        "fullstack-ai": 0.5,
+        "ml": 0.7058823529411765,
+        "frontend": 0.6521739130434783,
+        "data-analyst": 0.7857142857142857,
+        "product": 0.7058823529411765
+      }
+    },
+    "Recall@24": {
+      "range": {
+        "mean": 0.7426160029229083,
+        "low": 0.6658823529411765,
+        "high": 0.7966386554621849
+      },
+      "worst_job": "fullstack-ai",
+      "per_job": {
+        "fullstack-ai": 0.6,
+        "ml": 0.8235294117647058,
+        "frontend": 0.7391304347826086,
+        "data-analyst": 0.7857142857142857,
+        "product": 0.7647058823529411
+      }
+    },
+    "Recall@60": {
+      "range": {
+        "mean": 0.9933333333333334,
+        "low": 0.9800000000000001,
+        "high": 1.0
+      },
+      "worst_job": "fullstack-ai",
+      "per_job": {
+        "fullstack-ai": 0.9666666666666667,
+        "ml": 1.0,
+        "frontend": 1.0,
+        "data-analyst": 1.0,
+        "product": 1.0
+      }
+    },
+    "Recall@120": {
+      "range": {
+        "mean": 1.0,
+        "low": 1.0,
+        "high": 1.0
+      },
+      "worst_job": "data-analyst",
+      "per_job": {
+        "fullstack-ai": 1.0,
+        "ml": 1.0,
+        "frontend": 1.0,
+        "data-analyst": 1.0,
+        "product": 1.0
+      }
+    },
+    "Found at 1x": {
+      "range": {
+        "mean": 0.6731920594324686,
+        "low": 0.6453781512605042,
+        "high": 0.708542199488491
+      },
+      "worst_job": "data-analyst",
+      "per_job": {
+        "fullstack-ai": 0.7333333333333333,
+        "ml": 0.6470588235294118,
+        "frontend": 0.6956521739130435,
+        "data-analyst": 0.6428571428571429,
+        "product": 0.6470588235294118
+      }
+    },
+    "Found at 2x": {
+      "range": {
+        "mean": 0.9064864206552187,
+        "low": 0.8436974789915965,
+        "high": 0.9575106564364877
+      },
+      "worst_job": "data-analyst",
+      "per_job": {
+        "fullstack-ai": 0.9666666666666667,
+        "ml": 0.8823529411764706,
+        "frontend": 0.9565217391304348,
+        "data-analyst": 0.7857142857142857,
+        "product": 0.9411764705882353
+      }
+    },
+    "Found at 3x": {
+      "range": {
+        "mean": 0.9596638655462186,
+        "low": 0.907563025210084,
+        "high": 1.0
+      },
+      "worst_job": "data-analyst",
+      "per_job": {
+        "fullstack-ai": 1.0,
+        "ml": 0.9411764705882353,
+        "frontend": 1.0,
+        "data-analyst": 0.8571428571428571,
+        "product": 1.0
+      }
+    }
+  }
+}

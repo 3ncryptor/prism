@@ -1,0 +1,12 @@
+.notes {
+  max-width: 40rem;
+}
+
+.notes > p {
+  margin: 8px 0 4px;
+}
+
+.text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

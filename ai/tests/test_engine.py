@@ -104,6 +104,23 @@ def test_an_experience_rule_does_not_block_by_default() -> None:
     assert eligibility(checks) == "ELIGIBLE"
 
 
+@pytest.mark.parametrize(
+    ("written", "result"),
+    [
+        ("Computer Science", "PASS"),
+        ("computer science & engineering", "PASS"),
+        ("Biotechnology", "PASS"),
+        ("Mechanical Engineering", "FAIL"),
+        ("Comp. Sc.", "UNKNOWN"),
+        (" ", "UNKNOWN"),
+        (None, "UNKNOWN"),
+    ],
+)
+def test_a_branch_is_matched_however_it_is_written(written: str | None, result: str) -> None:
+    rule = BranchRule(any_of=("CSE", "Electronics and Communication", "biotechnology"))
+    assert check_rules([rule], StudentFacts(branch=written))[0].result == result
+
+
 # Groups, best resume and order
 
 

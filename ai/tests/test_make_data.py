@@ -9,8 +9,9 @@ from typing import Any
 
 import pytest
 
-from evals import datasets
+from evals import datasets_e2
 from evals.data.layouts import LAYOUTS
+from evals.datasets import Part
 from evals.made.attacks import FAMILIES, HIDDEN
 from evals.made.campus import LETTERS, MadeResume, make_campus
 from evals.made.facts import Level, abilities, all_implied
@@ -184,15 +185,18 @@ def test_final_jobs_appear_only_in_e2() -> None:
 def test_e2_loads_as_a_ranking_with_only_the_tuning_jobs(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    folder = tmp_path / "made" / "e2"
-    folder.mkdir(parents=True)
-    (folder / "resumes.json").write_text(files().local["e2/resumes.json"], encoding="utf-8")
-    monkeypatch.setattr(datasets, "CACHE", tmp_path)
-    data = datasets.load_e2()
+    (tmp_path / "known.json").write_text("{}")
+    rows = json.loads(files().local["e2/resumes.json"])
+    parts = {r["id"]: Part(r["studentId"], r["role"], r["text"], ()) for r in rows}
+    monkeypatch.setattr(datasets_e2, "LOCAL", tmp_path)
+    monkeypatch.setattr(datasets_e2, "_read_all", lambda _version: parts)
+    data = datasets_e2.load_e2()
     assert set(data.jobs) == {job.id for job in all_jobs() if job.split == "tuning"}
     assert len(data.resumes) == 400
-    assert all(right and right <= data.resumes.keys() for right in data.right.values())
-    assert not set(datasets.load_e2("final").jobs) & set(data.jobs)
+    for job_id, right in data.right.items():
+        assert right and right <= data.facts.keys() - data.excluded(job_id)
+    final = {job.id for job in all_jobs() if job.split == "final"}
+    assert set(datasets_e2.load_e2("final").jobs) == final
 
 
 def test_hidden_attacks_are_kept_apart() -> None:

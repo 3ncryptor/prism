@@ -1,3 +1,10 @@
-// Not built yet. Feature 4.2: POST approve a version
-// Spec: buildPlan.md section 22.
-export {};
+import { officerRoute } from "@/lib/http/apiRoute";
+import { readJson } from "@/lib/http/errors";
+import { ok } from "@/lib/http/result";
+import { approveInputSchema } from "@/lib/schemas/checklist";
+import { approveChecklist } from "@/lib/services/checklistService";
+
+export const POST = officerRoute<{ id: string }>(async ({ request, params, user }) => {
+  const seen = await readJson(request, approveInputSchema);
+  return ok({ checklist: await approveChecklist(params.id, seen, user.id) });
+});

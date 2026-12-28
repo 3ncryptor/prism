@@ -4,6 +4,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from prism.documents.branches import standard_branch
 from prism.models.checklist import BatchRule, BranchRule, CgpaRule, ExperienceRule, Rule
 from prism.models.run import RuleCheck, RuleResult
 
@@ -39,10 +40,23 @@ def _check(rule: Rule, facts: StudentFacts) -> RuleResult:
         case CgpaRule():
             return _result(facts.cgpa, lambda cgpa: cgpa >= rule.value)
         case BranchRule():
-            allowed = {branch.strip().casefold() for branch in rule.any_of}
-            return _result(facts.branch, lambda branch: branch.strip().casefold() in allowed)
+            return _check_branch(rule, facts.branch)
         case ExperienceRule():
             return _result(facts.experience_months, lambda months: months >= rule.value)
+
+
+def _check_branch(rule: BranchRule, written: str | None) -> RuleResult:
+    """Both sides are typed by people, so "Computer Science" must match a rule for CSE."""
+    if written is None or not written.strip():
+        return "UNKNOWN"
+    if _plain_branch(written) in {_plain_branch(branch) for branch in rule.any_of}:
+        return "PASS"
+    # A name we can't place, such as "Comp. Sc.", may well be an allowed branch.
+    return "FAIL" if standard_branch(written) else "UNKNOWN"
+
+
+def _plain_branch(written: str) -> str:
+    return standard_branch(written) or " ".join(written.casefold().split())
 
 
 def _result[T](fact: T | None, passes: Callable[[T], bool]) -> RuleResult:

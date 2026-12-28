@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). 2.5 done; 2.3 and 2.6 done; 2.1 and 2.4 built with open points (§30); 3.1, 3.2 and 5.1 done. Clickable screens are in `design/`; the owner chose Register (D96). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
+| **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). 2.5 done; 2.3 and 2.6 done; 2.1 and 2.4 built with open points (§30). Phase 3 done. 4.1 to 4.3, 5.1 and 5.2 done. Clickable screens are in `design/`; the owner chose Register (D96). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
 | **Branch** | Work on `v1`, cut from `main`. `main` stays as v0.1 until Phase 7 |
 | **Last updated** | 2026-12-28 |
 | **Doc version** | 2.4: final prompts written and tested, guardrails and AI-graded evals added (§15.1, §16.14, D76 to D79). 2.3: owner confirmed Pinecone as second search engine for the assistant, Phase 6 (D75). 2.2: AI reader attacked and hardened (§17.1 to §17.4), attack tests enlarged, live checks and real backups added (D71 to D75). 2.1: AI now reads every resume, using a free model made for decisions (D64 to D66); new resumes are sorted by role and matched to open JDs without officer work (D67); fit no longer decides who is read. 2.0: full review |
@@ -190,6 +190,8 @@ Each is still easy to change before the phase shown.
 | D98 | 2026-12-29 | **A resume is put in use when it is first read,** and replaces the student's earlier one for that role. "Stop using" takes it out | A student who had to click "publish" could forget, and would never be matched. Missing a student is the worst mistake (§3) | Active. Confirmed by the owner on 2026-12-29: "Yes, keep it" |
 | D99 | 2026-12-29 | **A JD that isn't on the form is first sorted into the form's fields by AI** (prompt `jd_sort.v1`, one more request). Rules read from a scan don't block until the officer turns them on | One path for every JD. A misread cutoff would remove students | Active |
 | D100 | 2026-12-29 | **Changing the password or deleting an account asks for the current password,** and the last officer can't be deleted. The old profile fields (links, roll number, `branch`, `batchYear`) are gone; facts live in `facts` | An unlocked laptop should not be enough. Two places for one fact would drift apart | Active |
+| D101 | 2026-12-29 | **An upload also saves vectors of the whole text and of each line, as 16-bit numbers.** Entry vectors stay, for the assistant's search | Comparing requirements with single lines ordered better than with whole entries on both test sets (`ai/evals/reports/vectors.json`). Making 40,000 line vectors during a run would take minutes on a free server; stored, they take about 30 MB for 1,000 resumes | Active |
+| D102 | 2026-12-29 | **The AI service, not the web app, fixes a run's students, resumes, settings and prompts, in the run's first step.** The run counts as done before AI picks proof for the top 60 | It owns those records and can do it in a step that is safe to repeat. Picking proof changes no mark, so nobody should wait for it | Active |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -1580,13 +1582,20 @@ If no item is marked core, every must-have is treated as core. Needs a look also
 
 ### 11.6 Run execution
 
-1. `POST /runs` creates a run holding the checklist version, settings number, prompt versions, model
-   IDs and the list of resume versions.
-2. Stages: rules and fit (one pass in memory, 50 students at a time) → read (one saved step per resume) → checks → proof → finish.
-   The stage and last finished step are saved, so a new slice continues where the last one stopped.
-3. A read request that fails 3 times marks that resume "not read", and the run goes on.
-4. The last stage applies marks, forms groups and checks that
-   **results + stated failures = students at the start**. If not, the run is marked failed.
+1. `POST /runs` saves the run and its job in the queue together. A second run for the same job is refused while one is at work.
+2. The AI service then works in saved steps (D102). A new slice continues after the last one.
+
+   | Stage | What it does |
+   |---|---|
+   | none | Fixes the list of students and resumes, the settings, the prompt versions, and whether AI can be used |
+   | `PLACING` | Rules, fit and code marks for everyone, saved in one go |
+   | `READING` | AI reads one resume per step, best fit first |
+   | `RANKING` | Turns marks into scores, groups and order. The run is done |
+   | `PROVING` | AI picks the entry shown as proof for the top 60. This changes no mark, so officers don't wait for it |
+
+3. **When AI can't read one resume** (a bad answer, a detail that could not be removed), it keeps its code marks and goes to Needs a look.
+   When two in a row fail because the model is down, the run waits 15 minutes and spares the rest. At the daily limit it waits for the next day. After 3 days it finishes with what it has.
+4. `RANKING` checks that **results = students at the start**. If not, the run fails. Students without a resume in use are counted on the run.
 
 Progress is counted from result records, not a counter, so retries can't inflate it. Partial results are visible while reading, marked "still reading".
 
@@ -2459,7 +2468,7 @@ so a much larger college needs a paid tier or reads only the best resume per stu
 | Order | Limit | Free ceiling | What we do before reaching it |
 |---|---|---|---|
 | 1 | Decision 2 tokens per minute | 50,000 | Pace the reads, best fit first; use saved answers; continue next day |
-| 2 | Atlas traffic, 10 GB in 7 days | About 70 full runs at 800 students | Load only text-free vector fields; keep vectors in memory between batches of the same run; reuse saved signals and verdicts when only weights change |
+| 2 | Atlas traffic, 10 GB in 7 days | About 70 full runs at 800 students | Load only the vectors a run compares, as 16-bit numbers (about 30 MB for 1,000 resumes, D101); read them once per run; reuse saved signals and verdicts when only weights change |
 | 3 | Atlas 100 operations a second | About 300 open progress pages checking every 3 s | Check every 3 s, slowing to 15 s; write results in bulk |
 | 4 | Atlas 512 MB | About 800 students with files under 100 KB each | Stop uploads at 400 MB; delete replaced files |
 | 5 | Vercel 4 CPU-hours a month | Measured in P2 | Bulk work on the Mac |
@@ -2552,10 +2561,10 @@ documents that hold AI output. Types come from Zod for web data and Pydantic for
 | `jobs` | Company, title, file, status, open or closed, current checklist, published run | `{companyId, createdAt}` for company page |
 | `checklists` | Versioned items and rules | `{jobId, version}` unique |
 | `resumes` | Student, role, suggested roles with chances, file, hash, status, active version, flags | `{studentId, role}` unique where published |
-| `resumeVersions` | Sections, signals, layout confidence, pipeline version | `{resumeId, contentHash, pipelineVersion}` unique |
+| `resumeVersions` | Layout confidence, hidden text, pipeline version, vectors of the whole text and of each line for matching (D101) | `{resumeId, contentHash, pipelineVersion}` unique |
 | `proofItems` | Type, text, skills, outcome flag, vector | `{resumeVersionId, itemKey}` unique; search and vector indexes |
-| `runs` | Frozen inputs, stage, totals, quota used | `jobId` unique where active; `{jobId, createdAt}` |
-| `runResults` | One per run and student: marks, proof, group, resume scores | `{runId, studentId}` unique; `{runId, group, score}` for O4 |
+| `runs` | Frozen inputs, status, counts per group, reading queues, published or not. The stage is on its queue job | `jobId` unique where active; `{jobId, createdAt}` |
+| `runResults` | One per run and student: group, score, marks and proof, and the marks of each resume | `{runId, studentId}` unique; `{runId, group, score}` for O4 |
 | `verdicts` | Careful-read cache | `cacheKey` unique |
 | `shortlists` | Student, note, override reason; after sending: stage, stopped by, date of each stage (D90) | `{jobId, studentId}` unique; `{studentId}` for O10; `{season, stage}` for Insights |
 | `dailyStats`, `savedViews` | One record a day of KPI totals; an officer's saved Explore tables | `{season, day}` unique; `{officerId}` |
@@ -2587,13 +2596,14 @@ type ItemMark = {
   basis: "AI" | "CODE_ONLY" | "CODE_RAISED" | "NOT_CHECKED"
   clear: boolean; proofItemId: string | null
 }
-type RunResult = {
-  runId: string; studentId: string; resumeVersionId: string
-  eligibility: { rule: string; result: "PASS" | "FAIL" | "UNKNOWN" }[]
-  fit: { req: number; cos: number; kw: number; total: number; position: number }
-  otherResumes: { resumeVersionId: string; score: number }[]
-  marks: ItemMark[]; score: number | null; confidence: number | null
-  group: string; position: number | null; notes: string[]
+type RunResult = {                      // ai/prism/models/run_record.py
+  runId: string; jobId: string; studentId: string
+  eligible: boolean; rules: { rule: string; result: "PASS" | "FAIL" | "UNKNOWN" }[]
+  resumes: { resume: ResumeInRun; fit: number; state: "WAITING" | "READ" | "NOT_READ" | "CODE"; marks: ItemMark[]; notes: string[] }[]
+  group: string; position: number | null    // null until the run is done
+  resumeId: string | null; versionId: string | null   // the student's best resume for this job
+  fit: number | null; score: number | null; confidence: number | null
+  marks: ItemMark[]; notes: string[]
 }
 ```
 
@@ -2603,7 +2613,7 @@ one. ⚠ verify transactions on Atlas Free in P0; its limits page doesn't mentio
 `publishedVersionId` on the student as one atomic update.
 
 **Deleting a resume** removes the file, versions, proof items and cached verdicts. Past results keep
-marks but lose quotes.
+marks but lose quotes. **Deleting an account** also removes the student from every run.
 
 **Migration:** made-up v0.1 data is reseeded, not migrated. If real data exists, reprocess resumes from
 their stored files and copy users. ⚠ ask before running against any database with real people.
@@ -2942,16 +2952,16 @@ speed, package size for Vercel, exact comparison speed.
 |---|---|---|---|
 | 3.1 | Eligibility, code marks, score, groups, confidence (D93) | §11.1 to §11.5, §11.8 | **Done 2026-12-28.** Property tests pass; E3 30 of 30 after D94 |
 | 3.2 | Fit and reading order (D93) | §11.0 | **Done 2026-12-28.** Reproduces §11.9. Cutting text into 450-token pieces comes with 2.3 |
-| 3.3 | S3 and S4 on E1 and E2; X3, first part of X4 | §16, §20 | Results committed, good or bad |
-| 3.4 | `prism match jd.pdf resumes/` on the command line | §11 | Prints a ranked list with proof. **First thing worth showing anyone** |
+| 3.3 | S3 and S4 on E1 and E2; X3, first part of X4 | §16, §20 | **Done 2026-12-29, results in `ai/evals/reports/experiments.md`.** Average precision (MAP), without AI: on E2 (made up) keywords 0.541, one vector 0.521, v0.1 rules 0.668, **v1 0.738**, clearly better than all three. On E1 (public) keywords 0.851, one vector 0.862, v0.1 0.483, **v1 0.865**: better than v0.1, **but no better than keywords**. Most E1 jobs are outside our skill list. The lead on E2 is a little flattering, because one choice was made on the same jobs. Swapping name, college or city moves nobody. X3: cutting long text into pieces is no better on this data. X10: weights stay |
+| 3.4 | `prism match jd.pdf resumes/` on the command line | §11 | **Done 2026-12-29.** 30 resumes in about 24 s, ranked, with proof lines and the files it could not read |
 
 ### Phase 4: Officer product
 
 | # | Feature | Spec | Done when |
 |---|---|---|---|
-| 4.1 | Companies and JD upload (O1, O2) | §8, §22 | PDF to draft checklist without typing |
-| 4.2 | Checklist editor with live counts (O3) | §8 | Counts update in under 300 ms; approving makes a new version |
-| 4.3 | Runs and progress | §11.6 | Refreshing, closing or two officers clicking loses nothing |
+| 4.1 | Companies and JD upload (O1, O2) | §8, §22 | **Done 2026-12-29.** A PDF becomes a draft checklist without typing. Numbers about sent students and offers come with 4.9 |
+| 4.2 | Checklist editor with live counts (O3) | §8 | **Done 2026-12-29.** Counts take 15 to 48 ms on the server with 500 students. The first edit after approval starts a new version; two officers can't overwrite each other. Not yet seen with a draft made by the real AI |
+| 4.3 | Runs and progress | §11.6 | **Service and routes done 2026-12-29:** two officers clicking together start one run; a run whose runner died says so and can be started again. The progress view comes with 4.4 |
 | 4.4 | Results and proof (O4) | §8 | Any mark traces to a resume line in two clicks |
 | 4.5 | Shortlist and export (O5) | §8, §22 | ST1, ST2, ST11 |
 | 4.6 | Student results (S3), settings (O8) | §8 | No score, rank or other student is ever shown to a student |
@@ -2969,7 +2979,7 @@ speed, package size for Vercel, exact comparison speed.
 | # | Feature | Spec | Done when |
 |---|---|---|---|
 | 5.1 | Decision request with structured entries and flag, answer checks, marks from chances | §13, §17.1, §11.2, §11.4 | **Done 2026-12-29.** A missing or broken answer never becomes zero. Checked with recorded answers and one live request on a made-up resume |
-| 5.2 | Reading stage with pacing, proof entries, pause at the daily limit | §11.6, §15 | G9; a run paused today finishes tomorrow |
+| 5.2 | Reading stage with pacing, proof entries, pause at the daily limit | §11.6, §15 | **Done 2026-12-29** with a pretended model: a run paused at the limit finishes the next day, each step can run twice, a deleted resume does not stop it. **Still to do:** G9 on a real run |
 | 5.3 | X1, X2, X5, X8, X11, rest of X4; repeat-answer test; the four hidden attack families; one person who knows the rules tries to cheat for an hour | §16, §17, §20 | G3 to G7 and G10 results committed |
 | 5.3b | Known-answer resumes and live warnings | §17.4 | A deliberately broken question version is caught before any student is read |
 | 5.4 | Decide what AI does, by G5 | §2 | Decision logged with numbers |

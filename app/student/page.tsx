@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { RefreshWhileReading } from "@/app/student/_components/RefreshWhileReading";
+import { RefreshWhileReading } from "@/components/shared/RefreshWhileReading";
 import { ResumeRow } from "@/app/student/_components/ResumeRow";
 import { ResumeUpload } from "@/app/student/_components/ResumeUpload";
 import { PageHeader } from "@/components/layout/PageHeader";

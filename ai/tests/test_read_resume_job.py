@@ -9,12 +9,13 @@ import pytest
 from pymongo.database import Database
 
 import prism.jobs.read_resume as reader
+import prism.retrieval.match_vectors as match_vectors
 from evals.data.sample_resume import SAMPLE
 from prism.documents.extract_text import UnreadablePdfError
 from prism.jobs.queue import JobQueue, LeaseLostError
 from prism.jobs.read_resume import read_resume_step
 from prism.retrieval.embed import MODEL_NAME, VECTOR_SIZE, Vectors
-from prism.store.resumes import ResumeStore, item_vectors
+from prism.store.resumes import ResumeStore, item_vectors, unpack_vectors
 from tests.pdf import line, make_pdf, pdf_with
 from tests.resumes import (
     RESUMES,
@@ -36,6 +37,7 @@ FOLDER = Path(__file__).parents[1]
 def db(jobs_database: Database, monkeypatch: pytest.MonkeyPatch) -> Database:
     monkeypatch.setattr(reader, "embed_texts", fake_embed)
     monkeypatch.setattr(reader, "count_tokens", count_words)
+    monkeypatch.setattr(match_vectors, "count_tokens", count_words)
     create_resume_indexes(jobs_database)
     return jobs_database
 
@@ -67,6 +69,21 @@ def test_upload_becomes_an_active_version(db: Database) -> None:
         assert item["isPublished"] is True
     saved = f"{version}{items}"
     assert not any(part in saved for part in SAMPLE.name.split())
+
+
+def test_saves_the_vectors_a_run_compares(db: Database) -> None:
+    resume_id = add_resume(db, add_student(db))
+
+    run_waiting(db)
+
+    version = db["resumeVersions"].find_one({"resumeId": resume_id})
+    assert version
+    text = "\n\n".join(item["text"] for item in saved_items(db, resume_id))
+    lines = [line for line in text.split("\n") if line]
+    saved = version["matchVectors"]
+    assert saved["model"] == MODEL_NAME
+    assert unpack_vectors(saved["lines"]) == pytest.approx(fake_embed(lines), abs=2e-3)
+    assert unpack_vectors(saved["pieces"]).shape == (1, VECTOR_SIZE)
 
 
 def test_every_kill_point_gives_the_same_single_version(db: Database) -> None:
@@ -205,10 +222,12 @@ def test_same_text_is_embedded_once_per_student(
     student = add_student(db)
     first = add_resume(db, student)
     run_waiting(db)
+    for_first = sum(embedded)
     second = add_resume(db, student, role="AI")
     run_waiting(db)
 
-    assert sum(embedded) == 10
+    # The second time only the text for matching is embedded, not the 10 entries.
+    assert sum(embedded) - for_first == for_first - 10
     assert without_ids(saved_items(db, first)) == without_ids(saved_items(db, second))
 
 

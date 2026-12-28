@@ -19,6 +19,7 @@ from pymongo import ASCENDING, monitoring
 from pymongo.database import Database
 
 import prism.jobs.read_resume as reader
+import prism.retrieval.match_vectors as match_vectors
 from evals.data.sample_resume import SAMPLE
 from prism.jobs.handlers import HANDLERS
 from prism.jobs.queue import JobQueue
@@ -118,5 +119,6 @@ class DieAtCommand(monitoring.CommandListener):
 if __name__ == "__main__":
     reader.embed_texts = fake_embed
     reader.count_tokens = count_words
+    match_vectors.count_tokens = count_words
     monitoring.register(DieAtCommand(int(sys.argv[1])))
     run_waiting(get_database())

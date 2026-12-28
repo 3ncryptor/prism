@@ -1,0 +1,15 @@
+.editor {
+  padding: 12px 6px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.editor fieldset {
+  max-width: 30rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.quote {
+  overflow-wrap: anywhere;
+}

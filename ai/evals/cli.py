@@ -1,16 +1,23 @@
 """The evaluation command. Spec: buildPlan.md section 16.5."""
 
 import argparse
+import json
+from itertools import combinations
 
+from evals.check_marks import check_marks
 from evals.check_reader import SETS as READER_SETS
 from evals.check_reader import check_reader
-from evals.datasets import load_e1, load_e2
+from evals.datasets import load_e1
+from evals.datasets_e2 import load_e2
+from evals.experiment_report import run_experiment, save_json, write_page
+from evals.experiments import EXPERIMENTS
+from evals.fairness_swaps import run_swaps
 from evals.make_data import SETS, make_data
 from evals.report import METRICS, Report, compare, make_report, save
 from evals.systems import SYSTEMS
 
 DATASETS = {"E1": load_e1, "E2": load_e2}  # E2 here is the five tuning jobs only
-COMPARED = ("MAP", "Found at 2x")
+COMPARED = ("MAP", "Recall@24", "Recall@60")
 
 
 def main(arguments: list[str] | None = None) -> None:
@@ -34,8 +41,24 @@ def _run(options: argparse.Namespace) -> None:
         _print_report(report)
         if options.save:
             print(f"  saved {save(report)}")
-    for later in reports[1:]:
-        _print_comparison(reports[0], later)
+    for first, second in combinations(reports, 2):
+        _print_comparison(first, second)
+
+
+def _check_marks(_options: argparse.Namespace) -> None:
+    print(json.dumps(check_marks(load_e2()), indent=2))
+
+
+def _experiment(options: argparse.Namespace) -> None:
+    sets = {name: load() for name, load in DATASETS.items()}
+    for experiment in EXPERIMENTS:
+        if experiment.id in options.only:
+            print(f"{experiment.id}: {experiment.question}")
+            save_json(run_experiment(experiment, sets))
+    if "X4" in options.only:
+        print("X4: name, college, city, employer, and an unrelated internship")
+        save_json(run_swaps(sets["E2"]))
+    print(write_page())
 
 
 def _parse(arguments: list[str] | None) -> argparse.Namespace:
@@ -46,6 +69,14 @@ def _parse(arguments: list[str] | None) -> argparse.Namespace:
     run.add_argument("--set", choices=DATASETS, default="E1")
     run.add_argument("--save", action="store_true", help="write the reports to evals/reports")
     run.set_defaults(command=_run)
+
+    marks = commands.add_parser("check-marks", help="what S4 gets wrong on E2, and why")
+    marks.set_defaults(command=_check_marks)
+
+    names = [*(experiment.id for experiment in EXPERIMENTS), "X4"]
+    trial = commands.add_parser("experiment", help="run experiments and save every trial")
+    trial.add_argument("--only", nargs="+", choices=names, default=names)
+    trial.set_defaults(command=_experiment)
 
     make = commands.add_parser("make-data", help="build the made-up test sets from one seed")
     make.add_argument("--only", nargs="+", choices=SETS, default=SETS)

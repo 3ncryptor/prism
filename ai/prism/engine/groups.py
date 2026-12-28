@@ -17,6 +17,10 @@ GROUP_ORDER: tuple[Group, ...] = (
     "NOT_ELIGIBLE",
 )
 
+# FIT when marks come from code alone, because they miss every skill that isn't named.
+# SCORE once AI has read the resumes.
+type Order = Literal["FIT", "SCORE"]
+
 
 @dataclass(frozen=True)
 class Grouping:
@@ -68,20 +72,26 @@ def group_student(
 
 
 def best_resume(
-    resumes: Sequence[Candidate], role_tags: Collection[str], near_tie: float
+    resumes: Sequence[Candidate],
+    role_tags: Collection[str],
+    near_tie: float,
+    order: Order = "SCORE",
 ) -> Candidate:
     """Highest score. When scores are close, the resume written for this role wins."""
+    if order == "FIT":
+        return min(resumes, key=lambda r: (-r.fit, r.role not in role_tags, r.id))
     top = max(_score(resume) for resume in resumes)
     close = [resume for resume in resumes if _score(resume) >= top - near_tie]
     return min(close, key=lambda r: (r.role not in role_tags, -_score(r), -r.fit, r.id))
 
 
-def positions(candidates: Sequence[Candidate]) -> dict[str, int]:
+def positions(candidates: Sequence[Candidate], order: Order = "SCORE") -> dict[str, int]:
     """1 is best. Candidates equal on everything share a position."""
-    ordered = sorted(candidates, key=lambda candidate: (_order(candidate), candidate.id))
+    place = _by_fit if order == "FIT" else _by_score
+    ordered = sorted(candidates, key=lambda candidate: (place(candidate), candidate.id))
     result: dict[str, int] = {}
     for index, candidate in enumerate(ordered):
-        tied = index > 0 and _order(candidate) == _order(ordered[index - 1])
+        tied = index > 0 and place(candidate) == place(ordered[index - 1])
         result[candidate.id] = result[ordered[index - 1].id] if tied else index + 1
     return result
 
@@ -106,8 +116,12 @@ def _score(candidate: Candidate) -> float:
     return -1 if candidate.score is None else candidate.score
 
 
-def _order(candidate: Candidate) -> tuple[int, float, int, float]:
+def _by_fit(candidate: Candidate) -> float:
     # Rounded so that a difference smaller than anyone could see doesn't decide a place.
+    return -round(candidate.fit, 6)
+
+
+def _by_score(candidate: Candidate) -> tuple[int, float, int, float]:
     return (
         GROUP_ORDER.index(candidate.group),
         -round(_score(candidate), 6),

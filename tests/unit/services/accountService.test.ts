@@ -28,6 +28,7 @@ function makeDeps(user: Partial<User> | null = {}, officers = 1) {
   return {
     audit: jest.fn(),
     deleteAllResumes: jest.fn(),
+    deleteResults: jest.fn(),
     users: {
       findById: jest.fn().mockResolvedValue(found),
       rename: jest.fn(async (_id: string, name: string) => found && { ...found, name }),
@@ -70,11 +71,12 @@ describe("changePassword", () => {
 });
 
 describe("deleteAccount", () => {
-  it("removes a student's resumes before the account", async () => {
+  it("removes a student's resumes and results before the account", async () => {
     const deps = makeDeps();
     await deleteAccount("user-1", PASSWORD, deps);
 
     expect(deps.deleteAllResumes).toHaveBeenCalledWith("user-1");
+    expect(deps.deleteResults).toHaveBeenCalledWith("user-1");
     expect(deps.users.remove).toHaveBeenCalledWith("user-1");
     expect(deps.deleteAllResumes.mock.invocationCallOrder[0]).toBeLessThan(deps.users.remove.mock.invocationCallOrder[0]);
   });
@@ -96,5 +98,6 @@ describe("deleteAccount", () => {
     await deleteAccount("user-1", PASSWORD, oneOfTwo);
     expect(oneOfTwo.users.remove).toHaveBeenCalled();
     expect(oneOfTwo.deleteAllResumes).not.toHaveBeenCalled();
+    expect(oneOfTwo.deleteResults).not.toHaveBeenCalled();
   });
 });

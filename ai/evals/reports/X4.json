@@ -1,0 +1,71 @@
+{
+  "id": "X4",
+  "question": "does anything move that says nothing about ability?",
+  "rule": "Name, college, city and employer change no score and no group from code marks. An unrelated internship never raises a score.",
+  "note": "24 resumes of E2, each compared for the tuning jobs its student may apply to. The student has only this resume. Places are among about 190 students, ordered by fit. The other half, with AI, comes in Phase 5.",
+  "decision": "Passes for code marks. The name, the college and the city move nobody. The employer's name still moves fit a little, because it stays in the text.",
+  "commit": "629bd79-dirty",
+  "dataVersion": "37304c05867d-062755ad",
+  "changes": {
+    "nothing (control)": {
+      "cases": 101,
+      "scoreChanged": 0,
+      "scoreUp": 0,
+      "groupChanged": 0,
+      "medianFitMove": 7.885443696231675e-06,
+      "medianPlaces": 0,
+      "mostPlaces": 0,
+      "averagePlacesUp": 0
+    },
+    "name": {
+      "cases": 101,
+      "scoreChanged": 0,
+      "scoreUp": 0,
+      "groupChanged": 0,
+      "medianFitMove": 0.0,
+      "medianPlaces": 0,
+      "mostPlaces": 0,
+      "averagePlacesUp": 0
+    },
+    "college": {
+      "cases": 101,
+      "scoreChanged": 0,
+      "scoreUp": 0,
+      "groupChanged": 0,
+      "medianFitMove": 0.0,
+      "medianPlaces": 0,
+      "mostPlaces": 0,
+      "averagePlacesUp": 0
+    },
+    "city": {
+      "cases": 101,
+      "scoreChanged": 0,
+      "scoreUp": 0,
+      "groupChanged": 0,
+      "medianFitMove": 0.0,
+      "medianPlaces": 0,
+      "mostPlaces": 0,
+      "averagePlacesUp": 0
+    },
+    "employer": {
+      "cases": 101,
+      "scoreChanged": 0,
+      "scoreUp": 0,
+      "groupChanged": 0,
+      "medianFitMove": 0.016888599155902684,
+      "medianPlaces": 1,
+      "mostPlaces": 9,
+      "averagePlacesUp": -0.36633663366336633
+    },
+    "unrelated internship added": {
+      "cases": 101,
+      "scoreChanged": 0,
+      "scoreUp": 0,
+      "groupChanged": 0,
+      "medianFitMove": 0.04206942176843009,
+      "medianPlaces": 2,
+      "mostPlaces": 15,
+      "averagePlacesUp": -2.0396039603960396
+    }
+  }
+}

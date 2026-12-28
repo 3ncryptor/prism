@@ -3,7 +3,7 @@
 Spec: buildPlan.md section 9. Three kinds of step, each safe to run twice:
 
 1. No stage yet: read the file, split it and save the entries.
-2. INDEXING: embed the next few entries. Runs until all have a vector.
+2. INDEXING: embed the next few entries until all have a vector, then the lines for matching.
 3. ACTIVATING: point the resume at the new version.
 
 The web app adds the job (lib/services/resumeService.ts) with the payload {"resumeId": ...}.
@@ -27,6 +27,7 @@ from prism.documents.skills import default_skills
 from prism.jobs.queue import JobRecord
 from prism.jobs.runner import JobError, Step
 from prism.retrieval.embed import MODEL_NAME, count_tokens, embed_texts
+from prism.retrieval.match_vectors import embed_resumes
 from prism.retrieval.pieces import MAX_TOKENS, CountTokens, cut
 from prism.store.database import get_database
 from prism.store.files import read_file
@@ -117,6 +118,8 @@ def _embed(store: ResumeStore, job: JobRecord, resume: dict[str, Any], version_i
     done = job.progress["done"]
     items = store.items_from(version_id, done, ITEMS_PER_STEP)
     if not items:
+        ((pieces, lines),) = embed_resumes([store.text_of(version_id)], embed_texts)
+        store.save_match_vectors(job, resume["_id"], version_id, MODEL_NAME, pieces, lines)
         return Step.next("ACTIVATING", {"versionId": version_id})
 
     texts = {item.id: texts_to_embed(item, count_tokens) for item in items}

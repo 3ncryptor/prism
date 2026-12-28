@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { RefreshWhileReading } from "@/app/student/_components/RefreshWhileReading";
+import { RefreshWhileReading } from "@/components/shared/RefreshWhileReading";
 import { ResumeStatus } from "@/app/student/_components/ResumeStatus";
 import { ReadEntries } from "@/app/student/resumes/[id]/_components/ReadEntries";
 import { ReportForm } from "@/app/student/resumes/[id]/_components/ReportForm";
