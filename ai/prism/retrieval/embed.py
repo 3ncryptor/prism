@@ -1,9 +1,12 @@
 from collections.abc import Sequence
 from functools import lru_cache
+from typing import TYPE_CHECKING
 
 import numpy as np
-from fastembed import TextEmbedding
 from numpy.typing import NDArray
+
+if TYPE_CHECKING:
+    from fastembed import TextEmbedding
 
 MODEL_NAME = "BAAI/bge-small-en-v1.5"
 VECTOR_SIZE = 384
@@ -13,8 +16,15 @@ type Vectors = NDArray[np.float32]
 
 
 @lru_cache(maxsize=1)
-def _model() -> TextEmbedding:
+def _model() -> "TextEmbedding":
+    from fastembed import TextEmbedding  # inside: it takes 0.4 s, and most requests don't embed
+
     return TextEmbedding(MODEL_NAME)
+
+
+def count_tokens(text: str) -> int:
+    """Stops at 512, where the model stops reading."""
+    return _model().token_count([text])
 
 
 def embed_texts(texts: Sequence[str]) -> Vectors:
