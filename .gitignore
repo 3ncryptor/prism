@@ -60,3 +60,4 @@ ai/evals/.cache/
 
 # code map (npm run graph)
 /graphify-out/
+.model/
