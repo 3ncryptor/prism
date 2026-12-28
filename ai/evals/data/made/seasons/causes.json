@@ -1,0 +1,4 @@
+{
+"planted": [{"id":"ece-test","kind":"rate","text":"ECE students fail the company test far more often in 2028 than in 2027. Other branches don't.","where":{"season":2028,"branch":"ECE","stoppedBy":"TEST"}},{"id":"batch-mix","kind":"mix","text":"The 2028 batch has fewer CSE and IT students and more ECE and ME students.","where":{"season":2028,"branches":["CSE","IT"]}},{"id":"high-cutoffs","kind":"rate","text":"CGPA cutoffs went up: 6.5 instead of 6 for most jobs, and 8 for nine jobs instead of one. More students never meet a cutoff.","where":{"season":2028,"leftBehind":"NO_CUTOFF_MET"}},{"id":"listed-core-skill","kind":"rate","text":"In both seasons, students who only list a core skill are stopped by the test more often.","where":{"seasons":[2027,2028],"stoppedBy":"TEST"}}],
+"notCauses": [{"text":"CGPA has no effect on passing the test: the generator never looks at it.","fact":"cgpa"}]
+}

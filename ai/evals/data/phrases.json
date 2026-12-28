@@ -1,0 +1,1411 @@
+[
+ {
+  "id": "python",
+  "label": "Python",
+  "skill": "python",
+  "domain": "software",
+  "words": [
+   "python"
+  ],
+  "implies": [],
+  "near": [],
+  "named": [
+   "Wrote the main logic of {thing} in Python",
+   "Used Python scripts to load and check the data behind {thing}",
+   "Built the command line part of {thing} in Python",
+   "Moved the old spreadsheet steps into a Python program",
+   "Wrote Python modules for the scheduling rules"
+  ],
+  "unnamed": [
+   "Kept the code tidy with type hints, dataclasses and packages installed by pip",
+   "Wrote the scripts with pandas and a virtual environment for each project",
+   "Read the raw files with pandas and wrote small functions with list comprehensions"
+  ]
+ },
+ {
+  "id": "javascript",
+  "label": "JavaScript",
+  "skill": "javascript",
+  "domain": "software",
+  "words": [
+   "javascript"
+  ],
+  "implies": [],
+  "near": [],
+  "named": [
+   "Wrote the page logic of {thing} in JavaScript",
+   "Added live form checks in JavaScript",
+   "Used JavaScript to update the page without a reload",
+   "Wrote a small JavaScript library for the date picker",
+   "Handled drag and drop in plain JavaScript"
+  ],
+  "unnamed": [
+   "Added live form checks in the browser with event listeners and promises",
+   "Wrote the page behaviour by hand with DOM updates and async functions",
+   "Moved the old jQuery code to plain modules"
+  ]
+ },
+ {
+  "id": "typescript",
+  "label": "TypeScript",
+  "skill": "typescript",
+  "domain": "software",
+  "words": [
+   "typescript"
+  ],
+  "implies": [
+   "javascript"
+  ],
+  "near": [],
+  "named": [
+   "Wrote the front end of {thing} in TypeScript",
+   "Moved the code base from loose scripts to TypeScript",
+   "Shared TypeScript types between the browser and the server",
+   "Added strict TypeScript settings and fixed every error they found",
+   "Modelled each booking state as a TypeScript union"
+  ],
+  "unnamed": [
+   "Gave the browser code strict types and shared interfaces, checked by tsc on every save",
+   "Replaced loose objects with typed interfaces and generics, compiled with tsc",
+   "Added a tsconfig with strict mode and removed every \"any\" from the browser code"
+  ]
+ },
+ {
+  "id": "java",
+  "label": "Java",
+  "skill": "java",
+  "domain": "software",
+  "words": [
+   "\\bjava\\b"
+  ],
+  "implies": [],
+  "near": [
+   "cpp"
+  ],
+  "named": [
+   "Wrote the booking rules of {thing} in Java",
+   "Built the server side of {thing} in Java",
+   "Used Java threads to process uploads side by side",
+   "Rewrote the billing module in Java with clear classes",
+   "Built a desktop version of {thing} in Java"
+  ],
+  "unnamed": [
+   "Wrote the service classes with Spring Boot and Maven",
+   "Managed the build with Maven and wrote the logic as classes with streams and generics",
+   "Ran the program on the JVM and tuned its garbage collector settings"
+  ]
+ },
+ {
+  "id": "react",
+  "label": "React",
+  "skill": "react",
+  "domain": "software",
+  "words": [
+   "\\breact\\b"
+  ],
+  "implies": [
+   "javascript"
+  ],
+  "near": [
+   "vue"
+  ],
+  "named": [
+   "Built the screens of {thing} in React",
+   "Wrote reusable React components for forms and lists",
+   "Used React hooks for the shared cart state",
+   "Rebuilt the old pages of {thing} as a React app",
+   "Added a React dashboard page for the hostel office"
+  ],
+  "unnamed": [
+   "Split the screens into JSX components with hooks for shared state",
+   "Managed shared state with Redux and wrote custom hooks",
+   "Built the interface from JSX components that redraw only what changed"
+  ]
+ },
+ {
+  "id": "nextjs",
+  "label": "Next.js",
+  "skill": "next.js",
+  "domain": "software",
+  "words": [
+   "next\\.?js"
+  ],
+  "implies": [
+   "react"
+  ],
+  "near": [
+   "react",
+   "vue"
+  ],
+  "named": [
+   "Built {thing} as a Next.js app",
+   "Used Next.js to render the public pages on the server",
+   "Moved the site to Next.js and split it into routes",
+   "Wrote the sign-in and profile pages in Next.js",
+   "Used Next.js image loading and static pages for {thing}"
+  ],
+  "unnamed": [
+   "Rendered React pages on the server with the app router and server components",
+   "Used getServerSideProps and file-based routes for the React pages",
+   "Set up incremental static regeneration so the React pages rebuild on their own"
+  ]
+ },
+ {
+  "id": "nodejs",
+  "label": "Node.js",
+  "skill": "node.js",
+  "domain": "software",
+  "words": [
+   "node\\.?js"
+  ],
+  "implies": [
+   "javascript"
+  ],
+  "near": [],
+  "named": [
+   "Wrote the server of {thing} in Node.js",
+   "Built the order service in Node.js",
+   "Used Node.js streams to handle large uploads",
+   "Wrote the notification worker in Node.js",
+   "Added sign-in and sessions to the Node.js server"
+  ],
+  "unnamed": [
+   "Wrote the server with Express and npm packages",
+   "Handled uploads on an Express server with middleware for errors",
+   "Ran the server-side JavaScript under pm2 with Express middleware"
+  ]
+ },
+ {
+  "id": "fastapi",
+  "label": "FastAPI",
+  "skill": "fastapi",
+  "domain": "software",
+  "words": [
+   "fastapi"
+  ],
+  "implies": [
+   "python",
+   "rest_apis"
+  ],
+  "near": [
+   "django"
+  ],
+  "named": [
+   "Built the backend of {thing} with FastAPI",
+   "Wrote FastAPI routes for bookings and payments",
+   "Used FastAPI with typed request models",
+   "Moved the backend from scripts to a FastAPI service",
+   "Added sign-in and roles to the FastAPI service"
+  ],
+  "unnamed": [
+   "Wrote async Python endpoints with Pydantic models and uvicorn",
+   "Described each request body with Pydantic and served the Python endpoints through uvicorn",
+   "Built typed Python endpoints with automatic Swagger pages, run on uvicorn"
+  ]
+ },
+ {
+  "id": "django",
+  "label": "Django",
+  "skill": "django",
+  "domain": "software",
+  "words": [
+   "django"
+  ],
+  "implies": [
+   "python"
+  ],
+  "near": [
+   "fastapi"
+  ],
+  "named": [
+   "Built {thing} with Django",
+   "Wrote the Django views and templates for the student pages",
+   "Used Django forms and permissions for the admin side",
+   "Added a Django command that sends the daily summary",
+   "Split the site into three Django apps"
+  ],
+  "unnamed": [
+   "Wrote Python views and templates, run with manage.py",
+   "Set up users and permissions with the built-in Python admin site and manage.py commands",
+   "Wrote class-based Python views, template tags and a settings.py for each environment"
+  ]
+ },
+ {
+  "id": "rest_apis",
+  "label": "REST APIs",
+  "skill": "rest apis",
+  "domain": "software",
+  "words": [
+   "\\bapis?\\b",
+   "endpoint"
+  ],
+  "implies": [],
+  "near": [
+   "nodejs",
+   "django"
+  ],
+  "named": [
+   "Wrote REST APIs for {thing}",
+   "Designed the REST API used by the mobile app",
+   "Added paging and clear error codes to the REST API",
+   "Built API endpoints for orders, menus and payments",
+   "Documented every REST API with example requests"
+  ],
+  "unnamed": [
+   "Let the mobile app read and save records over HTTP with JSON, status codes and paging",
+   "Designed the GET and POST routes for orders with clear error codes",
+   "Connected the browser and the server through JSON over HTTP routes"
+  ]
+ },
+ {
+  "id": "sql",
+  "label": "SQL",
+  "skill": "sql",
+  "domain": "data",
+  "words": [
+   "\\bsql\\b"
+  ],
+  "implies": [],
+  "near": [
+   "mongodb"
+  ],
+  "named": [
+   "Wrote SQL queries with joins for the monthly report",
+   "Used SQL window functions to rank the busiest days",
+   "Built SQL views that the whole team uses",
+   "Pulled and grouped the booking data with SQL",
+   "Rewrote slow SQL queries and added indexes"
+  ],
+  "unnamed": [
+   "Wrote queries with joins, group by and window functions for the monthly report",
+   "Designed tables with foreign keys and added indexes to slow queries",
+   "Pulled the numbers with select statements, joins and subqueries"
+  ]
+ },
+ {
+  "id": "postgresql",
+  "label": "PostgreSQL",
+  "skill": "postgresql",
+  "domain": "software",
+  "words": [
+   "postgres"
+  ],
+  "implies": [
+   "sql"
+  ],
+  "near": [
+   "mongodb"
+  ],
+  "named": [
+   "Stored bookings and users in PostgreSQL",
+   "Designed the PostgreSQL tables for {thing}",
+   "Added indexes to PostgreSQL to speed up the search page",
+   "Used PostgreSQL joins and transactions for the order flow",
+   "Moved the records from files to PostgreSQL"
+  ],
+  "unnamed": [
+   "Stored orders in relational tables and used psql to tune slow queries",
+   "Used pgAdmin to design tables and wrote joins for the reports",
+   "Added jsonb columns and a GIN index to the relational tables"
+  ]
+ },
+ {
+  "id": "mongodb",
+  "label": "MongoDB",
+  "skill": "mongodb",
+  "domain": "software",
+  "words": [
+   "\\bmongo(?!ose)"
+  ],
+  "implies": [],
+  "near": [
+   "sql",
+   "postgresql",
+   "vector_db"
+  ],
+  "named": [
+   "Stored menus and orders in MongoDB",
+   "Wrote MongoDB aggregation pipelines for the weekly summary",
+   "Designed the MongoDB collections for {thing}",
+   "Added indexes in MongoDB for the search page",
+   "Used MongoDB change streams to update the screen"
+  ],
+  "unnamed": [
+   "Stored each order as a document with Mongoose schemas",
+   "Kept records in collections and wrote aggregation pipelines with $group and $lookup",
+   "Modelled posts and comments as nested JSON documents in Atlas collections"
+  ]
+ },
+ {
+  "id": "git",
+  "label": "Git",
+  "skill": "git",
+  "domain": "software",
+  "words": [
+   "\\bgit\\b",
+   "github"
+  ],
+  "implies": [],
+  "near": [],
+  "named": [
+   "Used Git branches for every feature",
+   "Kept the code in Git and reviewed each change with a teammate",
+   "Set up the Git history and commit rules for the group",
+   "Moved the project from shared folders to Git",
+   "Used Git tags to mark each finished version"
+  ],
+  "unnamed": [
+   "Worked on feature branches with pull requests and reviewed each other's commits",
+   "Resolved merge conflicts and kept a tidy commit history across branches",
+   "Opened pull requests for every change and squashed commits before merging"
+  ]
+ },
+ {
+  "id": "docker",
+  "label": "Docker",
+  "skill": "docker",
+  "domain": "software",
+  "words": [
+   "docker"
+  ],
+  "implies": [],
+  "near": [
+   "kubernetes"
+  ],
+  "named": [
+   "Packaged {thing} as a Docker image",
+   "Wrote the Dockerfile and a compose file for local work",
+   "Ran every service of {thing} in Docker",
+   "Cut the Docker image down with a multi-stage build",
+   "Used Docker so every teammate had the same setup"
+  ],
+  "unnamed": [
+   "Containerised {thing} so it runs the same on every laptop",
+   "Packaged the services as container images with a compose file",
+   "Wrote image build files and ran each service in its own container"
+  ]
+ },
+ {
+  "id": "kubernetes",
+  "label": "Kubernetes",
+  "skill": "kubernetes",
+  "domain": "software",
+  "words": [
+   "kubernetes",
+   "\\bk8s\\b"
+  ],
+  "implies": [],
+  "near": [
+   "docker"
+  ],
+  "named": [
+   "Ran {thing} on a small Kubernetes cluster",
+   "Wrote Kubernetes manifests for the web and worker services",
+   "Used Kubernetes health probes and rolling updates",
+   "Set up autoscaling in Kubernetes for the busy hours",
+   "Moved the services to K8s and split them by namespace"
+  ],
+  "unnamed": [
+   "Ran the services as pods with a Helm chart and rolling updates",
+   "Wrote service manifests and scaled pods with kubectl",
+   "Set health probes and autoscaling rules for pods in a small cluster"
+  ]
+ },
+ {
+  "id": "redis",
+  "label": "Redis",
+  "skill": "redis",
+  "domain": "software",
+  "words": [
+   "redis"
+  ],
+  "implies": [],
+  "near": [],
+  "named": [
+   "Cached the menu page in Redis",
+   "Used Redis to keep sessions and counters",
+   "Added a Redis cache in front of the slow lookups",
+   "Stored one-time codes in Redis with an expiry time",
+   "Used Redis to limit repeated requests"
+  ],
+  "unnamed": [
+   "Cached the most used lookups in an in-memory store with expiry times",
+   "Added a cache in front of the slow lookups and cleared it on every update",
+   "Kept sessions and counters in a shared memory cache with a time limit on each key"
+  ]
+ },
+ {
+  "id": "cicd",
+  "label": "CI/CD",
+  "skill": "ci/cd",
+  "domain": "software",
+  "words": [
+   "ci/cd",
+   "continuous integration"
+  ],
+  "implies": [],
+  "near": [
+   "deployment",
+   "testing"
+  ],
+  "named": [
+   "Set up CI/CD for {thing}",
+   "Wrote the CI/CD steps that check and release each change",
+   "Moved the manual release steps into a CI/CD pipeline",
+   "Added a security scan to the CI/CD pipeline",
+   "Fixed the slow CI/CD pipeline by caching packages"
+  ],
+  "unnamed": [
+   "Set up Jenkins to build and release {thing} after every change",
+   "Wrote a pipeline that builds, checks and releases each change by itself",
+   "Replaced the manual release steps with an automatic build and release job"
+  ]
+ },
+ {
+  "id": "testing",
+  "label": "automated tests",
+  "skill": "software testing",
+  "domain": "software",
+  "words": [
+   "(?<!a/b )\\btests?\\b",
+   "\\btested\\b"
+  ],
+  "implies": [],
+  "near": [
+   "cicd"
+  ],
+  "named": [
+   "Wrote unit tests for the booking rules",
+   "Added integration tests for the payment flow",
+   "Wrote automated tests before each new feature",
+   "Set up browser tests for the sign-up flow",
+   "Covered the edge cases of {thing} with automated tests"
+  ],
+  "unnamed": [
+   "Checked every function with pytest fixtures and mocks",
+   "Wrote Jest and Cypress checks that run before each release",
+   "Added assertions for edge cases and kept code coverage above the agreed level"
+  ]
+ },
+ {
+  "id": "css",
+  "label": "CSS",
+  "skill": "css",
+  "domain": "software",
+  "words": [
+   "\\bcss\\b"
+  ],
+  "implies": [],
+  "near": [
+   "accessibility"
+  ],
+  "named": [
+   "Built responsive layouts in CSS",
+   "Wrote the CSS for phones, tablets and laptops",
+   "Used CSS grid for the main screen of {thing}",
+   "Replaced the old styles with a small set of CSS variables",
+   "Fixed the layout on small phones with CSS media queries"
+  ],
+  "unnamed": [
+   "Made the pages fit phones and laptops with flexbox, grid and media queries",
+   "Styled the pages with Tailwind and a small set of shared spacing rules",
+   "Rebuilt the layout mobile first, with breakpoints for tablets and laptops"
+  ]
+ },
+ {
+  "id": "accessibility",
+  "label": "web accessibility",
+  "skill": "frontend development",
+  "domain": "software",
+  "words": [
+   "accessib"
+  ],
+  "implies": [],
+  "near": [
+   "css"
+  ],
+  "named": [
+   "Checked the accessibility of every screen and fixed the problems",
+   "Improved the accessibility of the forms in {thing}",
+   "Wrote an accessibility checklist and applied it to each page",
+   "Fixed accessibility problems in menus and dialogs",
+   "Made accessibility part of every screen review"
+  ],
+  "unnamed": [
+   "Made every screen work with a keyboard and a screen reader",
+   "Added ARIA labels, a sensible focus order and stronger contrast",
+   "Fixed missing alt text, labels and focus rings after trying {thing} with a screen reader"
+  ]
+ },
+ {
+  "id": "wireframes",
+  "label": "wireframing",
+  "skill": "wireframing",
+  "domain": "product",
+  "words": [
+   "wirefram",
+   "prototyp"
+  ],
+  "implies": [],
+  "near": [],
+  "named": [
+   "Drew wireframes for every step of {thing}",
+   "Made a clickable prototype of {thing}",
+   "Changed the wireframes twice after reviews with the team",
+   "Used wireframes to agree on the layout before any code",
+   "Built a prototype of the booking flow"
+  ],
+  "unnamed": [
+   "Sketched the screens in Figma before anything was built",
+   "Drew clickable mock-ups of the sign-up flow in Figma",
+   "Designed low-detail screen layouts in Figma for each step"
+  ]
+ },
+ {
+  "id": "llm_apps",
+  "label": "LLM apps",
+  "skill": "llm applications",
+  "domain": "software",
+  "words": [
+   "\\bllms?\\b",
+   "large language model"
+  ],
+  "implies": [],
+  "near": [
+   "rag",
+   "agents",
+   "ai_evaluation"
+  ],
+  "named": [
+   "Built an LLM feature that turns free text into a filled form",
+   "Added an LLM assistant to {thing}",
+   "Wrote the prompts and output checks for an LLM app",
+   "Used an LLM to summarise long notes, with typed output",
+   "Built an LLM chat that remembers the last few questions"
+  ],
+  "unnamed": [
+   "Built a chat assistant on GPT with a system prompt and typed output",
+   "Used Gemini to turn free text into structured records, with retries for bad output",
+   "Wrote prompts for Claude that summarise long notes and checks that reject malformed output"
+  ]
+ },
+ {
+  "id": "rag",
+  "label": "RAG",
+  "skill": "rag",
+  "domain": "software",
+  "words": [
+   "\\brag\\b",
+   "retrieval.augmented"
+  ],
+  "implies": [
+   "llm_apps"
+  ],
+  "near": [
+   "vector_db"
+  ],
+  "named": [
+   "Built a RAG assistant over the course notes",
+   "Added RAG to {thing} so answers quote their source",
+   "Wrote the RAG pipeline, from splitting files to answering",
+   "Used RAG to answer hostel rule questions from the official PDF",
+   "Improved the RAG search step with keyword matching"
+  ],
+  "unnamed": [
+   "Split documents into chunks, searched them by meaning and passed the best ones to GPT with sources",
+   "Built a question-answering bot that finds the right passages first and gives them to the language model",
+   "The assistant looks up matching notes first, then GPT answers only from them"
+  ]
+ },
+ {
+  "id": "agents",
+  "label": "AI agents",
+  "skill": "ai agents",
+  "domain": "software",
+  "words": [
+   "\\bagents?\\b"
+  ],
+  "implies": [
+   "llm_apps"
+  ],
+  "near": [
+   "rag"
+  ],
+  "named": [
+   "Built an AI agent that plans steps and calls tools",
+   "Wrote an agent for {thing} with a step limit and a log",
+   "Gave the AI agent three tools: search, calendar and notes",
+   "Used two small AI agents, one to plan and one to check",
+   "Added human approval before the AI agent sends anything"
+  ],
+  "unnamed": [
+   "Let the language model choose between tools such as search and calendar, in a loop with a step limit",
+   "Built a GPT helper that plans steps, calls functions and stops when the task is done",
+   "Used LangGraph so the language model can call tools, check the result and try again"
+  ]
+ },
+ {
+  "id": "vector_db",
+  "label": "vector databases",
+  "skill": "vector databases",
+  "domain": "software",
+  "words": [
+   "vector database",
+   "vector store",
+   "vector db"
+  ],
+  "implies": [],
+  "near": [
+   "rag"
+  ],
+  "named": [
+   "Stored embeddings in a vector database",
+   "Set up a vector database for search by meaning",
+   "Compared two vector databases for speed and cost",
+   "Added filters by course to the vector database search",
+   "Kept the vector database in step with new uploads"
+  ],
+  "unnamed": [
+   "Stored embeddings in Pinecone and looked up the closest ones",
+   "Indexed embeddings in FAISS for nearest-neighbour search",
+   "Kept embeddings in Qdrant with filters for each user"
+  ]
+ },
+ {
+  "id": "ai_evaluation",
+  "label": "AI evaluation",
+  "skill": "ai evaluation",
+  "domain": "software",
+  "words": [
+   "evaluat"
+  ],
+  "implies": [],
+  "near": [
+   "llm_apps",
+   "ml_training"
+  ],
+  "named": [
+   "Evaluated model answers against a hand-made answer key",
+   "Wrote an evaluation script that scores every model version",
+   "Built an evaluation set of real questions for the model",
+   "Evaluated each model change before it was released",
+   "Used an evaluation report to choose between two models"
+  ],
+  "unnamed": [
+   "Compared two model versions on the same fixed question set and kept the better one",
+   "Tracked the precision and recall of the model on held-out examples after each change",
+   "Scored model answers against a hand-made answer key before each change"
+  ]
+ },
+ {
+  "id": "ml_training",
+  "label": "machine learning",
+  "skill": "machine learning",
+  "domain": "data",
+  "words": [
+   "machine learning"
+  ],
+  "implies": [],
+  "near": [
+   "statistics",
+   "forecasting"
+  ],
+  "named": [
+   "Trained a machine learning model that flags late payments",
+   "Built a machine learning model to predict course drop-outs",
+   "Compared three machine learning models on past sales records",
+   "Used machine learning to sort support tickets by urgency",
+   "Trained and tuned a machine learning classifier on sensor data"
+  ],
+  "unnamed": [
+   "Trained a random forest to flag late payments and tuned its depth",
+   "Built a classifier that predicts which students may drop a course",
+   "Fitted and compared decision tree models on past sales records"
+  ]
+ },
+ {
+  "id": "pytorch",
+  "label": "PyTorch",
+  "skill": "pytorch",
+  "domain": "data",
+  "words": [
+   "pytorch"
+  ],
+  "implies": [
+   "ml_training",
+   "python"
+  ],
+  "near": [
+   "tensorflow"
+  ],
+  "named": [
+   "Trained a neural network in PyTorch",
+   "Wrote the PyTorch training loop and data loaders in Python",
+   "Used PyTorch to fine-tune a small pretrained model",
+   "Built a custom PyTorch layer for the sensor data",
+   "Moved the PyTorch training to a shared GPU"
+  ],
+  "unnamed": [
+   "Wrote the Python training loop with autograd, DataLoader and a custom nn.Module",
+   "Trained a neural network in Python with torch tensors on a GPU",
+   "Built the network as nn.Module classes in Python and saved checkpoints with torch.save"
+  ]
+ },
+ {
+  "id": "tensorflow",
+  "label": "TensorFlow",
+  "skill": "tensorflow",
+  "domain": "data",
+  "words": [
+   "tensorflow"
+  ],
+  "implies": [
+   "ml_training",
+   "python"
+  ],
+  "near": [
+   "pytorch"
+  ],
+  "named": [
+   "Trained a small neural network in TensorFlow",
+   "Built the TensorFlow input pipeline for training",
+   "Used TensorFlow to train a model that fits on a phone",
+   "Trained the model in TensorFlow with early stopping",
+   "Wrote a custom TensorFlow loss for rare cases"
+  ],
+  "unnamed": [
+   "Trained a neural network in Python with Keras layers and callbacks",
+   "Built the network with Keras in Python, then exported it for phones with TFLite",
+   "Used tf.data and Keras in Python to train the network in batches"
+  ]
+ },
+ {
+  "id": "computer_vision",
+  "label": "computer vision",
+  "skill": "computer vision",
+  "domain": "data",
+  "words": [
+   "computer vision"
+  ],
+  "implies": [
+   "ml_training"
+  ],
+  "near": [],
+  "named": [
+   "Trained a computer vision model that finds helmets in photos",
+   "Built a computer vision project that reads number plates",
+   "Trained a computer vision model to sort leaf photos",
+   "Used computer vision to count seats, with a model trained on our own photos",
+   "Labelled photos and trained a computer vision model on them"
+  ],
+  "unnamed": [
+   "Trained a model that finds helmets in camera images",
+   "Built a classifier that sorts leaf photos by disease",
+   "Trained an object detector for number plates in parking photos"
+  ]
+ },
+ {
+  "id": "nlp",
+  "label": "NLP",
+  "skill": "natural language processing",
+  "domain": "data",
+  "words": [
+   "\\bnlp\\b",
+   "natural language"
+  ],
+  "implies": [
+   "ml_training"
+  ],
+  "near": [],
+  "named": [
+   "Trained an NLP model that sorts complaints by topic",
+   "Built an NLP classifier for hostel food reviews",
+   "Trained an NLP model to find names of places in letters",
+   "Used NLP to group similar questions, with a model trained on old ones",
+   "Trained an NLP model for Hindi and English messages"
+  ],
+  "unnamed": [
+   "Trained a model that sorts complaints by topic from their text",
+   "Built a sentiment classifier for hostel food reviews",
+   "Trained a model that finds names of places and dates inside scanned letters"
+  ]
+ },
+ {
+  "id": "data_cleaning",
+  "label": "data cleaning",
+  "skill": "data cleaning",
+  "domain": "data",
+  "words": [
+   "\\bclean"
+  ],
+  "implies": [],
+  "near": [],
+  "named": [
+   "Cleaned the raw records before the analysis",
+   "Wrote the data cleaning steps for {thing}",
+   "Did the data cleaning for three messy sources",
+   "Cleaned dates, units and spellings in the survey file",
+   "Turned manual data cleaning into a repeatable script"
+  ],
+  "unnamed": [
+   "Removed duplicates, fixed dates and filled missing values before the analysis",
+   "Merged three messy files into one with consistent names and units",
+   "Wrote rules that catch wrong units, blank rows and repeated entries"
+  ]
+ },
+ {
+  "id": "statistics",
+  "label": "statistics",
+  "skill": "statistics",
+  "domain": "data",
+  "words": [
+   "statistic"
+  ],
+  "implies": [],
+  "near": [
+   "forecasting",
+   "ab_testing"
+  ],
+  "named": [
+   "Used statistics to compare the two groups",
+   "Applied basic statistics to find unusual days",
+   "Did the statistical analysis for {thing}",
+   "Checked with statistics whether the change was real",
+   "Used statistical sampling to plan the survey"
+  ],
+  "unnamed": [
+   "Used confidence intervals and hypothesis checks to compare the two groups",
+   "Fitted a regression and reported which factors were significant",
+   "Checked distributions, outliers and correlation before drawing conclusions"
+  ]
+ },
+ {
+  "id": "deployment",
+  "label": "deployment",
+  "skill": "deployment",
+  "domain": "software",
+  "words": [
+   "deploy"
+  ],
+  "implies": [],
+  "near": [
+   "docker",
+   "kubernetes",
+   "cicd"
+  ],
+  "named": [
+   "Deployed {thing} on a cloud server",
+   "Handled the deployment of {thing} and its settings",
+   "Deployed the finished service behind a small web page",
+   "Wrote the deployment guide and did each release",
+   "Deployed a new version of {thing} every two weeks"
+  ],
+  "unnamed": [
+   "Put {thing} live on a cloud server behind a public address",
+   "Hosted {thing} on AWS and kept it running through the semester",
+   "Moved {thing} from a laptop to a rented server with HTTPS and restarts"
+  ]
+ },
+ {
+  "id": "excel",
+  "label": "Excel",
+  "skill": "excel",
+  "domain": "business",
+  "words": [
+   "\\bexcel\\b"
+  ],
+  "implies": [],
+  "near": [
+   "power_bi"
+  ],
+  "named": [
+   "Built an Excel model for the monthly budget",
+   "Used Excel pivot tables to compare the outlets",
+   "Wrote an Excel sheet that tracks stock and orders",
+   "Combined the club accounts in Excel with lookups",
+   "Made an Excel template that the whole team fills in"
+  ],
+  "unnamed": [
+   "Built pivot tables and XLOOKUP sheets for the monthly budget",
+   "Kept the tracker as a spreadsheet with pivot tables and conditional formatting",
+   "Wrote spreadsheet formulas and a macro to combine the club accounts"
+  ]
+ },
+ {
+  "id": "power_bi",
+  "label": "Power BI",
+  "skill": "power bi",
+  "domain": "data",
+  "words": [
+   "power bi"
+  ],
+  "implies": [],
+  "near": [
+   "excel"
+  ],
+  "named": [
+   "Built a Power BI dashboard for the canteen manager",
+   "Made a Power BI report on attendance by department",
+   "Set up a Power BI dashboard that refreshes every night",
+   "Used Power BI to show sales by outlet and hour",
+   "Designed the Power BI pages for {thing}"
+  ],
+  "unnamed": [
+   "Built a sales report page with DAX measures and slicers",
+   "Wrote DAX measures and a star schema for the management report",
+   "Published an interactive report with drill-through pages and DAX measures"
+  ]
+ },
+ {
+  "id": "tableau",
+  "label": "Tableau",
+  "skill": "tableau",
+  "domain": "data",
+  "words": [
+   "tableau"
+  ],
+  "implies": [],
+  "near": [
+   "excel"
+  ],
+  "named": [
+   "Built a Tableau dashboard on bike rides by area",
+   "Made Tableau charts for the yearly library report",
+   "Used Tableau to show crop prices by month",
+   "Designed a Tableau dashboard with filters for each region",
+   "Moved the paper report to a Tableau dashboard"
+  ],
+  "unnamed": [
+   "Published a dashboard as a .twbx workbook with filters for region and month",
+   "Built interactive charts with calculated fields and story points in a .twbx workbook",
+   "Used level of detail (LOD) expressions and dual-axis charts in a shared .twbx dashboard"
+  ]
+ },
+ {
+  "id": "ab_testing",
+  "label": "A/B testing",
+  "skill": "a/b testing",
+  "domain": "product",
+  "words": [
+   "\\ba/b\\b"
+  ],
+  "implies": [],
+  "near": [
+   "statistics"
+  ],
+  "named": [
+   "Ran an A/B test on the sign-up page",
+   "Planned the A/B test for the new reminder message",
+   "Used A/B testing to choose the menu layout",
+   "Set up an A/B test and wrote down the rule for stopping it",
+   "Compared two price pages with an A/B test"
+  ],
+  "unnamed": [
+   "Showed two versions of the sign-up page to random halves of visitors and compared them",
+   "Ran a controlled experiment with a control group for the new reminder message",
+   "Split visitors at random between the old and new page and compared sign-ups"
+  ]
+ },
+ {
+  "id": "forecasting",
+  "label": "forecasting",
+  "skill": "forecasting",
+  "domain": "data",
+  "words": [
+   "forecast"
+  ],
+  "implies": [],
+  "near": [
+   "statistics",
+   "ml_training"
+  ],
+  "named": [
+   "Built a forecast of canteen demand",
+   "Forecasted seat bookings for the next month",
+   "Compared two forecasting methods on past sales",
+   "Used forecasting to plan weekly stock",
+   "Wrote a forecast of electricity use for the hostel"
+  ],
+  "unnamed": [
+   "Predicted next month's canteen demand from past sales with a seasonal model",
+   "Used ARIMA on past bookings to plan seats for the next month",
+   "Estimated next week's electricity use from the pattern of earlier weeks"
+  ]
+ },
+ {
+  "id": "user_research",
+  "label": "user research",
+  "skill": "user research",
+  "domain": "product",
+  "words": [
+   "user research",
+   "user interview"
+  ],
+  "implies": [],
+  "near": [
+   "market_research"
+  ],
+  "named": [
+   "Did user research with first-year students",
+   "Ran user interviews before deciding what to build",
+   "Planned the user research and wrote the questions",
+   "Turned the user interviews into a list of real problems",
+   "Used user research to drop two features nobody needed"
+  ],
+  "unnamed": [
+   "Spoke with students who had stopped using {thing} and wrote down why",
+   "Watched first-time users try {thing} and noted where they got stuck",
+   "Ran a survey and follow-up calls with hostel residents about their daily problems"
+  ]
+ },
+ {
+  "id": "product_requirements",
+  "label": "product requirements",
+  "skill": "product requirements",
+  "domain": "product",
+  "words": [
+   "requirement",
+   "\\bprds?\\b"
+  ],
+  "implies": [],
+  "near": [
+   "roadmapping"
+  ],
+  "named": [
+   "Wrote the product requirements for {thing}",
+   "Turned the main problem into product requirements for the developers",
+   "Wrote a PRD with goals, limits and edge cases",
+   "Kept the product requirements up to date as plans changed",
+   "Reviewed the PRD with design and engineering"
+  ],
+  "unnamed": [
+   "Wrote a short spec with the problem, the goal and what is out of scope",
+   "Turned the problem into user stories with clear acceptance rules for the developers",
+   "Wrote the feature brief the developers built from, including edge cases"
+  ]
+ },
+ {
+  "id": "product_analytics",
+  "label": "product analytics",
+  "skill": "product analytics",
+  "domain": "product",
+  "words": [
+   "analytics"
+  ],
+  "implies": [],
+  "near": [
+   "ab_testing"
+  ],
+  "named": [
+   "Set up product analytics for {thing}",
+   "Used product analytics to find where people leave",
+   "Chose the main product analytics numbers for the team",
+   "Reviewed product analytics every week and shared a summary",
+   "Added product analytics events to the sign-up flow"
+  ],
+  "unnamed": [
+   "Tracked sign-ups and weekly return visits in Mixpanel",
+   "Set up funnel events and found the step where most people leave",
+   "Defined the main usage numbers for {thing} and reviewed them each week"
+  ]
+ },
+ {
+  "id": "roadmapping",
+  "label": "roadmapping",
+  "skill": "roadmapping",
+  "domain": "product",
+  "words": [
+   "roadmap"
+  ],
+  "implies": [],
+  "near": [
+   "product_requirements"
+  ],
+  "named": [
+   "Planned the roadmap for {thing}",
+   "Kept the product roadmap and explained each change",
+   "Built a roadmap for two semesters of work",
+   "Reordered the roadmap after the first release",
+   "Presented the roadmap of {thing} to the faculty office"
+  ],
+  "unnamed": [
+   "Ranked the feature ideas by impact and effort and planned the next two releases",
+   "Decided what to build first and what to leave for later, with reasons",
+   "Kept a ranked backlog and moved items each month as goals changed"
+  ]
+ },
+ {
+  "id": "market_research",
+  "label": "market research",
+  "skill": "market research",
+  "domain": "business",
+  "words": [
+   "market research",
+   "competitor"
+  ],
+  "implies": [],
+  "near": [
+   "user_research"
+  ],
+  "named": [
+   "Did market research on food delivery near campus",
+   "Wrote a market research report on student housing",
+   "Compared six competitors on price and service",
+   "Used market research to choose the first area to serve",
+   "Wrote the market research part of {thing}"
+  ],
+  "unnamed": [
+   "Compared the prices and offers of other tiffin services in the city",
+   "Estimated the number of possible buyers and studied rival services",
+   "Asked shops near campus who would pay for the service and how much"
+  ]
+ },
+ {
+  "id": "case_competitions",
+  "label": "case competitions",
+  "skill": "case competitions",
+  "domain": "business",
+  "words": [
+   "case competition",
+   "case challenge"
+  ],
+  "implies": [],
+  "near": [
+   "market_research"
+  ],
+  "named": [
+   "Solved a retail case for a national case competition",
+   "Prepared the pricing part of a case competition entry",
+   "Took part in a case competition on rural banking",
+   "Wrote the final answer for a two-day case competition",
+   "Worked on a hospital growth problem in a case competition"
+  ],
+  "unnamed": [
+   "Solved a retail profit case in a team and presented it to a jury",
+   "Worked through a pricing case over one weekend and defended the answer before judges",
+   "Presented a turnaround plan for a sample company to a panel of judges"
+  ]
+ },
+ {
+  "id": "powerpoint",
+  "label": "PowerPoint",
+  "skill": "powerpoint",
+  "domain": "business",
+  "words": [
+   "powerpoint"
+  ],
+  "implies": [],
+  "near": [
+   "case_competitions"
+  ],
+  "named": [
+   "Made the PowerPoint deck for {thing}",
+   "Built a PowerPoint template for the whole club",
+   "Turned the analysis into a short PowerPoint deck",
+   "Designed PowerPoint slides with one message each",
+   "Wrote the PowerPoint summary for the dean"
+  ],
+  "unnamed": [
+   "Made the slide deck with a clear storyline and one message per slide",
+   "Designed the final slides and speaker notes for {thing}",
+   "Turned the findings into a short deck for the faculty panel"
+  ]
+ },
+ {
+  "id": "financial_modelling",
+  "label": "financial modelling",
+  "skill": "financial modelling",
+  "domain": "business",
+  "words": [
+   "financial model"
+  ],
+  "implies": [],
+  "near": [
+   "excel"
+  ],
+  "named": [
+   "Built a financial model for {thing}",
+   "Wrote a financial model with low, base and high cases",
+   "Used a financial model to compare rent and buy",
+   "Checked the financial model against real monthly costs",
+   "Added loan payments to the financial model"
+  ],
+  "unnamed": [
+   "Built a profit and cash flow projection with low, base and high cases",
+   "Valued the company with discounted cash flows and comparable firms",
+   "Worked out the break-even point and unit costs for the new outlet"
+  ]
+ },
+ {
+  "id": "leadership",
+  "label": "leadership",
+  "skill": "leadership",
+  "domain": "club",
+  "words": [
+   "\\bled\\b",
+   "\\bleads?\\b",
+   "leader"
+  ],
+  "implies": [],
+  "near": [],
+  "named": [
+   "Led the club through its yearly fest",
+   "Led a team of volunteers for the tech week",
+   "Was team lead for the robotics stall",
+   "Led the weekly meetings and shared out the work",
+   "Took leadership of the coding club after a quiet year"
+  ],
+  "unnamed": [
+   "Ran the club, planned its events and gave each member a task",
+   "Organised the tech fest with volunteers from every year",
+   "Was in charge of the robotics team and its weekly plan"
+  ]
+ },
+ {
+  "id": "stakeholder",
+  "label": "stakeholder management",
+  "skill": "stakeholder management",
+  "domain": "business",
+  "words": [
+   "stakeholder",
+   "\\bclients?\\b"
+  ],
+  "implies": [],
+  "near": [
+   "leadership"
+  ],
+  "named": [
+   "Managed clients from the first call to the final report",
+   "Handled stakeholder meetings with the shop owners",
+   "Wrote weekly updates for the client",
+   "Agreed on the scope with the client and kept to it",
+   "Settled different wishes between stakeholders"
+  ],
+  "unnamed": [
+   "Held weekly calls with the shop owner to agree on changes",
+   "Kept the faculty office, vendors and volunteers informed and settled disagreements",
+   "Took comments from the sponsor each week and agreed on next steps"
+  ]
+ },
+ {
+  "id": "vue",
+  "label": "Vue.js",
+  "skill": "vue.js",
+  "domain": "software",
+  "words": [
+   "\\bvue"
+  ],
+  "implies": [
+   "javascript"
+  ],
+  "near": [
+   "react"
+  ],
+  "named": [
+   "Built the screens of {thing} in Vue.js",
+   "Wrote Vue.js components for the calendar",
+   "Used Vue.js for the admin pages",
+   "Moved the old pages to Vue.js",
+   "Added a Vue.js page for the lab staff"
+  ],
+  "unnamed": [
+   "Built the pages in JavaScript with Nuxt and single-file components",
+   "Used Pinia and the composition style for shared JavaScript state",
+   "Wrote single-file JavaScript components with Nuxt routes"
+  ]
+ },
+ {
+  "id": "flutter",
+  "label": "Flutter",
+  "skill": "flutter",
+  "domain": "software",
+  "words": [
+   "flutter"
+  ],
+  "implies": [],
+  "near": [],
+  "named": [
+   "Built the phone app of {thing} in Flutter",
+   "Wrote Flutter widgets for the map screen",
+   "Used Flutter to release for Android and iPhone",
+   "Added offline mode to the Flutter app",
+   "Rebuilt the phone app in Flutter"
+  ],
+  "unnamed": [
+   "Built the phone app with Dart widgets for Android and iPhone",
+   "Wrote Dart widgets and local storage for offline use",
+   "Built a phone app with BLoC state and Dart"
+  ]
+ },
+ {
+  "id": "cpp",
+  "label": "C++",
+  "skill": "c++",
+  "domain": "software",
+  "words": [
+   "c\\+\\+"
+  ],
+  "implies": [],
+  "near": [
+   "java"
+  ],
+  "named": [
+   "Wrote the route finder of {thing} in C++",
+   "Built a small game engine in C++",
+   "Used C++ to read the sensor board",
+   "Rewrote the slow part of {thing} in C++",
+   "Wrote a memory pool in C++"
+  ],
+  "unnamed": [
+   "Wrote the fast part with templates, smart pointers and CMake",
+   "Built the simulator with CMake, STL containers and smart pointers",
+   "Used the STL and manual memory pools for the route finder"
+  ]
+ },
+ {
+  "id": "autocad",
+  "label": "AutoCAD",
+  "skill": "autocad",
+  "domain": "other",
+  "words": [
+   "autocad"
+  ],
+  "implies": [],
+  "near": [],
+  "named": [
+   "Drew the gearbox parts in AutoCAD",
+   "Made the AutoCAD floor plan for the new lab",
+   "Used AutoCAD for the bridge model drawings",
+   "Prepared AutoCAD drawings for the workshop",
+   "Corrected the AutoCAD drawings after the review"
+  ],
+  "unnamed": [
+   "Drew the gearbox parts as dimensioned drawing files (.dwg)",
+   "Prepared the .dwg floor plan for the new lab",
+   "Made .dwg drawings with layers and tolerances for the workshop"
+  ]
+ },
+ {
+  "id": "video_editing",
+  "label": "video editing",
+  "skill": null,
+  "domain": "other",
+  "words": [
+   "video edit"
+  ],
+  "implies": [],
+  "near": [],
+  "named": [
+   "Did the video editing for the annual fest film",
+   "Handled video editing for the club channel",
+   "Did video editing for short event clips",
+   "Shared the video editing work for the course film",
+   "Did the video editing and sound for a short film"
+  ],
+  "unnamed": [
+   "Cut the fest film in DaVinci Resolve",
+   "Edited event clips with music and subtitles in Premiere",
+   "Put together the course film and corrected its colours"
+  ]
+ }
+]

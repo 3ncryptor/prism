@@ -13,6 +13,8 @@ Python 3.12 and FastAPI. It reads documents, scores students and calls the AI mo
 | Run waiting jobs | `uv run --env-file ../.env python -m prism.cli worker` | a queue worker |
 | Test | `uv run pytest` | `npm test` |
 | Measure the matching | `uv run python -m evals run` | none |
+| Build the made-up test data (needs Node 24, 15 seconds) | `uv run python -m evals make-data` | a seed script |
+| Check what the resume reader loses | `uv run python -m evals check-reader --set E4` | none |
 | Lint, then format | `uv run ruff check .` and `uv run ruff format .` | `eslint`, `prettier` |
 
 **First run:** the embedding model (about 67 MB) is downloaded once. Tests marked `model` need it, and tests marked `integration` need Docker.

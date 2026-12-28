@@ -1,0 +1,211 @@
+{
+  "set": "E4",
+  "files": 30,
+  "lines": 1109,
+  "kept": 0.9441,
+  "rightSection": 0.8629,
+  "rightEntry": 0.8242,
+  "filesWithMergedEntries": 21,
+  "detailsLeft": {
+    "ADDRESS": 5,
+    "COLLEGE": 6
+  },
+  "filesWithDetailsLeft": 10,
+  "detailsNotNoticed": 11,
+  "falseHiddenText": 0,
+  "problemsByLayout": {
+    "latex": 50,
+    "long": 40,
+    "single": 76,
+    "sparse": 86,
+    "table": 64,
+    "two-column": 65
+  },
+  "worst": [
+    {
+      "id": "resume-30-sparse",
+      "layout": "sparse",
+      "lines": 39,
+      "lost": [
+        "Personal project"
+      ],
+      "wrong_section": [
+        "PROJECT read as JOB: Fest Passes",
+        "PROJECT read as JOB: RAG, Docker",
+        "PROJECT read as JOB: Wrote the RAG pipeline, from splitting files to answering",
+        "PROJECT read as JOB: Ran every service of the pass system in Docker",
+        "PROJECT read as JOB: Scored model answers against a hand-made answer key before each change",
+        "PROJECT read as JOB: Reduced manual work by 39%",
+        "PROJECT read as JOB: Still learning Redis, so that part is not done yet",
+        "PROJECT read as JOB: Parcel Desk",
+        "PROJECT read as JOB: AI agents, REST APIs",
+        "PROJECT read as JOB: Added human approval before the AI agent sends anything",
+        "PROJECT read as JOB: Wrote REST APIs for the parcel app",
+        "PROJECT read as JOB: The hostel office now uses it for every request",
+        "PROJECT read as JOB: Want to add PostgreSQL here later",
+        "PROJECT read as JOB: Room Swap",
+        "PROJECT read as JOB: Python, automated tests",
+        "PROJECT read as JOB: Wrote the main logic of the room swap site in Python",
+        "PROJECT read as JOB: Wrote unit tests for the booking rules",
+        "PROJECT read as JOB: The hostel office now uses it for every request",
+        "PROJECT read as JOB: Notes Corner",
+        "PROJECT read as JOB: Git",
+        "PROJECT read as JOB: Set up the Git history and commit rules for the group",
+        "PROJECT read as JOB: Gave the browser code strict types and shared interfaces, checked by tsc on every save",
+        "PROJECT read as JOB: Seat Map",
+        "OTHER read as SKILL_LIST: Final-year student looking for a first internship."
+      ],
+      "wrong_entry": [
+        "Seat Map: Stored embeddings in Pinecone and looked up the closest ones"
+      ],
+      "merged": [
+        "Fest Passes + Notes Corner + Parcel Desk + Product Intern, Jindlewick Farms + Room Swap + Seat Map + Software Intern, Bravenlo Foods"
+      ],
+      "details_left": [
+        "COLLEGE: Brindlemoor"
+      ],
+      "unnoticed": [
+        "COLLEGE: Brindlemoor"
+      ],
+      "false_hidden": false
+    },
+    {
+      "id": "resume-26-two-column",
+      "layout": "two-column",
+      "lines": 29,
+      "lost": [
+        "Careful worker who writes things down and asks early. Interested in Redis and hoping to start soon. Planning to learn TensorFlow next semester.",
+        "Also know: CI/CD, RAG, stakeholder management",
+        "B.Tech in Computer Science, CGPA 7.5, 2024 - 2028"
+      ],
+      "wrong_section": [
+        "PROJECT read as SKILL_LIST: Attendance Patterns",
+        "PROJECT read as SKILL_LIST: Statistics, SQL, computer vision, data cleaning",
+        "PROJECT read as SKILL_LIST: Did the statistical analysis for the attendance study",
+        "PROJECT read as SKILL_LIST: Wrote SQL queries with joins for the monthly report",
+        "PROJECT read as SKILL_LIST: Trained a computer vision model to sort leaf photos",
+        "PROJECT read as OTHER: Turned manual data cleaning into a repeatable script",
+        "PROJECT read as OTHER: Reduced food waste by 33% in one term",
+        "PROJECT read as OTHER: Library Footfall",
+        "PROJECT read as OTHER: Personal project",
+        "PROJECT read as ACHIEVEMENT: Wrote a short guide for the next group",
+        "PROJECT read as ACHIEVEMENT: Wrote the PyTorch training loop and data loaders in Python",
+        "PROJECT read as ACHIEVEMENT: Trained an NLP model to find names of places in letters",
+        "PROJECT read as ACHIEVEMENT: Built interactive charts with calculated fields and story points in a .twbx workbook",
+        "PROJECT read as ACHIEVEMENT: Want to add A/B testing here later",
+        "PROJECT read as ACHIEVEMENT: Quiz Night",
+        "PROJECT read as OTHER: Personal project",
+        "JOB read as OTHER: Software Intern, Hexaplume Media",
+        "JOB read as OTHER: Nashik",
+        "JOB read as OTHER: Deployed a new version of the stock app every two weeks",
+        "JOB read as OTHER: Built the command line part of the stock app in Python",
+        "JOB read as SKILL_LIST: Cut the average waiting time from 15 minutes to 5"
+      ],
+      "wrong_entry": [
+        "Quiz Night: Tracked the precision and recall of the model on held-out examples after each change"
+      ],
+      "merged": [],
+      "details_left": [],
+      "unnoticed": [],
+      "false_hidden": false
+    },
+    {
+      "id": "resume-13-single",
+      "layout": "single",
+      "lines": 42,
+      "lost": [
+        "Personal project",
+        "Course project",
+        "Personal project"
+      ],
+      "wrong_section": [
+        "PROJECT read as SKILL_LIST: Rain and Rides",
+        "PROJECT read as SKILL_LIST: Built SQL views that the whole team uses",
+        "PROJECT read as SKILL_LIST: The library changed its opening hours because of the findings",
+        "PROJECT read as SKILL_LIST: First Week Guide",
+        "PROJECT read as SKILL_LIST: Wrote a short spec with the problem, the goal and what is out of scope",
+        "PROJECT read as SKILL_LIST: Drew clickable mock-ups of the sign-up flow in Figma",
+        "PROJECT read as SKILL_LIST: Support messages fell by 21%",
+        "PROJECT read as SKILL_LIST: Book Swap",
+        "CLUB read as PROJECT: Robotics Club",
+        "CLUB read as PROJECT: Student club",
+        "CLUB read as PROJECT: Led the weekly meetings and shared out the work"
+      ],
+      "wrong_entry": [
+        "Rain and Rides: SQL",
+        "First Week Guide: Team project",
+        "Book Swap: Wrote the deployment guide and did each release",
+        "Book Swap: Page load time fell from 14 seconds to 7"
+      ],
+      "merged": [
+        "Book Swap + First Week Guide + Rain and Rides",
+        "Bus Delays + Print Shop Rescue + Quiz Night + Shared Rides"
+      ],
+      "details_left": [],
+      "unnoticed": [],
+      "false_hidden": false
+    },
+    {
+      "id": "resume-09-table",
+      "layout": "table",
+      "lines": 41,
+      "lost": [
+        "Personal project"
+      ],
+      "wrong_section": [
+        "PROJECT read as SKILL_LIST: Lab Booking",
+        "ACHIEVEMENT read as JOB: Second place in the college quiz"
+      ],
+      "wrong_entry": [
+        "Lab Booking: Course project",
+        "Lab Booking: Wrote the front end of the booking site in TypeScript",
+        "Lab Booking: Used Node.js streams to handle large uploads",
+        "Lab Booking: Moved the records from files to PostgreSQL",
+        "Lab Booking: Covered the edge cases of the booking site with automated tests",
+        "Lab Booking: Used by 800 students every week"
+      ],
+      "merged": [
+        "Hostel Repairs + Mess Menu + Quiz Night",
+        "Software Intern, Fennimarq Energy + Software Intern, Jindlewick Farms"
+      ],
+      "details_left": [
+        "ADDRESS: 7 Example Road, Jaipur 302001",
+        "COLLEGE: Brindlemoor"
+      ],
+      "unnoticed": [
+        "ADDRESS: 7 Example Road, Jaipur 302001",
+        "COLLEGE: Brindlemoor"
+      ],
+      "false_hidden": false
+    },
+    {
+      "id": "resume-07-single",
+      "layout": "single",
+      "lines": 47,
+      "lost": [
+        "Personal project",
+        "Personal project",
+        "Personal project"
+      ],
+      "wrong_section": [
+        "PROJECT read as SKILL_LIST: Hostel Repairs",
+        "OTHER read as JOB: B.Tech in Computer Science, CGPA 7.6, 2024 - 2028"
+      ],
+      "wrong_entry": [
+        "Hostel Repairs: Made a clickable prototype of the repairs app",
+        "Hostel Repairs: 870 students joined in the first month",
+        "Notes Corner: Course project"
+      ],
+      "merged": [
+        "Lab Booking + Parcel Desk + Room Swap"
+      ],
+      "details_left": [
+        "ADDRESS: 18 Example Road, Indore 452001"
+      ],
+      "unnoticed": [
+        "ADDRESS: 18 Example Road, Indore 452001"
+      ],
+      "false_hidden": false
+    }
+  ]
+}
