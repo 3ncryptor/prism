@@ -333,6 +333,10 @@ PASS. No agent, including Backend or Frontend under time pressure, may skip this
 - **Checks:** `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`,
   `npm run test:e2e`; in `ai/`: `uv run ruff check .`, `uv run pytest`.
 - **Branch:** work on `v1` (Cross-Cutting Rule 8).
+- **Code map:** `npm run graph` builds `graphify-out/` (git-ignored, free, about 10 seconds). Then
+  `graphify explain <name>` lists what uses a function and what it uses, and `graphify path <A> <B>`
+  shows how two are linked. `graphify query` can miss callers, and links marked INFERRED are guesses:
+  check with a search before you change or delete code because of them. Build it again after changes.
 - **Design:** Register (`buildPlan.md` §7 and D96). Colours and sizes come from the variables in
   `app/globals.css`; component styles sit beside the component in a `.module.css` file.
   `design/index.html` shows every screen. Add each new screen to `tests/e2e/accessibility.spec.ts`.

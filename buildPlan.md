@@ -362,6 +362,7 @@ repeat up to 6 steps → answer with proof links → code checks the links.
 | `lib/insights/` (P) | Range for a percentage, mix and rate split, "Explain", list of allowed measures (§8.6) | P4 |
 | `lib/services/*` | Company, job, checklist, resume, shortlist, export | P2 to P4 |
 | `lib/db/repositories/*` (S) | One per collection the web app writes (§21) | P2 to P4 |
+| `scripts/graphify.sh`, `.graphifyignore` | Code map for people and coding agents: `npm run graph` | P5 |
 | `scripts/{seed,seed-demo,migrate-v1,create-officer}.ts` | Setup, demo data, migration, first officer | P0 to P7 |
 | `vercel.json` | Declares the web and AI services; only web is public. Web gets the AI address in `AI_SERVICE_URL` | P7 |
 | `ai/pyproject.toml`, `ai/main.py` | Python project; FastAPI entry point | P0 |

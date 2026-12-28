@@ -57,3 +57,6 @@ __pycache__/
 
 # downloaded test data
 ai/evals/.cache/
+
+# code map (npm run graph)
+/graphify-out/
