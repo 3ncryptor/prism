@@ -7,13 +7,25 @@
 services:
   mongo:
     image: mongo:8.0
+    # Transactions need a replica set, so this is one with a single member. The health check starts
+    # it the first time.
+    command: ["--replSet", "rs0", "--bind_ip_all"]
     restart: unless-stopped
     ports:
       - "27017:27017"
     volumes:
-      - mongo-data:/data/db
+      # The older volume `mongo-data` belongs to a database without a replica set. It is not used
+      # or changed any more.
+      - mongo-replica-data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - |
+          try { rs.status() } catch { rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "localhost:27017" }] }) }
+          quit(db.hello().isWritablePrimary ? 0 : 1)
       interval: 5s
       timeout: 5s
       retries: 10
@@ -38,4 +50,4 @@ services:
     command: ["npm", "run", "start"]
 
 volumes:
-  mongo-data:
+  mongo-replica-data:
