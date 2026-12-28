@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| **Status** | Phase 0 in progress on branch `v1`. MongoDB runs in Docker until going live (D80) |
+| **Status** | Phase 0 built; two owner items open (0.2, 0.3). Next: 1.1. Screens (§8) wait for approval. Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
 | **Branch** | Work on `v1`, cut from `main`. `main` stays as v0.1 until Phase 7 |
 | **Last updated** | 2026-12-28 |
 | **Doc version** | 2.4: final prompts written and tested, guardrails and AI-graded evals added (§15.1, §16.14, D76 to D79). 2.3: owner confirmed Pinecone as second search engine for the assistant, Phase 6 (D75). 2.2: AI reader attacked and hardened (§17.1 to §17.4), attack tests enlarged, live checks and real backups added (D71 to D75). 2.1: AI now reads every resume, using a free model made for decisions (D64 to D66); new resumes are sorted by role and matched to open JDs without officer work (D67); fit no longer decides who is read. 2.0: full review |
