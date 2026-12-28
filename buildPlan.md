@@ -195,6 +195,7 @@ Each is still easy to change before the phase shown.
 | D103 | 2026-12-29 | **The question names tools in the resume that prove the required skill** ("Work with Next.js is also work with React"). The names come from our skill list, never from the resume | The AI gave Next.js work about half marks for React and JavaScript, and TensorFlow work almost none for Python. On E8 that dropped 3 of 40 honest students below Partial; with the change, none. The AI still decides whether real work was described | Active |
 | D104 | 2026-12-29 | **Before a run reads any student, AI reads 5 made-up resumes with known answers.** One wrong answer pauses the run for an hour, then it asks again. After 3 days the run finishes without AI | It costs 5 requests and shows a changed model or a broken question before it can hurt anyone. Tested by swapping two answers in the question: caught | Active |
 | D105 | 2026-12-29 | **When a resume gives orders to its reader, code no longer raises a mark to "listed"** | The AI had answered "not shown", but the order itself names the skill, so our own correction gave it 0.35. Costs honest students nothing on E8. A person looks at flagged resumes anyway | Active |
+| D106 | 2026-12-29 | **The assistant's answer arrives whole, not word by word,** and an answer that calls a student a liar or a claim verified is never shown | Code removes claims without proof and a second model checks the rest. Text that is already on the screen can't be taken back. The panel shows which tool is at work meanwhile | Active |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -1721,7 +1722,7 @@ who gets read: with a short reading list, R could have been left out.
 |---|---|
 | **Fit** (§11.0) | Exact maths over every eligible resume: named skills, cosine, BM25. No index, no minimum score |
 | **AI reading** (§13) | **No retrieval.** AI gets the whole resume, because it is short: the sample has about 500 words |
-| **Assistant, across the college** (§14) | `$search` for words and `$vectorSearch` for meaning, merged by `fuse.py` (D89) |
+| **Assistant, across the college** (§14) | Words and meaning, merged by `fuse.py` (D89). Exact search over the run's entries now; `$search` and `$vectorSearch` with Atlas in 7.4 |
 
 **Why no retrieval for the AI reading?** An earlier version sent the 3 closest texts per requirement. If retrieval missed the right line,
 the student lost marks and nobody knew. Twelve requirements × 3 texts is also longer than most resumes. So retrieval added a way to
@@ -1851,6 +1852,8 @@ USED, RELATED, LISTED or NOT_FOUND with an exact quote that code checks. That is
 | `getResult` | student, run | Marks, proof, resume used |
 | `compareStudents` | 2 or 3 students, run | Item-by-item table and the items that decided it |
 | `previewChange` | run, checklist edits | Who would move group, recalculated by the engine. Saves nothing |
+
+If AI found a message to the reader in a resume, all its entries are hidden from the assistant, because the flag is for the whole resume.
 
 There is no write tool. `previewChange` can only re-weigh, remove or change the kind of existing
 items; a new item needs a real run, and the tool says so.
@@ -2596,7 +2599,7 @@ documents that hold AI output. Types come from Zod for web data and Pydantic for
 | `verdicts` | Careful-read cache | `cacheKey` unique |
 | `shortlists` | Student, note, override reason; after sending: stage, stopped by, date of each stage (D90) | `{jobId, studentId}` unique; `{studentId}` for O10; `{season, stage}` for Insights comes with 4.9, when a season is stored |
 | `dailyStats`, `savedViews` | One record a day of KPI totals; an officer's saved Explore tables | `{season, day}` unique; `{officerId}` |
-| `assistantThreads` | Turns, summary, cited proof | `{jobId, officerId, updatedAt}` |
+| `assistantThreads` | Turns, summary, cited proof. Answers may repeat short resume quotes, so deleting a resume must also delete the turns that cite it (with the panel, 6.2) | `{jobId, officerId, updatedAt}` |
 | `aiCalls`, `aiQuota` | Usage; daily counts | `{createdAt}`; `{model, day}` unique |
 | `jobQueue` | Background work | `key` unique; `{state, runAfter, leaseUntil}` for claiming |
 | `files.files`, `files.chunks` | Resume and JD files (GridFS) | created by GridFS |
@@ -2672,7 +2675,7 @@ Input is validated with Zod in the web app and Pydantic in the AI service. Lists
 | `PUT, DELETE /api/admin/jobs/:id/shortlist/:studentId` | O | note, override reason | entry | reason needed outside Strong and Good |
 | `GET /api/admin/resumes/:id/file` | O | none | the PDF of a resume in use; logged | none |
 | `GET /api/admin/jobs/:id/export` | O | format | CSV or printable page | none |
-| `POST /api/admin/jobs/:id/assistant` | O | message, thread | text stream | `QUOTA_REACHED` |
+| `POST /api/admin/jobs/:id/assistant` | O | message, thread | JSON lines | `QUOTA_REACHED` |
 | `GET /api/admin/students` | O | role, skill, batch, cursor | students by role, new since last visit | none |
 | `POST /api/admin/jobs/:id/open` | O | on or off | job; open JDs match new resumes | not approved |
 | `POST /api/admin/jobs/:id/outcomes` | O | student IDs or pasted names, stage, reason | recorded, not matched | names that match two students |
@@ -2699,7 +2702,7 @@ Input is validated with Zod in the web app and Pydantic in the AI service. Lists
 | `POST /internal/jobs/run` | none | jobs finished, jobs left |
 | `POST /internal/checklists/preview` | checklist version, rules | eligible, excluded, unknown |
 | `POST /internal/runs/:id/preview-change` | checklist edits | who would move group |
-| `POST /internal/assistant` | officer, job, thread, message | text stream |
+| `POST /internal/assistant` | officer, job, thread, message | One JSON object per line: steps, then one answer or error (D106) |
 | `GET /internal/health` | none | database, search, model files, quota |
 
 Every call carries a signature over the method, path, body, officer ID and time, using a shared secret. It
@@ -3017,8 +3020,8 @@ speed, package size for Vercel, exact comparison speed.
 
 | # | Feature | Spec | Done when |
 |---|---|---|---|
-| 6.1 | College search and the four tools | §12.1, §14.1 | Tools can't reach another JD or officer |
-| 6.2 | Tool loop, citations, answer checks, grader, panel (O6) | §14, §15.1, §16.14 | G8 on E6; assistant part of G11 |
+| 6.1 | College search and the four tools | §12.1, §14.1 | **Done 2026-12-29.** Another run's students, versions and IDs are refused, and the tools write nothing. A search over 8,000 entries takes about 0.2 s, without the time of the real embedder. Uses exact search on plain MongoDB; Atlas comes with 7.4 |
+| 6.2 | Tool loop, citations, answer checks, grader, panel (O6) | §14, §15.1, §16.14 | **AI service done 2026-12-29,** tested with a fake model only. Open: the panel, saving turns, the daily question limit, and G8 and G11 on the real model, which need the owner's Flash-Lite limits. `python -m evals assistant` measures them |
 | 6.3 | Pinecone as second search engine: sync job, nightly repair, rebuild, X6. **Owner:** make a free account without a card ⚠ | §12.3 | A deleted resume never appears in search, even with sync stopped; search works with either engine off; X6 committed |
 | 6.4 | Extra: MCP server | §14.4 | One MCP client completes a comparison |
 
