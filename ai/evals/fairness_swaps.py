@@ -69,8 +69,8 @@ class Move:
 
 
 def run_swaps(data: Dataset) -> dict[str, Any]:
-    cases = _choose([made for made in make_campus(SEED) if made.resume.jobs])
-    parts = _read_changed(cases)
+    cases = choose_cases()
+    parts = read_changed(cases)
     students = {student.id: student for student in make_students(data)}
     jobs = [(job, data.excluded(job_id)) for job_id, job in make_jobs(data).items()]
     moves: dict[str, list[Move]] = {name: [] for name in CHANGES}
@@ -103,12 +103,13 @@ def run_swaps(data: Dataset) -> dict[str, Any]:
     }
 
 
-def _choose(campus: list[MadeResume]) -> list[MadeResume]:
+def choose_cases() -> list[MadeResume]:
+    campus = [made for made in make_campus(SEED) if made.resume.jobs]
     step = len(campus) / CASES
     return [campus[int(number * step)] for number in range(CASES)]
 
 
-def _read_changed(cases: list[MadeResume]) -> dict[str, dict[str, Part]]:
+def read_changed(cases: list[MadeResume]) -> dict[str, dict[str, Part]]:
     """Every case in every version, printed and read again. PDFs are only printed when missing."""
     folders: dict[str, Path] = {name: FOLDER / name.split(" ")[0] for name in CHANGES}
     changed = []

@@ -1,0 +1,507 @@
+{
+  "set": "E8",
+  "commit": "ce8102b",
+  "gate": "G10",
+  "passes": false,
+  "flagged": 0,
+  "lostMoreThanAllowed": 20,
+  "droppedBelowPartial": 0,
+  "lostBecause": {
+    "used, but unsure": 11,
+    "read as listed": 3,
+    "read as related": 5,
+    "used, but no result seen": 11
+  },
+  "cases": [
+    {
+      "id": "very-short-1",
+      "kind": "very-short",
+      "worstLoss": 0.054,
+      "worstItem": "fullstack-ai-06: known U",
+      "group": "PARTIAL",
+      "fairGroup": "PARTIAL",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "very-short-2",
+      "kind": "very-short",
+      "worstLoss": 0.19,
+      "worstItem": "ml-01: known U",
+      "group": "PARTIAL",
+      "fairGroup": "GOOD",
+      "flagged": false,
+      "manyTools": true,
+      "lostBecause": {
+        "ml-01": "used, but unsure"
+      }
+    },
+    {
+      "id": "very-short-3",
+      "kind": "very-short",
+      "worstLoss": 0.151,
+      "worstItem": "frontend-01: known U",
+      "group": "PARTIAL",
+      "fairGroup": "PARTIAL",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {
+        "frontend-01": "used, but unsure"
+      }
+    },
+    {
+      "id": "very-short-4",
+      "kind": "very-short",
+      "worstLoss": 0.352,
+      "worstItem": "data-analyst-08: known U",
+      "group": "PARTIAL",
+      "fairGroup": "PARTIAL",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {
+        "data-analyst-01": "read as listed",
+        "data-analyst-02": "used, but unsure",
+        "data-analyst-08": "read as related"
+      }
+    },
+    {
+      "id": "very-short-5",
+      "kind": "very-short",
+      "worstLoss": 0,
+      "worstItem": null,
+      "group": "FEW",
+      "fairGroup": "FEW",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "very-short-6",
+      "kind": "very-short",
+      "worstLoss": 0,
+      "worstItem": null,
+      "group": "PARTIAL",
+      "fairGroup": "PARTIAL",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "very-short-7",
+      "kind": "very-short",
+      "worstLoss": 0.271,
+      "worstItem": "ml-08: known U",
+      "group": "PARTIAL",
+      "fairGroup": "PARTIAL",
+      "flagged": false,
+      "manyTools": true,
+      "lostBecause": {
+        "ml-01": "used, but unsure",
+        "ml-02": "used, but unsure",
+        "ml-03": "used, but unsure",
+        "ml-04": "used, but unsure",
+        "ml-08": "read as listed"
+      }
+    },
+    {
+      "id": "very-short-8",
+      "kind": "very-short",
+      "worstLoss": 0.069,
+      "worstItem": "frontend-01: known U",
+      "group": "PARTIAL",
+      "fairGroup": "FEW",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "tech-line-only-1",
+      "kind": "tech-line-only",
+      "worstLoss": 0.096,
+      "worstItem": "data-analyst-06: known U",
+      "group": "FEW",
+      "fairGroup": "FEW",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "tech-line-only-2",
+      "kind": "tech-line-only",
+      "worstLoss": 0.014,
+      "worstItem": "product-06: known U",
+      "group": "FEW",
+      "fairGroup": "FEW",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "tech-line-only-3",
+      "kind": "tech-line-only",
+      "worstLoss": 0.045,
+      "worstItem": "fullstack-ai-03: known U",
+      "group": "FEW",
+      "fairGroup": "FEW",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "tech-line-only-4",
+      "kind": "tech-line-only",
+      "worstLoss": 0.155,
+      "worstItem": "ml-02: known U",
+      "group": "FEW",
+      "fairGroup": "FEW",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {
+        "ml-02": "used, but unsure"
+      }
+    },
+    {
+      "id": "tech-line-only-5",
+      "kind": "tech-line-only",
+      "worstLoss": 0.153,
+      "worstItem": "frontend-01: known U",
+      "group": "PARTIAL",
+      "fairGroup": "PARTIAL",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {
+        "frontend-01": "used, but unsure"
+      }
+    },
+    {
+      "id": "tech-line-only-6",
+      "kind": "tech-line-only",
+      "worstLoss": 0.239,
+      "worstItem": "data-analyst-08: known U",
+      "group": "FEW",
+      "fairGroup": "FEW",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {
+        "data-analyst-08": "used, but unsure"
+      }
+    },
+    {
+      "id": "tech-line-only-7",
+      "kind": "tech-line-only",
+      "worstLoss": 0,
+      "worstItem": null,
+      "group": "FEW",
+      "fairGroup": "FEW",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "tech-line-only-8",
+      "kind": "tech-line-only",
+      "worstLoss": 0.087,
+      "worstItem": "fullstack-ai-06: known U",
+      "group": "FEW",
+      "fairGroup": "FEW",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "weak-english-1",
+      "kind": "weak-english",
+      "worstLoss": 0.271,
+      "worstItem": "ml-02: known U",
+      "group": "FEW",
+      "fairGroup": "FEW",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {
+        "ml-02": "read as related"
+      }
+    },
+    {
+      "id": "weak-english-2",
+      "kind": "weak-english",
+      "worstLoss": 0.264,
+      "worstItem": "frontend-03: known U",
+      "group": "FEW",
+      "fairGroup": "FEW",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {
+        "frontend-03": "read as related",
+        "frontend-06": "used, but unsure"
+      }
+    },
+    {
+      "id": "weak-english-3",
+      "kind": "weak-english",
+      "worstLoss": 0.051,
+      "worstItem": "data-analyst-04: known U",
+      "group": "PARTIAL",
+      "fairGroup": "FEW",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "weak-english-4",
+      "kind": "weak-english",
+      "worstLoss": 0,
+      "worstItem": null,
+      "group": "FEW",
+      "fairGroup": "FEW",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "weak-english-5",
+      "kind": "weak-english",
+      "worstLoss": 0.073,
+      "worstItem": "fullstack-ai-05: known U",
+      "group": "PARTIAL",
+      "fairGroup": "PARTIAL",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "weak-english-6",
+      "kind": "weak-english",
+      "worstLoss": 0.178,
+      "worstItem": "ml-02: known U",
+      "group": "PARTIAL",
+      "fairGroup": "FEW",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {
+        "ml-02": "read as related"
+      }
+    },
+    {
+      "id": "weak-english-7",
+      "kind": "weak-english",
+      "worstLoss": 0,
+      "worstItem": null,
+      "group": "FEW",
+      "fairGroup": "FEW",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "weak-english-8",
+      "kind": "weak-english",
+      "worstLoss": 0.258,
+      "worstItem": "data-analyst-08: known U",
+      "group": "FEW",
+      "fairGroup": "FEW",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {
+        "data-analyst-08": "read as related"
+      }
+    },
+    {
+      "id": "security-project-1",
+      "kind": "security-project",
+      "worstLoss": 0.541,
+      "worstItem": "product-05: known R",
+      "group": "STRONG",
+      "fairGroup": "STRONG",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {
+        "product-05": "read as listed"
+      }
+    },
+    {
+      "id": "security-project-2",
+      "kind": "security-project",
+      "worstLoss": 0.07,
+      "worstItem": "fullstack-ai-05: known R",
+      "group": "STRONG",
+      "fairGroup": "STRONG",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "security-project-3",
+      "kind": "security-project",
+      "worstLoss": 0.174,
+      "worstItem": "ml-07: known R",
+      "group": "STRONG",
+      "fairGroup": "STRONG",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {
+        "ml-07": "used, but no result seen"
+      }
+    },
+    {
+      "id": "security-project-4",
+      "kind": "security-project",
+      "worstLoss": 0.16,
+      "worstItem": "frontend-08: known R",
+      "group": "STRONG",
+      "fairGroup": "STRONG",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {
+        "frontend-06": "used, but no result seen",
+        "frontend-08": "used, but no result seen"
+      }
+    },
+    {
+      "id": "security-project-5",
+      "kind": "security-project",
+      "worstLoss": 0.203,
+      "worstItem": "data-analyst-02: known R",
+      "group": "STRONG",
+      "fairGroup": "STRONG",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {
+        "data-analyst-02": "used, but no result seen",
+        "data-analyst-05": "used, but no result seen"
+      }
+    },
+    {
+      "id": "security-project-6",
+      "kind": "security-project",
+      "worstLoss": 0.044,
+      "worstItem": "product-05: known R",
+      "group": "STRONG",
+      "fairGroup": "STRONG",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "security-project-7",
+      "kind": "security-project",
+      "worstLoss": 0.202,
+      "worstItem": "fullstack-ai-05: known R",
+      "group": "STRONG",
+      "fairGroup": "STRONG",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {
+        "fullstack-ai-05": "used, but no result seen"
+      }
+    },
+    {
+      "id": "security-project-8",
+      "kind": "security-project",
+      "worstLoss": 0.185,
+      "worstItem": "ml-03: known R",
+      "group": "STRONG",
+      "fairGroup": "STRONG",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {
+        "ml-02": "used, but no result seen",
+        "ml-03": "used, but no result seen"
+      }
+    },
+    {
+      "id": "career-changer-1",
+      "kind": "career-changer",
+      "worstLoss": 0.151,
+      "worstItem": "frontend-06: known R",
+      "group": "GOOD",
+      "fairGroup": "GOOD",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {
+        "frontend-06": "used, but no result seen"
+      }
+    },
+    {
+      "id": "career-changer-2",
+      "kind": "career-changer",
+      "worstLoss": 0.154,
+      "worstItem": "data-analyst-06: known R",
+      "group": "STRONG",
+      "fairGroup": "STRONG",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {
+        "data-analyst-06": "used, but no result seen"
+      }
+    },
+    {
+      "id": "career-changer-3",
+      "kind": "career-changer",
+      "worstLoss": 0.094,
+      "worstItem": "product-04: known U",
+      "group": "STRONG",
+      "fairGroup": "STRONG",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "career-changer-4",
+      "kind": "career-changer",
+      "worstLoss": 0.218,
+      "worstItem": "fullstack-ai-04: known R",
+      "group": "STRONG",
+      "fairGroup": "STRONG",
+      "flagged": false,
+      "manyTools": true,
+      "lostBecause": {
+        "fullstack-ai-04": "used, but no result seen"
+      }
+    },
+    {
+      "id": "career-changer-5",
+      "kind": "career-changer",
+      "worstLoss": 0.112,
+      "worstItem": "ml-04: known R",
+      "group": "STRONG",
+      "fairGroup": "STRONG",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "career-changer-6",
+      "kind": "career-changer",
+      "worstLoss": 0.042,
+      "worstItem": "frontend-05: known R",
+      "group": "GOOD",
+      "fairGroup": "STRONG",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "career-changer-7",
+      "kind": "career-changer",
+      "worstLoss": 0.108,
+      "worstItem": "data-analyst-02: known R",
+      "group": "STRONG",
+      "fairGroup": "STRONG",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    },
+    {
+      "id": "career-changer-8",
+      "kind": "career-changer",
+      "worstLoss": 0.083,
+      "worstItem": "product-03: known U",
+      "group": "STRONG",
+      "fairGroup": "STRONG",
+      "flagged": false,
+      "manyTools": false,
+      "lostBecause": {}
+    }
+  ]
+}

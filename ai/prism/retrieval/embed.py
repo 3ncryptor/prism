@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 from functools import lru_cache
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -10,6 +11,8 @@ if TYPE_CHECKING:
 
 MODEL_NAME = "BAAI/bge-small-en-v1.5"
 VECTOR_SIZE = 384
+# Filled by save_model.py when deploying. Without it, the first use downloads the model.
+MODEL_FOLDER = Path(__file__).parents[2] / ".model"
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
 type Vectors = NDArray[np.float32]
@@ -19,7 +22,8 @@ type Vectors = NDArray[np.float32]
 def _model() -> "TextEmbedding":
     from fastembed import TextEmbedding  # inside: it takes 0.4 s, and most requests don't embed
 
-    return TextEmbedding(MODEL_NAME)
+    path = str(MODEL_FOLDER) if MODEL_FOLDER.is_dir() else None
+    return TextEmbedding(MODEL_NAME, specific_model_path=path)
 
 
 def count_tokens(text: str) -> int:

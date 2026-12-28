@@ -1,0 +1,13 @@
+.compare :is(th, td) {
+  overflow-wrap: anywhere;
+}
+
+.compare table {
+  table-layout: fixed;
+}
+
+.compare thead th {
+  color: var(--ink);
+  font-size: inherit;
+  font-weight: 700;
+}

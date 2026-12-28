@@ -3,6 +3,7 @@ import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
 import { userRepository, type UserRepository } from "@/lib/db/repositories/userRepository";
 import { jobQueueRepository } from "@/lib/db/repositories/jobQueueRepository";
 import { runRepository } from "@/lib/db/repositories/runRepository";
+import { shortlistRepository } from "@/lib/db/repositories/shortlistRepository";
 import { ApiError } from "@/lib/http/errors";
 import type { User } from "@/lib/schemas/user";
 import { recordAudit } from "@/lib/services/auditService";
@@ -51,6 +52,8 @@ const defaultDeps: Deps = {
   deleteResults: async (studentId) => {
     await jobQueueRepository.removeUpdates(studentId);
     await runRepository.removeStudent(studentId);
+    // After the results: without one, no officer can add the student again.
+    await shortlistRepository.removeStudent(studentId);
   },
 };
 

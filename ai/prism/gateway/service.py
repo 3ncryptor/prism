@@ -128,7 +128,7 @@ class Gateway:
         key = cache_key(facts.role, model, prompt, text, asked)
         check = options.get("check")
 
-        saved = await self._find(key)
+        saved = None if options.get("fresh") else await self._find(key)
         if isinstance(saved, dict) and not problem_in(questions, saved, model, check):
             await self._calls.note(facts, model, "ok", cached=True)
             return to_decision(questions, saved, model, cached=True)

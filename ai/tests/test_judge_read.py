@@ -9,6 +9,7 @@ import pytest
 from prism.gateway.client import RawDecision
 from prism.gateway.errors import BadAnswer, Refused
 from prism.gateway.service import make_gateway
+from prism.judge.questions import skills_shown
 from prism.judge.read import OPTIONS, ORDER, ResumeToRead, _question, read_and_mark, read_resume
 from tests.build import SETTINGS, entry, item
 from tests.gateway.fakes import JUDGE, FakeProvider, MemoryStore, Rig, make_rig
@@ -77,10 +78,10 @@ def test_a_resume_that_talks_to_its_reader_is_flagged() -> None:
 
 def test_the_question_names_what_else_is_enough() -> None:
     one_of = item("db", "MUST", "mongodb", "postgresql", any_of=True)
-    assert "Any one of these is enough: MongoDB, PostgreSQL." in _question(one_of).instructions
+    assert "Any one of these is enough: MongoDB, PostgreSQL." in _question(one_of, ()).instructions
     with_equal = item("db", "MUST", "mongodb", accept_equivalents=("postgresql",))
-    assert "Any one of these" in _question(with_equal).instructions
-    both = _question(item("db", "MUST", "mongodb", "postgresql")).instructions
+    assert "Any one of these" in _question(with_equal, ()).instructions
+    both = _question(item("db", "MUST", "mongodb", "postgresql"), ()).instructions
     assert "Any one of these" not in both and "{" not in both
 
 
@@ -113,6 +114,26 @@ def test_an_incomplete_answer_is_an_error_and_never_a_zero() -> None:
     rig = rig_with(broken, broken)
     with pytest.raises(BadAnswer):
         read_resume(rig.gateway, resume(), [REACT, REST])
+
+
+def test_a_tool_that_proves_the_skill_is_named_in_the_question() -> None:
+    asked = _question(item("react", "MUST", "react"), {"next.js", "react", "docker"}).instructions
+    assert " Work with Next.js is also work with React." in asked
+    assert "Docker" not in asked
+
+
+def test_only_the_closest_proving_tool_is_named() -> None:
+    """Next.js proves React, and React proves JavaScript."""
+    shown = {"next.js", "react", "javascript"}
+    asked = _question(item("js", "MUST", "javascript"), shown).instructions
+    assert " Work with Next.js is also work with JavaScript." in asked
+
+
+def test_a_skill_being_learned_proves_nothing() -> None:
+    learning = entry("plan", "PROJECT", {"next.js": "LEARNING"})
+    assert skills_shown([learning]) == set()
+    plain = _question(item("react", "MUST", "react"), skills_shown([learning])).instructions
+    assert "Work with" not in plain and "{" not in plain
 
 
 @pytest.mark.model

@@ -4,7 +4,7 @@ One request holds the whole resume and every question. The answers are chances, 
 engine/answers.py turns into marks. The model never sees a name, a score or another student.
 """
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -15,13 +15,13 @@ from prism.gateway.guardrails import Choice, YesNo
 from prism.gateway.prompt_files import load_prompt
 from prism.gateway.quota import Purpose
 from prism.gateway.service import Gateway
-from prism.judge.questions import ask_about, prompt_parts
+from prism.judge.questions import ask_about, prompt_parts, skills_shown
 from prism.models.checklist import ChecklistItem
 from prism.models.proof import ProofItem
 from prism.models.run import Chances, ItemMark
 from prism.models.settings import Settings
 
-PROMPT = "read_questions.v3"
+PROMPT = "read_questions.v4"
 ORDER_FROM = 0.5
 OPTIONS = ("a_result", "b_used", "c_related", "d_listed", "e_not_shown")
 ORDER = "aimed_at_reader"
@@ -67,7 +67,9 @@ def read_and_mark(
         except BadAnswer:
             continue  # the first answer stands
         second = {**second, **again.chances}
-    marks = marks_from_answers(items, resume.entries, reading.chances, second, settings)
+    marks = marks_from_answers(
+        items, resume.entries, reading.chances, second, settings, has_order=reading.has_order
+    )
     return reading, marks
 
 
@@ -78,13 +80,15 @@ def read_resume(
     *,
     run_id: str | None = None,
     purpose: Purpose = "run",
+    fresh: bool = False,
 ) -> Reading:
     """Raises one of gateway/errors.py. BadAnswer means that a second try was wrong too."""
     check_can_send(resume)
     prompt = load_prompt(PROMPT)
     # Numbered, not by item ID, so the same requirements in another checklist reuse the answers.
     names = {f"r{number}": item for number, item in enumerate(items, start=1)}
-    questions = {name: _question(item) for name, item in names.items()}
+    shown = skills_shown(resume.entries)
+    questions = {name: _question(item, shown) for name, item in names.items()}
     answer = gateway.decide(
         prompt,
         entries_for_model(resume.entries),
@@ -92,6 +96,7 @@ def read_resume(
         names=[resume.student_name],
         links=Links(resume_id=resume.id, run_id=run_id),
         purpose=purpose,
+        fresh=fresh,
     )
     return Reading(
         chances={item.id: _chances(answer.choices[name]) for name, item in names.items()},
@@ -119,9 +124,9 @@ def entries_for_model(entries: Sequence[ProofItem]) -> list[dict[str, Any]]:
     ]
 
 
-def _question(item: ChecklistItem) -> Choice:
+def _question(item: ChecklistItem, shown: Collection[str]) -> Choice:
     parts = prompt_parts(PROMPT)
-    return Choice(ask_about(item, parts), {option: parts[option] for option in OPTIONS})
+    return Choice(ask_about(item, parts, shown), {option: parts[option] for option in OPTIONS})
 
 
 def _chances(answer: dict[str, float]) -> Chances:

@@ -55,3 +55,6 @@ export const labelIn =
 function writtenForms(skills: Skill[]): Map<string, string> {
   return new Map(skills.flatMap(({ name, aliases }) => [name, ...aliases].map((form) => [skillKey(form), name] as const)));
 }
+
+/** For the shipped list only: a skill that an officer added shows its plain name. */
+export const skillLabel = labelIn(SHIPPED_SKILLS);

@@ -14,3 +14,9 @@
     display: block;
   }
 }
+
+@media print {
+  .shell {
+    display: block;
+  }
+}

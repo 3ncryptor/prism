@@ -15,12 +15,13 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest",
-    "test:unit": "jest tests/unit",
+    "test:unit": "NODE_OPTIONS=--experimental-vm-modules jest tests/unit",
     "test:integration": "NODE_OPTIONS=--experimental-vm-modules jest tests/integration",
     "test:watch": "NODE_OPTIONS=--experimental-vm-modules jest --watch",
     "test:e2e": "playwright test",
     "seed": "tsx scripts/seed.ts",
     "create-officer": "tsx scripts/create-officer.ts",
+    "graph": "bash scripts/graphify.sh",
     "types:ai": "uv run --directory ai python -m prism.cli openapi | openapi-typescript --output lib/ai-client/types.ts"
   },
   "dependencies": {
@@ -33,6 +34,7 @@
     "pino": "10.3.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "unpdf": "3.1.0",
     "zod": "4.6.7"
   },
   "devDependencies": {

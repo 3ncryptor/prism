@@ -10,7 +10,7 @@ import { FormActions } from "@/components/ui/FormActions";
 import { requireRole } from "@/lib/auth/guard";
 import { isWorking } from "@/lib/services/draftStage";
 import { getJob, JobNotFoundError } from "@/lib/services/jobService";
-import { SKILLS } from "@/lib/skills";
+import { getSkills } from "@/lib/services/skillService";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "Checklist" };
@@ -43,9 +43,10 @@ export default async function ChecklistPage({ params }: PageProps<"/admin/jobs/[
     );
   }
 
+  const skills = (await getSkills()).map(({ name, label }) => ({ name, label }));
   return (
     // The reason for a failed draft is also in its notes. Once is enough.
-    <ChecklistEditor job={job} company={company} checklist={job.error ? { ...checklist, notes: [] } : checklist} skills={SKILLS} now={new Date()}>
+    <ChecklistEditor job={job} company={company} checklist={job.error ? { ...checklist, notes: [] } : checklist} skills={skills} now={new Date()}>
       {job.error && (
         <>
           <Message tone="bad">{job.error.message} You can also write the checklist yourself below.</Message>

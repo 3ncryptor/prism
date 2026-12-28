@@ -1,0 +1,8 @@
+.note {
+  width: 100%;
+  min-height: var(--control);
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+}

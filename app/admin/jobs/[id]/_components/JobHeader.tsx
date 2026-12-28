@@ -4,11 +4,11 @@ import { Crumb } from "@/components/layout/Crumb";
 import { PageHeader } from "@/components/layout/PageHeader";
 import styles from "./JobHeader.module.css";
 
-/** Results, Shortlist and Why join here when features 4.3 to 4.6 build them. */
-const TABS = { checklist: "Checklist" } as const;
+/** Why joins here when feature 4.6 builds it. */
+const TABS = { checklist: "Checklist", results: "Results", shortlist: "Shortlist" } as const;
 
 interface JobHeaderProps {
-  job: { id: string; title: string };
+  job: { id: string; title: string; shortlisted: number };
   company: { id: string; name: string };
   tab: keyof typeof TABS;
   /** One short line at the right of the tabs. */
@@ -31,6 +31,7 @@ export function JobHeader({ job, company, tab, status }: JobHeaderProps) {
           {Object.entries(TABS).map(([path, label]) => (
             <Link key={path} href={`/admin/jobs/${job.id}/${path}`} aria-current={path === tab ? "page" : undefined}>
               {label}
+              {path === "shortlist" && job.shortlisted > 0 && ` ${job.shortlisted}`}
             </Link>
           ))}
         </nav>

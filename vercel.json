@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": ".",
+      "framework": "nextjs",
+      "bindings": [
+        { "type": "service", "service": "ai", "format": "url", "env": "AI_SERVICE_URL" }
+      ]
+    },
+    "ai": {
+      "root": "ai/",
+      "entrypoint": "main:app",
+      "buildCommand": "python -m prism.retrieval.save_model",
+      "functions": {
+        "**/*.py": { "maxDuration": 300, "excludeFiles": "{tests/**,evals/**,checks/**}" }
+      }
+    }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": { "service": "web" } }]
+}

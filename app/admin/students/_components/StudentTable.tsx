@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { describeFilter } from "@/app/admin/students/_components/describeFilter";
 import { EmptyState } from "@/components/layout/EmptyState";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -120,7 +119,7 @@ function Row({ student, hasShortlists, isTicked, onTick }: RowProps) {
         <input type="checkbox" aria-label={`Select ${name}`} checked={isTicked} onChange={(event) => onTick(id, event.target.checked)} />
       </td>
       <th scope="row" className={styles.name}>
-        <Link href={`/admin/students/${id}`}>{name}</Link>
+        {name}
       </th>
       <td className={branch ? undefined : styles.none}>{branch}</td>
       <td data-number data-label="CGPA">

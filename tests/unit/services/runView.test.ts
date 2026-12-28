@@ -17,6 +17,8 @@ describe("toRunView", () => {
   it.each([
     [null, "STARTING"],
     ["PLACING", "STARTING"],
+    // AI first reads made-up resumes with known answers.
+    ["CHECKING", "READING"],
     ["READING", "READING"],
     ["RANKING", "RANKING"],
   ])("shows the runner's stage %s as %s", (stage, expected) => {
@@ -32,6 +34,7 @@ describe("toRunView", () => {
     ["QuotaReached", "LIMIT"],
     ["AI_DOWN", "AI_DOWN"],
     ["ModelBusy", "BUSY"],
+    ["AI_CHECK_FAILED", "AI_CHECK"],
   ])("says why a run stands still: %s", (waitReason, reason) => {
     const view = toRunView(run, job({ state: "WAITING", waitReason }), {});
     expect(view.pause).toEqual({ reason, until: NOW });
@@ -42,6 +45,11 @@ describe("toRunView", () => {
     const view = toRunView({ ...run, status: "DONE" }, job({ stage: "PROVING", state: "WAITING", waitReason: "ModelBusy" }), {});
     expect(view).toMatchObject({ stage: "DONE", pause: null, error: null });
     expect(view).not.toHaveProperty("createdBy");
+  });
+
+  it("passes on what is odd about a run, and older runs have nothing to say", () => {
+    expect(toRunView(run, null, {}).warnings).toEqual([]);
+    expect(toRunView({ ...run, warnings: ["MANY_FLAGGED"] }, null, {}).warnings).toEqual(["MANY_FLAGGED"]);
   });
 
   it("always has words for a failed run", () => {

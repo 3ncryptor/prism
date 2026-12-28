@@ -78,10 +78,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask Assistant */
+        post: operations["ask_assistant_internal_assistant_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnswerEvent */
+        AnswerEvent: {
+            /**
+             * Type
+             * @default answer
+             * @constant
+             */
+            type: "answer";
+            turn: components["schemas"]["AssistantTurn"];
+        };
+        /**
+         * AskRequest
+         * @description The officer comes from the signed call, and the run is the job's latest finished one.
+         */
+        AskRequest: {
+            /** Jobid */
+            jobId: string;
+            /** Threadid */
+            threadId?: string | null;
+            /** Message */
+            message: string;
+        };
+        /**
+         * AssistantTurn
+         * @description One question and its answer. The web app saves it in `assistantThreads` as it is.
+         *
+         *     It explains its own short names, so turns can be saved in any order and a deleted student or
+         *     resume can be found in them. S1 may be someone else in the next turn.
+         */
+        AssistantTurn: {
+            /** Runid */
+            runId: string;
+            /** Question */
+            question: string;
+            /** Answer */
+            answer: string;
+            outcome: components["schemas"]["Outcome"];
+            /**
+             * Students
+             * @default []
+             */
+            students: components["schemas"]["StudentRef"][];
+            /**
+             * Proof
+             * @default []
+             */
+            proof: components["schemas"]["ProofRef"][];
+            /**
+             * Steps
+             * @default []
+             */
+            steps: components["schemas"]["ToolName"][];
+            table?: components["schemas"]["Table"] | null;
+            /**
+             * Changes
+             * @default []
+             */
+            changes: components["schemas"]["ChecklistChange"][];
+            /** Studentssearched */
+            studentsSearched?: number | null;
+            /**
+             * Askedat
+             * Format: date-time
+             */
+            askedAt: string;
+        };
         /** BatchChoice */
         BatchChoice: {
             /** Value */
@@ -149,6 +232,19 @@ export interface components {
             blocking: boolean;
         };
         /**
+         * ChecklistChange
+         * @description One edit that `previewChange` tried. The officer can make it on the checklist screen.
+         */
+        ChecklistChange: {
+            /** Itemid */
+            itemId: string;
+            /**
+             * To
+             * @enum {string}
+             */
+            to: "MUST" | "CORE" | "NICE" | "REMOVE";
+        };
+        /**
          * ChecklistPreview
          * @description `eligible`, `unknown` and `excluded` add up to `students`. Unknown shuts nobody out.
          */
@@ -192,6 +288,24 @@ export interface components {
             fields?: {
                 [key: string]: string;
             } | null;
+        };
+        /** ErrorEvent */
+        ErrorEvent: {
+            /**
+             * Type
+             * @default error
+             * @constant
+             */
+            type: "error";
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "QUOTA_REACHED" | "BUSY" | "UNAVAILABLE" | "INTERNAL";
+            /** Message */
+            message: string;
+            /** Retryat */
+            retryAt?: string | null;
         };
         /**
          * ExperienceRule
@@ -292,10 +406,23 @@ export interface components {
              */
             eNotShown: number;
         };
+        /** @enum {string} */
+        Outcome: "ANSWERED" | "NO_PROOF" | "TABLE" | "STOPPED";
         /** PreviewRequest */
         PreviewRequest: {
             /** Rules */
             rules: components["schemas"]["Rule"][];
+        };
+        /** ProofRef */
+        ProofRef: {
+            /** Label */
+            label: string;
+            /** Proofitemid */
+            proofItemId: string;
+            /** Studentid */
+            studentId: string;
+            /** Resumeid */
+            resumeId: string;
         };
         Rule: components["schemas"]["BatchRule"] | components["schemas"]["CgpaRule"] | components["schemas"]["BranchRule"] | components["schemas"]["ExperienceRule"];
         /** RuleEffect */
@@ -357,6 +484,35 @@ export interface components {
             score: components["schemas"]["ScoreSettings"];
             groups: components["schemas"]["GroupSettings"];
         };
+        /** StepEvent */
+        StepEvent: {
+            /**
+             * Type
+             * @default step
+             * @constant
+             */
+            type: "step";
+            tool: components["schemas"]["ToolName"];
+        };
+        /** StudentRef */
+        StudentRef: {
+            /** Label */
+            label: string;
+            /** Studentid */
+            studentId: string;
+        };
+        /**
+         * Table
+         * @description What a tool found, ready to show. Cells may hold S1 and [p1], like the answer.
+         */
+        Table: {
+            /** Columns */
+            columns: string[];
+            /** Rows */
+            rows: string[][];
+        };
+        /** @enum {string} */
+        ToolName: "searchProof" | "getResult" | "compareStudents" | "previewChange";
     };
     responses: never;
     parameters: never;
@@ -473,6 +629,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Scoring"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    ask_assistant_internal_assistant_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/jsonl": unknown;
                 };
             };
             /** @description Default Response */

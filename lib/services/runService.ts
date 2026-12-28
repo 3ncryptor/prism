@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { MongoServerError } from "mongodb";
 import { inTransaction } from "@/lib/db/client";
+import { updateMatches } from "@/lib/services/openJobService";
 import { jobQueueRepository } from "@/lib/db/repositories/jobQueueRepository";
 import { runRepository } from "@/lib/db/repositories/runRepository";
 import { ApiError } from "@/lib/http/errors";
 import { checkJob, enqueueJob } from "@/lib/jobs/enqueue";
 import type { QueueJob } from "@/lib/schemas/queueJob";
-import type { Run } from "@/lib/schemas/run";
+import type { Run, RunWarning } from "@/lib/schemas/run";
 import { recordAudit } from "@/lib/services/auditService";
 import { findRecords } from "@/lib/services/jobService";
 
@@ -15,8 +16,11 @@ const DUPLICATE_KEY = 11000;
 /** STARTING: students and resumes are fixed and compared by code. READING: AI reads one resume after another. */
 export type RunStage = "STARTING" | "READING" | "RANKING" | "DONE" | "FAILED";
 
-/** Why a run stands still. LIMIT: the free daily limit is used, so it goes on after the reset. */
-export type RunPause = { reason: "LIMIT" | "BUSY" | "AI_DOWN"; until: Date };
+/**
+ * Why a run stands still. LIMIT: the free daily limit is used, so it goes on after the reset.
+ * AI_CHECK: the AI misread a made-up resume with known answers, so it may not read students yet.
+ */
+export type RunPause = { reason: "LIMIT" | "BUSY" | "AI_DOWN" | "AI_CHECK"; until: Date };
 
 export type RunView = Pick<Run, "jobId" | "checklistVersion" | "isPublished" | "createdAt"> & {
   id: string;
@@ -30,6 +34,7 @@ export type RunView = Pick<Run, "jobId" | "checklistVersion" | "isPublished" | "
   groups: Run["groups"];
   pause: RunPause | null;
   error: string | null;
+  warnings: RunWarning[];
   finishedAt: Date | null;
 };
 
@@ -55,6 +60,31 @@ export async function startRun(jobId: string, officerId: string): Promise<RunVie
     throw error;
   }
   await recordAudit({ action: "RUN_STARTED", actorId: officerId, targetId: id });
+  return getRun(id);
+}
+
+/**
+ * Lets students see their result of a finished run, or hides it again. Publishing one run hides the
+ * job's earlier one in the same step.
+ */
+export async function publishRun(id: string, isPublished: boolean, officerId: string): Promise<RunView> {
+  const run = await runRepository.findById(id);
+  if (!run) throw new ApiError("NOT_FOUND", "This run does not exist.");
+  try {
+    const isSaved = await inTransaction(async (session) => {
+      const isChanged = await runRepository.setPublished(run, isPublished, session);
+      // Results of later resumes waited beside the published run. Now they may join it.
+      if (isChanged && !isPublished) await updateMatches({ jobId: run.jobId }, session);
+      return isChanged;
+    });
+    if (!isSaved) throw new ApiError("CONFLICT", "Only a finished run can be published.");
+  } catch (error) {
+    if (error instanceof MongoServerError && error.code === DUPLICATE_KEY) {
+      throw new ApiError("CONFLICT", "Another officer just published a run of this job. Look at it before you publish this one.");
+    }
+    throw error;
+  }
+  await recordAudit({ action: isPublished ? "RUN_PUBLISHED" : "RUN_HIDDEN", actorId: officerId, targetId: id });
   return getRun(id);
 }
 
@@ -105,18 +135,21 @@ export function toRunView(run: Run, queueJob: QueueJob | null, counts: Record<st
     groups: run.groups,
     pause: isOver(run) ? null : pauseOf(queueJob),
     error: run.status === "FAILED" ? (run.error?.message ?? "Something went wrong. Start the run again.") : null,
+    warnings: run.warnings ?? [],
     finishedAt: run.finishedAt ?? null,
   };
 }
 
 function stageOf({ status }: Run, queueJob: QueueJob | null): RunStage {
   if (status === "DONE" || status === "FAILED") return status;
+  // First AI reads a few made-up resumes with known answers. For an officer, reading has begun.
+  if (queueJob?.stage === "CHECKING") return "READING";
   if (queueJob?.stage === "READING" || queueJob?.stage === "RANKING") return queueJob.stage;
   return "STARTING";
 }
 
 function pauseOf(queueJob: QueueJob | null): RunPause | null {
   if (queueJob?.state !== "WAITING" || !queueJob.waitReason) return null;
-  const reasons: Record<string, RunPause["reason"]> = { QuotaReached: "LIMIT", AI_DOWN: "AI_DOWN" };
+  const reasons: Record<string, RunPause["reason"]> = { QuotaReached: "LIMIT", AI_DOWN: "AI_DOWN", AI_CHECK_FAILED: "AI_CHECK" };
   return { reason: reasons[queueJob.waitReason] ?? "BUSY", until: queueJob.runAfter };
 }

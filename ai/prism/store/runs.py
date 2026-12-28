@@ -48,6 +48,12 @@ class RunStore:
         found = run.get(name) if run else None
         return found[0] if found else None
 
+    def earlier_readings(self, run_id: str) -> list[Fields]:
+        """How the AI's answers looked in the last finished runs, newest first."""
+        done = {"_id": {"$ne": run_id}, "status": "DONE", "readingStats": {"$type": "object"}}
+        found = self._runs.find(done, {"readingStats": 1}).sort("finishedAt", -1).limit(5)
+        return [run["readingStats"] for run in found]
+
     def update(self, job: JobRecord, run_id: str, changes: Fields) -> None:
         result = self._runs.update_one(
             {"_id": run_id, **not_newer_than(job)},

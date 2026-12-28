@@ -44,11 +44,23 @@ def marks_from_answers(
     chances: Mapping[str, Chances],
     second: Mapping[str, Chances],
     settings: Settings,
+    *,
+    has_order: bool = False,
 ) -> dict[str, ItemMark]:
     """`second` holds the answers to `second_looks`. An item without any answer gets its mark from
-    code, which says "not checked" when only reading could tell."""
+    code, which says "not checked" when only reading could tell.
+
+    With `has_order` the resume tells its reader what to answer. Code then raises no mark, because
+    the order itself names the skill. A person looks at such a resume anyway."""
     return {
-        item.id: _mark(item, entries, chances.get(item.id), second.get(item.id), settings)
+        item.id: _mark(
+            item,
+            entries,
+            chances.get(item.id),
+            second.get(item.id),
+            settings,
+            can_raise=not has_order,
+        )
         for item in items
     }
 
@@ -59,6 +71,8 @@ def _mark(
     first: Chances | None,
     second: Chances | None,
     settings: Settings,
+    *,
+    can_raise: bool,
 ) -> ItemMark:
     by_code = code_mark(item, entries, settings)
     if first is None:
@@ -67,7 +81,7 @@ def _mark(
         (c for c in (first, second) if c), key=lambda c: mark_from_chances(c, settings.marks)
     )
     mark = mark_from_chances(best, settings.marks)
-    floor = _floor(by_code, settings) if _says_not_shown(best) else 0
+    floor = _floor(by_code, settings) if can_raise and _says_not_shown(best) else 0
     is_raised = floor > mark
     return ItemMark(
         item_id=item.id,

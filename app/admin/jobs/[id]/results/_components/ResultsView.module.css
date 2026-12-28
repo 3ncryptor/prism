@@ -1,0 +1,89 @@
+.changed,
+.note {
+  margin-top: 14px;
+}
+
+.changed {
+  padding: 8px 12px;
+  background: var(--selected);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+  margin-top: var(--space-block);
+}
+
+.queue {
+  margin-top: var(--space-block);
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.compare {
+  margin-top: var(--space-block);
+}
+
+.compareTop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.compareTop h2:focus {
+  outline: none;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 18px;
+}
+
+.search {
+  width: min(300px, 100%);
+  min-height: var(--control);
+  padding: 3px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.empty {
+  margin-top: 20px;
+}
+
+/* On a phone the open student takes the page, with the way back above. */
+@media (max-width: 760px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .beside {
+    display: none;
+  }
+}
