@@ -1,6 +1,6 @@
 import type { Result } from "@/lib/http/result";
 
-type Method = "POST" | "PUT" | "PATCH" | "DELETE";
+type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 /** Calls the web API from the browser. Never throws: a lost connection comes back as an error result. */
 export async function callApi<T>(method: Method, path: string, body?: unknown): Promise<Result<T>> {

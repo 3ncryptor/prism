@@ -1,0 +1,43 @@
+.rule {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* The parts of a rule sit closer together than the fields of a form. */
+.rule > * {
+  margin-top: 0;
+}
+
+.rule > * + * {
+  margin-top: 6px;
+}
+
+.label {
+  margin-bottom: 4px;
+}
+
+.number > div {
+  display: grid;
+  grid-template-columns: 1fr 84px;
+  align-items: center;
+  margin-top: 0;
+}
+
+.number > div > :first-child {
+  margin: 0;
+}
+
+.number input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.number p {
+  grid-column: 1 / -1;
+}
+
+.adds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}

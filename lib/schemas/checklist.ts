@@ -1,12 +1,8 @@
 import { z } from "zod";
+import { MAX_CORE, MAX_EXPERIENCE_MONTHS, MAX_ITEM_TEXT, MAX_ITEMS } from "@/lib/config/checklistLimits";
 
-/** The same limits as ai/prism/models/checklist.py, which checks a checklist again before it is used. */
-export const MAX_ITEMS = 12;
-export const MAX_CORE = 3;
-export const MAX_ITEM_TEXT = 200;
 const MAX_SKILLS = 20;
 const MAX_CHOICES = 30;
-const MAX_EXPERIENCE_MONTHS = 120;
 
 const skillNames = z.array(z.string().min(1).max(60)).max(MAX_SKILLS, `Use at most ${MAX_SKILLS} skills.`);
 

@@ -1,0 +1,4 @@
+.wait {
+  max-width: 34em;
+  margin-top: var(--space-block);
+}
