@@ -8,8 +8,9 @@ from collections.abc import Sequence
 from typing import Literal
 
 from prism.documents.details import find_details, hide_details
+from prism.documents.places import ADDRESS, COLLEGE, address_left, college_left
 
-type Detail = Literal["NAME", "EMAIL", "PHONE", "LINK", "COLLEGE"]
+type Detail = Literal["NAME", "EMAIL", "PHONE", "LINK", "COLLEGE", "ADDRESS"]
 
 _KINDS: dict[str, Detail] = {"email": "EMAIL", "phone": "PHONE", "link": "LINK", "name": "NAME"}
 MIN_NAME_PART = 3  # shorter parts, such as initials, would remove ordinary words
@@ -25,12 +26,6 @@ _LINK = re.compile(
 )
 # 8 to 15 digits with the usual separators, but not a year range or a decimal number.
 _PHONE = re.compile(r"(?<![\w.])\+?\(?\d(?:[\s().\-]{0,2}\d){9,14}(?![\w.]\d)")
-_COLLEGE = re.compile(
-    r"\b(?:(?:[A-Z][\w.&'\-]*|of|and|for)\s+){0,6}"
-    r"(?:University|College|Institute|Vidyapeeth|Vidyalaya|Polytechnic)"
-    r"(?:\s+(?:of|for|and|&)(?:\s+[A-Z][\w&\-]*)+)*(?:,?\s+[A-Z][a-z]+)?"
-    r"|\b(?:IIT|NIT|IIIT|BITS|VIT|IISc|DTU|NSUT)(?:[\s\-]+[A-Z][a-z]+)?\b"
-)
 # These say nothing about ability, so the whole line goes.
 _PRIVATE_LINE = re.compile(
     r"^\W*(?:date of birth|dob|gender|sex|marital status|nationality|religion|caste|category"
@@ -48,7 +43,7 @@ def redact(text: str, name: str, colleges: Sequence[str] = ()) -> str:
     text = hide_details(_PHONE.sub("[PHONE]", text))
     for college in sorted(colleges, key=len, reverse=True):
         text = re.sub(rf"\b{re.escape(college)}\b", "[COLLEGE]", text, flags=re.I)
-    text = _COLLEGE.sub("[COLLEGE]", text)
+    text = ADDRESS.sub("[ADDRESS]", COLLEGE.sub("[COLLEGE]", text))
     pattern = name_pattern(name)
     return (
         re.sub(r"\[NAME\](?:\s+\[NAME\])+", "[NAME]", pattern.sub("[NAME]", text))
@@ -70,7 +65,8 @@ def details_left(text: str, name: str) -> frozenset[Detail]:
         "EMAIL": "@" in text and bool(_EMAIL.search(text)),
         "PHONE": bool(_PHONE.search(text)),
         "LINK": bool(_LINK.search(text)),
-        "COLLEGE": bool(_COLLEGE.search(text)),
+        "COLLEGE": college_left(text),
+        "ADDRESS": address_left(text),
     }
     ours = {detail for detail, found in checks.items() if found}
     # The gateway's own check, so a resume that passes here is never refused there.

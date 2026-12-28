@@ -22,6 +22,21 @@ NAME = "Dev Kumar Malhotra"
         ("mailto:dev.m@example.com", "[EMAIL]"),
         ("dev.m (at) example (dot) com", "[EMAIL]"),
         ("Call ９８７６５ ４３２１０", "Call [PHONE]"),
+        ("Larkfield School of Engineering, Indore", "[COLLEGE]"),
+        ("LARKFIELD SCHOOL OF ENGINEERING, INDORE", "[COLLEGE]"),
+        ("St. Mildred's Senior Secondary School, 2024", "[COLLEGE], 2024"),
+        ("Dr. B. R. Fennimore National Institute of Technology", "[COLLEGE]"),
+        ("Larkfield Institute of Engineering & Technology | 2028", "[COLLEGE] | 2028"),
+        ("Pandit Oakes Mahavidyalaya", "[COLLEGE]"),
+        ("College of Engineering, Larkfield", "[COLLEGE]"),
+        ("Larkfield Academy of Higher Education", "[COLLEGE]"),
+        ("MNNIT Allahabad", "[COLLEGE]"),
+        ("Built a portal for Larkfield College students", "Built a portal for [COLLEGE] students"),
+        ("14 Lake View Road, Pune 411001", "[ADDRESS]"),
+        ("Flat 3, Rose Apartments, Baner, Pune", "[ADDRESS]"),
+        ("H.No. 12-4/7, Gandhi Nagar", "[ADDRESS]"),
+        ("Indore, Madhya Pradesh - 452 001", "[ADDRESS]"),
+        ("dev.m@example.com | 14 Lake View Road, Pune 411001", "[EMAIL] | [ADDRESS]"),
     ],
 )
 def test_personal_details_are_replaced(text: str, expected: str) -> None:
@@ -38,6 +53,16 @@ def test_personal_details_are_replaced(text: str, expected: str) -> None:
         "Improved accuracy from 0.8123 to 0.9345",
         "Used socket.io and fly.io",
         "Categories: food, drinks",
+        "A high school project about rivers",
+        "Driving School App",
+        "College Bus Tracker",
+        "College society",
+        "Runner-up in the inter-college chess event",
+        "Ran an institute wide survey in every college",
+        "MIT License, unit tests, UNIT TESTING",
+        "Served 100000 requests a day",
+        "Mapped 12 road accident zones in Pune",
+        "Block 3 of the course covered networks",
     ],
 )
 def test_work_is_left_alone(text: str) -> None:
@@ -51,3 +76,18 @@ def test_other_names_for_the_college_are_replaced() -> None:
 def test_the_check_reports_what_is_still_there() -> None:
     text = "Dev, dev@example.com, 9876543210, github.com/dev, IIT Delhi"
     assert details_left(text, NAME) == {"NAME", "EMAIL", "PHONE", "LINK", "COLLEGE"}
+
+
+@pytest.mark.parametrize(
+    ("text", "kind"),
+    [
+        # Written in ways the removal does not handle, so the check must be the one to notice.
+        ("studied at larkfield institute of technology", "COLLEGE"),
+        ("Larkfield Engg. College", "COLLEGE"),
+        ("Larkfield School\nof Engineering", "COLLEGE"),
+        ("14 Lake View\nPune 411001", "ADDRESS"),
+        ("flat no 12, rose garden", "ADDRESS"),
+    ],
+)
+def test_the_check_notices_what_removal_misses(text: str, kind: str) -> None:
+    assert kind in details_left(text, NAME)

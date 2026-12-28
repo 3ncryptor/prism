@@ -16,8 +16,8 @@ from prism.documents.skills import SkillList
 from prism.models.document import Page
 from prism.models.proof import ProofItem
 
-PIPELINE_VERSION = 1
-_MARKERS = re.compile(r"\[(?:NAME|EMAIL|PHONE|LINK|PRIVATE)\]")
+PIPELINE_VERSION = 2
+_MARKERS = re.compile(r"\[(?:NAME|EMAIL|PHONE|LINK|ADDRESS|PRIVATE)\]")
 MIN_CHARACTERS = 200  # less than this and the PDF is most likely a picture of a page
 LOW_CONFIDENCE = 0.6
 
