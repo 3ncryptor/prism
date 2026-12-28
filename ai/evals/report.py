@@ -3,7 +3,7 @@
 import json
 import math
 import subprocess
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -45,7 +45,9 @@ METRICS: dict[str, Callable[[np.ndarray], float]] = {
     "MAP": average_precision,
     "nDCG@10": lambda hits: ndcg_at(hits, 10),
     "Recall@20": lambda hits: recall_at(hits, 20),
+    "Recall@24": lambda hits: recall_at(hits, 24),  # on E2, the same share as 60 of 500
     "Recall@60": lambda hits: recall_at(hits, 60),
+    "Recall@120": lambda hits: recall_at(hits, 120),
     "Found at 1x": lambda hits: recall_at(hits, int(hits.sum())),
     "Found at 2x": lambda hits: recall_at(hits, 2 * int(hits.sum())),
     "Found at 3x": lambda hits: recall_at(hits, 3 * int(hits.sum())),
@@ -55,9 +57,20 @@ METRICS: dict[str, Callable[[np.ndarray], float]] = {
 def make_report(system: str, data: Dataset, scores: Scores) -> Report:
     if set(scores) != set(data.jobs):
         raise ValueError("a system must score every job")
-    hits = {job: to_hits(rank_ids(scores[job]), data.right[job]) for job in data.jobs}
+    hits = {job: to_hits(rank_students(data, job, scores[job]), data.right[job]) for job in scores}
     metrics = {name: _measure(score, hits) for name, score in METRICS.items()}
-    return Report(system, data.name, _commit(), data.version, metrics)
+    return Report(system, data.name, current_commit(), data.version, metrics)
+
+
+def rank_students(data: Dataset, job_id: str, scores: Mapping[str, float]) -> list[str]:
+    """Best first. A student counts with their best resume. One that the system never looked at
+    comes last, because the officer would not find them either."""
+    excluded = data.excluded(job_id)
+    best = {data.student_of(i): -math.inf for i in data.resumes}
+    for resume_id, score in scores.items():
+        student_id = data.student_of(resume_id)
+        best[student_id] = max(best[student_id], score)
+    return rank_ids({i: score for i, score in best.items() if i not in excluded})
 
 
 def compare(first: Report, second: Report, metric: str) -> Range:
@@ -82,7 +95,7 @@ def _measure(score: Callable[[np.ndarray], float], hits: dict[str, np.ndarray]) 
     return Metric(bootstrap_range(list(per_job.values())), worst, per_job)
 
 
-def _commit() -> str:
+def current_commit() -> str:
     """The commit that made this result, marked when the code had unsaved changes."""
     command = ["git", "describe", "--always", "--dirty", "--exclude=*"]
     result = subprocess.run(command, capture_output=True, text=True, check=False)  # noqa: S603
