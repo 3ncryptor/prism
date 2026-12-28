@@ -369,6 +369,13 @@ describe("companies, JDs and checklists with the real AI service and MongoDB, AI
       () => api.preview(id, []),
       () => api.startRun(id),
       () => api.run(id),
+      () => api.results(id, { group: "STRONG" }),
+      () => api.result(id, "student"),
+      () => api.publish(id, true),
+      () => api.openResume(id),
+      () => api.shortlist(id, "student"),
+      () => api.unlist(id, "student"),
+      () => api.exportList(id),
     ];
     expect(calls).toHaveLength(Object.keys(api).length);
 

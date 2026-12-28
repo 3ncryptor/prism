@@ -98,3 +98,9 @@
     padding-block: 11px;
   }
 }
+
+@media print {
+  .sidebar {
+    display: none;
+  }
+}

@@ -8,10 +8,18 @@ import * as approve from "@/app/api/admin/jobs/[id]/checklist/approve/route";
 import * as preview from "@/app/api/admin/jobs/[id]/checklist/preview/route";
 import * as runs from "@/app/api/admin/jobs/[id]/runs/route";
 import * as run from "@/app/api/admin/runs/[id]/route";
+import * as publish from "@/app/api/admin/runs/[id]/publish/route";
+import * as results from "@/app/api/admin/runs/[id]/results/route";
+import * as result from "@/app/api/admin/runs/[id]/results/[studentId]/route";
+import * as resumeFile from "@/app/api/admin/resumes/[id]/file/route";
+import * as shortlist from "@/app/api/admin/jobs/[id]/shortlist/[studentId]/route";
+import * as exported from "@/app/api/admin/jobs/[id]/export/route";
 import type { ChecklistPreview } from "@/lib/services/checklistService";
 import type { CompanyRow, CompanyView, getCompany } from "@/lib/services/companyService";
 import type { ChecklistView, getJob, JobView } from "@/lib/services/jobService";
+import type { ResultDetail, ResultPage } from "@/lib/services/resultService";
 import type { RunView } from "@/lib/services/runService";
+import type { ShortlistEntryView } from "@/lib/services/shortlistService";
 import type { Answer } from "../resumes/api";
 import { json, request } from "../resumes/session";
 
@@ -19,6 +27,19 @@ async function read<T>(response: Response): Promise<Answer<T>> {
   return { status: response.status, body: await response.json() };
 }
 
+interface Download {
+  bytes: Buffer;
+  headers: Headers;
+}
+
+/** A file or a redirect when it goes well, and the usual JSON when it doesn't. */
+async function readDownload(response: Response): Promise<Answer<Download>> {
+  if (response.headers.get("content-type")?.startsWith("application/json")) return read(response);
+  const data = { bytes: Buffer.from(await response.arrayBuffer()), headers: response.headers };
+  return { status: response.status, body: { ok: true, data } };
+}
+
+const of = (id: string, studentId: string) => ({ params: Promise.resolve({ id, studentId }) });
 const at = (id: string) => ({ params: Promise.resolve({ id }) });
 const none = { params: Promise.resolve({}) };
 
@@ -54,4 +75,21 @@ export const officerApi = {
     read<{ preview: ChecklistPreview }>(
       await preview.POST(request(`/api/admin/jobs/${id}/checklist/preview`, json("POST", { rules })), at(id)),
     ),
+  results: async (id: string, query: Record<string, string>) =>
+    read<ResultPage>(await results.GET(request(`/api/admin/runs/${id}/results?${new URLSearchParams(query)}`), at(id))),
+  result: async (id: string, studentId: string) =>
+    read<{ result: ResultDetail }>(await result.GET(request(`/api/admin/runs/${id}/results/${studentId}`), of(id, studentId))),
+  publish: async (id: string, isPublished: unknown) =>
+    read<{ run: RunView }>(await publish.POST(request(`/api/admin/runs/${id}/publish`, json("POST", { isPublished })), at(id))),
+  openResume: async (id: string) => readDownload(await resumeFile.GET(request(`/api/admin/resumes/${id}/file`), at(id))),
+  shortlist: async (id: string, studentId: string, input: unknown = {}) =>
+    read<{ entry: ShortlistEntryView }>(
+      await shortlist.PUT(request(`/api/admin/jobs/${id}/shortlist/${studentId}`, json("PUT", input)), of(id, studentId)),
+    ),
+  unlist: async (id: string, studentId: string) =>
+    read<{ studentId: string }>(
+      await shortlist.DELETE(request(`/api/admin/jobs/${id}/shortlist/${studentId}`, { method: "DELETE" }), of(id, studentId)),
+    ),
+  exportList: async (id: string, format = "csv") =>
+    readDownload(await exported.GET(request(`/api/admin/jobs/${id}/export?format=${format}`), at(id))),
 };
