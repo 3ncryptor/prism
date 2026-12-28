@@ -11,7 +11,7 @@ interface StoredResult {
 
 const isActive = { status: { $in: [...ACTIVE_STATUSES] } };
 // Long lists for the AI service, and facts about students.
-const HIDDEN = { applicants: 0, readQueue: 0, proofQueue: 0, settings: 0 };
+const HIDDEN = { applicants: 0, readQueue: 0, proofQueue: 0, settings: 0, addedSkills: 0 };
 
 export class RunRepository {
   constructor(

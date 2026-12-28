@@ -45,7 +45,7 @@ function baseDeps() {
       markEmailVerified: jest.fn(),
     },
     tokens: { create: jest.fn(), findValidByTokenHash: jest.fn(), markUsed: jest.fn() },
-    email: { sendPasswordResetEmail: jest.fn(), sendVerificationEmail: jest.fn() },
+    email: { sendPasswordResetEmail: jest.fn(), sendVerificationEmail: jest.fn(), sendOfficerInviteEmail: jest.fn() },
     appBaseUrl: "https://prism.example.edu",
     allowedDomain: null as string | null,
   };

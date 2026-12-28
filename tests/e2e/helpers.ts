@@ -4,7 +4,7 @@ import { promisify } from "node:util";
 import { expect, type Page } from "@playwright/test";
 
 /** The newest link of this kind in the server's log, where emails go when SMTP is not set up. */
-export async function latestEmailLink(page: "verify-email" | "reset-password"): Promise<string> {
+export async function latestEmailLink(page: "verify-email" | "reset-password" | "join"): Promise<string> {
   const pattern = new RegExp(`https?://[^\\s"']+/${page}\\?token=[0-9a-f]{64}`, "g");
   let link: string | undefined;
   await expect

@@ -4,7 +4,7 @@ Spec: buildPlan.md section 11.6. The web app creates the run and adds the job wi
 {"runId": ...}. Every step can run twice.
 
 Stage      What happens                                            Afterwards
-(none)     students, resume versions, settings and prompts fixed   the run can't change any more
+(none)     students, resume versions, settings, skills, prompts    the run can't change any more
 PLACING    rules, fit and marks from code                          everyone has a first result
 READING    AI reads one resume, the best fit first                 that student's result is better
 RANKING    final marks, groups and order; everyone is counted      status DONE
@@ -20,6 +20,7 @@ from typing import Any
 
 import numpy as np
 
+from prism.documents.added_skills import AddedSkills
 from prism.engine.answers import names_many_tools
 from prism.engine.eligibility import StudentFacts
 from prism.engine.groups import Order
@@ -64,6 +65,7 @@ from prism.store.run_inputs import (
     read_settings,
 )
 from prism.store.runs import RunGoneError, RunStore
+from prism.store.skills import read_added_skills
 
 MAX_AGE = timedelta(days=3)  # a run that waits for the daily limit goes on the next day
 FAILURES_IN_A_ROW = 2  # after these the model is down, not the resume unreadable
@@ -114,6 +116,7 @@ def _start(store: RunStore, job: JobRecord, run: Fields) -> Step:
         "startedAt": datetime.now(UTC),
         "applicants": [applicant.model_dump(by_alias=True) for applicant in applicants],
         "settings": read_settings(database).model_dump(by_alias=True),
+        "addedSkills": read_added_skills(database).model_dump(by_alias=True),
         "students": len(applicants),
         "resumes": sum(len(applicant.resumes) for applicant in applicants),
         "withoutResume": without_resume,
@@ -140,7 +143,7 @@ def _place(store: RunStore, job: JobRecord, run: Fields) -> Step:
     checklist, settings = _checklist(run), _settings(run)
     applicants = [Applicant.model_validate(a) for a in store.read_list(run["_id"], "applicants")]
     versions = [resume.version_id for a in applicants for resume in a.resumes]
-    entries = read_entries(get_database(), versions)
+    entries = read_entries(get_database(), versions, _added_skills(run))
     vectors = read_match_vectors(get_database(), versions)
     matching = embed_job(checklist)
     students = [_to_student(applicant, entries, vectors) for applicant in applicants]
@@ -226,7 +229,7 @@ def _read(store: RunStore, job: JobRecord, run: Fields) -> Step:
 
     checklist, settings = _checklist(run), _settings(run)
     versions = [result.resume.version_id for result in record.resumes]
-    entries = read_entries(get_database(), versions)
+    entries = read_entries(get_database(), versions, _added_skills(run))
     before = next(r for r in record.resumes if r.resume.resume_id == resume_id)
     own = entries.get(before.resume.version_id, ())
     try:
@@ -323,7 +326,7 @@ def _rank(store: RunStore, job: JobRecord, run: Fields) -> Step:
     if len(records) != run["students"]:
         raise JobError("STUDENTS_MISSING", "Some students have no result. Start the run again")
     versions = [r.resume.version_id for record in records for r in record.resumes]
-    entries = read_entries(get_database(), versions)
+    entries = read_entries(get_database(), versions, _added_skills(run))
     ranked = rank_records(checklist, records, entries, settings, _order(uses_ai), is_final=True)
     store.save_students(job, ranked)
     states = Counter(result.state for record in ranked for result in record.resumes)
@@ -362,7 +365,7 @@ def _with_proof(run: Fields, record: StudentRecord) -> StudentRecord:
     shown = {mark.item_id for mark in record.marks if mark.mark > 0}
     items = [item for item in _checklist(run).items if item.id in shown]
     version_id = chosen.resume.version_id
-    entries = read_entries(get_database(), [version_id]).get(version_id, ())
+    entries = read_entries(get_database(), [version_id], _added_skills(run)).get(version_id, ())
     resume = _resume_to_read(record, chosen.resume, entries)
     if resume is None:
         return record
@@ -394,6 +397,10 @@ def _checklist(run: Fields) -> Checklist:
 
 def _settings(run: Fields) -> Settings:
     return Settings.model_validate(run["settings"])
+
+
+def _added_skills(run: Fields) -> AddedSkills:
+    return AddedSkills.model_validate(run.get("addedSkills", {}))
 
 
 def _order(uses_ai: bool) -> Order:

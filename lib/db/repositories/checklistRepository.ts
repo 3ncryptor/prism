@@ -59,6 +59,12 @@ export class ChecklistRepository {
     return checklists.map((checklist) => checklistSchema.parse(checklist));
   }
 
+  /** In any version, because an approved one is kept as the reason for its results. */
+  async usesSkill(name: string, session: ClientSession): Promise<boolean> {
+    const asks = { $or: [{ "items.skills": name }, { "items.acceptEquivalents": name }] };
+    return (await (await this.getCollection()).findOne(asks, { projection: { _id: 1 }, session })) !== null;
+  }
+
   /** Saves an officer's change. False when the draft changed since `seen` was read. */
   async saveDraft(seen: Checklist, content: Content, queueJobId: string | null, session: ClientSession): Promise<boolean> {
     return this.change(seen, { ...content, isEdited: true, ...lockFor(queueJobId) }, session);

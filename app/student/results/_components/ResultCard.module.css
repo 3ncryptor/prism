@@ -1,0 +1,28 @@
+.result {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.result > p {
+  margin-top: 6px;
+}
+
+.items {
+  margin-top: 10px;
+}
+
+.items > div {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+  gap: 14px;
+  padding: 4px 0;
+}
+
+.items dt {
+  color: var(--ink-soft);
+}
+
+.gap + * {
+  margin-top: 8px;
+}

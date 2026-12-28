@@ -178,6 +178,12 @@ export class UserRepository {
     );
   }
 
+  /** By name. */
+  async listOfficers(): Promise<User[]> {
+    const docs = await (await this.getCollection()).find({ role: "ADMIN" }).sort({ name: 1, _id: 1 }).toArray();
+    return docs.map(toUser);
+  }
+
   async countOfficers(): Promise<number> {
     return (await this.getCollection()).countDocuments({ role: "ADMIN" });
   }

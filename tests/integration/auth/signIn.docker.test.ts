@@ -107,7 +107,7 @@ describe("sign-in and sessions (real MongoDB via Docker)", () => {
       await requestPasswordReset(user.email, {
         users: userRepository,
         tokens: passwordResetTokenRepository,
-        email: { sendPasswordResetEmail: async (_to, url) => void (link = url), sendVerificationEmail: jest.fn() },
+        email: { sendPasswordResetEmail: async (_to, url) => void (link = url), sendVerificationEmail: jest.fn(), sendOfficerInviteEmail: jest.fn() },
         appBaseUrl: "http://prism.test",
         audit: jest.fn(),
       });

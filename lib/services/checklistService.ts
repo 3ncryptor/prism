@@ -11,7 +11,7 @@ import type { Checklist, ChecklistInput, ChecklistItem, ChecklistItemInput, Rule
 import { recordAudit } from "@/lib/services/auditService";
 import { draftStateOf, isWorking } from "@/lib/services/draftStage";
 import { findRecords, JobNotFoundError, toChecklistView, type ChecklistView, type JobRecords } from "@/lib/services/jobService";
-import { isKnownSkill } from "@/lib/skills";
+import { getSkills } from "@/lib/services/skillService";
 
 export type ChecklistPreview = components["schemas"]["ChecklistPreview"];
 
@@ -44,7 +44,7 @@ export class ChecklistChangedError extends ApiError {
 
 /** Saves the officer's items and rules. Editing an approved version makes the next one, as a draft. */
 export async function saveChecklist(jobId: string, input: ChecklistInput, officerId: string): Promise<ChecklistView> {
-  checkSkills(input.items);
+  await checkSkills(input.items);
   const saved = await inTransaction(async (session) => {
     const { checklist, queueJob } = await findSeen(jobId, input, session);
     const content = { items: withQuotes(input.items, checklist.items), rules: input.rules };
@@ -119,10 +119,11 @@ function withQuotes(items: ChecklistItemInput[], before: ChecklistItem[]): Check
 }
 
 /** A name that isn't on the list would never be found in a resume, and nobody would notice. */
-function checkSkills(items: ChecklistItemInput[]): void {
+async function checkSkills(items: ChecklistItemInput[]): Promise<void> {
+  const known = new Set((await getSkills()).map(({ name }) => name));
   const problems = items.flatMap(({ skills, acceptEquivalents }, index) =>
     [...skills, ...acceptEquivalents]
-      .filter((name) => !isKnownSkill(name))
+      .filter((name) => !known.has(name))
       .map((name) => [`items.${index}.skills`, `"${name}" is not on the skill list.`]),
   );
   if (problems.length > 0) throw new ApiError("INVALID", "Check the values you entered.", Object.fromEntries(problems));

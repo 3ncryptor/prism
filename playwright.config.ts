@@ -12,6 +12,7 @@ import { defineConfig, devices } from "@playwright/test";
 const port = Number(process.env.E2E_PORT ?? 3100);
 const mode = process.env.E2E_MODE === "start" ? "start" : "dev";
 const OFFICER = /officer\.spec\.ts/;
+const UPKEEP = /upkeep\.spec\.ts/;
 const baseURL = `http://localhost:${port}`;
 
 // Playwright reads this file again in each worker, which inherits these values.
@@ -31,9 +32,11 @@ export default defineConfig({
   reporter: "list",
   use: { baseURL, trace: "on-first-retry" },
   projects: [
-    { name: "chromium", testIgnore: OFFICER, use: { ...devices["Desktop Chrome"] } },
+    { name: "chromium", testIgnore: [OFFICER, UPKEEP], use: { ...devices["Desktop Chrome"] } },
     // Starts the real AI service, which would also read the resumes that the other tests upload.
     { name: "officer", testMatch: OFFICER, dependencies: ["chromium"], use: { ...devices["Desktop Chrome"] } },
+    // After the officer tests, because both start the AI service on the same port.
+    { name: "upkeep", testMatch: UPKEEP, dependencies: ["officer"], use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: {
     // The log is also kept in a file, because emailed links are read from it.

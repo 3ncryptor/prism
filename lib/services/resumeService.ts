@@ -9,6 +9,7 @@ import { logger } from "@/lib/logger";
 import type { NewQueueJob } from "@/lib/schemas/queueJob";
 import { isBeingRead, type ProofItem, type ReportInput, type Resume, type ResumeRole } from "@/lib/schemas/resume";
 import { reserveUpload } from "@/lib/services/rateLimitService";
+import { getSkills } from "@/lib/services/skillService";
 import { summariseSkills, type SkillSummary } from "@/lib/services/skillSummary";
 
 const JOB_KEY_PREFIX = "resume.read:";
@@ -94,10 +95,10 @@ export async function listResumes(studentId: string): Promise<(ResumeView & { sk
   await Promise.all(resumes.filter(isBeingRead).map((resume) => checkJob(jobKey(resume._id))));
 
   const versionIds = resumes.flatMap(({ activeVersionId }) => activeVersionId ?? []);
-  const items = await resumeRepository.findItems(versionIds);
+  const [items, skills] = await Promise.all([resumeRepository.findItems(versionIds), getSkills()]);
   return resumes.map((resume) => {
     const own = items.filter((item) => item.resumeVersionId === resume.activeVersionId);
-    return { ...toView(resume), skillsWithoutProof: summariseSkills(own).listed.length };
+    return { ...toView(resume), skillsWithoutProof: summariseSkills(own, skills).listed.length };
   });
 }
 
@@ -108,10 +109,10 @@ export async function getResume(id: string, studentId: string): Promise<{ resume
   if (isBeingRead(resume)) await checkJob(jobKey(id));
   if (!resume.activeVersionId) return { resume: toView(resume), reading: null };
 
-  const items = await resumeRepository.findItems([resume.activeVersionId]);
+  const [items, skills] = await Promise.all([resumeRepository.findItems([resume.activeVersionId]), getSkills()]);
   return {
     resume: toView(resume),
-    reading: { items: items.map(withoutVersion), skills: summariseSkills(items) },
+    reading: { items: items.map(withoutVersion), skills: summariseSkills(items, skills) },
   };
 }
 

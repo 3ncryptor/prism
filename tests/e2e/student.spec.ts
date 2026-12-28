@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { signIn } from "./helpers";
-import { addReadyResume, addStudent, finishReading } from "./records";
+import { addPublishedResults, addReadyResume, addStudent, finishReading } from "./records";
 
 const PDF = "ai/tests/fixtures/resumes/single.pdf";
 
@@ -105,4 +105,18 @@ test("a student renames and deletes the account", async ({ page }) => {
 
   await signIn(page, student.email, student.password);
   await expect(page.locator("#signin-error")).toHaveText("That email or password isn't right.");
+});
+
+test("a student reads published results, without a score", async ({ page }) => {
+  const student = await addStudent();
+  await signIn(page, student.email, student.password);
+  await page.getByRole("link", { name: "My results" }).click();
+  await expect(page.getByRole("heading", { name: "Nothing published yet" })).toBeVisible();
+
+  await addPublishedResults(student.id);
+  await page.reload();
+  await expect(page.getByText("Canteen Orders")).toHaveCount(2);
+  await expect(page.getByText("Needs CGPA 8.5 or more")).toBeVisible();
+  await expect(page.getByText("Your placement officer is checking this one")).toBeVisible();
+  await expect(page.locator("main")).not.toContainText(/score|64|position|confidence/i);
 });

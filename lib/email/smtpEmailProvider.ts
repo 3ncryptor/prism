@@ -1,6 +1,8 @@
 import nodemailer, { type Transporter } from "nodemailer";
 import { getSmtpConfig, type SmtpConfig } from "@/lib/config/env";
 import {
+  buildOfficerInviteEmailHtml,
+  buildOfficerInviteEmailText,
   buildPasswordResetEmailHtml,
   buildPasswordResetEmailText,
   buildVerificationEmailHtml,
@@ -40,6 +42,16 @@ export class SmtpEmailProvider implements EmailProvider {
       subject: "Verify your Prism email",
       html: buildVerificationEmailHtml(verifyUrl),
       text: buildVerificationEmailText(verifyUrl),
+    });
+  }
+
+  async sendOfficerInviteEmail(to: string, joinUrl: string): Promise<void> {
+    await this.transporter.sendMail({
+      from: this.from,
+      to,
+      subject: "You are invited to run placements in Prism",
+      html: buildOfficerInviteEmailHtml(joinUrl),
+      text: buildOfficerInviteEmailText(joinUrl),
     });
   }
 }

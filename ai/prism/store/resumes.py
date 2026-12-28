@@ -81,7 +81,12 @@ class ResumeStore:
         self._update_resume(job, resume_id, {"status": "FAILED", "error": error})
 
     def save_version(
-        self, job: JobRecord, resume_id: str, version: Record, items: Sequence[ProofItem]
+        self,
+        job: JobRecord,
+        resume_id: str,
+        version: Record,
+        items: Sequence[ProofItem],
+        skills_version: int,
     ) -> None:
         """Not visible yet: the resume still points at its earlier version, if it has one."""
         version_id = version["_id"]
@@ -90,9 +95,13 @@ class ResumeStore:
             key = {"_id": version_id}
             save_result(self._versions, key, version, job, session)
             for position, item in enumerate(items):
-                values = item.model_dump(by_alias=True, exclude={"id", "is_published"})
+                values = {
+                    **item.model_dump(by_alias=True, exclude={"id", "is_published"}),
+                    "position": position,
+                    "skillsVersion": skills_version,
+                }
                 key = {"_id": item.id, "resumeVersionId": version_id, "itemKey": item.item_key}
-                save_result(self._items, key, {**values, "position": position}, job, session)
+                save_result(self._items, key, values, job, session)
             # An earlier try may have found more entries, for example before a code change.
             keys = [item.item_key for item in items]
             stale = {"resumeVersionId": version_id, "itemKey": {"$nin": keys}}

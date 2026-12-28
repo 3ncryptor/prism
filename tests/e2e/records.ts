@@ -75,3 +75,41 @@ export async function addReadyResume(studentId: string): Promise<string> {
   await finishReading(id);
   return id;
 }
+
+const LONG_TITLE = "Machine learning and data platform engineering intern, Bengaluru or remote";
+
+/** Three results that an officer published: a good one, one that needs a look and one that a rule stopped. */
+export async function addPublishedResults(studentId: string): Promise<void> {
+  const now = new Date();
+  const company = { _id: randomUUID(), name: "Acme", nameKey: randomUUID(), notes: "", createdAt: now, updatedAt: now };
+  const entry = { _id: randomUUID(), studentId, resumeVersionId: randomUUID(), itemKey: "p1", title: "Canteen Orders", type: "PROJECT" };
+  const need = (id: string, text: string) => ({ id, kind: "MUST", core: false, text, skills: [], anyOf: false, acceptEquivalents: [], check: "NEEDS_READING", jdQuote: null });
+  const mark = (itemId: string, value: number, d: number) => ({
+    itemId, mark: value, chances: { a: 0, b: 0, c: 0, d, e: 0 }, basis: "AI", clear: true, proofItemId: value > 0.5 ? entry._id : null,
+  });
+  const marks = [mark("python", 0.8, 0), mark("docker", 0.35, 1), mark("comms", 0, 0)];
+  const results = [
+    { title: LONG_TITLE, group: "GOOD", rules: [], marks },
+    { title: "Backend intern", group: "NEEDS_LOOK", rules: [], marks },
+    { title: "SDE intern", group: "NOT_ELIGIBLE", rules: [{ rule: "MIN_CGPA", result: "FAIL", blocking: true }], marks: [] },
+  ].map(({ title, ...result }) => ({ title, result, jobId: randomUUID(), runId: randomUUID() }));
+
+  const records: Record<string, object[]> = {
+    companies: [company],
+    proofItems: [entry],
+    jobs: results.map(({ jobId, title }) => ({
+      _id: jobId, companyId: company._id, title, role: "AI", fileId: new ObjectId().toHexString(), checklistVersion: 1, isOpen: false, createdAt: now, updatedAt: now,
+    })),
+    checklists: results.map(({ jobId }) => ({
+      _id: randomUUID(), jobId, version: 1, revision: 1, isEdited: true, status: "APPROVED",
+      items: [need("python", "Python"), need("docker", "Docker"), need("comms", "Explains technical work to people outside the team")],
+      rules: [{ type: "MIN_CGPA", value: 8.5, blocking: true }], notCheckable: [], unfair: [], hasOrder: false, roleTags: [], jdText: "",
+      source: "FORM", draftedBy: "AI", notes: [], form: null, schemaVersion: 1, approvedAt: now, approvedBy: "o", createdAt: now, updatedAt: now,
+    })),
+    runs: results.map(({ runId, jobId }) => ({ _id: runId, jobId, checklistVersion: 1, status: "DONE", isPublished: true, createdAt: now })),
+    runResults: results.map(({ runId, jobId, result }) => ({ _id: randomUUID(), runId, jobId, studentId, eligible: "ELIGIBLE", score: 64.2, position: 7, notes: [], ...result })),
+  };
+  await withDatabase(async (db) => {
+    for (const [name, documents] of Object.entries(records)) await db.collection(name).insertMany(documents);
+  });
+}

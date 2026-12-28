@@ -1,5 +1,4 @@
 import type { Checklist } from "@/lib/schemas/checklist";
-import { skillLabel } from "@/lib/skills";
 
 /** What a company asks for again and again. */
 export interface CompanyHabits {
@@ -14,13 +13,16 @@ const MIN_JOBS = 2;
 const MAX_SKILLS = 6;
 
 /** Null under two jobs, because one job shows no habit. */
-export function findHabits(checklists: Pick<Checklist, "items" | "rules">[]): CompanyHabits | null {
+export function findHabits(
+  checklists: Pick<Checklist, "items" | "rules">[],
+  labelOf: (skill: string) => string,
+): CompanyHabits | null {
   const written = checklists.filter(({ items }) => items.length > 0);
   if (written.length < MIN_JOBS) return null;
 
   const asked = written.flatMap(({ items }) => [...new Set(items.flatMap(({ skills }) => skills))]);
   const counted = [...new Set(asked)]
-    .map((name) => ({ label: skillLabel(name), inJobs: asked.filter((other) => other === name).length }))
+    .map((name) => ({ label: labelOf(name), inJobs: asked.filter((other) => other === name).length }))
     .filter(({ inJobs }) => inJobs >= MIN_JOBS)
     .sort((a, b) => b.inJobs - a.inJobs || a.label.localeCompare(b.label))
     .slice(0, MAX_SKILLS);

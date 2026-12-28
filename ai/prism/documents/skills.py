@@ -56,7 +56,13 @@ class SkillList:
 
     def standard_name(self, written: str) -> str | None:
         """The one name for a skill typed by a person or a model, or None if it isn't listed."""
-        return self._written.get(_key(written)) or self._written.get(_key(written).rstrip("s"))
+        return self._written.get(skill_key(written)) or self._written.get(
+            skill_key(written).rstrip("s")
+        )
+
+    def written_forms(self) -> dict[str, str]:
+        """Every way to write a skill, and the skill it names."""
+        return dict(self._written)
 
     def label(self, name: str) -> str:
         """As people write it: "node.js" is "Node.js". An unknown name stays as it is."""
@@ -76,7 +82,7 @@ class SkillList:
 
     def _in_line(self, line: re.Match[str], is_list: bool) -> list[FoundSkill]:
         text = line.group()
-        matches = [(match, _key(match.group())) for match in self._pattern.finditer(text)]
+        matches = [(match, skill_key(match.group())) for match in self._pattern.finditer(text)]
         certain = any(key not in self._ambiguous for _, key in matches)
         return [
             FoundSkill(self._name(key), line.start() + match.start(), line.start() + match.end())
@@ -89,10 +95,10 @@ class SkillList:
 
     def _add(self, skill: Skill) -> None:
         for written in (skill.name, *skill.aliases):
-            key = _key(written)
+            key = skill_key(written)
             if self._written.setdefault(key, skill.name) != skill.name:
                 raise ValueError(f"'{written}' belongs to two skills")
-        self._ambiguous.update(_key(written) for written in skill.ambiguous)
+        self._ambiguous.update(skill_key(written) for written in skill.ambiguous)
         unknown = [name for name in skill.implies if name not in self.by_name]
         if unknown:
             raise ValueError(f"{skill.name} implies unknown skills: {unknown}")
@@ -119,7 +125,7 @@ def _in_context(match: re.Match[str], line: str, has_certain_skill: bool) -> boo
     return has_certain_skill or bool(_LEADS_IN.search(line[: match.start()]))
 
 
-def _key(written: str) -> str:
+def skill_key(written: str) -> str:
     """'Next-JS', 'next js' and 'next  js' are the same."""
     return re.sub(r"[\s\-]+", " ", written.strip().casefold())
 

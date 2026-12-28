@@ -15,6 +15,10 @@ export class ConsoleEmailProvider implements EmailProvider {
   async sendVerificationEmail(_to: string, verifyUrl: string): Promise<void> {
     logLink("verification", verifyUrl);
   }
+
+  async sendOfficerInviteEmail(_to: string, joinUrl: string): Promise<void> {
+    logLink("officer invitation", joinUrl);
+  }
 }
 
 function logLink(kind: string, url: string): void {

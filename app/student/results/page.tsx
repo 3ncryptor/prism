@@ -1,8 +1,25 @@
+import type { Metadata } from "next";
+import { ResultCard } from "@/app/student/results/_components/ResultCard";
+import { EmptyState } from "@/components/layout/EmptyState";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { requireRole } from "@/lib/auth/guard";
+import { listOwnResults } from "@/lib/services/studentResultService";
 
-// Not built yet. Feature 4.6: screen S3. Spec: buildPlan.md section 8.
+export const metadata: Metadata = { title: "My results" };
+
+/** S3. Only what an officer has published. Spec: buildPlan.md section 8.8. */
 export default async function MyResultsPage() {
-  await requireRole("STUDENT");
+  const { user } = await requireRole("STUDENT");
+  const results = await listOwnResults(user.id);
 
-  return <h1>My results</h1>;
+  return (
+    <>
+      <PageHeader title="My results" />
+      {results.length === 0 ? (
+        <EmptyState title="Nothing published yet">Your resumes are checked for every open job automatically.</EmptyState>
+      ) : (
+        results.map((result) => <ResultCard key={result.jobId} result={result} />)
+      )}
+    </>
+  );
 }

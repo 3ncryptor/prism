@@ -7,6 +7,7 @@ from typing import Any
 from bson import ObjectId
 from pymongo.database import Database
 
+from prism.documents.added_skills import AddedSkills, with_skills_of
 from prism.models.checklist import Checklist
 from prism.models.proof import ProofItem
 from prism.models.run_record import Applicant, ResumeInRun
@@ -76,13 +77,29 @@ def _resumes_in_use(database: Database[Fields]) -> dict[str, list[ResumeInRun]]:
 
 
 def read_entries(
-    database: Database[Fields], version_ids: Sequence[str]
+    database: Database[Fields], version_ids: Sequence[str], added: AddedSkills
 ) -> dict[str, tuple[ProofItem, ...]]:
-    """Entries by version, in the order of the resume. A deleted version is left out."""
+    """Entries by version, in the order of the resume. A deleted version is left out.
+
+    `added` belongs to the run. An entry read with another list gets its skills again from its
+    text, so every resume of a run is measured by one list, whatever was stored when.
+    """
     return {
-        version_id: tuple(_to_entry(record) for record in records)
+        version_id: tuple(_with_list(record, added) for record in records)
         for version_id, records in _records(database, version_ids, _PROOF_FIELDS).items()
     }
+
+
+def read_entries_after(database: Database[Fields], after: str, count: int) -> list[ProofItem]:
+    """The next entries of all resumes, in the order of their IDs."""
+    found = database["proofItems"].find({"_id": {"$gt": after}}, _PROOF_FIELDS)
+    return [_to_entry(record) for record in found.sort("_id").limit(count)]
+
+
+def _with_list(record: Fields, added: AddedSkills) -> ProofItem:
+    entry = _to_entry(record)
+    is_same = record.get("skillsVersion", 0) == added.version
+    return entry if is_same else with_skills_of(entry, added)
 
 
 def read_match_vectors(
@@ -105,7 +122,9 @@ def _records(
 ) -> dict[str, list[Fields]]:
     chosen = {"resumeVersionId": {"$in": list(version_ids)}}
     records: dict[str, list[Fields]] = defaultdict(list)
-    for record in database["proofItems"].find(chosen, {**fields, "position": 1}):
+    for record in database["proofItems"].find(
+        chosen, {**fields, "position": 1, "skillsVersion": 1}
+    ):
         records[record["resumeVersionId"]].append(record)
     return {
         version_id: sorted(found, key=lambda record: record["position"])

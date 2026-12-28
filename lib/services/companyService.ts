@@ -5,6 +5,8 @@ import { recordAudit } from "@/lib/services/auditService";
 import { findHabits, type CompanyHabits } from "@/lib/services/companyHabits";
 import { isWorking } from "@/lib/services/draftStage";
 import { listJobs, toJobView, type JobRecords, type JobView } from "@/lib/services/jobService";
+import { getSkills } from "@/lib/services/skillService";
+import { labelIn } from "@/lib/skills";
 
 export type CompanyView = Pick<Company, "name" | "notes"> & { id: string };
 
@@ -65,11 +67,11 @@ export async function getCompany(
 ): Promise<{ company: CompanyView; jobs: JobView[]; habits: CompanyHabits | null }> {
   const company = await companyRepository.findById(id);
   if (!company) throw new CompanyNotFoundError();
-  const records = await listJobs(id);
+  const [records, skills] = await Promise.all([listJobs(id), getSkills()]);
   return {
     company: toView(company),
     jobs: records.map(toJobView),
-    habits: findHabits(records.map(({ checklist }) => checklist)),
+    habits: findHabits(records.map(({ checklist }) => checklist), labelIn(skills)),
   };
 }
 

@@ -37,7 +37,7 @@ function baseDeps() {
   return {
     users: { findByEmail: jest.fn(), updatePassword: jest.fn() },
     tokens: { create: jest.fn(), findValidByTokenHash: jest.fn(), markUsed: jest.fn() },
-    email: { sendPasswordResetEmail: jest.fn(), sendVerificationEmail: jest.fn() },
+    email: { sendPasswordResetEmail: jest.fn(), sendVerificationEmail: jest.fn(), sendOfficerInviteEmail: jest.fn() },
     appBaseUrl: "https://prism.example.edu",
     audit: jest.fn(),
   };

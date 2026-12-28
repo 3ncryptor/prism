@@ -58,6 +58,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/scoring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Scoring
+         * @description Read here and not by the web app, because the values of a new install are in this code.
+         */
+        get: operations["get_scoring_internal_scoring_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -191,6 +211,39 @@ export interface components {
              */
             blocking: boolean;
         };
+        /** GroupSettings */
+        GroupSettings: {
+            /**
+             * Strong
+             * @default 75
+             */
+            strong: number;
+            /**
+             * Strongcoreused
+             * @default 0.5
+             */
+            strongCoreUsed: number;
+            /**
+             * Good
+             * @default 55
+             */
+            good: number;
+            /**
+             * Goodcoremin
+             * @default 0.5
+             */
+            goodCoreMin: number;
+            /**
+             * Goodcoremisses
+             * @default 1
+             */
+            goodCoreMisses: number;
+            /**
+             * Partial
+             * @default 35
+             */
+            partial: number;
+        };
         /** Health */
         Health: {
             /**
@@ -211,6 +264,34 @@ export interface components {
             /** Left */
             left: number;
         };
+        /** MarkSettings */
+        MarkSettings: {
+            /**
+             * Aresult
+             * @default 1
+             */
+            aResult: number;
+            /**
+             * Bused
+             * @default 0.8
+             */
+            bUsed: number;
+            /**
+             * Crelated
+             * @default 0.5
+             */
+            cRelated: number;
+            /**
+             * Dlisted
+             * @default 0.35
+             */
+            dListed: number;
+            /**
+             * Enotshown
+             * @default 0
+             */
+            eNotShown: number;
+        };
         /** PreviewRequest */
         PreviewRequest: {
             /** Rules */
@@ -227,6 +308,55 @@ export interface components {
         };
         /** @enum {string} */
         RuleName: "BATCH" | "MIN_CGPA" | "BRANCH" | "MIN_EXPERIENCE_MONTHS";
+        /** ScoreSettings */
+        ScoreSettings: {
+            /**
+             * Nice
+             * @default 0.2
+             */
+            nice: number;
+            /**
+             * Niceitemmax
+             * @default 0.75
+             */
+            niceItemMax: number;
+            /**
+             * Coreweight
+             * @default 2
+             */
+            coreWeight: number;
+            /**
+             * Experiencemax
+             * @default 0.1
+             */
+            experienceMax: number;
+            /**
+             * Monthsperproject
+             * @default 2
+             */
+            monthsPerProject: number;
+            /**
+             * Projectmonthsmax
+             * @default 4
+             */
+            projectMonthsMax: number;
+            /**
+             * Neartie
+             * @default 2
+             */
+            nearTie: number;
+        };
+        /**
+         * Scoring
+         * @description The part of the settings that decides a student's group.
+         */
+        Scoring: {
+            /** Version */
+            version: number;
+            marks: components["schemas"]["MarkSettings"];
+            score: components["schemas"]["ScoreSettings"];
+            groups: components["schemas"]["GroupSettings"];
+        };
     };
     responses: never;
     parameters: never;
@@ -314,6 +444,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChecklistPreview"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_scoring_internal_scoring_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Scoring"];
                 };
             };
             /** @description Default Response */

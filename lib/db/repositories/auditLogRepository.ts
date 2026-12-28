@@ -14,7 +14,9 @@ export type AuditAction =
   | "JOB_CREATED"
   | "CHECKLIST_EDITED"
   | "CHECKLIST_APPROVED"
-  | "RUN_STARTED";
+  | "RUN_STARTED"
+  | "SKILLS_CHANGED"
+  | "OFFICER_INVITED";
 
 /** IDs only. Never put an email, name, token or request body in an entry (buildPlan.md section 24.5). */
 export interface AuditEntry {

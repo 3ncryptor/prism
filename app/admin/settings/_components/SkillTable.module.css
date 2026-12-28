@@ -1,0 +1,21 @@
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  margin: 16px 0 12px;
+}
+
+.end {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+@media (max-width: 640px) {
+  .none {
+    display: none !important;
+  }
+}

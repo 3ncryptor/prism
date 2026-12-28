@@ -19,7 +19,7 @@ const ROUTE_LIMIT = 60;
 const DAY = 24 * HOUR;
 const UPLOADS_PER_DAY = 9;
 
-type EmailAction = "signup" | "forgot-password" | "resend-verification";
+type EmailAction = "signup" | "forgot-password" | "resend-verification" | "invite-officer";
 
 /** Hashed so the collection holds no emails or addresses, and a very long input can't make a long key. */
 function limitKey(name: string, ...identity: string[]): string {
@@ -82,6 +82,10 @@ export async function checkForgotPasswordLimit(email: string, address: string): 
 
 export async function checkResendVerificationLimit(email: string, address: string): Promise<void> {
   await checkEmailSendLimit("resend-verification", email, address);
+}
+
+export async function checkInviteLimit(email: string, address: string): Promise<void> {
+  await checkEmailSendLimit("invite-officer", email, address);
 }
 
 /** Counts one resume upload, or throws. The returned function takes it back out when nothing was saved. */

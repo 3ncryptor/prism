@@ -58,3 +58,29 @@ export function buildVerificationEmailHtml(verifyUrl: string): string {
 export function buildVerificationEmailText(verifyUrl: string): string {
   return `Verify your Prism email\n\nOpen this link within 24 hours to verify your account:\n${verifyUrl}\n\nIf you didn't create a Prism account, you can safely ignore this email.`;
 }
+
+/** Same shape again. The link works for 3 days (officerInviteService.ts). */
+export function buildOfficerInviteEmailHtml(joinUrl: string): string {
+  return `
+<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background-color: #ffffff; color: #171717; max-width: 480px; margin: 0 auto; padding: 32px 24px;">
+  <p style="font-size: 18px; font-weight: 600; margin: 0 0 24px;">Prism</p>
+  <h1 style="font-size: 20px; font-weight: 600; margin: 0 0 16px;">Join as a placement officer</h1>
+  <p style="font-size: 14px; line-height: 22px; color: #5B6271; margin: 0 0 24px;">
+    A placement officer invited you to Prism, which matches students with job descriptions. Choose your password to start. This link works for 3 days, once.
+  </p>
+  <a href="${joinUrl}" style="display: inline-block; background-color: ${BRAND_COLOR}; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 10px 24px; border-radius: 6px; margin-bottom: 24px;">
+    Choose a password
+  </a>
+  <p style="font-size: 13px; line-height: 20px; color: #5B6271; margin: 0 0 8px;">
+    If you don't know why you got this, ignore it. No account is made until you choose a password.
+  </p>
+  <p style="font-size: 12px; color: #6B7280; margin: 24px 0 0; word-break: break-all;">
+    If the button doesn't work, copy this link into your browser:<br />${joinUrl}
+  </p>
+</div>
+`.trim();
+}
+
+export function buildOfficerInviteEmailText(joinUrl: string): string {
+  return `Join Prism as a placement officer\n\nA placement officer invited you. Open this link within 3 days to choose your password:\n${joinUrl}\n\nIf you don't know why you got this, ignore it. No account is made until you choose a password.`;
+}

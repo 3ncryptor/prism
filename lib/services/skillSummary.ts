@@ -1,5 +1,5 @@
-import skillFile from "@/ai/data/skills.json";
 import type { ProofItem } from "@/lib/schemas/resume";
+import { SHIPPED_SKILLS, type Skill } from "@/lib/skills";
 
 export interface SkillShown {
   name: string;
@@ -14,21 +14,20 @@ export interface SkillSummary {
   learning: SkillShown[];
 }
 
-const skillsByName = new Map(skillFile.map((skill) => [skill.name, skill]));
 const plain = (text: string) => text.toLowerCase().replace(/[\s-]+/g, " ");
 
 /** False for a skill that Prism added because another one implies it, such as JavaScript for React. */
-function isWritten({ name, quote }: { name: string; quote: string }): boolean {
-  const skill = skillsByName.get(name);
+function isWritten({ name, quote }: { name: string; quote: string }, skill: Skill | undefined): boolean {
   const words = ` ${plain(quote).replace(/[^\p{L}\p{N}+#.]+|\.(?=\s|$)/gu, " ")} `;
   const written = [name, ...(skill ? [skill.label, ...skill.aliases] : [])].map(plain);
   return written.some((form) => words.includes(` ${form.replace(/[^\p{L}\p{N}+#.]+/gu, " ")} `));
 }
 
 /** The skills a student wrote, each once, by how well the resume shows it. */
-export function summariseSkills(items: ProofItem[]): SkillSummary {
+export function summariseSkills(items: ProofItem[], known: Skill[] = SHIPPED_SKILLS): SkillSummary {
+  const skillsByName = new Map(known.map((skill) => [skill.name, skill]));
   const uses = items.flatMap((item) =>
-    item.skills.filter(isWritten).map(({ name, use }) => ({ name, use, title: item.title })),
+    item.skills.filter((found) => isWritten(found, skillsByName.get(found.name))).map(({ name, use }) => ({ name, use, title: item.title })),
   );
   const names = [...new Set(uses.map(({ name }) => name))].sort();
   const withUse = (use: string) => new Set(uses.filter((found) => found.use === use).map(({ name }) => name));

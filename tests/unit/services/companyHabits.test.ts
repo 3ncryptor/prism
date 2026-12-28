@@ -1,5 +1,8 @@
 import type { ChecklistItem, Rule } from "@/lib/schemas/checklist";
-import { findHabits } from "@/lib/services/companyHabits";
+import { findHabits as findWith } from "@/lib/services/companyHabits";
+import { labelIn, SKILLS } from "@/lib/skills";
+
+const findHabits = (checklists: Parameters<typeof findWith>[0]) => findWith(checklists, labelIn(SKILLS));
 
 function checklist(skills: string[][], cutoff?: number): { items: ChecklistItem[]; rules: Rule[] } {
   const items = skills.map((names, n) => ({

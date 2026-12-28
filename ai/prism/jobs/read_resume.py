@@ -13,6 +13,7 @@ import hashlib
 from datetime import UTC, datetime
 from typing import Any, NoReturn
 
+from prism.documents.added_skills import skills_with
 from prism.documents.extract_text import UnreadablePdfError, extract_pages
 from prism.documents.resume import (
     LOW_CONFIDENCE,
@@ -23,7 +24,6 @@ from prism.documents.resume import (
     read_resume,
     redact_lines,
 )
-from prism.documents.skills import default_skills
 from prism.jobs.queue import JobRecord
 from prism.jobs.runner import JobError, Step
 from prism.retrieval.embed import MODEL_NAME, count_tokens, embed_texts
@@ -32,6 +32,7 @@ from prism.retrieval.pieces import MAX_TOKENS, CountTokens, cut
 from prism.store.database import get_database
 from prism.store.files import read_file
 from prism.store.resumes import ResumeGoneError, ResumeStore, StoredItem, to_binary
+from prism.store.skills import read_added_skills
 
 ITEMS_PER_STEP = 16
 MAX_HEADING = 200  # characters
@@ -75,11 +76,12 @@ def _read(store: ResumeStore, job: JobRecord, resume: dict[str, Any], version_id
     if name is None:
         # Without the name it can't be removed from the text.
         _fail(store, job, resume_id, "NO_ACCOUNT", "This account no longer exists.")
+    added = read_added_skills(get_database())
     try:
         pages = extract_pages(file.data)
         store.show_status(job, resume_id, "SPLITTING")
         owner = Owner(student_id, resume_id, version_id, name)
-        reading = read_resume(pages, owner, default_skills(), datetime.now(UTC).date())
+        reading = read_resume(pages, owner, skills_with(added), datetime.now(UTC).date())
     except UnreadablePdfError as error:
         # A slow file may only have met a busy machine, so the student may ask for another try.
         can_retry = error.problem == "SLOW"
@@ -87,7 +89,11 @@ def _read(store: ResumeStore, job: JobRecord, resume: dict[str, Any], version_id
     except NoTextError:
         _fail(store, job, resume_id, "NO_TEXT", NO_TEXT)
     store.save_version(
-        job, resume_id, _version_record(resume, version_id, reading, name), reading.items
+        job,
+        resume_id,
+        _version_record(resume, version_id, reading, name),
+        reading.items,
+        skills_version=added.version,
     )
     return Step.next("INDEXING", {"versionId": version_id, "done": 0})
 

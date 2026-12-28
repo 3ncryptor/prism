@@ -19,11 +19,11 @@ from typing import Any
 
 from pydantic import Field
 
+from prism.documents.added_skills import skills_with
 from prism.documents.extract_text import UnreadablePdfError, extract_pages
 from prism.documents.jd import read_jd
 from prism.documents.jd_draft import ItemsDraft, draft_from_skills, tidy
 from prism.documents.jd_rules import DraftRules, draft_rules
-from prism.documents.skills import default_skills
 from prism.gateway.errors import GatewayError, ModelBusy, ModelFailed, SettingMissing
 from prism.gateway.service import Gateway, get_gateway
 from prism.jobs.queue import MAX_ATTEMPTS, JobRecord
@@ -35,6 +35,7 @@ from prism.models.jd import JdForm, JdReading
 from prism.store.checklists import is_approved, save_check, save_draft
 from prism.store.database import get_database
 from prism.store.files import StoredFile, read_file
+from prism.store.skills import read_added_skills
 
 MAX_WAIT = timedelta(minutes=5)  # an officer is watching, so a busy model is not waited for longer
 
@@ -115,7 +116,7 @@ def _sort(job: JobRecord, payload: Payload, reading: JdReading) -> Step:
 
 
 def _draft(job: JobRecord, payload: Payload, reading: JdReading) -> Step:
-    form, skills = reading.form, default_skills()
+    form, skills = reading.form, skills_with(read_added_skills(get_database()))
     title = payload.title or form.designation
     answer = _ask(job, lambda gateway: draft_checklist(gateway, form, title, payload.job_id))
     items = tidy(answer, form, skills) if answer else draft_from_skills(form, skills)

@@ -6,6 +6,11 @@ export async function ensureIndexes(db: Db): Promise<void> {
   // Deletes each counter once its own expiry time has passed.
   await db.collection("rateLimits").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
+  const officerInvites = db.collection("officerInvites");
+  await officerInvites.createIndex({ email: 1 }, { unique: true });
+  await officerInvites.createIndex({ tokenHash: 1 });
+  await officerInvites.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
   // Used signatures. The AI service saves each one as _id, which is always unique.
   await db.collection("nonces").createIndex({ createdAt: 1 }, { expireAfterSeconds: 120 });
 

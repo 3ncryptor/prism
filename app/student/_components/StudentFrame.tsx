@@ -9,6 +9,7 @@ import styles from "./StudentFrame.module.css";
 const LINKS: NavItem[] = [
   { href: "/student", label: "My resumes", covers: "/student/resumes" },
   { href: "/student/profile", label: "My facts" },
+  { href: "/student/results", label: "My results" },
 ];
 
 /** Around every student page, and the account page when a student opens it. */

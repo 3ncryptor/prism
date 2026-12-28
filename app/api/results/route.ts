@@ -1,3 +1,5 @@
-// Not built yet. Feature 4.6: GET published results
-// Spec: buildPlan.md section 22.
-export {};
+import { studentRoute } from "@/lib/http/apiRoute";
+import { ok } from "@/lib/http/result";
+import { listOwnResults } from "@/lib/services/studentResultService";
+
+export const GET = studentRoute(async ({ user }) => ok({ results: await listOwnResults(user.id) }));
