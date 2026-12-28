@@ -3,6 +3,8 @@
 Spec: buildPlan.md section 9, steps 1 to 3, and section 24.2.
 """
 
+import logging
+import os
 import resource
 import subprocess
 import sys
@@ -37,6 +39,8 @@ MESSAGES: dict[Problem, str] = {
 
 _PAGES = TypeAdapter(tuple[Page, ...])
 
+logger = logging.getLogger(__name__)
+
 
 class UnreadablePdfError(Exception):
     """The message can be shown to the person who uploaded the file."""
@@ -64,15 +68,19 @@ def extract_pages(
             capture_output=True,
             timeout=timeout_seconds,
             cwd=SERVICE_FOLDER,
+            # On Vercel only the running service knows where its packages are.
+            env={**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, sys.path))},
             check=True,
         )
     except subprocess.TimeoutExpired as error:
         raise UnreadablePdfError("SLOW") from error
     except subprocess.CalledProcessError as error:
-        problem = error.stderr.decode(errors="replace").strip().rpartition("\n")[2]
-        raise UnreadablePdfError(
-            problem if problem in get_args(Problem.__value__) else "BROKEN"
-        ) from error
+        last_line = error.stderr.decode(errors="replace").strip().rpartition("\n")[2]
+        if last_line in get_args(Problem.__value__):
+            raise UnreadablePdfError(last_line) from error
+        # Only the kind of error: the rest of the line can hold text of the resume.
+        logger.error("Reading a PDF crashed: %s", last_line.partition(":")[0])
+        raise UnreadablePdfError("BROKEN") from error
     return _PAGES.validate_json(result.stdout)
 
 

@@ -1,3 +1,5 @@
+import sys
+
 import pytest
 
 from prism.documents.extract_text import (
@@ -23,6 +25,15 @@ def read(pdf: bytes, max_characters: int = MAX_CHARACTERS) -> tuple[Page, ...]:
 
 def words(pages: tuple[Page, ...]) -> str:
     return " ".join(word.text for page in pages for word in page.words)
+
+
+def test_reads_a_pdf_when_only_the_service_knows_its_packages(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """As on Vercel, where the interpreter alone finds none of them."""
+    monkeypatch.setattr(sys, "executable", sys._base_executable)  # type: ignore[attr-defined]
+
+    assert words(extract_pages(make_pdf("Built an app")))
 
 
 def test_reads_the_text_of_a_pdf() -> None:
