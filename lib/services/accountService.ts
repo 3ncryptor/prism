@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
 import { userRepository, type UserRepository } from "@/lib/db/repositories/userRepository";
+import { runRepository } from "@/lib/db/repositories/runRepository";
 import { ApiError } from "@/lib/http/errors";
 import type { User } from "@/lib/schemas/user";
 import { recordAudit } from "@/lib/services/auditService";
@@ -39,9 +40,15 @@ interface Deps {
   users: Users;
   audit: typeof recordAudit;
   deleteAllResumes: typeof deleteAllResumes;
+  deleteResults: (studentId: string) => Promise<void>;
 }
 
-const defaultDeps: Deps = { users: userRepository, audit: recordAudit, deleteAllResumes };
+const defaultDeps: Deps = {
+  users: userRepository,
+  audit: recordAudit,
+  deleteAllResumes,
+  deleteResults: (studentId) => runRepository.removeStudent(studentId),
+};
 
 const toAccount = ({ name, email, role }: User): Account => ({ name, email, role });
 
@@ -96,7 +103,10 @@ export async function deleteAccount(userId: string, currentPassword: string, dep
   if (user.role === "ADMIN" && (await users.countOfficers()) <= 1) {
     throw new ApiError("CONFLICT", "You are the only officer. Add another one first, or nobody can run Prism.");
   }
-  if (user.role === "STUDENT") await deps.deleteAllResumes(userId);
+  if (user.role === "STUDENT") {
+    await deps.deleteAllResumes(userId);
+    await deps.deleteResults(userId);
+  }
   await users.remove(userId);
   await audit({ action: "ACCOUNT_DELETED", actorId: userId, targetId: userId });
 }

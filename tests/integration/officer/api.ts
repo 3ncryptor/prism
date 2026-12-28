@@ -6,9 +6,12 @@ import * as retry from "@/app/api/admin/jobs/[id]/retry/route";
 import * as checklist from "@/app/api/admin/jobs/[id]/checklist/route";
 import * as approve from "@/app/api/admin/jobs/[id]/checklist/approve/route";
 import * as preview from "@/app/api/admin/jobs/[id]/checklist/preview/route";
+import * as runs from "@/app/api/admin/jobs/[id]/runs/route";
+import * as run from "@/app/api/admin/runs/[id]/route";
 import type { ChecklistPreview } from "@/lib/services/checklistService";
 import type { CompanyRow, CompanyView, getCompany } from "@/lib/services/companyService";
 import type { ChecklistView, getJob, JobView } from "@/lib/services/jobService";
+import type { RunView } from "@/lib/services/runService";
 import type { Answer } from "../resumes/api";
 import { json, request } from "../resumes/session";
 
@@ -45,6 +48,8 @@ export const officerApi = {
     read<{ checklist: ChecklistView }>(
       await approve.POST(request(`/api/admin/jobs/${id}/checklist/approve`, json("POST", seen)), at(id)),
     ),
+  startRun: async (id: string) => read<{ run: RunView }>(await runs.POST(request(`/api/admin/jobs/${id}/runs`, { method: "POST" }), at(id))),
+  run: async (id: string) => read<{ run: RunView }>(await run.GET(request(`/api/admin/runs/${id}`), at(id))),
   preview: async (id: string, rules: unknown) =>
     read<{ preview: ChecklistPreview }>(
       await preview.POST(request(`/api/admin/jobs/${id}/checklist/preview`, json("POST", { rules })), at(id)),

@@ -367,6 +367,8 @@ describe("companies, JDs and checklists with the real AI service and MongoDB, AI
       () => api.save(id, seen),
       () => api.approve(id, seen),
       () => api.preview(id, []),
+      () => api.startRun(id),
+      () => api.run(id),
     ];
     expect(calls).toHaveLength(Object.keys(api).length);
 
