@@ -1,7 +1,7 @@
 import { Collection, MongoServerError, ObjectId } from "mongodb";
 import { getDb } from "@/lib/db/client";
 import { ApiError } from "@/lib/http/errors";
-import type { User, UserRole } from "@/lib/schemas/user";
+import type { StudentFacts, User, UserRole } from "@/lib/schemas/user";
 
 const DUPLICATE_KEY = 11000;
 
@@ -27,6 +27,8 @@ export interface UserDocument {
   rollNumber?: string;
   branch?: string;
   batchYear?: number;
+  facts?: StudentFacts;
+  availableForPlacement?: boolean;
   emailVerified?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -47,6 +49,8 @@ function toUser(doc: UserDocument): User {
     rollNumber: doc.rollNumber,
     branch: doc.branch,
     batchYear: doc.batchYear,
+    facts: doc.facts,
+    availableForPlacement: doc.availableForPlacement,
     emailVerified: doc.emailVerified,
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
@@ -165,6 +169,21 @@ export class UserRepository {
       { returnDocument: "after" },
     );
     return result ? toUser(result) : null;
+  }
+
+  /** For the student's own facts page. Replaces all of them. */
+  async replaceFacts(
+    userId: string,
+    input: { facts: StudentFacts; phone: string | null; availableForPlacement: boolean },
+  ): Promise<User | null> {
+    const collection = await this.getCollection();
+    const { phone, ...rest } = input;
+    const doc = await collection.findOneAndUpdate(
+      { _id: new ObjectId(userId) },
+      { $set: { ...rest, ...(phone && { phone }), updatedAt: new Date() }, ...(!phone && { $unset: { phone: "" } }) },
+      { returnDocument: "after" },
+    );
+    return doc ? toUser(doc) : null;
   }
 
   /** Also raises the session version, so every open session ends (sessionCheck.ts). */
