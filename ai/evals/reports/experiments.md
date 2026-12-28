@@ -30,7 +30,9 @@ The last two trials change one half each, to show where a difference comes from.
 
 Rule: Change only if the gain is beyond noise.
 
-The other half of X3, local against Gemini embeddings, needs the network and was not run. No resume in E2 is longer than 512 tokens, so only E1 can show a difference.
+The other half of X3, local against Gemini embeddings, needs the network and was not run. 243 of the 472 resumes in E1 reach 512 tokens. In E2 the longest has 461, so only E1 can answer this.
+
+**Decision:** No gain on E1. Pieces stay, because a short resume is one piece anyway, and they keep the end of a long one, but we can't claim that they rank better.
 
 | E1 | MAP | Recall@24 | Recall@60 | Recall@120 |
 |---|---|---|---|---|
@@ -47,6 +49,8 @@ The other half of X3, local against Gemini embeddings, needs the network and was
 Rule: Highest Recall@120. A tie, or a gain within noise, keeps D51.
 
 These four mixes are the only ones tried.
+
+**Decision:** Keep D51: no mix has a better Recall@120 beyond noise. 90% requirements orders better on E2 and worse on E1, so it is worth another look with real JDs.
 
 | E1 | MAP | Recall@24 | Recall@60 | Recall@120 |
 |---|---|---|---|---|
@@ -68,6 +72,8 @@ Rule: Keep fit, as the plan says, unless the score has a better MAP beyond noise
 
 E1 names few skills that our list knows, so code can hardly mark it.
 
+**Decision:** Keep fit. Code marks see only named skills, and the product job has one of those among eight requirements.
+
 | E2 | MAP | Recall@24 | Recall@60 | Recall@120 |
 |---|---|---|---|---|
 | by fit | 0.742 | 0.731 | 0.993 | 1.000 |
@@ -78,6 +84,8 @@ E1 names few skills that our list knows, so code can hardly mark it.
 Rule: Tags may never raise the number of missed students.
 
 E2 has no general resumes, so a quarter of the students were given one. Its extra resumes also have random tags, so real tags may work better than this.
+
+**Decision:** Keep checking all resumes. Exact tags miss more good students. The closest tag missed none in 60 here with half the work, so it stays the plan for a high load.
 
 | E2 | MAP | Recall@24 | Recall@60 | Recall@120 |
 |---|---|---|---|---|
@@ -98,6 +106,8 @@ E2 has no general resumes, so a quarter of the students were given one. Its extr
 Rule: Name, college, city and employer change no score and no group from code marks. An unrelated internship never raises a score.
 
 24 resumes of E2, each compared for the tuning jobs its student may apply to. The student has only this resume. Places are among about 190 students, ordered by fit. The other half, with AI, comes in Phase 5.
+
+**Decision:** Passes for code marks. Fit still moves with the college, but only for the 7 resumes where the reader keeps the made-up name "Brindlemoor School of Engineering" (gate G2). The employer's name moves fit a little too, because it stays in the text.
 
 | Changed | Cases | Score changed | Score went up | Group changed | Median move in fit | Median places moved | Most places | Average places gained |
 |---|---|---|---|---|---|---|---|---|

@@ -3,8 +3,8 @@
   "question": "Which fit weights work best with AI off?",
   "rule": "Highest Recall@120. A tie, or a gain within noise, keeps D51.",
   "note": "These four mixes are the only ones tried.",
-  "decision": "",
-  "commit": "b13219a-dirty",
+  "decision": "Keep D51: no mix has a better Recall@120 beyond noise. 90% requirements orders better on E2 and worse on E1, so it is worth another look with real JDs.",
+  "commit": "2989498",
   "sets": {
     "E1": {
       "dataVersion": "3437ef0437b0",

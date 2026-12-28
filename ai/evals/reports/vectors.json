@@ -4,7 +4,7 @@
   "rule": "Keep entries, which are stored anyway, unless the plan's version has a better MAP or Recall@60 with a range above zero.",
   "note": "The last two trials change one half each, to show where a difference comes from.",
   "decision": "The plan's version is better on both sets, so the engine uses it. Pieces help on E2, lines on E1.",
-  "commit": "b13219a",
+  "commit": "2989498",
   "sets": {
     "E1": {
       "dataVersion": "3437ef0437b0",

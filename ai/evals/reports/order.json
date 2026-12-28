@@ -3,8 +3,8 @@
   "question": "With AI off, should the list be ordered by fit or by the score from code marks?",
   "rule": "Keep fit, as the plan says, unless the score has a better MAP beyond noise.",
   "note": "E1 names few skills that our list knows, so code can hardly mark it.",
-  "decision": "",
-  "commit": "b13219a-dirty",
+  "decision": "Keep fit. Code marks see only named skills, and the product job has one of those among eight requirements.",
+  "commit": "2989498",
   "sets": {
     "E2": {
       "dataVersion": "37304c05867d-a04eaa55",

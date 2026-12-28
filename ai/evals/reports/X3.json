@@ -2,9 +2,9 @@
   "id": "X3",
   "question": "Cosine alone: is a resume cut into pieces better than one cut off at 512 tokens?",
   "rule": "Change only if the gain is beyond noise.",
-  "note": "The other half of X3, local against Gemini embeddings, needs the network and was not run. No resume in E2 is longer than 512 tokens, so only E1 can show a difference.",
-  "decision": "",
-  "commit": "b13219a-dirty",
+  "note": "The other half of X3, local against Gemini embeddings, needs the network and was not run. 243 of the 472 resumes in E1 reach 512 tokens. In E2 the longest has 461, so only E1 can answer this.",
+  "decision": "No gain on E1. Pieces stay, because a short resume is one piece anyway, and they keep the end of a long one, but we can't claim that they rank better.",
+  "commit": "2989498",
   "sets": {
     "E1": {
       "dataVersion": "3437ef0437b0",

@@ -3,8 +3,8 @@
   "question": "Do role tags help or hurt, when they decide which resumes are looked at?",
   "rule": "Tags may never raise the number of missed students.",
   "note": "E2 has no general resumes, so a quarter of the students were given one. Its extra resumes also have random tags, so real tags may work better than this.",
-  "decision": "",
-  "commit": "b13219a-dirty",
+  "decision": "Keep checking all resumes. Exact tags miss more good students. The closest tag missed none in 60 here with half the work, so it stays the plan for a high load.",
+  "commit": "2989498",
   "sets": {
     "E2": {
       "dataVersion": "37304c05867d-a04eaa55",
