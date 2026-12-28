@@ -37,6 +37,12 @@ describe("resolveProtectedRouteRedirect", () => {
     ).toBeNull();
   });
 
+  it("allows both roles on /account, and nobody else", () => {
+    expect(resolveProtectedRouteRedirect({ pathname: "/account", role: "STUDENT" })).toBeNull();
+    expect(resolveProtectedRouteRedirect({ pathname: "/account", role: "ADMIN" })).toBeNull();
+    expect(resolveProtectedRouteRedirect({ pathname: "/account", role: undefined })).toBe("/sign-in");
+  });
+
   it("allows an ADMIN on /admin", () => {
     expect(
       resolveProtectedRouteRedirect({ pathname: "/admin", role: "ADMIN" }),

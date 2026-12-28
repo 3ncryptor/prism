@@ -17,12 +17,15 @@ export class ForbiddenError extends ApiError {
   }
 }
 
+export async function requireSignedIn(): Promise<Session> {
+  const session = await getSession();
+  if (!session?.user) throw new UnauthorizedError();
+  return session;
+}
+
 /** Checks the role in the session, never in anything the browser sent with the request. */
 export async function requireRole(role: UserRole): Promise<Session> {
-  const session = await getSession();
-  if (!session?.user) {
-    throw new UnauthorizedError();
-  }
+  const session = await requireSignedIn();
   if (session.user.role !== role) {
     throw new ForbiddenError();
   }

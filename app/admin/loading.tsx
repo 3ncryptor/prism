@@ -1,3 +1,1 @@
-export default function Loading() {
-  return <p role="status">Loading…</p>;
-}
+export { LoadingState as default } from "@/components/layout/LoadingState";

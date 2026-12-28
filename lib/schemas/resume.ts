@@ -1,10 +1,12 @@
 import { z } from "zod";
+import { RESUME_ROLES, type ResumeRole } from "@/lib/config/resumeRoles";
 
-export const resumeRoleSchema = z.enum(["SDE", "AI", "DATA", "PRODUCT", "CONSULTING"], "Choose a role from the list.");
-export type ResumeRole = z.infer<typeof resumeRoleSchema>;
+export const resumeRoleSchema = z.enum(Object.keys(RESUME_ROLES) as [ResumeRole, ...ResumeRole[]], "Choose a role from the list.");
+export type { ResumeRole };
 
 /** The states between an upload and an answer. ai/prism/jobs/read_resume.py moves a resume through them. */
 export const UNFINISHED = ["UPLOADED", "READING", "SPLITTING", "INDEXING"] as const;
+export const isBeingRead = ({ status }: { status: string }): boolean => (UNFINISHED as readonly string[]).includes(status);
 const resumeStatusSchema = z.enum([...UNFINISHED, "READY", "FAILED"]);
 
 const resumeErrorSchema = z.object({ code: z.string(), message: z.string(), canRetry: z.boolean() });

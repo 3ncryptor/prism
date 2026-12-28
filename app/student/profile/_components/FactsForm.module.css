@@ -1,0 +1,20 @@
+.form {
+  max-width: 320px;
+}
+
+.fixed {
+  margin-top: 18px;
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+}
+
+.fixed dl > div {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr);
+  gap: 14px;
+  padding: 2px 0;
+}
+
+.fixed p {
+  margin-top: 6px;
+}

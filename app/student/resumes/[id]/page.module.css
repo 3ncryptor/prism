@@ -1,0 +1,11 @@
+.page > section {
+  margin-top: var(--space-block);
+}
+
+.page > p {
+  margin-top: 12px;
+}
+
+.page > p:first-child {
+  margin: 0 0 8px;
+}

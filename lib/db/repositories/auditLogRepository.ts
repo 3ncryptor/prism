@@ -3,7 +3,7 @@ import type { Collection } from "mongodb";
 import { getDb } from "@/lib/db/client";
 
 /** Later features add their own actions here: approvals, runs, publishing, exports, file access, settings. */
-export type AuditAction = "SIGN_IN_FAILED" | "PASSWORD_RESET" | "PASSWORD_CHANGED" | "OFFICER_CREATED";
+export type AuditAction = "SIGN_IN_FAILED" | "PASSWORD_RESET" | "PASSWORD_CHANGED" | "OFFICER_CREATED" | "ACCOUNT_DELETED";
 
 /** IDs only. Never put an email, name, token or request body in an entry (buildPlan.md section 24.5). */
 export interface AuditEntry {

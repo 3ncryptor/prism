@@ -7,7 +7,7 @@ import { ApiError } from "@/lib/http/errors";
 import { checkJob, enqueueJob } from "@/lib/jobs/enqueue";
 import { logger } from "@/lib/logger";
 import type { NewQueueJob } from "@/lib/schemas/queueJob";
-import { UNFINISHED, type ProofItem, type ReportInput, type Resume, type ResumeRole } from "@/lib/schemas/resume";
+import { isBeingRead, type ProofItem, type ReportInput, type Resume, type ResumeRole } from "@/lib/schemas/resume";
 import { reserveUpload } from "@/lib/services/rateLimitService";
 import { summariseSkills, type SkillSummary } from "@/lib/services/skillSummary";
 
@@ -44,7 +44,6 @@ const readJob = (resumeId: string, studentId: string): NewQueueJob => ({
   payload: { resumeId },
   studentId,
 });
-const isUnfinished = ({ status }: Resume) => (UNFINISHED as readonly string[]).includes(status);
 
 /** For showing it back to the student. Control characters could disturb a page or a terminal. */
 function cleanFileName(name: string): string {
@@ -92,7 +91,7 @@ export async function uploadResume(input: {
 export async function listResumes(studentId: string): Promise<(ResumeView & { skillsWithoutProof: number })[]> {
   await sweepStuckResumes();
   const resumes = await resumeRepository.listOwn(studentId);
-  await Promise.all(resumes.filter(isUnfinished).map((resume) => checkJob(jobKey(resume._id))));
+  await Promise.all(resumes.filter(isBeingRead).map((resume) => checkJob(jobKey(resume._id))));
 
   const versionIds = resumes.flatMap(({ activeVersionId }) => activeVersionId ?? []);
   const items = await resumeRepository.findItems(versionIds);
@@ -106,7 +105,7 @@ export async function listResumes(studentId: string): Promise<(ResumeView & { sk
 export async function getResume(id: string, studentId: string): Promise<{ resume: ResumeView; reading: ResumeReading | null }> {
   await sweepStuckResumes();
   const resume = await findOwn(id, studentId);
-  if (isUnfinished(resume)) await checkJob(jobKey(id));
+  if (isBeingRead(resume)) await checkJob(jobKey(id));
   if (!resume.activeVersionId) return { resume: toView(resume), reading: null };
 
   const items = await resumeRepository.findItems([resume.activeVersionId]);
@@ -156,6 +155,11 @@ export async function deleteResume(id: string, studentId: string): Promise<void>
     await resumeRepository.remove(id, studentId, session);
     await jobQueueRepository.remove(jobKey(id), session);
   });
+}
+
+/** For deleting an account. */
+export async function deleteAllResumes(studentId: string): Promise<void> {
+  for (const { _id: id } of await resumeRepository.listOwn(studentId)) await deleteResume(id, studentId);
 }
 
 export async function reportReading(id: string, studentId: string, report: ReportInput): Promise<void> {

@@ -21,12 +21,6 @@ export interface UserDocument {
   /** Missing on accounts made before session versions, which counts as 0. */
   sessionVersion?: number;
   phone?: string;
-  linkedinUrl?: string;
-  githubUrl?: string;
-  portfolioUrl?: string;
-  rollNumber?: string;
-  branch?: string;
-  batchYear?: number;
   facts?: StudentFacts;
   availableForPlacement?: boolean;
   emailVerified?: Date;
@@ -43,12 +37,6 @@ function toUser(doc: UserDocument): User {
     passwordHash: doc.passwordHash,
     sessionVersion: doc.sessionVersion ?? 0,
     phone: doc.phone,
-    linkedinUrl: doc.linkedinUrl,
-    githubUrl: doc.githubUrl,
-    portfolioUrl: doc.portfolioUrl,
-    rollNumber: doc.rollNumber,
-    branch: doc.branch,
-    batchYear: doc.batchYear,
     facts: doc.facts,
     availableForPlacement: doc.availableForPlacement,
     emailVerified: doc.emailVerified,
@@ -156,19 +144,14 @@ export class UserRepository {
     );
   }
 
-  async updateProfile(
-    userId: string,
-    patch: Partial<
-      Pick<User, "name" | "phone" | "linkedinUrl" | "githubUrl" | "portfolioUrl" | "rollNumber" | "branch" | "batchYear">
-    >,
-  ): Promise<User | null> {
+  async rename(userId: string, name: string): Promise<User | null> {
     const collection = await this.getCollection();
-    const result = await collection.findOneAndUpdate(
+    const doc = await collection.findOneAndUpdate(
       { _id: new ObjectId(userId) },
-      { $set: { ...patch, updatedAt: new Date() } },
+      { $set: { name, updatedAt: new Date() } },
       { returnDocument: "after" },
     );
-    return result ? toUser(result) : null;
+    return doc ? toUser(doc) : null;
   }
 
   /** For the student's own facts page. Replaces all of them. */
@@ -193,6 +176,15 @@ export class UserRepository {
       { _id: new ObjectId(userId) },
       { $set: { passwordHash, updatedAt: new Date() }, $inc: { sessionVersion: 1 } },
     );
+  }
+
+  async countOfficers(): Promise<number> {
+    return (await this.getCollection()).countDocuments({ role: "ADMIN" });
+  }
+
+  /** Ends every open session too, because sessionCheck.ts no longer finds the user. */
+  async remove(userId: string): Promise<void> {
+    await (await this.getCollection()).deleteOne({ _id: new ObjectId(userId) });
   }
 }
 

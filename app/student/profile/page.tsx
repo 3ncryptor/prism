@@ -1,8 +1,19 @@
+import type { Metadata } from "next";
+import { FactsForm } from "@/app/student/profile/_components/FactsForm";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { requireRole } from "@/lib/auth/guard";
+import { getProfile } from "@/lib/services/profileService";
 
-// Not built yet. Feature 2.6: screen S2. Spec: buildPlan.md section 8.
+export const metadata: Metadata = { title: "My facts" };
+
+/** S2. Spec: buildPlan.md section 8.8. */
 export default async function MyFactsPage() {
-  await requireRole("STUDENT");
+  const { user } = await requireRole("STUDENT");
 
-  return <h1>My facts</h1>;
+  return (
+    <>
+      <PageHeader title="My facts" summary="Companies ask for these. Prism uses them to check whether you can apply." />
+      <FactsForm profile={await getProfile(user.id)} />
+    </>
+  );
 }

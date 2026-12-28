@@ -1,0 +1,7 @@
+.page {
+  max-width: 440px;
+}
+
+.page section {
+  margin-top: var(--space-block);
+}

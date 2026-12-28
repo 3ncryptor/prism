@@ -1,51 +1,22 @@
 import { z } from "zod";
-import { userRepository } from "@/lib/db/repositories/userRepository";
-import { studentRoute } from "@/lib/http/apiRoute";
+import { accountRoute } from "@/lib/http/apiRoute";
 import { readJson } from "@/lib/http/errors";
 import { ok } from "@/lib/http/result";
-import type { User } from "@/lib/schemas/user";
-import { updateProfile, UserNotFoundError } from "@/lib/services/profileService";
+import { deleteAccount, getAccount, renameAccount, withPasswordCheck } from "@/lib/services/accountService";
 
-/** Lists what may leave the server, so a new private field on User stays private. */
-function toSafeUser(user: User): Omit<User, "passwordHash" | "sessionVersion" | "emailVerified"> {
-  return {
-    _id: user._id,
-    email: user.email,
-    name: user.name,
-    role: user.role,
-    phone: user.phone,
-    linkedinUrl: user.linkedinUrl,
-    githubUrl: user.githubUrl,
-    portfolioUrl: user.portfolioUrl,
-    rollNumber: user.rollNumber,
-    branch: user.branch,
-    batchYear: user.batchYear,
-    createdAt: user.createdAt,
-    updatedAt: user.updatedAt,
-  };
-}
+const renameSchema = z.object({ name: z.string().trim().min(1, "Enter your name.").max(200, "Use at most 200 characters.") });
+const deleteSchema = z.object({ currentPassword: z.string().min(1, "Enter your password.") });
 
-/** An empty value clears the field. */
-const text = z.string().trim().max(300).transform((value) => value || undefined).optional();
+export const GET = accountRoute(async ({ user }) => ok({ account: await getAccount(user.id) }));
 
-const patchSchema = z.object({
-  name: z.string().trim().min(1).max(200).optional(),
-  phone: text,
-  linkedinUrl: text,
-  githubUrl: text,
-  portfolioUrl: text,
-  rollNumber: text,
-  branch: text,
-  batchYear: z.coerce.number().int().optional(),
+export const PATCH = accountRoute(async ({ request, user }) => {
+  const { name } = await readJson(request, renameSchema);
+  return ok({ account: await renameAccount(user.id, name) });
 });
 
-export const GET = studentRoute(async ({ user }) => {
-  const account = await userRepository.findById(user.id);
-  if (!account) throw new UserNotFoundError();
-  return ok({ user: toSafeUser(account) });
-});
-
-export const PATCH = studentRoute(async ({ request, user }) => {
-  const patch = await readJson(request, patchSchema);
-  return ok({ user: toSafeUser(await updateProfile(user.id, patch)) });
+/** Asks for the password, so an unlocked computer is not enough to delete someone's account. */
+export const DELETE = accountRoute(async ({ request, user }) => {
+  const { currentPassword } = await readJson(request, deleteSchema);
+  await withPasswordCheck(user.id, () => deleteAccount(user.id, currentPassword));
+  return ok(null);
 });

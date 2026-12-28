@@ -12,7 +12,7 @@ test("an officer made by the script can sign in, but can't use student routes", 
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
 
-  const response = await page.request.get("/api/account");
+  const response = await page.request.get("/api/profile");
   expect(response.status()).toBe(403);
   expect(await response.json()).toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
 });
@@ -75,7 +75,7 @@ test("a page on another site can't change anything, and can't frame the app", as
 });
 
 test("API answers may not run anything", async ({ request }) => {
-  const response = await request.get("/api/account");
+  const response = await request.get("/api/profile");
   expect(response.status()).toBe(401);
   expect(response.headers()["content-security-policy"]).toContain("default-src 'none'");
 });

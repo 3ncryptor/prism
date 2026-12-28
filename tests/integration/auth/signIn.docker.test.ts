@@ -3,7 +3,7 @@ import { hashPassword } from "@/lib/auth/password";
 import { refreshSessionToken } from "@/lib/auth/sessionCheck";
 import { userRepository } from "@/lib/db/repositories/userRepository";
 import { requestPasswordReset, resetPassword } from "@/lib/services/passwordResetService";
-import { changePassword } from "@/lib/services/profileService";
+import { changePassword } from "@/lib/services/accountService";
 import { RateLimitExceededError } from "@/lib/services/rateLimit/errors";
 import { attemptSignIn } from "@/lib/services/signInService";
 import { startTestDatabase } from "../testDatabase";
@@ -52,7 +52,8 @@ describe("sign-in and sessions (real MongoDB via Docker)", () => {
     await addUser("a@prism.dev");
     for (let i = 0; i < 20; i++) expect(await signIn("a@prism.dev", "wrong", `203.0.113.${i}`)).toBeNull();
     await expect(signIn("a@prism.dev", "wrong", "203.0.113.200")).rejects.toThrow(RateLimitExceededError);
-  });
+    // 20 password checks, each slow on purpose.
+  }, 30_000);
 
   it("doesn't count successful sign-ins", async () => {
     await addUser("a@prism.dev");

@@ -1,0 +1,22 @@
+/* Shown only after a moment, because a quick page would make the lines flash. */
+.loading {
+  animation: appear 200ms ease 300ms backwards;
+}
+
+.loading > div {
+  height: 1em;
+  margin-top: 22px;
+  background: var(--raised);
+}
+
+.loading > .title {
+  width: 9em;
+  height: 1.5rem;
+  margin: 0 0 30px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

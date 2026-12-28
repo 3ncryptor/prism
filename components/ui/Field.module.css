@@ -18,6 +18,20 @@
   background: var(--bg);
 }
 
+.control::file-selector-button {
+  margin-right: 10px;
+  padding: 1px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--ink);
+  font: inherit;
+}
+
+.control::placeholder {
+  color: var(--ink-soft);
+}
+
 .control[aria-invalid="true"] {
   border-color: var(--bad);
 }

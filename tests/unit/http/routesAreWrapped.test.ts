@@ -26,7 +26,7 @@ describe("every API route goes through a shared wrapper", () => {
   });
 
   it.each(otherRoutes)("app/api/%s only exports wrapped handlers", (path) => {
-    expect(findUnwrappedHandlers(read(path), ["studentRoute", "publicRoute"])).toEqual([]);
+    expect(findUnwrappedHandlers(read(path), ["studentRoute", "accountRoute", "publicRoute"])).toEqual([]);
   });
 });
 

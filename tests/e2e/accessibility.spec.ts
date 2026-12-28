@@ -1,34 +1,34 @@
-import { expect, test, type Page } from "@playwright/test";
-import axe from "axe-core";
+import { test } from "@playwright/test";
+import { expectAccessible, LOOKS } from "./accessibility";
+import { signIn } from "./helpers";
+import { addReadyResume, addStudent } from "./records";
 
-const PAGES = ["/", "/sign-in", "/sign-up", "/forgot-password", "/reset-password?token=x", "/reset-password", "/verify-email", "/no-such-page"];
-const WCAG_22_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+const PUBLIC = ["/", "/sign-in", "/sign-up", "/forgot-password", "/reset-password?token=x", "/reset-password", "/verify-email", "/no-such-page"];
 
-async function findProblems(page: Page): Promise<string[]> {
-  // Run through the debugger, because our content policy blocks an added script tag.
-  await page.evaluate(axe.source);
-  const { violations } = await page.evaluate((tags) => window.axe.run({ runOnly: tags }), WCAG_22_AA);
-  return violations.flatMap((rule) => rule.nodes.map((node) => `${rule.id}: ${node.html}`));
-}
+for (const look of LOOKS) {
+  const name = `${look.colorScheme}, ${look.viewport.width} px`;
 
-for (const colorScheme of ["light", "dark"] as const) {
-  for (const width of [390, 1280]) {
-    test(`pages meet WCAG 2.2 AA and fit, ${colorScheme}, ${width} px`, async ({ browser, baseURL }) => {
-      const context = await browser.newContext({ baseURL, colorScheme, viewport: { width, height: 844 } });
-      const page = await context.newPage();
-      for (const path of PAGES) {
-        await page.goto(path);
-        expect(await findProblems(page), path).toEqual([]);
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-        expect(overflow, `${path} scrolls sideways`).toBeLessThanOrEqual(0);
-      }
-      await context.close();
-    });
-  }
-}
+  test(`public pages meet WCAG 2.2 AA and fit, ${name}`, async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, ...look });
+    const page = await context.newPage();
+    for (const path of PUBLIC) {
+      await page.goto(path);
+      await expectAccessible(page, path);
+    }
+    await context.close();
+  });
 
-declare global {
-  interface Window {
-    axe: typeof axe;
-  }
+  test(`student pages meet WCAG 2.2 AA and fit, ${name}`, async ({ browser, baseURL }) => {
+    const student = await addStudent();
+    const resumeId = await addReadyResume(student.id);
+    const context = await browser.newContext({ baseURL, ...look });
+    const page = await context.newPage();
+    await signIn(page, student.email, student.password);
+    await page.waitForURL("**/student");
+    for (const path of ["/student", "/student?upload=SDE", `/student/resumes/${resumeId}`, "/student/resumes/none", "/student/profile", "/account"]) {
+      await page.goto(path);
+      await expectAccessible(page, path);
+    }
+    await context.close();
+  });
 }
