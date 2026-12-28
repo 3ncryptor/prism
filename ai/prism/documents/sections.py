@@ -15,7 +15,9 @@ from prism.models.document import Line
 
 BULLET = re.compile(r"^\s*(?:[•●○▪■◦‣⁃∙·*➢➤►✓✔]|[-–—o](?=\s)|\d{1,2}[.)](?=\s))\s*")
 _NAMED_LIST = re.compile(r"[A-Z][\w &/]{1,30}:\s")  # "Languages: Python, SQL"
+_SKILLS = re.compile(r"[^\s,.]+(?: [^\s,.]+){0,2}(?:, [^\s,]+(?: [^\s,]+){0,2})+")  # "Go, Power BI"
 EXTRA_SPACE = 0.25  # line heights above an entry, over the usual space
+MOST_USUAL_SPACE = 0.5  # line heights; more is always a gap between two things
 INDENT = 3.0  # points
 SAME_SIZE = 0.6  # points
 
@@ -70,7 +72,7 @@ class _Text:
 @dataclass
 class _Draft:
     section: Section | Literal["UNKNOWN"]
-    heading: str = ""
+    heading: Heading | None = None
     lines: list[Line] = field(default_factory=list)
 
 
@@ -78,7 +80,7 @@ def split_resume(lines: Sequence[Line]) -> ResumeParts:
     drafts = [_Draft("HEADER")]
     for part in find_headings(lines):
         if isinstance(part, Heading):
-            drafts.append(_Draft(part.kind, part.text))
+            drafts.append(_Draft(part.kind, part))
         else:
             drafts[-1].lines.append(part)
     header = tuple(line.text for line in drafts[0].lines)
@@ -91,8 +93,9 @@ def split_resume(lines: Sequence[Line]) -> ResumeParts:
 def _entries(draft: _Draft) -> list[Entry]:
     if not draft.lines:
         # Usual words alone say nothing about the student. Others may be a title, so keep them.
-        is_text = draft.section == "UNKNOWN"
-        return [Entry("OTHER", draft.heading, (draft.heading,))] if is_text else []
+        if draft.heading is None or draft.heading.is_usual:
+            return []
+        return [Entry("OTHER", draft.heading.text, (draft.heading.text,))]
     texts = _join_wrapped(draft.lines)
     section = _guess_section(texts) if draft.section == "UNKNOWN" else draft.section
     if section in {"SKILL_LIST", "OTHER"}:
@@ -110,7 +113,7 @@ def _entries(draft: _Draft) -> list[Entry]:
 def _group(texts: list[_Text]) -> list[list[_Text]]:
     groups = [[texts[0]]]
     others = [text.first.space_before for text in texts[1:]]
-    usual_space = median(others) if others else 0.0
+    usual_space = min(median(others), MOST_USUAL_SPACE) if others else 0.0
     margin = min(
         (text.first.x0 for text in texts if text.is_bullet == texts[0].is_bullet), default=0.0
     )
@@ -148,16 +151,22 @@ def _starts_entry(
 
 
 def _guess_section(texts: list[_Text]) -> EntryType:
-    groups = _group(texts)
-    titled = [group for group in groups if len(group) > 1 or group[0].is_dated]
+    if all(_SKILLS.fullmatch(text.text) for text in texts):
+        return "SKILL_LIST"
+    titled = [group for group in _group(texts) if _has_title(group)]
     if not titled:
         return "OTHER"
     heads = [" ".join(text.text for text in group[:2] if not text.is_bullet) for group in titled]
     for section, words in (("CLUB", _CLUB_WORDS), ("JOB", _JOB_WORDS)):
         if sum(bool(words.search(head)) for head in heads) * 2 >= len(heads):
             return section
-    has_points = any(text.is_bullet for group in titled for text in group[1:])
-    return "PROJECT" if has_points or any(group[0].is_dated for group in titled) else "OTHER"
+    return "PROJECT"
+
+
+def _has_title(group: list[_Text]) -> bool:
+    title = group[0]
+    has_points = any(text.is_bullet for text in group[1:])
+    return not title.is_bullet and (title.is_dated or title.first.bold or has_points)
 
 
 def _join_wrapped(lines: Sequence[Line]) -> list[_Text]:

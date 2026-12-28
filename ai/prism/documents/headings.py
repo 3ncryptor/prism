@@ -6,9 +6,10 @@ other lines are headings, such as "Things I love making".
 """
 
 import re
-from collections import Counter, defaultdict
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from itertools import pairwise
 from statistics import median
 from typing import Literal
 
@@ -54,15 +55,16 @@ EXTRA_SPACE = 0.4  # line heights above a heading, over the usual space
 WRAPPED_SPACE = 0.45  # line heights between two lines of one heading
 SAME_PLACE = 3.0  # points
 MIN_INDENT = 10.0  # points; how far a bullet may stand from the text above it
-# How many lines of one look must have usual words before the others count as headings too.
-MIN_USUAL_SHARE = 1 / 3
-MIN_USUAL_SHARE_BY_SPACE = 0.6  # when only the space above sets them apart
 
 
 @dataclass(frozen=True)
 class Heading:
     kind: HeadingKind
     text: str
+
+    @property
+    def is_usual(self) -> bool:
+        return usual_name(self.text) is not None
 
 
 type Part = Heading | Line
@@ -90,14 +92,10 @@ def find_headings(lines: Sequence[Line]) -> list[Part]:
     usual = _usual_headings(own, body, look_of)
     looks = Counter(look_of[id(line)] for line in own if id(line) in usual)
     trusted = {look for look, count in looks.items() if count > 1} or set(looks)
-    by_look: defaultdict[_Look, list[str]] = defaultdict(list)
-    for line in own:
-        by_look[look_of[id(line)]].append(line.text)
-    learned = {
-        look
-        for look in trusted
-        if look.is_prominent(body) and _is_for_headings(look, by_look[look])
+    shared = {
+        look_of[id(line)] for line, after in pairwise(own) if _is_title_below(line, after, look_of)
     }
+    learned = {look for look in trusted - shared if look.is_prominent(body)}
 
     result: list[Part] = []
     above: Line | None = None  # the line before, if it was a heading
@@ -115,9 +113,10 @@ def find_headings(lines: Sequence[Line]) -> list[Part]:
         last = result[-1] if result else None
         if above and isinstance(last, Heading) and _is_wrapped(above, part):
             text = f"{last.text} {part.text}"
-            result[-1] = Heading(usual_name(text) or last.kind, text)
+            result[-1] = Heading(likely_name(text) or last.kind, text)
         else:
-            result.append(Heading(usual.get(id(part), "UNKNOWN"), part.text))
+            kind = usual.get(id(part)) or likely_name(part.text) or "UNKNOWN"
+            result.append(Heading(kind, part.text))
         above = part
     return result
 
@@ -130,6 +129,12 @@ def usual_name(written: str) -> Section | None:
     rest = _ANY_KEYWORD.sub(" ", text)
     if any(word.lower() not in _FILLERS for word in re.findall(r"[^\W_]+", rest)):
         return None
+    return likely_name(text)
+
+
+def likely_name(text: str) -> Section | None:
+    """The section for any usual word in the text. Only for a line known to be a heading."""
+    text = _CAREER_OBJECTIVE.sub("", text)
     return next((name for name, pattern in _PATTERNS if pattern.search(text)), None)
 
 
@@ -179,11 +184,11 @@ def _usual_headings(
     return found
 
 
-def _is_for_headings(look: _Look, texts: Sequence[str]) -> bool:
-    """False when entry titles have this look too. Then only the usual words make a heading."""
-    usual = sum(usual_name(text) is not None for text in texts)
-    share = MIN_USUAL_SHARE_BY_SPACE if look.is_apart else MIN_USUAL_SHARE
-    return usual >= len(texts) * share
+def _is_title_below(heading: Line, line: Line, look_of: dict[int, _Look]) -> bool:
+    """An entry title in the look of the heading above it. Then only usual words make a heading."""
+    if look_of[id(heading)] != look_of[id(line)] or usual_name(line.text):
+        return False
+    return usual_name(heading.text) is not None or not _is_wrapped(heading, line)
 
 
 def _is_wrapped(above: Line, line: Line) -> bool:
@@ -218,7 +223,7 @@ def _split_side_headings(lines: Sequence[Line]) -> list[Part]:
             continue
         block = blocks.get(n)
         if block and (n in usual or (column and n > min(usual) and _is_below(column, block))):
-            result.append(Heading(usual_name(block.text) or "UNKNOWN", block.text))
+            result.append(Heading(likely_name(block.text) or "UNKNOWN", block.text))
             result.extend(rest for row in block.rows if (rest := _without_label(row, block)))
             done = n + len(block.rows)
         else:

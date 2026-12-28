@@ -277,3 +277,77 @@ def test_a_short_page_with_two_headings_side_by_side_has_two_columns() -> None:
         ("OTHER", "I like making things for people nearby."),
         ("PROJECT", "Parcel Desk"),
     ]
+
+
+def test_a_detail_beside_a_wrapped_heading_does_not_make_two_columns() -> None:
+    found = titles(
+        page(
+            *TOP,
+            at(40, 90, "Skills", bold=True) + at(200, 90, "Python, SQL"),
+            at(40, 112, "Positions of", bold=True) + dated(200, 112, "Film Society", "2027"),
+            at(40, 124, "Responsibility", bold=True) + at(200, 124, "College society"),
+            at(205, 136, "• Took over the club"),
+            at(40, 158, "Achievements", bold=True) + at(205, 158, "• Won a quiz"),
+        )
+    )
+    assert found == [
+        ("SKILL_LIST", "Python, SQL"),
+        ("CLUB", "Film Society"),
+        ("ACHIEVEMENT", "Won a quiz"),
+    ]
+
+
+def test_one_usual_word_in_an_unusual_heading_is_enough_when_it_looks_like_one() -> None:
+    found = entries(unusual("Awards and Recognition", at(54, 150, "• Best poster")))
+    assert found[1].type == "ACHIEVEMENT"
+
+
+def test_bold_words_that_start_paragraphs_are_titles() -> None:
+    found = entries(
+        unusual(
+            "Things to Show",
+            at(40, 150, "Recipe Scaler", bold=True) + at(120, 150, "A page in Svelte."),
+            at(40, 172, "Tiny Shell", bold=True) + at(120, 172, "A shell in C with pipes."),
+        )
+    )
+    assert [entry.type for entry in found[1:3]] == ["PROJECT", "PROJECT"]
+
+
+def test_short_words_with_commas_under_an_unknown_heading_are_skills() -> None:
+    found = entries(
+        unusual("Toolbox", at(40, 150, "Go, C, Svelte"), at(40, 162, "Power BI, Excel"))
+    )
+    assert found[1].type == "SKILL_LIST"
+
+
+def test_one_usual_heading_is_enough_to_know_the_others() -> None:
+    found = entries(
+        page(
+            *TOP,
+            heading(90, "Who Am I"),
+            at(40, 108, "I write small tools."),
+            heading(130, "Skills"),
+            at(40, 148, "Python, SQL"),
+            heading(170, "Stuff From Last Year"),
+            dated(40, 188, "Canteen Orders", "2027"),
+            heading(210, "Where You Find Me"),
+            at(40, 228, "In the library."),
+        )
+    )
+    assert [entry.type for entry in found] == ["OTHER", "SKILL_LIST", "PROJECT", "OTHER"]
+
+
+def test_titles_with_the_exact_look_of_headings_are_kept() -> None:
+    found = entries(
+        page(
+            *TOP,
+            heading(90, "Projects"),
+            heading(106, "Canteen Orders"),
+            at(54, 122, "• Built it"),
+            heading(140, "Bus Tracker"),
+            at(54, 156, "• Shows buses"),
+            heading(180, "Skills"),
+            at(40, 198, "Python, SQL"),
+        )
+    )
+    assert [entry.title for entry in found] == ["Canteen Orders", "Bus Tracker", "Python, SQL"]

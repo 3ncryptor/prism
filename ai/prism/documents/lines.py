@@ -84,7 +84,9 @@ def _columns_by_headings(rows: list[Row]) -> tuple[int, int, float] | None:
     for start, row in enumerate(rows):
         for size, (before, after) in enumerate(pairwise(row), start=1):
             sides = (row[:size], row[size:])
-            if not _is_gap(before, after) or not all(usual_name(_text(side)) for side in sides):
+            same_look = before.bold == after.bold and abs(before.size - after.size) < 1
+            is_pair = same_look and all(usual_name(_text(side)) for side in sides)
+            if not is_pair or not _is_gap(before, after):
                 continue
             gutter = after.x0 - SAME_START / 2
             crossing = (n for n in range(start, len(rows)) if _crosses(rows[n], gutter))
