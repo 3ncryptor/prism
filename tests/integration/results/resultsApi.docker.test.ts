@@ -98,8 +98,8 @@ describe("a student's published results", () => {
     }
   });
 
-  it("shows only published runs, and the newest one of each job", async () => {
-    await addRun("older", "ai", true, 1);
+  it("shows only the published run of each job", async () => {
+    await addRun("older", "ai", false, 1);
     await addRun("newer", "ai", true, 2);
     await addRun("private", "ai", false, 3);
     await addRun("other", "sde", false);

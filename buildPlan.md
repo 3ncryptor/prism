@@ -2999,11 +2999,11 @@ speed, package size for Vercel, exact comparison speed.
 | 4.3 | Runs and progress | §11.6 | **Service and routes done 2026-12-29:** two officers clicking together start one run; a run whose runner died says so and can be started again. The progress view comes with 4.4 |
 | 4.4 | Results and proof (O4) | §8 | **Done 2026-12-29.** Two clicks from the list to the line in the resume, checked in Chromium's PDF viewer; the web app finds the page with `unpdf`. If the line isn't found, the page says so. Still open: a student in Needs a look can't be marked as settled. AI marks were tested with made-up records only |
 | 4.5 | Shortlist and export (O5) | §8, §22 | **Done 2026-12-29.** ST2 and ST11 pass. CSV and a printed page show the same columns as the screen |
-| 4.6 | Student results (S3), settings (O8) | §8 | No score, rank or other student is ever shown to a student |
-| 4.7 | Role suggestions, Students by role (O9), new resumes matched to open JDs | §11.6, §11.7 | A new resume appears in the right roles and open JDs with no officer action |
+| 4.6 | Student results (S3), settings (O8) | §8 | **Done 2026-12-29.** A test checks the raw answer for scores, positions and other students. Officers can add skills and invite officers |
+| 4.7 | Role suggestions, Students by role (O9), new resumes matched to open JDs | §11.6, §11.7 | **Done 2026-12-29** with AI off: new resumes join open jobs. Role suggestions have not run on the real model. Open: the open/closed switch on the job page, and showing results that arrive after publishing |
 | 4.8 | Landing page in the new design | §6.1, §7 | The owner approves it; it says what Prism does in one screen |
 | 4.9 | Outcomes after sending: stages, reasons, paste a result (O5) | §8, D90 | A pasted reply of 12 names is recorded in under 30 s; unmatched names are shown |
-| 4.10 | Today (O0), one student (O10) and Why (O11) | §8 | Losses add up to the total; "what would change it" equals a real recalculation |
+| 4.10 | Today (O0), one student (O10) and Why (O11) | §8 | Losses add up to the total; "what would change it" equals a real recalculation. Until then the first page shows the company list. Also here: one resume with a missing record must not stop a whole run |
 | 4.11 | Insights: Season, Left behind, Skills, Outcomes, with "Explain" | §8.6 | Every number opens exactly the students it counts; statistics functions match worked examples |
 | 4.12 | Extra: Explore, saved views; then "ask in words" (needs Phase 6) | §8.6 | Any table equals a direct database count; only listed fields are accepted |
 

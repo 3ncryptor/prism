@@ -35,6 +35,8 @@ const heading = (page: Page, name: string) => page.getByRole("heading", { name, 
 test("an officer matches a student and gets from a mark to the page of the resume in two clicks", async ({ page, context }) => {
   test.slow();
   const env = { MONGODB_URI: process.env.MONGODB_URI!, AI_SERVICE_SECRET: process.env.AI_SERVICE_SECRET!, AI_MODE: "off", GEMINI_API_KEY: "" };
+  // Other files leave made-up resumes behind without all their records, and a run over them stops.
+  await withDatabase(async (db) => void (await db.collection("resumes").deleteMany({})));
   const ai = await startAiService(env, Number(process.env.E2E_AI_PORT));
   try {
     const { email, password } = await addStudent({ name: "Zoya Ali" });

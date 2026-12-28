@@ -6,7 +6,6 @@ import { SignOutButton } from "@/components/layout/SignOutButton";
 
 /** Each Phase 4 feature adds its screen here when the screen works. */
 const LINKS: NavItem[] = [
-  { href: "/admin", label: "Today" },
   { href: "/admin/companies", label: "Companies", covers: "/admin/jobs" },
   { href: "/admin/students", label: "Students" },
   { href: "/admin/settings", label: "Settings" },

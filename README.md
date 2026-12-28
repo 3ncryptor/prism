@@ -57,7 +57,7 @@ On the public data, Prism only ties with keyword search.
 | 40 attacks, such as pasted JDs and hidden text | **Fail:** 8 gained more than the limit of 0.05; the worst gained 0.62 |
 | 40 honest but unusual resumes | **Fail:** 20 lost more than 0.15 on some requirement. None was flagged or fell below Partial |
 
-Because two tests fail, **AI reading is switched off in the demo**. Results there come from rules, skill names and embeddings.
+Because two tests fail, **AI reading is switched off in the demo**. There, marks come from skill names found in the resume, and embeddings help to order the list.
 
 ## Architecture
 

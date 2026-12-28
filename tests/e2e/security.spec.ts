@@ -10,7 +10,7 @@ test("an officer made by the script can sign in, but can't use student routes", 
   await createOfficer(OFFICER.email, OFFICER.password);
   await signIn(page, OFFICER.email, OFFICER.password);
   await expect(page).toHaveURL(/\/admin$/);
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Companies" })).toBeVisible();
 
   const response = await page.request.get("/api/profile");
   expect(response.status()).toBe(403);

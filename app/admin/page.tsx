@@ -1,8 +1,8 @@
-import { PageHeader } from "@/components/layout/PageHeader";
-import { requireRole } from "@/lib/auth/guard";
+import CompaniesPage from "@/app/admin/companies/page";
 
-export default async function AdminHome() {
-  await requireRole("ADMIN");
+// Feature 4.10 replaces the company list here with screen O0, Today. Spec: buildPlan.md section 8.
+export const metadata = { title: "Companies" };
+// As on the company list: a visit may restart the job runner.
+export const maxDuration = 300;
 
-  return <PageHeader title="Today" />;
-}
+export default CompaniesPage;

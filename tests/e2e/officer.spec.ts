@@ -175,7 +175,7 @@ test("a change made just before leaving the page is kept", async ({ page }) => {
   await isSaved(page);
   const url = page.url();
   await page.getByLabel("How much it matters: SQL").selectOption("NICE");
-  await Promise.all([page.waitForResponse((response) => response.request().method() === "PUT"), page.getByRole("link", { name: "Today" }).click()]);
+  await Promise.all([page.waitForResponse((response) => response.request().method() === "PUT"), page.getByRole("link", { name: "Students" }).click()]);
   await page.goto(url);
   await expect(page.getByLabel("How much it matters: SQL")).toHaveValue("NICE");
 });
