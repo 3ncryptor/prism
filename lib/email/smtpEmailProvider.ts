@@ -8,7 +8,7 @@ import {
 } from "@/lib/email/emailTemplates";
 import type { EmailProvider } from "@/lib/email/emailProvider";
 
-/** docs/screens.md §4.3/§4.4 (feature 27g). Verified against nodemailer@10's own bundled types (dist/esm/nodemailer.d.ts). */
+/** Verified against nodemailer@10's own bundled types (dist/esm/nodemailer.d.ts). */
 export class SmtpEmailProvider implements EmailProvider {
   private readonly transporter: Transporter;
   private readonly from: string;

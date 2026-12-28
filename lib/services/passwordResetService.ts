@@ -48,7 +48,7 @@ function hashToken(rawToken: string): string {
 }
 
 /**
- * docs/screens.md §4.3 (feature 27g). Always resolves regardless of whether
+ * Always resolves regardless of whether
  * `email` belongs to an account — callers must show the same generic
  * response either way, so this never reveals which emails are registered.
  */
@@ -65,7 +65,6 @@ export async function requestPasswordReset(email: string, deps: Deps = defaultDe
   await deps.email.sendPasswordResetEmail(user.email, resetUrl);
 }
 
-/** docs/screens.md §4.4 (feature 27g). */
 export async function resetPassword(rawToken: string, newPassword: string, deps: Deps = defaultDeps()): Promise<void> {
   if (newPassword.length < MIN_PASSWORD_LENGTH) {
     throw new PasswordTooShortError();

@@ -4,7 +4,6 @@ import { verifyEmail, InvalidOrExpiredTokenError } from "@/lib/services/signupSe
 
 const bodySchema = z.object({ token: z.string().min(1) });
 
-/** docs/screens.md §7.2/§7.6 (feature 28). */
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));

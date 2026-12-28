@@ -2,15 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { BRAND_COLOR } from "@/lib/designTokens";
-import { Input } from "@/lib/ui/Input";
-import { Button } from "@/lib/ui/Button";
 
 interface ResetPasswordFormProps {
   token: string;
 }
 
-/** docs/screens.md §4.4 (feature 27g, motion/visual pass in 27k). */
 export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -44,12 +40,12 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
 
   if (success) {
     return (
-      <div className="flex w-full max-w-sm flex-col gap-6 rounded-lg border border-gray-200 bg-white p-8 shadow-sm">
-        <h1 className="text-xl font-semibold text-gray-900">Reset password</h1>
-        <p role="status" className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">
+      <div>
+        <h1>Reset password</h1>
+        <p role="status">
           Your password has been reset.
         </p>
-        <Link href="/sign-in" className="text-sm font-medium" style={{ color: BRAND_COLOR }}>
+        <Link href="/sign-in">
           Sign in
         </Link>
       </div>
@@ -57,18 +53,18 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   }
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-6 rounded-lg border border-gray-200 bg-white p-8 shadow-sm">
-      <h1 className="text-xl font-semibold text-gray-900">Reset password</h1>
+    <div>
+      <h1>Reset password</h1>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit}>
         {error && (
-          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p role="alert">
             {error}
           </p>
         )}
-        <label className="flex flex-col gap-1 text-sm text-gray-700">
+        <label>
           New password
-          <Input
+          <input
             type="password"
             autoComplete="new-password"
             required
@@ -77,9 +73,9 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
             onChange={(e) => setNewPassword(e.target.value)}
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm text-gray-700">
+        <label>
           Confirm new password
-          <Input
+          <input
             type="password"
             autoComplete="new-password"
             required
@@ -88,9 +84,9 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
             onChange={(e) => setConfirmPassword(e.target.value)}
           />
         </label>
-        <Button type="submit" disabled={isSubmitting} className="mt-2">
+        <button type="submit" disabled={isSubmitting}>
           {isSubmitting ? "Resetting…" : "Reset password"}
-        </Button>
+        </button>
       </form>
     </div>
   );

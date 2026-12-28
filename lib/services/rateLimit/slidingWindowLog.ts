@@ -1,5 +1,5 @@
 import type IORedis from "ioredis";
-import { getRedisConnection } from "@/lib/queue/connection";
+import { getRedisConnection } from "@/lib/db/redis";
 import { RateLimitExceededError } from "@/lib/services/rateLimit/errors";
 
 export interface SlidingWindowRule {

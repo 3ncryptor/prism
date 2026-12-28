@@ -2,9 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BRAND_COLOR } from "@/lib/designTokens";
-import { Input } from "@/lib/ui/Input";
-import { Button } from "@/lib/ui/Button";
 
 type Status = "verifying" | "success" | "invalid";
 
@@ -12,7 +9,6 @@ interface VerifyEmailStatusProps {
   token: string | null;
 }
 
-/** docs/screens.md §7.2 (feature 28, motion/visual pass in 27k). */
 export function VerifyEmailStatus({ token }: VerifyEmailStatusProps) {
   const [status, setStatus] = useState<Status>(token ? "verifying" : "invalid");
   const [resendEmail, setResendEmail] = useState("");
@@ -59,23 +55,21 @@ export function VerifyEmailStatus({ token }: VerifyEmailStatusProps) {
 
   if (status === "verifying") {
     return (
-      <div className="flex w-full max-w-sm flex-col gap-6 rounded-lg border border-gray-200 bg-white p-8 shadow-sm">
-        <h1 className="text-xl font-semibold text-gray-900">Verifying your email…</h1>
+      <div>
+        <h1>Verifying your email…</h1>
       </div>
     );
   }
 
   if (status === "success") {
     return (
-      <div className="flex w-full max-w-sm flex-col gap-6 rounded-lg border border-gray-200 bg-white p-8 shadow-sm">
-        <h1 className="text-xl font-semibold text-gray-900">Email verified</h1>
-        <p role="status" className="text-sm text-gray-600">
+      <div>
+        <h1>Email verified</h1>
+        <p role="status">
           Your account is ready. Sign in to continue.
         </p>
         <Link
           href="/sign-in"
-          style={{ backgroundColor: BRAND_COLOR }}
-          className="rounded-md px-4 py-2 text-center font-medium text-white transition-opacity hover:opacity-90"
         >
           Sign in
         </Link>
@@ -84,30 +78,30 @@ export function VerifyEmailStatus({ token }: VerifyEmailStatusProps) {
   }
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-6 rounded-lg border border-gray-200 bg-white p-8 shadow-sm">
-      <h1 className="text-xl font-semibold text-gray-900">Link invalid</h1>
-      <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+    <div>
+      <h1>Link invalid</h1>
+      <p role="alert">
         This link is invalid or has expired.
       </p>
 
       {!showResendForm ? (
-        <Button type="button" onClick={() => setShowResendForm(true)}>
+        <button type="button" onClick={() => setShowResendForm(true)}>
           Request a new link
-        </Button>
+        </button>
       ) : resendMessage ? (
-        <p role="status" className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">
+        <p role="status">
           {resendMessage}
         </p>
       ) : (
-        <form onSubmit={handleResend} className="flex flex-col gap-2">
-          <Input
+        <form onSubmit={handleResend}>
+          <input
             type="email"
             required
             placeholder="Your email"
             value={resendEmail}
             onChange={(e) => setResendEmail(e.target.value)}
           />
-          <Button type="submit">Send new link</Button>
+          <button type="submit">Send new link</button>
         </form>
       )}
     </div>

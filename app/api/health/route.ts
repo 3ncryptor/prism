@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db/client";
-import { getRedisConnection } from "@/lib/queue/connection";
+import { getRedisConnection } from "@/lib/db/redis";
 import { logger } from "@/lib/logger";
 
 /**

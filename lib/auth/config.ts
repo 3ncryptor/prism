@@ -4,7 +4,7 @@ import { userRepository } from "@/lib/db/repositories/userRepository";
 import { verifyCredentials, EmailNotVerifiedError } from "@/lib/auth/credentials";
 
 /**
- * docs/screens.md §7.4/§7.7 (feature 28). A `CredentialsSignin` subclass so
+ * A `CredentialsSignin` subclass so
  * its `code` survives being thrown out of `authorize()` through `signIn()`
  * into the sign-in page's server action catch block (Auth.js's documented
  * behavior for frameworks that handle form actions server-side, which

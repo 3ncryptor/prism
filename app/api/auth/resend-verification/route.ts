@@ -7,7 +7,7 @@ import { getClientIp } from "@/lib/http/getClientIp";
 const bodySchema = z.object({ email: z.email() });
 
 /**
- * docs/screens.md §7.3/§7.6 (feature 28). Always returns the same generic
+ * Always returns the same generic
  * message regardless of whether `email` belongs to an account or is
  * already verified — same non-enumerating shape as forgot-password.
  */

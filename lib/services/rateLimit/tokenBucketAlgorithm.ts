@@ -28,7 +28,7 @@ export interface TokenBucketResult {
  * an admin bulk-importing JDs at the start of a hiring season), and a hard
  * fixed-window wall would reject that burst outright. A token bucket lets
  * the burst through up to `capacity`, then throttles to `refillRatePerSecond`
- * — BullMQ's own worker concurrency then smooths the resulting queue
+ * — the job runner then smooths the resulting queue
  * ingestion downstream, so this layer only needs to stop *sustained* abuse.
  */
 export function computeTokenBucket(

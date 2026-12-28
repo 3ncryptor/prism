@@ -1,7 +1,7 @@
 const BRAND_COLOR = "#4F46E5";
 
 /**
- * docs/screens.md §4.3 (feature 27g). Plain inline styles throughout — most
+ * Plain inline styles throughout — most
  * email clients strip <style> blocks or ignore external CSS, so anything
  * that must render consistently (brand color, button, spacing) has to be
  * inline. Kept to a single column, no external assets, matching the same
@@ -33,7 +33,7 @@ export function buildPasswordResetEmailText(resetUrl: string): string {
   return `Reset your Prism password\n\nWe received a request to reset your password. Open this link within 30 minutes to choose a new one:\n${resetUrl}\n\nIf you didn't request this, you can safely ignore this email.`;
 }
 
-/** docs/screens.md §7.7 (feature 28). Same inline-styled shape as the password-reset template. */
+/** Same inline-styled shape as the password-reset template. */
 export function buildVerificationEmailHtml(verifyUrl: string): string {
   return `
 <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background-color: #ffffff; color: #171717; max-width: 480px; margin: 0 auto; padding: 32px 24px;">

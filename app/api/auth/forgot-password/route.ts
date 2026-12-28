@@ -7,7 +7,7 @@ import { getClientIp } from "@/lib/http/getClientIp";
 const bodySchema = z.object({ email: z.email() });
 
 /**
- * docs/screens.md §4.3 (feature 27g). Always returns the same generic
+ * Always returns the same generic
  * message regardless of whether `email` belongs to an account, so this
  * endpoint can't be used to enumerate registered emails.
  */

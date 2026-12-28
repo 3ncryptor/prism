@@ -4,7 +4,7 @@ import IORedis from "ioredis";
 
 const exec = promisify(execFile);
 
-/** Real Redis integration test fixture via Docker (buildPlan.md §93 exception). */
+/** Real Redis integration test fixture via Docker. */
 export async function startRedisContainer(): Promise<{
   url: string;
   stop: () => Promise<void>;

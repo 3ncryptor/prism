@@ -13,7 +13,7 @@ const SEED_USERS = [
 ];
 
 /**
- * Idempotent (buildPlan.md §56): re-running upserts by email rather than
+ * Idempotent: re-running upserts by email rather than
  * inserting, so `npm run seed` can be run repeatedly without duplicating
  * accounts or erroring.
  */

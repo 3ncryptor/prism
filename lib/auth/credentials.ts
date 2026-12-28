@@ -9,7 +9,7 @@ export interface AuthenticatedUser {
   role: UserRole;
 }
 
-/** docs/screens.md §7.7 (feature 28): thrown (not returned as null) so it's distinguishable from "wrong credentials". */
+/** thrown (not returned as null) so it's distinguishable from "wrong credentials". */
 export class EmailNotVerifiedError extends Error {
   constructor() {
     super("Email not verified");

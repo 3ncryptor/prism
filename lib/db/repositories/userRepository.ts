@@ -122,7 +122,7 @@ export class UserRepository {
     return toUser(result);
   }
 
-  /** docs/screens.md §7.7 (feature 28): marks a self-serve signup verified after the emailed link is clicked. */
+  /** marks a self-serve signup verified after the emailed link is clicked. */
   async markEmailVerified(userId: string): Promise<void> {
     const collection = await this.getCollection();
     await collection.findOneAndUpdate(
@@ -131,7 +131,6 @@ export class UserRepository {
     );
   }
 
-  /** docs/screens.md §4.8 (feature 27f). */
   async updateProfile(
     userId: string,
     patch: Partial<

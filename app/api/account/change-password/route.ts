@@ -7,7 +7,7 @@ import {
   PasswordTooShortError,
 } from "@/lib/services/profileService";
 
-/** docs/screens.md §4.8 (feature 27f): "Account settings" → Change password. */
+/** "Account settings" → Change password. */
 export async function POST(request: Request) {
   try {
     const session = await requireRole("STUDENT");

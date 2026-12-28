@@ -8,7 +8,7 @@ function toToken(doc: EmailVerificationTokenDocument): EmailVerificationToken {
   return { ...doc, _id: doc._id.toString() };
 }
 
-/** docs/screens.md §7.7 (feature 28). Mirrors passwordResetTokenRepository.ts exactly. */
+/** Mirrors passwordResetTokenRepository.ts exactly. */
 export class EmailVerificationTokenRepository {
   constructor(
     private readonly getCollection: () => Promise<Collection<EmailVerificationTokenDocument>>,

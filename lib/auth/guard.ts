@@ -17,7 +17,7 @@ export class ForbiddenError extends Error {
 }
 
 /**
- * Server-side role gate (buildPlan.md §5.6, §81). Reads only from the
+ * Server-side role gate. Reads only from the
  * session produced by NextAuth's `auth()` — never from a request body,
  * header, or client-supplied field.
  */

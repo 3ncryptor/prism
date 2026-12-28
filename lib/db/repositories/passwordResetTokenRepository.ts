@@ -8,7 +8,6 @@ function toToken(doc: PasswordResetTokenDocument): PasswordResetToken {
   return { ...doc, _id: doc._id.toString() };
 }
 
-/** docs/screens.md §4.3/§4.4 (feature 27g). */
 export class PasswordResetTokenRepository {
   constructor(
     private readonly getCollection: () => Promise<Collection<PasswordResetTokenDocument>>,

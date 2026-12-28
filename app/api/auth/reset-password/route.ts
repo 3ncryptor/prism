@@ -11,7 +11,6 @@ const bodySchema = z.object({
   newPassword: z.string().min(1),
 });
 
-/** docs/screens.md §4.4 (feature 27g). */
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));

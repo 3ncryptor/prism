@@ -74,7 +74,7 @@ async function issueAndSendVerification(userId: string, email: string, deps: Dep
 }
 
 /**
- * docs/screens.md §7.1/§7.6 (feature 28). Always creates a STUDENT account
+ * Always creates a STUDENT account
  * — role is never a parameter here, that's the security boundary: this
  * path can never produce an ADMIN account.
  */
@@ -100,7 +100,6 @@ export async function registerUser(
   await issueAndSendVerification(user._id, user.email, deps);
 }
 
-/** docs/screens.md §7.2/§7.6 (feature 28). */
 export async function verifyEmail(rawToken: string, deps: Deps = defaultDeps()): Promise<void> {
   const tokenHash = hashToken(rawToken);
   const token = await deps.tokens.findValidByTokenHash(tokenHash);
@@ -111,7 +110,7 @@ export async function verifyEmail(rawToken: string, deps: Deps = defaultDeps()):
 }
 
 /**
- * docs/screens.md §7.3/§7.6 (feature 28). Always resolves regardless of
+ * Always resolves regardless of
  * whether `email` belongs to an account or is already verified — same
  * non-enumerating shape as passwordResetService.requestPasswordReset.
  */

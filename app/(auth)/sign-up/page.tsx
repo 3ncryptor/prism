@@ -2,11 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { BRAND_COLOR } from "@/lib/designTokens";
-import { Input } from "@/lib/ui/Input";
-import { Button } from "@/lib/ui/Button";
 
-/** docs/screens.md §7.1 (feature 28, motion/visual pass in feature 27k): centered card inside AuthLayout's shell. */
 export default function SignUpPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -50,36 +46,36 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-6 rounded-lg border border-gray-200 bg-white p-8 shadow-sm">
-      <h1 className="text-xl font-semibold text-gray-900">Create an account</h1>
+    <div>
+      <h1>Create an account</h1>
 
       {message ? (
-        <p role="status" className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">
+        <p role="status">
           {message}
         </p>
       ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit}>
           {error && (
-            <div role="alert" className="flex flex-col gap-1 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+            <div role="alert">
               <p>{error}</p>
               {showSignInInstead && (
-                <Link href="/sign-in" className="font-medium underline">
+                <Link href="/sign-in">
                   Sign in instead
                 </Link>
               )}
             </div>
           )}
-          <label className="flex flex-col gap-1 text-sm text-gray-700">
+          <label>
             Name
-            <Input type="text" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} />
+            <input type="text" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} />
           </label>
-          <label className="flex flex-col gap-1 text-sm text-gray-700">
+          <label>
             Email
-            <Input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
-          <label className="flex flex-col gap-1 text-sm text-gray-700">
+          <label>
             Password
-            <Input
+            <input
               type="password"
               autoComplete="new-password"
               required
@@ -88,9 +84,9 @@ export default function SignUpPage() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </label>
-          <label className="flex flex-col gap-1 text-sm text-gray-700">
+          <label>
             Confirm password
-            <Input
+            <input
               type="password"
               autoComplete="new-password"
               required
@@ -99,15 +95,15 @@ export default function SignUpPage() {
               onChange={(e) => setConfirmPassword(e.target.value)}
             />
           </label>
-          <Button type="submit" disabled={isSubmitting} className="mt-2">
+          <button type="submit" disabled={isSubmitting}>
             {isSubmitting ? "Creating account…" : "Create account"}
-          </Button>
+          </button>
         </form>
       )}
 
-      <p className="text-sm text-gray-600">
+      <p>
         Already have an account?{" "}
-        <Link href="/sign-in" className="font-medium" style={{ color: BRAND_COLOR }}>
+        <Link href="/sign-in">
           Sign in
         </Link>
       </p>

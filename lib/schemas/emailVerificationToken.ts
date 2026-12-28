@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * docs/screens.md §7.7 (feature 28). Same shape/lifecycle as
+ * Same shape/lifecycle as
  * passwordResetToken.ts (SHA-256 hash of the raw token, never the raw
  * token itself; single-use via `usedAt`; time-limited via `expiresAt`) —
  * a separate sibling collection, not a reuse of the password-reset one,

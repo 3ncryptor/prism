@@ -35,7 +35,6 @@ type Deps = {
 
 const defaultDeps: Deps = { users: userRepository };
 
-/** docs/screens.md §4.8 (feature 27f). */
 export async function updateProfile(userId: string, patch: ProfilePatch, deps: Deps = defaultDeps): Promise<User> {
   const updated = await deps.users.updateProfile(userId, patch);
   if (!updated) throw new UserNotFoundError();

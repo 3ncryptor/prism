@@ -17,7 +17,6 @@ const bodySchema = z.object({
 
 const GENERIC_MESSAGE = "Check your email to verify your account.";
 
-/** docs/screens.md §7.1/§7.6 (feature 28). */
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));

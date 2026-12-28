@@ -4,7 +4,7 @@ import { nullish } from "@/lib/schemas/zodHelpers";
 export const userRoleSchema = z.enum(["STUDENT", "ADMIN"]);
 export type UserRole = z.infer<typeof userRoleSchema>;
 
-// docs/screens.md §4.8 (feature 27f): contact/academic identifiers, none of
+// contact/academic identifiers, none of
 // which existed on User before — all optional, since a student may not
 // have filled them in yet.
 export const userSchema = z.object({
@@ -20,7 +20,7 @@ export const userSchema = z.object({
   rollNumber: nullish(z.string()),
   branch: nullish(z.string()),
   batchYear: nullish(z.number()),
-  // docs/screens.md §7.7 (feature 28): null until the emailed verification
+  // null until the emailed verification
   // link is clicked. Only the self-serve signup path (signupService)
   // creates a user with this null — every other creation path (seed,
   // admin-provisioning) defaults it to "already verified" since there's

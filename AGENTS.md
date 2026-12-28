@@ -316,8 +316,7 @@ PASS. No agent, including Backend or Frontend under time pressure, may skip this
    should name the feature (`Feature #n: <name>`) and summarize what it
    adds, per §9 below. Push to `v1` on the remote configured in
    `git remote -v` (never assume a different URL). `v1` is merged to `main`
-   once it is stable and the user says so (user decision, 2026-12-28) — see `docs/BACKEND_ARCHITECTURE.md`'s repo notes if
-   the remote ever needs to change again.
+   once it is stable and the user says so (user decision, 2026-12-28).
 9. **One feature at a time, then stop for review.** Work moves through the
    pipeline one feature at a time (see "Feature-wise, not phase-wise" above), not
    phase-by-phase and not the whole build in one pass. Do not start the next

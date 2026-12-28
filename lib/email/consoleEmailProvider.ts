@@ -2,7 +2,7 @@ import { logger } from "@/lib/logger";
 import type { EmailProvider } from "@/lib/email/emailProvider";
 
 /**
- * docs/screens.md §4.3 (feature 27g). Dev/CI fallback when SMTP_HOST/USER/
+ * Dev/CI fallback when SMTP_HOST/USER/
  * PASS aren't configured — logs the reset link instead of failing, so
  * local development never needs real email credentials to exercise the
  * forgot-password flow end to end.

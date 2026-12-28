@@ -5,7 +5,7 @@ import { updateProfile, UserNotFoundError } from "@/lib/services/profileService"
 import type { User } from "@/lib/schemas/user";
 
 /**
- * docs/screens.md §4.8 (feature 27f): the User-account profile — distinct
+ * the User-account profile — distinct
  * from /api/profile, which serves the extracted resume StudentProfile for
  * the Dashboard. Never returns passwordHash.
  */

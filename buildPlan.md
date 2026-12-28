@@ -105,7 +105,7 @@ Each is still easy to change before the phase shown.
 | D12 | 2026-12-28 | **The same tools are exposed through MCP** | Small addition that reuses tested code and shows a requested skill | Active |
 | D13 | 2026-12-28 | **No LangChain or LangGraph** | The flow is a fixed pipeline plus one short tool loop. Be ready to explain this: LangChain is in 25% of the same postings [S] | Active |
 | D14 | 2026-12-28 | **No fine-tuning of language or embedding models** | Too little labelled data. Even a seven-number model didn't beat equal weights on public data (D39) | Active |
-| D15 | 2026-12-28 | **Rebuild in the same repo, on a branch.** Keep auth, upload, queue, email, UI kit | They aren't the problem. v0.1 against v1 is also the before-and-after story | Default, change before P0 |
+| D15 | 2026-12-28 | **Rebuild in the same repo, on a branch.** Keep sign-in, accounts and email. ~~Upload, queue, UI kit~~ (D86) | v0.1 against v1 is also the before-and-after story | Active |
 | D16 | 2026-12-28 | ~~AI spending capped at $10 a month~~ **Daily request limits in code, set below the free quota** | Superseded by D22 | Active |
 | D17 | 2026-12-28 | **The deployed app holds made-up people only** | Google says free-tier content is used to improve its products [S]. Real resumes would need a paid tier or a model on our own machine (Q9) | Active |
 | D18 | 2026-12-28 | ~~Containers on a rented server~~ **Vercel Hobby for the app, Atlas Free for data** | Superseded by D22. Render has no free background workers and its free web service sleeps after 15 minutes [S] | Active |
@@ -176,7 +176,7 @@ Each is still easy to change before the phase shown.
 | D83 | 2026-12-28 | **One clear frontend structure (§6.1)** (owner: "for frontend have a clear structure"). Shared parts in `components/`, parts of one screen in that route's `_components/` | v0.1 spreads UI over `lib/ui`, `lib/layout`, `app/shared` and loose files beside pages, and has two `Card` components | Active |
 | D84 | 2026-12-28 | **One Vercel project holds both apps, using Vercel Services** (owner: "it should ideally be just one vercel project"). ~~Two projects~~ | One deploy and one rollback for web and AI together, and the AI service has no public address [S]. Each service keeps its own size and time limits [S]. Risk: Services is in beta, and its free allowance for calls between services isn't stated ⚠ verify in 7.4. **Fallback:** two projects, by changing `vercel.json` and one URL, no app code | Active |
 | D85 | 2026-12-28 | **The whole frontend is redesigned from zero** (owner: "we will be actually reworking the whole frontend design"). Nothing of the old look, components or animations is reused | The owner rejected the old design. Moving old parts would carry it along | Active |
-| D86 | 2026-12-28 | **Delete old code in two steps, each with the owner's approval:** the old frontend in 0.9, the old engine at the end of Phase 5 | The frontend has no further use and only three small tests depend on it. The old engine is the baseline S3 the new one must beat. Both stay readable on `main` and in git | Active. Owner approved 0.9: "it should be a clean codebase" |
+| D86 | 2026-12-28 | **All v0.1 code that v1 does not use is deleted now** (owner: "remove everything from the previous version"). Kept: sign-in, accounts, email, rate limits, database client, logging | A clean start is easier to read and build on. ~~The old engine stays until Phase 5~~ It is still needed as baseline S3, so it is run from git commit `638a06d` instead | Active |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -368,7 +368,7 @@ repeat up to 6 steps → answer with proof links → code checks the links.
 | `ai/evals/{make_data,datasets,metrics,systems,experiments,gates,cli}` | §16 and §20 | P1 on |
 | `ai/evals/reports/*.json` | Committed results that the README quotes | P1 on |
 | `ai/tests/` | pytest | P1 on |
-| `lib/queue`, `lib/matching`, `lib/vectorStore`, `lib/embeddings`, `lib/extraction` | v0.1 engine. Kept only as evaluation baseline S3, then **deleted with approval** | end of P5 |
+| `lib/db/redis.ts`, `lib/services/rateLimit*` | Rate limits on Redis; move to MongoDB, then `redis.ts` is deleted | P1 |
 
 ### 6.1 Frontend structure
 
@@ -663,7 +663,7 @@ type Rule =
 - Cutoff preview runs eligibility only, with no model call.
 - When unsure between the two `check` values, the draft picks `NEEDS_READING`.
 
-**Skill list.** One JSON file in the repo, loaded into `skills`. Start from the v0.1 seed and add what the JDs use.
+**Skill list.** One JSON file in the repo, loaded into `skills`. Start from the v0.1 seed (`git show 638a06d:lib/db/seed/seedSkillTaxonomy.ts`) and add what the JDs use.
 
 ```json
 { "name": "next.js", "aliases": ["nextjs", "next js"], "implies": ["react", "javascript"], "group": "web" }
@@ -789,7 +789,6 @@ The model returns a chance for each of five answers. The mark is their weighted 
 |---|---|---|
 | `a_result` | Used in a job, project or club, and the entry states a result | 1.0 |
 | `b_used` | Used, no result stated | 0.8 |
-| 0.9 | **Owner approves:** delete the old frontend (71 files, about 4,900 lines) and its packages. First move the sign-in and rate-limit logic out of the pages; sign-in, sign-up and reset stay as plain unstyled forms | §6.1, §7 | Sign-in tests pass; app builds; no import of the old UI remains |
 | `c_related` | A closely related skill was used | 0.5 |
 | `d_listed` | Only named in a skills or course list | 0.35 |
 | `e_not_shown` | Not shown, or only being learned or planned | 0 |
@@ -905,7 +904,6 @@ suit an AI role. v0.1 skips students with no matching or general resume, without
 |---|---|---|---|
 | Exact tag only | 8.6 | 210 | 394 |
 | Exact tag or general (v0.1) | 4.7 | 359 | 274 |
-| 4.8 | Landing page in the new design | §6.1, §7 | The owner approves it; it says what Prism does in one screen |
 | Each student's closest tag | 0.7 | 600 | 0 |
 | All resumes, tag only sets order (**chosen**) | 0 | 1,200 | 0 |
 
@@ -1270,7 +1268,7 @@ can't show the rules are fair or wise. Only E7 and real JDs can.
 |---|---|
 | S1 | Keywords only |
 | S2 | One vector per resume, cosine |
-| S3 | v0.1 engine |
+| S3 | v0.1 engine, run from commit `638a06d` in a separate folder (D86) |
 | S4 | v1 without AI: fit order and code marks |
 | S5 | v1 with AI reading everyone |
 | S6 | Flash-Lite careful read (§13.3) on 40 students for 2 JDs. Shows whether a writing model reads better |
@@ -2169,6 +2167,7 @@ demo. Extra, in cutting order: X7, X9, quality page, MCP server, student results
 | 0.6 | Search test on the local Atlas image (about 630 MB download): 10,000 vectors, `$search`, `$vectorSearch`, `$rankFusion`, a transaction | §12.1, §21 | Each works, or its fallback is chosen |
 | 0.7 | One Decision request in Python; one typed answer, one tool call and one trace through Pydantic AI | §13, §15, §28 | The trace contains no resume text |
 | 0.8 | Update `AGENTS.md` and `.env.example` to this plan | §29 | No reference to the old sections |
+| 0.9 | Remove everything from v0.1 that v1 does not use: frontend, engine, workers, old routes, their tests, docs and packages | D86 | **Done 2026-12-28.** 21,000 lines and 19 packages gone; sign-up, verify, sign-in, reset and sign-out checked in a browser |
 
 **Already proven on the owner's Mac [M]:** reading all three real JD forms and one real resume, redaction with nothing left on that resume, embedding
 speed, package size for Vercel, exact comparison speed.
@@ -2180,7 +2179,7 @@ speed, package size for Vercel, exact comparison speed.
 | 1.1 | Close v0.1 holes: seeded password, sign-in limits, session end on reset, CSV, package audit | §24 | ST4, ST5, ST11, ST15 |
 | 1.2 | Signed calls and generated types | §5.1, §24.3 | ST3; CI fails on outdated types |
 | 1.3 | Job runner | §5.3, §19.1 | Killed at 20 random points, results are the same |
-| 1.4 | Files in GridFS; rate limits move to MongoDB (`rateLimits`); then remove Redis and S3 | §9, §21 | Upload, read and delete work; the existing rate-limit tests pass on MongoDB; both packages gone |
+| 1.4 | Files in GridFS; rate limits move to MongoDB (`rateLimits`); then remove Redis | §9, §21 | Upload, read and delete work; the existing rate-limit tests pass on MongoDB; the Redis package is gone |
 | 1.5 | AI gateway: limits, pacing, cache, retry, repair, trace, guardrails before and after each call | §15, §15.1 | ST8, ST12; each guardrail row has a test that breaks it on purpose |
 | 1.6 | `prism-eval` with metrics, E1 loader, S1 and S2 | §16 | One command prints S1 and S2 with ranges; metrics match the official scorer |
 
@@ -2215,6 +2214,7 @@ speed, package size for Vercel, exact comparison speed.
 | 4.5 | Shortlist and export (O5) | §8, §22 | ST1, ST2, ST11 |
 | 4.6 | Student results (S3), settings (O8) | §8 | No score, rank or other student is ever shown to a student |
 | 4.7 | Role suggestions, Students by role (O9), new resumes matched to open JDs | §11.6, §11.7 | A new resume appears in the right roles and open JDs with no officer action |
+| 4.8 | Landing page in the new design | §6.1, §7 | The owner approves it; it says what Prism does in one screen |
 
 **Phase done when** someone who hasn't seen Prism goes from JD to export without help, on 600 made-up students locally.
 
@@ -2226,7 +2226,7 @@ speed, package size for Vercel, exact comparison speed.
 | 5.2 | Reading stage with pacing, proof entries, pause at the daily limit | §11.6, §15 | G9; a run paused today finishes tomorrow |
 | 5.3 | X1, X2, X5, X8, X11, rest of X4; repeat-answer test; the four hidden attack families; one person who knows the rules tries to cheat for an hour | §16, §17, §20 | G3 to G7 and G10 results committed |
 | 5.3b | Known-answer resumes and live warnings | §17.4 | A deliberately broken question version is caught before any student is read |
-| 5.4 | Decide what AI does, by G5. **Owner approves** deleting the v0.1 engine | §2 | Decision logged with numbers |
+| 5.4 | Decide what AI does, by G5 | §2 | Decision logged with numbers |
 
 ### Phase 6: Assistant
 
