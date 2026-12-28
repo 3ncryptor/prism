@@ -54,3 +54,6 @@ next-env.d.ts
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+
+# downloaded test data
+ai/evals/.cache/
