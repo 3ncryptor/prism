@@ -236,7 +236,7 @@ def _check_ai(store: RunStore, job: JobRecord, run: Fields) -> Step:
         logger.warning("Run %s: AI is not available: %s", run["_id"], error)
         return _go_on_without_ai(store, job, run)
     except TryLater as error:
-        raise _wait(error) from None
+        raise wait_for(error) from None
     except ModelFailed:
         raise PostponeJob(MODEL_DOWN_S, "AI_DOWN") from None
     except BadAnswer:
