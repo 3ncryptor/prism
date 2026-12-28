@@ -10,6 +10,7 @@ from pymongo.database import Database
 from pymongo.errors import PyMongoError
 
 from prism.store.database import get_client
+from tests.jobs import create_indexes
 
 IMAGE = "mongo:8.0"
 START_SECONDS = 60
@@ -63,3 +64,9 @@ def database(mongo_server: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[Dat
     client.drop_database(database.name)
     client.close()
     get_client.cache_clear()
+
+
+@pytest.fixture
+def jobs_database(database: Database) -> Database:
+    create_indexes(database)
+    return database

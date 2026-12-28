@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from prism.api import health, probe
+from prism.api import health, jobs, probe
 from prism.api.errors import ErrorBody, add_error_handlers
 from prism.api.security import read_secrets
 
@@ -28,6 +28,7 @@ def create_app(with_probe: bool = False) -> FastAPI:
     )
     add_error_handlers(app)
     app.include_router(health.router)
+    app.include_router(jobs.router)
     if with_probe:
         app.include_router(probe.router)
     return app
