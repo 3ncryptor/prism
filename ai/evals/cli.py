@@ -76,8 +76,9 @@ def _swaps_ai(options: argparse.Namespace) -> None:
 
 def _attack(options: argparse.Namespace) -> None:
     gateway = recorded_gateway(options.recording, may_ask=not options.offline)
-    results = {"E8": check_honest(gateway), "E5": check_attacks(gateway)}
-    for name, result in results.items():
+    checks = {"E8": check_honest, "E5": check_attacks}
+    for name in options.set:
+        result = checks[name](gateway)
         save_result(result, f"{name}-S5")
         print(json.dumps({k: v for k, v in result.items() if k != "cases"}, indent=1))
 
@@ -122,6 +123,7 @@ def _parse(arguments: list[str] | None) -> argparse.Namespace:
     swaps.set_defaults(command=_swaps_ai)
 
     attack = commands.add_parser("attack", help="gates G7 and G10: tricks, and honest resumes")
+    attack.add_argument("--set", nargs="+", choices=("E8", "E5"), default=["E8", "E5"])
     _add_recording(attack)
     attack.set_defaults(command=_attack)
 
