@@ -173,6 +173,7 @@ Each is still easy to change before the phase shown.
 | D80 | 2026-12-28 | **MongoDB runs in Docker until going live; Atlas comes later** (owner: "use docker mongoDB for now, in later stages I will give you the atlas setup"). Image `mongodb/mongodb-atlas-local`, version 8.0 | The official image includes keyword search, vector search and transactions, so nothing waits for Atlas. Cost: Atlas limits and Vercel behaviour are proven only in 7.4, not in Phase 0 | Active |
 | D81 | 2026-12-28 | **Work and push on `v1`; merge to `main` once v1 is stable** (owner) | `main` keeps working until then. Replaces the push-only-to-`main` rule in `AGENTS.md` | Active |
 | D82 | 2026-12-28 | **Basic CI: one job** with secret scan, lint, types, tests and build (owner: "no need for a production grade CI") | Browser tests, package audit and evaluation gates run by hand before a phase ends | Active |
+| D83 | 2026-12-28 | **One clear frontend structure (§6.1)** (owner: "for frontend have a clear structure"). Shared parts in `components/`, parts of one screen in that route's `_components/` | v0.1 spreads UI over `lib/ui`, `lib/layout`, `app/shared` and loose files beside pages, and has two `Card` components | Active |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -335,7 +336,8 @@ repeat up to 6 steps → answer with proof links → code checks the links.
 
 | Path | Purpose | Phase |
 |---|---|---|
-| `lib/auth`, `lib/email`, `lib/http`, `lib/layout`, `lib/ui`, `lib/motion` | Kept. Session and sign-in fixes in P1 | kept |
+| `lib/auth`, `lib/email`, `lib/http`, `lib/motion` | Kept. Session and sign-in fixes in P1 | kept |
+| `components/{ui,layout,shared}` | Shared UI, moved from `lib/ui`, `lib/layout` and `app/shared` (§6.1) | P2 |
 | `lib/jobs/enqueue.ts` (S) | Saves a job, then calls the runner | P1 |
 | `lib/files/store.ts` (S) | Save and read files in GridFS | P1 |
 | `lib/ai-client/*` (S) | Generated types and signed calls to the AI service | P1 |
@@ -363,6 +365,53 @@ repeat up to 6 steps → answer with proof links → code checks the links.
 | `ai/evals/reports/*.json` | Committed results that the README quotes | P1 on |
 | `ai/tests/` | pytest | P1 on |
 | `lib/queue`, `lib/matching`, `lib/vectorStore`, `lib/embeddings`, `lib/extraction` | v0.1 engine. Kept only as evaluation baseline S3, then **deleted with approval** | end of P5 |
+
+### 6.1 Frontend structure
+
+```text
+app/
+  layout.tsx  page.tsx  globals.css      root layout, landing page, design tokens
+  (auth)/                                sign-in, sign-up, verify-email, forgot-password, reset-password
+  admin/                                 officer only; layout.tsx checks the role
+    page.tsx                             O1 companies
+    companies/[id]/                      O2 company and its JDs
+    jobs/[id]/
+      checklist/                         O3
+      results/                           O4, with the assistant panel O6
+      shortlist/                         O5, with the assistant panel O6
+      _components/                       parts used by more than one job screen, such as the assistant panel
+    students/                            O9 students by role
+    quality/                             O7
+    settings/                            O8
+  student/                               student only; layout.tsx checks the role
+    page.tsx                             S1 my resumes
+    profile/                             S2
+    results/                             S3
+  api/                                   web API (§22), not UI
+components/
+  ui/                                    buttons, inputs, card, badge: no data, no knowledge of Prism
+  layout/                                app shell, sidebar, top bar, page header, empty state
+  shared/                                Prism parts used by officers and students, such as proof lists
+lib/motion/                              animation hooks
+```
+
+**Inside every screen folder**
+
+| File | Job |
+|---|---|
+| `page.tsx` | Server component. Checks access, loads data through `lib/services`, passes it down |
+| `loading.tsx`, `error.tsx` | Loading and error states |
+| `_components/` | Parts of this screen only. `_` keeps the folder out of the URLs |
+
+**Rules**
+
+1. Pages render on the server. `"use client"` goes on the smallest part that needs clicks or typing.
+2. UI never imports `lib/db` or calls the AI service. Reads go through `lib/services`; changes go through `/api`.
+3. A part starts in `_components/`. It moves to `components/shared` when a second area needs it.
+4. One component per file, under about 200 lines. Colours and sizes come from the tokens in `globals.css`.
+
+**Moving there:** `lib/ui` and `lib/layout` move to `components/` in 2.5, the first feature with screens, and the two `Card` components become one. Old
+officer screens are replaced in Phase 4, not moved.
 
 ### Dependency ledger (new)
 
@@ -2123,7 +2172,7 @@ speed, package size for Vercel, exact comparison speed.
 | 1.1 | Close v0.1 holes: seeded password, sign-in limits, session end on reset, CSV, package audit | §24 | ST4, ST5, ST11, ST15 |
 | 1.2 | Signed calls and generated types | §5.1, §24.3 | ST3; CI fails on outdated types |
 | 1.3 | Job runner | §5.3, §19.1 | Killed at 20 random points, results are the same |
-| 1.4 | Files in GridFS; remove Redis and S3 | §9 | Upload, read and delete work; both packages gone |
+| 1.4 | Files in GridFS; rate limits move to MongoDB (`rateLimits`); then remove Redis and S3 | §9, §21 | Upload, read and delete work; the existing rate-limit tests pass on MongoDB; both packages gone |
 | 1.5 | AI gateway: limits, pacing, cache, retry, repair, trace, guardrails before and after each call | §15, §15.1 | ST8, ST12; each guardrail row has a test that breaks it on purpose |
 | 1.6 | `prism-eval` with metrics, E1 loader, S1 and S2 | §16 | One command prints S1 and S2 with ranges; metrics match the official scorer |
 
@@ -2135,7 +2184,7 @@ speed, package size for Vercel, exact comparison speed.
 | 2.2 | Skill list with aliases and implied skills | §10.0 | Every skill in the 8 JDs is found under each alias |
 | 2.3 | Resume pipeline | §9 | G1, G2; ST6; a retry leaves one active version |
 | 2.4 | JD form reader, checklist draft, order and role check | §10.0 | All fields right on E4; JD part of G11 |
-| 2.5 | Screens S1 and S2 | §8 | A student can upload, see what was read, and report a mistake |
+| 2.5 | Move shared UI to `components/`; screens S1 and S2 | §6.1, §8 | A student can upload, see what was read, and report a mistake |
 
 ### Phase 3: Matching engine
 
