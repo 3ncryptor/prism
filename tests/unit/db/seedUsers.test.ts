@@ -1,3 +1,4 @@
+import bcrypt from "bcryptjs";
 import type { Collection } from "mongodb";
 import { UserRepository, type UserDocument } from "@/lib/db/repositories/userRepository";
 import { seedUsers } from "@/lib/db/seed/seedUsers";
@@ -30,7 +31,23 @@ describe("seedUsers", () => {
 
     const users = await seedUsers(repository);
 
-    expect(users.filter((u) => u.role === "ADMIN")).toHaveLength(1);
-    expect(users.filter((u) => u.role === "STUDENT").length).toBeGreaterThan(0);
+    expect(users.filter((u) => u.user.role === "ADMIN")).toHaveLength(1);
+    expect(users.filter((u) => u.user.role === "STUDENT").length).toBeGreaterThan(0);
+  });
+
+  it("gives every account its own new password on every run", async () => {
+    const { repository } = makeRepository();
+
+    const accounts = [...(await seedUsers(repository)), ...(await seedUsers(repository))];
+
+    expect(new Set(accounts.map((a) => a.password)).size).toBe(accounts.length);
+    for (const { password } of accounts) expect(password.length).toBeGreaterThanOrEqual(16);
+  });
+
+  it("stores the hash of the password it returns", async () => {
+    const { repository } = makeRepository();
+    const [account] = await seedUsers(repository);
+    const stored = await repository.findByEmail(account.user.email);
+    expect(await bcrypt.compare(account.password, stored!.passwordHash)).toBe(true);
   });
 });

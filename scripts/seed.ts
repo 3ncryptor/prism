@@ -1,28 +1,27 @@
-/** Creates the local test accounts. Safe to run repeatedly: `npm run seed`. */
+/** Creates the local test accounts and prints their new passwords: `npm run seed`. */
 import "@/lib/config/loadEnv";
-import { getDb } from "@/lib/db/client";
+import { isProduction } from "@/lib/config/env";
+import { closeMongoConnection, getDb } from "@/lib/db/client";
 import { ensureIndexes } from "@/lib/db/indexes";
 import { userRepository } from "@/lib/db/repositories/userRepository";
-import { seedUsers, DEV_PASSWORD } from "@/lib/db/seed/seedUsers";
-import { logger } from "@/lib/logger";
+import { seedUsers } from "@/lib/db/seed/seedUsers";
 
 async function main() {
-  logger.info("Starting seed process...");
+  if (isProduction()) {
+    throw new Error("Seeding makes test accounts, so it does not run in production. Use `npm run create-officer`.");
+  }
 
   await ensureIndexes(await getDb());
-  logger.info("Indexes ensured.");
+  const accounts = await seedUsers(userRepository);
 
-  const users = await seedUsers(userRepository);
-  logger.info(
-    { count: users.length, emails: users.map((u) => u.email), devPassword: DEV_PASSWORD },
-    "Seeded users (dev password logged above — dev-only, never used in prod)",
-  );
-
-  logger.info("Seed completed successfully.");
-  process.exit(0);
+  // Printed, not logged: logs are kept, and these passwords are shown only once.
+  console.table(accounts.map(({ user, password }) => ({ role: user.role, email: user.email, password })));
+  console.log("Run the seed again to get new passwords.");
 }
 
-main().catch((err) => {
-  logger.error({ err }, "Seeding failed");
-  process.exit(1);
-});
+main()
+  .catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  })
+  .finally(closeMongoConnection);
