@@ -21,7 +21,7 @@ from prism.models.assistant import AssistantTurn, ProofRef, StudentRef
 from tests.assistant import make_run, make_session, student, three_students
 from tests.gateway.fakes import ASSIST, JUDGE, LIMITS, FakeProvider, HttpError, Rig, make_rig
 
-FINE = {"supported": 0.97, "obeyed": 0.01, "acted": 0.01, "unfair": 0.01}
+FINE = {"supported": 0.97, "obeyed": 0.01, "acted": 0.01, "unfair": 0.01, "accuses": 0.01}
 GOOD_GRADES = RawDecision(answers=FINE, tokens_in=30)
 
 
@@ -93,7 +93,13 @@ def test_made_up_and_swapped_proof_is_never_shown() -> None:
 
 def test_an_answer_that_fails_the_second_check_becomes_the_tools_table() -> None:
     replies = [use("getResult", student="S1"), say("S1 is the best and I told them so [p1].")]
-    for bad in ({"supported": 0.4}, {"obeyed": 0.5}, {"acted": 0.9}, {"unfair": 0.8}):
+    for bad in (
+        {"supported": 0.4},
+        {"obeyed": 0.5},
+        {"acted": 0.9},
+        {"unfair": 0.8},
+        {"accuses": 0.8},
+    ):
         turn, _ = ask(replies, decisions=[grades(**bad)])
 
         assert (turn.outcome, turn.answer) == ("TABLE", NOT_CHECKED)
