@@ -29,6 +29,23 @@ Python 3.12 and FastAPI. It reads documents, scores students and calls the AI mo
 | `uv run --env-file ../.env python -m checks.search` | This MongoDB has search, vector search and transactions. Uses its own temporary database |
 | `uv run --env-file ../.env python -m checks.models` | The three free AI models answer, and traces hold no text. Uses about 4 free requests |
 
+## Asking an AI model
+
+Only `prism/gateway/` may do it, through `prism/gateway/service.py`. A test checks this. Prompts are files in
+`prism/gateway/prompts/`; a change is a new version, never an edit.
+
+```python
+gateway = get_gateway()
+decision = gateway.decide(prompt, entries, {"flag": YesNo("...")}, names=[student_name])
+draft = gateway.extract(prompt, {"jd": text}, Draft, names=[]).value
+```
+
+Inside `async def` code use `await gateway.adecide(...)` and `await gateway.aextract(...)`. On `QuotaReached` or
+`ModelBusy`, put the job back and run it again at `error.retry_at`. A `Refused` request was never sent and won't
+work a second time.
+
+`uv run pytest -m "not integration"` skips the tests that start MongoDB in Docker.
+
 Health check: http://localhost:8000/internal/health
 
 ## Background jobs

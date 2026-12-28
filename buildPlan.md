@@ -2714,7 +2714,7 @@ The signature stays although the AI service is private on Vercel (D84): Vercel's
 | Action | Limit |
 |---|---|
 | Sign in | 5 failures per 15 minutes per account and address |
-| Sign up, reset, resend | 3 an hour per address |
+| Sign up, reset, resend | 3 an hour per email, 100 an hour per address, because a whole campus can share one address |
 | Uploads | 9 a day per student, 2 waiting at once |
 | Runs | 1 active per JD, 5 a day in total, less if the quota is smaller |
 | Assistant | 20 questions a day per officer, 5 per demo visitor |

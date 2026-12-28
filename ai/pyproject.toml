@@ -9,11 +9,14 @@ dependencies = [
     "google-genai==3.12.0",
     "numpy==2.5.5",
     "opentelemetry-api==1.46.2",
+    "opentelemetry-exporter-otlp-proto-http==1.46.2",
+    "opentelemetry-sdk==1.46.2",
     "pdfminer-six==20260107",
     "pdfplumber==0.11.11",
     "pydantic-ai-slim[google]==2.85.0",
     "pymongo==4.20.3",
     "pypdfium2==5.16.1",
+    "tzdata==2026.6",
 ]
 
 [tool.uv]
@@ -40,7 +43,7 @@ line-length = 100
 select = ["E", "F", "I", "UP", "B", "S", "ANN"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
+"tests/**" = ["S101", "ANN401"]
 "prism/documents/extract_text.py" = ["S603"] # runs only this interpreter with fixed arguments
 
 [dependency-groups]

@@ -1,6 +1,6 @@
 """What a trace may contain: names, sizes and times. Never prompts, resumes or answers.
 
-Sending traces to Langfuse is added with the gateway in feature 1.5. Spec: buildPlan.md section 28.
+export.py sends them to Langfuse when its keys are set. Spec: buildPlan.md section 28.
 """
 
 from collections.abc import Iterator, Mapping
