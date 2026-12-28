@@ -314,9 +314,9 @@ PASS. No agent, including Backend or Frontend under time pressure, may skip this
    `PASS` and is in a genuinely working state (build/lint/tests green) —
    back to per-feature commits, not milestone-batching. Commit messages
    should name the feature (`Feature #n: <name>`) and summarize what it
-   adds, per §9 below. Always push to `main` on the remote configured in
-   `git remote -v` (never assume a different URL, never push to a branch
-   other than `main`) — see `docs/BACKEND_ARCHITECTURE.md`'s repo notes if
+   adds, per §9 below. Push to `v1` on the remote configured in
+   `git remote -v` (never assume a different URL). `v1` is merged to `main`
+   once it is stable and the user says so (user decision, 2026-12-28) — see `docs/BACKEND_ARCHITECTURE.md`'s repo notes if
    the remote ever needs to change again.
 9. **One feature at a time, then stop for review.** Work moves through the
    pipeline one feature at a time (see "Feature-wise, not phase-wise" above), not

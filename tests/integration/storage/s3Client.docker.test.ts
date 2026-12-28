@@ -6,18 +6,18 @@ import {
   buildJobKey,
   resetS3ClientForTests,
 } from "@/lib/storage/s3Client";
-import { startMinioContainer } from "../minioContainer";
+import { startS3Container } from "../s3Container";
 
-describe("s3Client (real S3 API via MinIO Docker)", () => {
+describe("s3Client (real S3 API in Docker)", () => {
   let stop: () => Promise<void>;
 
   beforeAll(async () => {
-    const minio = await startMinioContainer();
-    stop = minio.stop;
-    process.env.S3_ENDPOINT = minio.endpoint;
-    process.env.S3_BUCKET = minio.bucket;
-    process.env.S3_ACCESS_KEY = minio.accessKey;
-    process.env.S3_SECRET_KEY = minio.secretKey;
+    const s3 = await startS3Container();
+    stop = s3.stop;
+    process.env.S3_ENDPOINT = s3.endpoint;
+    process.env.S3_BUCKET = s3.bucket;
+    process.env.S3_ACCESS_KEY = s3.accessKey;
+    process.env.S3_SECRET_KEY = s3.secretKey;
     resetS3ClientForTests();
   }, 60_000);
 

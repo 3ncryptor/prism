@@ -10,11 +10,11 @@ import { closeMongoConnection } from "@/lib/db/client";
 import { startDocumentWorker } from "@/workers/document-worker";
 import type { Worker } from "bullmq";
 import { startMongoContainer } from "../mongoContainer";
-import { startMinioContainer } from "../minioContainer";
+import { startS3Container } from "../s3Container";
 import { startRedisContainer } from "../redisContainer";
 
 /**
- * Full end-to-end: real Mongo + real S3 (MinIO) + real Redis/BullMQ +
+ * Full end-to-end: real Mongo + real S3 (S3) + real Redis/BullMQ +
  * the real document-worker consuming a real queued job. Uses the DOCX path
  * (mammoth) rather than PDF — pdfjs-dist's internal dynamic import() for
  * its Node worker fallback isn't supported under Jest's CJS transform
@@ -33,7 +33,7 @@ import { startRedisContainer } from "../redisContainer";
  */
 describe("document-worker (real Mongo + S3 + Redis end-to-end)", () => {
   let stopMongo: () => Promise<void>;
-  let stopMinio: () => Promise<void>;
+  let stopS3: () => Promise<void>;
   let stopRedis: () => Promise<void>;
   let db: Db;
   let client: MongoClient;
@@ -50,12 +50,12 @@ describe("document-worker (real Mongo + S3 + Redis end-to-end)", () => {
     // lib/db/client.ts's own connection — point it at this same container.
     process.env.MONGODB_URI = `${mongo.uri}/prism-test?directConnection=true`;
 
-    const minio = await startMinioContainer();
-    stopMinio = minio.stop;
-    process.env.S3_ENDPOINT = minio.endpoint;
-    process.env.S3_BUCKET = minio.bucket;
-    process.env.S3_ACCESS_KEY = minio.accessKey;
-    process.env.S3_SECRET_KEY = minio.secretKey;
+    const s3 = await startS3Container();
+    stopS3 = s3.stop;
+    process.env.S3_ENDPOINT = s3.endpoint;
+    process.env.S3_BUCKET = s3.bucket;
+    process.env.S3_ACCESS_KEY = s3.accessKey;
+    process.env.S3_SECRET_KEY = s3.secretKey;
     resetS3ClientForTests();
 
     const redis = await startRedisContainer();
@@ -73,7 +73,7 @@ describe("document-worker (real Mongo + S3 + Redis end-to-end)", () => {
     await closeRedisConnection();
     await closeMongoConnection();
     await client.close();
-    await Promise.all([stopMongo(), stopMinio(), stopRedis()]);
+    await Promise.all([stopMongo(), stopS3(), stopRedis()]);
   }, 60_000);
 
   it("processes a real queued job end-to-end: UPLOADED -> EXTRACTING -> FAILED (NEEDS_OCR)", async () => {
