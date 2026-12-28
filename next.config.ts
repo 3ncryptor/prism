@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Removes the `X-Powered-By: Next.js` response header — a minor
-  // information-disclosure reduction (don't advertise the framework/version).
+  // Don't tell visitors which framework this is.
   poweredByHeader: false,
   // Next.js would otherwise add a block to AGENTS.md telling coding agents to
   // follow upgrade prompts from its CLI. Upgrades here are planned by hand.
@@ -16,13 +15,14 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-          // Only takes effect over HTTPS (browsers ignore it on plain HTTP);
-          // harmless to send unconditionally. No CSP here — this app uses
-          // per-brand inline `style` props throughout, and a CSP tight
-          // enough to be meaningful would need real per-page auditing to
-          // avoid breaking the UI; not worth guessing at blind.
+          // Browsers ignore this over plain HTTP. The page CSP needs a new nonce each time, so it is set in proxy.ts.
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
         ],
+      },
+      {
+        // API answers are data and downloads. If a browser opens one as a page, nothing in it may run.
+        source: "/api/:path*",
+        headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; frame-ancestors 'none'" }],
       },
     ];
   },

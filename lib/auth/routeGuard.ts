@@ -1,10 +1,10 @@
 import type { UserRole } from "@/lib/schemas/user";
 
-/**
- * Pure redirect decision for role-gated routes, extracted out of `proxy.ts`
- * so it's unit-testable without a real request/session (AGENTS.md
- * tdd-guide requirement).
- */
+export function isProtectedPath(pathname: string): boolean {
+  return pathname.startsWith("/student") || pathname.startsWith("/admin");
+}
+
+/** Where to send someone who may not see this page, or null if they may. */
 export function resolveProtectedRouteRedirect(input: {
   pathname: string;
   role: UserRole | undefined;
