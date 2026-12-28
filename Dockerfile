@@ -13,7 +13,7 @@
 # or remain real cloud endpoints reached via env vars — never baked into
 # this image. No secret is ever passed as a build ARG or copied in.
 
-FROM node:20-alpine AS base
+FROM node:24-alpine AS base
 WORKDIR /app
 # libc6-compat: several npm packages ship prebuilt binaries that expect glibc-ish shims on musl (alpine).
 RUN apk add --no-cache libc6-compat

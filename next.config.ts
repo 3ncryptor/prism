@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   // Removes the `X-Powered-By: Next.js` response header — a minor
   // information-disclosure reduction (don't advertise the framework/version).
   poweredByHeader: false,
+  // Next.js would otherwise add a block to AGENTS.md telling coding agents to
+  // follow upgrade prompts from its CLI. Upgrades here are planned by hand.
+  experimental: { agentUpgrade: false },
   async headers() {
     return [
       {

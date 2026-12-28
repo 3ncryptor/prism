@@ -6,9 +6,9 @@ const exec = promisify(execFile);
 
 /**
  * Shared real-MongoDB-via-Docker test fixture (buildPlan.md §93 exception,
- * finalized 2026-09-11). Drives `docker` directly rather than via
- * `testcontainers` — that package's bundled `undici` requires Node >= 22,
- * which this environment doesn't have. Start once per test file with
+ * finalized 2026-09-11). Drives `docker` directly, which avoids a
+ * `testcontainers` dependency for three small fixtures. Uses 8.0 because
+ * Atlas Free runs 8.0. Start once per test file with
  * `beforeAll`, reuse across tests in that file, stop in `afterAll`.
  */
 export async function startMongoContainer(): Promise<{
@@ -22,7 +22,7 @@ export async function startMongoContainer(): Promise<{
     "-d",
     "-p",
     "0:27017",
-    "mongo:7.0",
+    "mongo:8.0",
   ]);
   const containerId = stdout.trim();
 

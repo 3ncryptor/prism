@@ -27,5 +27,5 @@ test("sign-in page renders the email/password form", async ({ page }) => {
 
 test("homepage shows a Sign in link when unauthenticated", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
 });
