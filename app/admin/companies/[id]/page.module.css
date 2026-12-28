@@ -1,0 +1,6 @@
+.more {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-block) 42px;
+  margin-top: var(--space-block);
+}

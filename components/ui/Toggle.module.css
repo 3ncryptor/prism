@@ -1,0 +1,31 @@
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.toggle {
+  min-height: var(--control);
+  padding: 3px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: none;
+  cursor: pointer;
+}
+
+.toggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--selected);
+  color: var(--accent);
+}
+
+.toggle:disabled {
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toggle[aria-pressed="false"]:hover:not(:disabled) {
+    background: var(--raised);
+  }
+}

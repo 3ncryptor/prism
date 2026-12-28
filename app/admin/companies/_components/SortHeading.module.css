@@ -1,0 +1,18 @@
+.sort {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+[aria-sort] > .sort {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Rows are records on a phone and the headings are hidden, so nobody should tab into them. */
+@media (max-width: 640px) {
+  .sort {
+    display: none;
+  }
+}
