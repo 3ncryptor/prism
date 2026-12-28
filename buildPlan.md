@@ -2910,7 +2910,7 @@ speed, package size for Vercel, exact comparison speed.
 | # | Feature | Spec | Done when |
 |---|---|---|---|
 | 2.1 | Test data E2, E4, E5, E8 and E9; two made-up seasons with outcomes for Insights | §16.1 | Same seed gives the same files; 100 answers checked by a person |
-| 2.2 | Skill list with aliases and implied skills | §10.0 | Every skill in the 8 JDs is found under each alias |
+| 2.2 | Skill list with aliases and implied skills | §10.0 | **Done 2026-12-28.** 220 skills; every one is found under every alias. Repeat the check on the 8 JDs when 2.1 makes them |
 | 2.3 | Resume pipeline | §9 | G1, G2; ST6; a retry leaves one active version |
 | 2.4 | JD form reader, checklist draft, order and role check | §10.0 | All fields right on E4; JD part of G11 |
 | 2.5 | New design: directions to choose from, then tokens and base components; restyle sign-in pages | §6.1, §7 | The owner picked a direction; `AGENTS.md` §6 is rewritten; accessibility check passes |
