@@ -28,6 +28,7 @@ Python 3.12 and FastAPI. It reads documents, scores students and calls the AI mo
 |---|---|
 | `uv run --env-file ../.env python -m checks.search` | This MongoDB has search, vector search and transactions. Uses its own temporary database |
 | `uv run --env-file ../.env python -m checks.models` | The three free AI models answer, and traces hold no text. Uses about 4 free requests |
+| `uv run --env-file ../.env python -m checks.jd` | Three made-up JDs (form, free text with an order inside, scan) become drafts. Needs `AI_LIMITS`. Uses 8 to 12 free requests and its own temporary database |
 
 ## Asking an AI model
 
@@ -61,6 +62,12 @@ The web app saves a job and calls `POST /internal/jobs/run`, which works for up 
 
 Raise `JobError(code, message)` to try again later, `JobError(..., can_retry=False)` to fail at once, and `PostponeJob(seconds, reason)` to wait for the quota.
 `tests/jobs.py` has a small example.
+
+### `jd.draft`: a JD's PDF becomes a draft checklist
+
+`enqueueJob({ key: "jd.draft:<jobId>:<version>", type: "jd.draft", payload: { jobId, fileId, version, title } })`. `title` may be left out.
+The file must be saved with kind `JD`. The stages and what the screen can show are listed at the top of `prism/jobs/jd_draft.py`.
+A failed job leaves an empty draft to write in. Let the officer edit only when the job is `DONE` or `FAILED`.
 
 ## Python for a Node developer
 
