@@ -72,6 +72,12 @@ export class ResumeRepository {
     return resume ? resumeSchema.parse(resume) : null;
   }
 
+  /** For officers, who may open only a resume that its student has in use. */
+  async findInUse(id: string): Promise<Resume | null> {
+    const resume = await (await this.resumes()).findOne({ _id: id, isPublished: true });
+    return resume ? resumeSchema.parse(resume) : null;
+  }
+
   async findSame(studentId: string, role: ResumeRole, contentHash: string): Promise<Resume | null> {
     const resume = await (await this.resumes()).findOne({ studentId, role, contentHash });
     return resume ? resumeSchema.parse(resume) : null;

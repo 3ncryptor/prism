@@ -1,3 +1,97 @@
-// Not built yet. Feature 4.5: add, remove, note
-// Spec: buildPlan.md section 22.
-export {};
+import { jobRepository } from "@/lib/db/repositories/jobRepository";
+import { runRepository } from "@/lib/db/repositories/runRepository";
+import { runResultRepository } from "@/lib/db/repositories/runResultRepository";
+import { shortlistRepository } from "@/lib/db/repositories/shortlistRepository";
+import { userRepository } from "@/lib/db/repositories/userRepository";
+import { ApiError } from "@/lib/http/errors";
+import type { Group } from "@/lib/schemas/run";
+import type { ShortlistEntry, ShortlistInput } from "@/lib/schemas/shortlist";
+import { recordAudit } from "@/lib/services/auditService";
+import { JobNotFoundError } from "@/lib/services/jobService";
+import { findContext, toRows, type ResultRow } from "@/lib/services/resultService";
+
+export type ShortlistEntryView = Pick<ShortlistEntry, "studentId" | "note" | "overrideReason">;
+
+export interface ShortlistRow extends ShortlistEntryView, Pick<ResultRow, "name" | "core" | "confidence"> {
+  email: string;
+  /** Null when the newest run has no result for this student. */
+  group: Group | null;
+  /** Something that happened since, to settle before the list is sent. */
+  warning: "WITHDREW" | "PLACED" | null;
+}
+
+export const needsReason = (group: Group): boolean => group !== "STRONG" && group !== "GOOD";
+
+const toView = ({ studentId, note, overrideReason }: ShortlistEntry): ShortlistEntryView => ({ studentId, note, overrideReason });
+
+/** Adds a student, or changes the note or reason. Someone Prism didn't call Strong or Good needs a reason. */
+export async function saveEntry(jobId: string, studentId: string, input: ShortlistInput, officerId: string): Promise<ShortlistEntryView> {
+  if (!(await jobRepository.findById(jobId))) throw new JobNotFoundError();
+  const earlier = await shortlistRepository.find(jobId, studentId);
+  const group = await groupOf(jobId, studentId);
+  // A result can go when a new run leaves the student out. The entry stays, and its note can change.
+  if (!earlier && !group) throw new ApiError("NOT_FOUND", "This student has no result for this job.");
+
+  const isOverride = group !== null && needsReason(group);
+  const isReasonMissing = input.reason === undefined ? !earlier : input.reason === "";
+  if (isOverride && isReasonMissing) {
+    const message = "Say in one line why you add this student.";
+    throw new ApiError("INVALID", message, { reason: message });
+  }
+  const changes = {
+    ...(input.note !== undefined && { note: input.note }),
+    ...(input.reason !== undefined && { overrideReason: input.reason || null }),
+  };
+  const entry = await shortlistRepository.save({ jobId, studentId }, changes, officerId);
+  const action = earlier ? "SHORTLIST_EDITED" : isOverride ? "SHORTLIST_OVERRIDDEN" : "SHORTLIST_ADDED";
+  await recordAudit({ action, actorId: officerId, targetId: entry._id });
+  return toView(entry);
+}
+
+/** Removing someone who isn't there is fine: two officers may do it together. */
+export async function removeEntry(jobId: string, studentId: string, officerId: string): Promise<void> {
+  if (!(await jobRepository.findById(jobId))) throw new JobNotFoundError();
+  const removed = await shortlistRepository.remove(jobId, studentId);
+  if (removed) await recordAudit({ action: "SHORTLIST_REMOVED", actorId: officerId, targetId: removed });
+}
+
+async function groupOf(jobId: string, studentId: string): Promise<Group | null> {
+  const run = await runRepository.findShown(jobId);
+  return (run && (await runResultRepository.find(run._id, studentId)))?.group ?? null;
+}
+
+/** Best first, in the order of the results. The screen, the printed page and the CSV all show these rows. */
+export async function getShortlist(jobId: string): Promise<{ rows: ShortlistRow[]; strong: number }> {
+  const [entries, run] = await Promise.all([shortlistRepository.list(jobId), runRepository.findShown(jobId)]);
+  const ids = entries.map(({ studentId }) => studentId);
+  const context = run && (await findContext(run));
+  const [users, placed, results, counts] = await Promise.all([
+    userRepository.findByIds(ids),
+    shortlistRepository.findPlacedElsewhere(jobId, ids),
+    context ? runResultRepository.findMany(context.run._id, ids).then((found) => toRows(found, context)) : [],
+    run ? runResultRepository.countGroups(run._id) : { STRONG: 0 },
+  ]);
+  const userOf = new Map(users.map((user) => [user._id, user]));
+  const resultOf = new Map(results.map((row) => [row.studentId, row]));
+
+  const rows = entries.flatMap((entry) => {
+    const user = userOf.get(entry.studentId);
+    const result = resultOf.get(entry.studentId);
+    if (!user) return [];
+    const { name, email, availableForPlacement } = user;
+    const warning = availableForPlacement === false ? "WITHDREW" : placed.has(entry.studentId) ? "PLACED" : null;
+    const { group = null, core = null, confidence = null } = result ?? {};
+    return [{ ...toView(entry), name, email, group, core, confidence, warning } satisfies ShortlistRow];
+  });
+  return { rows: inOrder(rows, resultOf), strong: counts.STRONG ?? 0 };
+}
+
+const GROUP_PLACE: Record<Group, number> = { STRONG: 0, GOOD: 1, PARTIAL: 2, FEW: 3, NEEDS_LOOK: 4, NOT_ELIGIBLE: 5 };
+
+function inOrder(rows: ShortlistRow[], resultOf: Map<string, ResultRow>): ShortlistRow[] {
+  const place = ({ studentId, group }: ShortlistRow) => [group ? GROUP_PLACE[group] : 6, resultOf.get(studentId)?.position ?? Infinity];
+  return rows
+    .map((row) => ({ row, place: place(row) }))
+    .sort((a, b) => a.place[0] - b.place[0] || (a.place[1] === b.place[1] ? 0 : a.place[1] - b.place[1]))
+    .map(({ row }) => row);
+}

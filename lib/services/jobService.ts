@@ -5,6 +5,7 @@ import { checklistRepository } from "@/lib/db/repositories/checklistRepository";
 import { companyRepository } from "@/lib/db/repositories/companyRepository";
 import { jobQueueRepository } from "@/lib/db/repositories/jobQueueRepository";
 import { jobRepository } from "@/lib/db/repositories/jobRepository";
+import { shortlistRepository } from "@/lib/db/repositories/shortlistRepository";
 import { deleteFile, saveFile } from "@/lib/files/store";
 import { ApiError } from "@/lib/http/errors";
 import { checkJob, enqueueJob } from "@/lib/jobs/enqueue";
@@ -112,14 +113,17 @@ export async function listJobs(companyId?: string): Promise<JobRecords[]> {
 
 export async function getJob(
   id: string,
-): Promise<{ job: JobView; company: { id: string; name: string }; checklist: ChecklistView }> {
+): Promise<{ job: JobView & { shortlisted: number }; company: { id: string; name: string }; checklist: ChecklistView }> {
   await sweepLostDrafts();
   const records = await findRecords(id);
   if (isBeingDrafted(records)) await checkJob(jobKey(id));
-  const company = await companyRepository.findById(records.job.companyId);
+  const [company, shortlisted] = await Promise.all([
+    companyRepository.findById(records.job.companyId),
+    shortlistRepository.count(id),
+  ]);
   if (!company) throw new JobNotFoundError();
   return {
-    job: toJobView(records),
+    job: { ...toJobView(records), shortlisted },
     company: { id: company._id, name: company.name },
     checklist: toChecklistView(records.checklist),
   };

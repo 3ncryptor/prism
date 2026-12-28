@@ -18,7 +18,7 @@ import type { SkillName } from "@/lib/skills";
 import styles from "./ChecklistEditor.module.css";
 
 interface ChecklistEditorProps {
-  job: { id: string; title: string };
+  job: { id: string; title: string; shortlisted: number };
   company: { id: string; name: string };
   checklist: ChecklistView;
   skills: SkillName[];
@@ -65,6 +65,7 @@ export function ChecklistEditor({ job, company, checklist, skills, now, children
         <EligibilityRules jobId={job.id} rules={content.rules} isLocked={isLocked} onChange={(rules) => draft.change({ rules })} />
       </div>
       <ApproveBar
+        jobId={job.id}
         checklist={base}
         hasMust={content.items.some(({ kind }) => kind === "MUST")}
         isWaiting={draft.isChanged || draft.isBusy || theirs !== null}

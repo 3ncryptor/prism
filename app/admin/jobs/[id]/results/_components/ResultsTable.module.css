@@ -1,0 +1,141 @@
+.results {
+  margin-top: 14px;
+}
+
+.open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.name {
+  display: flex;
+  align-items: baseline;
+}
+
+.core {
+  white-space: nowrap;
+}
+
+.position {
+  flex: none;
+  min-width: 1.9em;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.position:empty {
+  display: none;
+}
+
+.tick {
+  width: 30px;
+}
+
+.tick input {
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+
+/* No width of its own, so a long quote is cut and never pushes the names together. */
+.proof {
+  width: 45%;
+  max-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.listed {
+  display: inline-block;
+  margin-left: 7px;
+  color: var(--good);
+}
+
+.listed svg {
+  width: 0.8em;
+  height: 0.8em;
+}
+
+.narrow {
+  max-height: 70vh;
+  margin-top: 10px;
+  overflow-y: auto;
+}
+
+.narrow button {
+  display: grid;
+  grid-template-columns: 1.9em minmax(0, 1fr) auto;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.narrow button:focus-visible {
+  outline-offset: -2px;
+}
+
+.narrow button[aria-current] {
+  background: var(--selected);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .results tbody tr:hover,
+  .narrow button:hover:not([aria-current]) {
+    background: var(--raised);
+  }
+
+  .open:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (max-width: 640px) {
+  .results tr {
+    position: relative;
+  }
+
+  /* At the right of the name, with a large touch target. */
+  .results tbody td.tick {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: auto;
+    padding: 0;
+  }
+
+  .tick input {
+    width: 24px;
+    height: 24px;
+    margin: 10px;
+  }
+
+  .results tbody:has(.tick) th {
+    padding-right: 48px;
+  }
+
+  .open {
+    min-height: 28px;
+  }
+
+  .proof {
+    width: auto;
+    max-width: none;
+    white-space: normal;
+  }
+}

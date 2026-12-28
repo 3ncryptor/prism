@@ -1,0 +1,21 @@
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: baseline;
+  margin-top: 16px;
+}
+
+.keys kbd {
+  margin-right: 3px;
+  padding: 0 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  font: inherit;
+}
+
+@media (max-width: 640px), (hover: none) {
+  .keys {
+    display: none;
+  }
+}

@@ -1,8 +1,9 @@
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import type { ChecklistView } from "@/lib/services/jobService";
 import styles from "./ApproveBar.module.css";
 
 interface ApproveBarProps {
+  jobId: string;
   checklist: Pick<ChecklistView, "status" | "notCheckable" | "unfair">;
   hasMust: boolean;
   /** Something is not saved yet, and only what is saved can be approved. */
@@ -17,7 +18,7 @@ interface ApproveBarProps {
 const quoted = (texts: string[]) => texts.map((text) => `"${text}"`).join(", ");
 
 /** What the JD asks for that Prism leaves out, and the one button that lets a run start. */
-export function ApproveBar({ checklist, hasMust, isWaiting, isApproving, isReopened, onApprove, onReopen }: ApproveBarProps) {
+export function ApproveBar({ jobId, checklist, hasMust, isWaiting, isApproving, isReopened, onApprove, onReopen }: ApproveBarProps) {
   const { status, notCheckable, unfair } = checklist;
 
   return (
@@ -50,7 +51,12 @@ export function ApproveBar({ checklist, hasMust, isWaiting, isApproving, isReope
               )}
             </p>
           ) : (
-            <Button onClick={() => onReopen(true)}>Edit checklist</Button>
+            <>
+              <Button onClick={() => onReopen(true)}>Edit checklist</Button>
+              <ButtonLink look="main" href={`/admin/jobs/${jobId}/results`}>
+                Go to results
+              </ButtonLink>
+            </>
           )}
         </div>
       ) : (

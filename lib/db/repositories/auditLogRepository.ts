@@ -14,7 +14,16 @@ export type AuditAction =
   | "JOB_CREATED"
   | "CHECKLIST_EDITED"
   | "CHECKLIST_APPROVED"
-  | "RUN_STARTED";
+  | "RUN_STARTED"
+  | "RUN_PUBLISHED"
+  | "RUN_HIDDEN"
+  | "RESUME_OPENED"
+  | "SHORTLIST_ADDED"
+  /** Added against Prism's group, with a reason. */
+  | "SHORTLIST_OVERRIDDEN"
+  | "SHORTLIST_EDITED"
+  | "SHORTLIST_REMOVED"
+  | "SHORTLIST_EXPORTED";
 
 /** IDs only. Never put an email, name, token or request body in an entry (buildPlan.md section 24.5). */
 export interface AuditEntry {

@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
 import { userRepository, type UserRepository } from "@/lib/db/repositories/userRepository";
 import { runRepository } from "@/lib/db/repositories/runRepository";
+import { shortlistRepository } from "@/lib/db/repositories/shortlistRepository";
 import { ApiError } from "@/lib/http/errors";
 import type { User } from "@/lib/schemas/user";
 import { recordAudit } from "@/lib/services/auditService";
@@ -47,7 +48,11 @@ const defaultDeps: Deps = {
   users: userRepository,
   audit: recordAudit,
   deleteAllResumes,
-  deleteResults: (studentId) => runRepository.removeStudent(studentId),
+  deleteResults: async (studentId) => {
+    await runRepository.removeStudent(studentId);
+    // After the results: without one, no officer can add the student again.
+    await shortlistRepository.removeStudent(studentId);
+  },
 };
 
 const toAccount = ({ name, email, role }: User): Account => ({ name, email, role });

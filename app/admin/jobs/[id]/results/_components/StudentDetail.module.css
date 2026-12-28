@@ -1,0 +1,48 @@
+.detail {
+  min-width: 0;
+  max-width: 680px;
+}
+
+.detail > p,
+.summary {
+  margin-top: 8px;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.top > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.top h2:focus {
+  outline: none;
+}
+
+.action form {
+  width: min(320px, 100%);
+}
+
+.reasons {
+  margin: 10px 0;
+}
+
+.reasons li + li {
+  margin-top: 6px;
+}
+
+.unclear {
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.unclear p + p {
+  margin-top: 4px;
+}
