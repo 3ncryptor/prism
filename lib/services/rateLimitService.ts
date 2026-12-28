@@ -12,7 +12,9 @@ export { RateLimitExceededError } from "@/lib/services/rateLimit/errors";
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
 const SIGN_IN_WINDOW = 15 * MINUTE;
-const EMAIL_ACTION_LIMIT = 3;
+const EMAIL_LIMIT = 3;
+/** An address can be a whole campus, and a class may sign up within one hour. */
+const EMAIL_ACTIONS_PER_ADDRESS = 100;
 const ROUTE_LIMIT = 60;
 
 type EmailAction = "signup" | "forgot-password" | "resend-verification";
@@ -58,17 +60,18 @@ export function reservePasswordCheck(userId: string): Promise<() => Promise<void
 }
 
 function emailActionRule(action: EmailAction, by: "address" | "email", value: string): SlidingWindowRule {
-  return { key: limitKey(`${action}-${by}`, value), limit: EMAIL_ACTION_LIMIT, windowSeconds: HOUR };
+  const limit = by === "email" ? EMAIL_LIMIT : EMAIL_ACTIONS_PER_ADDRESS;
+  return { key: limitKey(`${action}-${by}`, value), limit, windowSeconds: HOUR };
 }
 
-export async function checkSignupLimit(address: string): Promise<void> {
-  await checkSlidingWindowLog(emailActionRule("signup", "address", address));
-}
-
-/** Also counted per email, so many addresses together can't flood one inbox. */
+/** Counted per email too, so nobody can flood one inbox. */
 async function checkEmailSendLimit(action: EmailAction, email: string, address: string): Promise<void> {
   await checkSlidingWindowLog(emailActionRule(action, "address", address));
   await checkSlidingWindowLog(emailActionRule(action, "email", email));
+}
+
+export async function checkSignupLimit(email: string, address: string): Promise<void> {
+  await checkEmailSendLimit("signup", email, address);
 }
 
 export async function checkForgotPasswordLimit(email: string, address: string): Promise<void> {

@@ -34,7 +34,7 @@ tests/               unit, integration and browser tests
 
 ## Run it
 
-Needs Node 24, Docker and, for `ai/`, [uv](https://docs.astral.sh/uv/). Copy `.env.example` to `.env` and set `AUTH_SECRET` first.
+Needs Node 24, Docker and, for `ai/`, [uv](https://docs.astral.sh/uv/). Copy `.env.example` to `.env` and set `AUTH_SECRET` and `AI_SERVICE_SECRET` first.
 
 ```bash
 npm ci

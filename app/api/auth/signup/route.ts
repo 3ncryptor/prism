@@ -16,7 +16,7 @@ const MESSAGE = "Check your email to verify your account.";
 
 export const POST = publicRoute(async ({ request }) => {
   const { name, email, password } = await readJson(request, bodySchema);
-  await checkSignupLimit(getClientIp(request));
+  await checkSignupLimit(email, getClientIp(request));
   await registerUser(name, email, password);
   return ok({ message: MESSAGE });
 });

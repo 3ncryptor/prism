@@ -26,7 +26,10 @@ entrypoint = "main:app"
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "--strict-markers"
-markers = ["model: loads the embedding model, about 67 MB on first use; not run in CI"]
+markers = [
+    "model: loads the embedding model, about 67 MB on first use; not run in CI",
+    "integration: starts a throwaway MongoDB in Docker; not run in CI",
+]
 filterwarnings = ["error"]
 
 [tool.ruff]

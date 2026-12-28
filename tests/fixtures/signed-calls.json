@@ -1,0 +1,50 @@
+{
+  "about": "Read by the web and Python tests, so both sides sign the same way. Signatures made with openssl.",
+  "secret": "aaaaaaaabbbbbbbbaaaaaaaabbbbbbbb",
+  "cases": [
+    {
+      "name": "a GET with no body",
+      "time": "1798416000",
+      "nonce": "nonce-for-test-0000",
+      "method": "GET",
+      "path": "/internal/example",
+      "body": "",
+      "actorId": "665f1c2ab1e4d3a2b1c0d9e8",
+      "actorRole": "ADMIN",
+      "signature": "bd4c6fc21d3767909e878f0071b06828dbb4567f106602f6d9652fec06499636"
+    },
+    {
+      "name": "a POST with JSON",
+      "time": "1798416000",
+      "nonce": "nonce-for-test-0001",
+      "method": "POST",
+      "path": "/internal/jobs/run",
+      "body": "{\"rules\":{\"cgpa\":7.5}}",
+      "actorId": "665f1c2ab1e4d3a2b1c0d9e8",
+      "actorRole": "ADMIN",
+      "signature": "e8fdb6279bb3f753f679441db859008209385ba84f838ec3be3dfb599bdd326c"
+    },
+    {
+      "name": "a body that is not plain ASCII",
+      "time": "1798416000",
+      "nonce": "nonce-for-test-0002",
+      "method": "POST",
+      "path": "/internal/jobs/run",
+      "body": "{\"message\":\"नमस्ते, café\"}",
+      "actorId": "665f1c2ab1e4d3a2b1c0d9e8",
+      "actorRole": "ADMIN",
+      "signature": "16a0c28cac2f266838351f02d689574a49b86b91a3b88361dbd1312c681500a3"
+    },
+    {
+      "name": "a path with a query, called by the system",
+      "time": "1798416000",
+      "nonce": "nonce-for-test-0003",
+      "method": "GET",
+      "path": "/internal/example?limit=20&after=a%20b",
+      "body": "",
+      "actorId": "system",
+      "actorRole": "SYSTEM",
+      "signature": "3a97020692bae2e4b773d376352648c8897fb058a7d1ade44c16c6e428eb8d14"
+    }
+  ]
+}

@@ -35,7 +35,12 @@ export async function startMongoContainer(): Promise<{
   const uri = `mongodb://127.0.0.1:${port}`;
 
   const client = new MongoClient(uri, { directConnection: true });
-  await waitForConnection(client);
+  try {
+    await waitForConnection(client);
+  } catch (error) {
+    await exec("docker", ["stop", containerId]); // or a failed start leaves it running
+    throw error;
+  }
 
   return {
     client,
