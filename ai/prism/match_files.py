@@ -23,7 +23,7 @@ from prism.models.jd import JdForm, JdReading
 from prism.models.proof import ProofItem
 from prism.models.settings import Settings
 from prism.retrieval.embed import Vectors, embed_texts
-from prism.retrieval.match_vectors import Embed, embed_groups, embed_job, entry_texts
+from prism.retrieval.match_vectors import Embed, embed_job, embed_resumes
 
 SCAN = "it is a picture of a page, so it has no text to read"
 
@@ -57,9 +57,9 @@ def match_files(
     # Prism, which this command doesn't have, so the rules are shown and not applied.
     without_rules = checklist.model_copy(update={"rules": ()})
     job = embed_job(without_rules, embed)
-    vectors = embed_groups([entry_texts(reading.items) for reading in readings.values()], embed)
+    vectors = embed_resumes([reading.text for reading in readings.values()], embed)
     students = [
-        Student(name, StudentFacts(), (_to_resume(name, reading, rows),))
+        Student(name, StudentFacts(), (_to_resume(name, reading, *rows),))
         for (name, reading), rows in zip(readings.items(), vectors, strict=True)
     ]
     results = match_without_ai(job, students, Settings())
@@ -164,9 +164,9 @@ def _read_one(file: Path) -> ResumeReading:
     return read_resume(extract_pages(_bytes(file)), owner, default_skills(), date.today())
 
 
-def _to_resume(name: str, reading: ResumeReading, vectors: Vectors) -> Resume:
+def _to_resume(name: str, reading: ResumeReading, pieces: Vectors, lines: Vectors) -> Resume:
     return Resume(
-        name, reading.text, reading.items, vectors, has_hidden_text=reading.has_hidden_text
+        name, reading.text, reading.items, pieces, lines, has_hidden_text=reading.has_hidden_text
     )
 
 

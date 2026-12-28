@@ -46,7 +46,8 @@ class Resume:
     id: str
     text: str  # redacted
     entries: tuple[ProofItem, ...]
-    vectors: Vectors  # of the entries. A long entry has more than one row
+    pieces: Vectors  # the whole text, one row per piece of at most 450 tokens
+    lines: Vectors  # one row per line
     role: str | None = None
     has_hidden_text: bool = False
 
@@ -126,10 +127,10 @@ def place_by_fit(job: Job, students: Sequence[Student], settings: Settings) -> t
 
 
 def measure(job: Job, resumes: Sequence[Resume]) -> Signals:
-    near = [closest(job.item_vectors, resume.vectors) for resume in resumes]
+    near = [closest(job.item_vectors, resume.lines) for resume in resumes]
     return Signals(
         near=np.array(near, dtype=np.float64).reshape(len(resumes), len(job.checklist.items)),
-        cos=np.array([text_similarity(job.text_vectors, r.vectors) for r in resumes]),
+        cos=np.array([text_similarity(job.text_vectors, r.pieces) for r in resumes]),
         kw=bm25_scores(job.checklist.jd_text, [resume.text for resume in resumes]),
     )
 

@@ -5,7 +5,7 @@ from evals.vectors import cached_embed
 from prism.engine.eligibility import StudentFacts
 from prism.engine.match import Job, Resume, Student
 from prism.retrieval.embed import Vectors
-from prism.retrieval.match_vectors import embed_groups, embed_job, entry_texts
+from prism.retrieval.match_vectors import embed_job, embed_resumes
 
 
 def make_jobs(data: Dataset) -> dict[str, Job]:
@@ -13,15 +13,17 @@ def make_jobs(data: Dataset) -> dict[str, Job]:
 
 
 def make_students(data: Dataset) -> list[Student]:
-    vectors = embed_groups([entry_texts(p.entries) for p in data.parts.values()], cached_embed)
+    vectors = embed_resumes([part.text for part in data.parts.values()], cached_embed)
     by_student: dict[str, list[Resume]] = {}
     for (resume_id, part), rows in zip(data.parts.items(), vectors, strict=True):
-        by_student.setdefault(part.student_id, []).append(to_resume(resume_id, part, rows))
+        by_student.setdefault(part.student_id, []).append(to_resume(resume_id, part, *rows))
     return [
         Student(student_id, data.facts.get(student_id, StudentFacts()), tuple(resumes))
         for student_id, resumes in by_student.items()
     ]
 
 
-def to_resume(resume_id: str, part: Part, vectors: Vectors) -> Resume:
-    return Resume(resume_id, part.text, part.entries, vectors, part.role, part.has_hidden_text)
+def to_resume(resume_id: str, part: Part, pieces: Vectors, lines: Vectors) -> Resume:
+    return Resume(
+        resume_id, part.text, part.entries, pieces, lines, part.role, part.has_hidden_text
+    )

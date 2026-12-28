@@ -26,6 +26,7 @@ def run_experiment(experiment: Experiment, sets: Mapping[str, Dataset]) -> dict[
         "question": experiment.question,
         "rule": experiment.rule,
         "note": experiment.note,
+        "decision": experiment.decision,
         "commit": current_commit(),
         "sets": results,
     }
@@ -78,8 +79,8 @@ def write_page() -> str:
     parts = [
         "# Experiments without AI",
         "Made by `uv run python -m evals experiment`. Don't edit this page by hand.",
-        "The first line of each table is what Prism does today. Below it: the average, and in"
-        " brackets the change from the first line with its 95% range. **Bold** means the range"
+        "Each line has the average, and in brackets"
+        " the change from the first line with its 95% range. **Bold** means the range"
         " leaves out zero. With 5 or 10 jobs, everything else is noise.",
     ]
     for experiment in EXPERIMENTS:
@@ -96,8 +97,8 @@ def write_page() -> str:
 
 def _section(result: dict[str, Any]) -> str:
     parts = [f"## {result['id']}: {result['question']}", f"Rule: {result['rule']}"]
-    if result["note"]:
-        parts.append(result["note"])
+    parts += [result["note"]] if result["note"] else []
+    parts += [f"**Decision:** {result['decision']}"] if result["decision"] else []
     for name, found in result["sets"].items():
         head = f"| {name} | {' | '.join(SHOWN)} |\n|---|{'---|' * len(SHOWN)}"
         rows = [

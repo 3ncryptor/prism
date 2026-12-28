@@ -4,24 +4,10 @@ The model ignores everything after 512 tokens, so a longer text would be compare
 """
 
 from collections.abc import Callable, Iterator
-from typing import Protocol
 
 MAX_TOKENS = 450
 
-MAX_HEADING = 200  # characters
-
 type CountTokens = Callable[[str], int]
-
-
-class Entry(Protocol):
-    """A resume entry, from the database or straight from a file."""
-
-    @property
-    def type(self) -> str: ...
-    @property
-    def title(self) -> str: ...
-    @property
-    def text(self) -> str: ...
 
 
 def cut(text: str, count: CountTokens, limit: int = MAX_TOKENS) -> list[str]:
@@ -36,18 +22,6 @@ def cut(text: str, count: CountTokens, limit: int = MAX_TOKENS) -> list[str]:
         lines.append(line)
         size += tokens
     return [*pieces, "\n".join(lines)] if lines else pieces
-
-
-def texts_to_embed(item: Entry, count: CountTokens) -> list[str]:
-    """The entry in pieces. Each starts with its type and title, so it makes sense alone."""
-    kind = item.type.replace("_", " ").capitalize()
-    title = item.title[:MAX_HEADING]
-    room = MAX_TOKENS - count(f"{kind}: {title}")
-    pieces = cut(item.text, count, room)
-    return [
-        f"{kind}: {piece}" if piece.startswith(title) else f"{kind}: {title}\n{piece}"
-        for piece in pieces
-    ]
 
 
 def _short_lines(text: str, count: CountTokens, limit: int) -> Iterator[tuple[str, int]]:
