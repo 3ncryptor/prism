@@ -9,11 +9,11 @@ from prism.gateway.calls import Links
 from prism.gateway.guardrails import Choice
 from prism.gateway.prompt_files import load_prompt
 from prism.gateway.service import Gateway
-from prism.judge.questions import ask_about, prompt_parts
+from prism.judge.questions import ask_about, prompt_parts, skills_shown
 from prism.judge.read import ResumeToRead, check_can_send, entries_for_model
 from prism.models.checklist import ChecklistItem
 
-PROMPT = "pick_proof.v1"
+PROMPT = "pick_proof.v2"
 NONE = "z_none"
 
 
@@ -28,7 +28,7 @@ def pick_proof(
     check_can_send(resume)
     if not items or not resume.entries:
         return {}
-    parts = prompt_parts(PROMPT)
+    parts, shown = prompt_parts(PROMPT), skills_shown(resume.entries)
     ids = {f"e{number}": entry.id for number, entry in enumerate(resume.entries, start=1)}
     options = {name: parts["entry"].replace("{id}", name) for name in ids}
     names = {f"r{number}": item for number, item in enumerate(items, start=1)}
@@ -36,7 +36,7 @@ def pick_proof(
         load_prompt(PROMPT),
         entries_for_model(resume.entries),
         {
-            name: Choice(ask_about(item, parts), {**options, NONE: parts["none"]})
+            name: Choice(ask_about(item, parts, shown), {**options, NONE: parts["none"]})
             for name, item in names.items()
         },
         names=[resume.student_name],
