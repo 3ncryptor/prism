@@ -1,4 +1,4 @@
-import { MongoClient, type Db } from "mongodb";
+import { MongoClient, type ClientSession, type Db } from "mongodb";
 import { getMongoUri } from "@/lib/config/env";
 
 declare global {
@@ -29,6 +29,16 @@ function getClientPromise(): Promise<MongoClient> {
 export async function getDb(): Promise<Db> {
   const client = await getClientPromise();
   return client.db();
+}
+
+/**
+ * Saves several records together or not at all. Needs a replica set, which docker-compose.yml and
+ * Atlas both have. `work` runs again after a conflict, so it must only change the database, and
+ * every call inside it must pass on the session.
+ */
+export async function inTransaction<T>(work: (session: ClientSession) => Promise<T>): Promise<T> {
+  const client = await getClientPromise();
+  return client.withSession((session) => session.withTransaction(() => work(session)));
 }
 
 /** Test-only escape hatch to force a fresh connection against a different MONGODB_URI. */

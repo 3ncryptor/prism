@@ -62,7 +62,8 @@ The web app saves a job and calls `POST /internal/jobs/run`, which works for up 
 3. In the web app, call `enqueueJob({ key, type: "resume.read", payload })` from `lib/jobs/enqueue.ts`.
 
 Raise `JobError(code, message)` to try again later, `JobError(..., can_retry=False)` to fail at once, and `PostponeJob(seconds, reason)` to wait for the quota.
-`tests/jobs.py` has a small example.
+`tests/jobs.py` has a small example, and `prism/jobs/read_resume.py` is a real one. If people can delete the record a job works on, save in a
+transaction that updates that record first, as `prism/store/resumes.py` does.
 
 ## Python for a Node developer
 

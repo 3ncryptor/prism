@@ -14,4 +14,21 @@ export async function ensureIndexes(db: Db): Promise<void> {
   await jobQueue.createIndex({ state: 1, runAfter: 1, leaseUntil: 1 });
   // At most one running job per slot. ai/prism/jobs/queue.py has two slots.
   await jobQueue.createIndex({ slot: 1 }, { unique: true, partialFilterExpression: { slot: { $type: "number" } } });
+
+  const resumes = db.collection("resumes");
+  // The same file for the same role is one resume. Also lists a student's resumes.
+  await resumes.createIndex({ studentId: 1, role: 1, contentHash: 1 }, { unique: true });
+  await resumes.createIndex({ studentId: 1, role: 1 }, { unique: true, partialFilterExpression: { isPublished: true } });
+  // For the sweep that looks for resumes nobody is reading.
+  await resumes.createIndex({ status: 1, updatedAt: 1 });
+  await db.collection("resumeVersions").createIndex({ resumeId: 1, contentHash: 1, pipelineVersion: 1 }, { unique: true });
+
+  const proofItems = db.collection("proofItems");
+  await proofItems.createIndex({ resumeVersionId: 1, itemKey: 1 }, { unique: true });
+  await proofItems.createIndex({ resumeId: 1 });
+  // Finds a vector that this student's earlier resume already has.
+  await proofItems.createIndex({ studentId: 1, textHash: 1 });
+  // For deleting a resume.
+  await db.collection("verdicts").createIndex({ resumeId: 1 }, { sparse: true });
+  await db.collection("resumeReports").createIndex({ resumeId: 1 });
 }

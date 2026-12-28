@@ -16,6 +16,8 @@ const EMAIL_LIMIT = 3;
 /** An address can be a whole campus, and a class may sign up within one hour. */
 const EMAIL_ACTIONS_PER_ADDRESS = 100;
 const ROUTE_LIMIT = 60;
+const DAY = 24 * HOUR;
+const UPLOADS_PER_DAY = 9;
 
 type EmailAction = "signup" | "forgot-password" | "resend-verification";
 
@@ -80,6 +82,11 @@ export async function checkForgotPasswordLimit(email: string, address: string): 
 
 export async function checkResendVerificationLimit(email: string, address: string): Promise<void> {
   await checkEmailSendLimit("resend-verification", email, address);
+}
+
+/** Counts one resume upload, or throws. The returned function takes it back out when nothing was saved. */
+export function reserveUpload(studentId: string): Promise<() => Promise<void>> {
+  return reserveSlidingWindowSlot({ key: limitKey("resume-upload", studentId), limit: UPLOADS_PER_DAY, windowSeconds: DAY });
 }
 
 /** Every signed-in API route: 60 a minute per user. */

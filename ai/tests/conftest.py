@@ -2,6 +2,7 @@ import subprocess
 import time
 import uuid
 from collections.abc import Iterator
+from contextlib import suppress
 from typing import Any
 
 import pytest
@@ -27,22 +28,24 @@ def _docker(*arguments: str) -> str:
 
 
 def _wait_until_ready(uri: str) -> None:
+    """Also makes it a replica set of one, because transactions need one."""
     deadline = time.monotonic() + START_SECONDS
-    while True:
-        try:
-            with MongoClient[dict[str, Any]](uri, serverSelectionTimeoutMS=1_000) as client:
-                client.admin.command("ping")
+    options: dict[str, Any] = {"directConnection": True, "serverSelectionTimeoutMS": 1_000}
+    members = [{"_id": 0, "host": "localhost:27017"}]
+    while time.monotonic() < deadline:
+        with MongoClient[dict[str, Any]](uri, **options) as client, suppress(PyMongoError):
+            if client.admin.command("hello")["isWritablePrimary"]:
                 return
-        except PyMongoError:
-            if time.monotonic() > deadline:
-                raise
-            time.sleep(0.5)
+            # Refused while it already is one and only waits to become the primary.
+            client.admin.command("replSetInitiate", {"_id": "rs0", "members": members})
+        time.sleep(0.2)
+    raise TimeoutError("MongoDB was not ready in time")
 
 
 @pytest.fixture(scope="session")
 def mongo_server() -> Iterator[str]:
     """A throwaway MongoDB on a random port. Never the one named in .env."""
-    container = _docker("run", "--rm", "-d", "-p", "127.0.0.1:0:27017", IMAGE)
+    container = _docker("run", "--rm", "-d", "-p", "127.0.0.1:0:27017", IMAGE, "--replSet", "rs0")
     try:
         port = _docker("port", container, "27017/tcp").rsplit(":", 1)[1]
         uri = f"mongodb://127.0.0.1:{port}"

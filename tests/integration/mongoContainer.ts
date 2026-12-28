@@ -3,6 +3,8 @@ import { promisify } from "node:util";
 import { MongoClient } from "mongodb";
 
 const exec = promisify(execFile);
+export const REPLICA_SET = "rs0";
+const START_TIMEOUT_MS = 30_000;
 
 /**
  * Shared real-MongoDB-via-Docker test fixture (buildPlan.md §93 exception,
@@ -23,6 +25,8 @@ export async function startMongoContainer(): Promise<{
     "-p",
     "0:27017",
     "mongo:8.0",
+    "--replSet",
+    REPLICA_SET,
   ]);
   const containerId = stdout.trim();
 
@@ -36,7 +40,7 @@ export async function startMongoContainer(): Promise<{
 
   const client = new MongoClient(uri, { directConnection: true });
   try {
-    await waitForConnection(client);
+    await startReplicaSet(client);
   } catch (error) {
     await exec("docker", ["stop", containerId]); // or a failed start leaves it running
     throw error;
@@ -52,18 +56,22 @@ export async function startMongoContainer(): Promise<{
   };
 }
 
-async function waitForConnection(client: MongoClient, timeoutMs = 30_000): Promise<void> {
-  const deadline = Date.now() + timeoutMs;
-  let lastError: unknown;
+/** Transactions need a replica set, so each test database is one with a single member. Waits until it takes writes. */
+export async function startReplicaSet(client: MongoClient): Promise<void> {
+  const config = { _id: REPLICA_SET, members: [{ _id: 0, host: "localhost:27017" }] };
+  const deadline = Date.now() + START_TIMEOUT_MS;
+  let lastError: unknown = "it never became the primary";
   while (Date.now() < deadline) {
     try {
       await client.connect();
-      await client.db("admin").command({ ping: 1 });
-      return;
+      const { isWritablePrimary } = await client.db("admin").command({ hello: 1 });
+      if (isWritablePrimary) return;
+      // Refused while it already is a replica set and only waits to become the primary.
+      await client.db("admin").command({ replSetInitiate: config });
     } catch (error) {
       lastError = error;
-      await new Promise((resolve) => setTimeout(resolve, 500));
     }
+    await new Promise((resolve) => setTimeout(resolve, 200));
   }
   throw new Error(`MongoDB container did not become ready in time: ${String(lastError)}`);
 }
