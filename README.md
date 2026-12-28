@@ -2,6 +2,8 @@
 
 Prism helps a college placement cell decide which students to send for a job, and shows the line in the resume behind every mark.
 
+**Live:** [prism-nu-rosy.vercel.app](https://prism-nu-rosy.vercel.app), with made-up students and companies. The first page after a quiet spell can take a few seconds.
+
 A placement officer often has a day to match one job description (JD) with hundreds of resumes. Keyword search misses good students who describe a skill in other words, and an AI score can't be defended to a student who asks "why not me?". Prism turns the JD into a checklist, compares every student with it, and keeps the proof.
 
 ![Results for one job, with the proof for each requirement](design/readme/results.png)

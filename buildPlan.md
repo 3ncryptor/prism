@@ -3033,7 +3033,7 @@ speed, package size for Vercel, exact comparison speed.
 | 7.1 | Health, weekly wake-up, backup and restore; extra: quality page (O7) | §28, §28.1 | A restored copy matches the original |
 | 7.2 | Scale and failure tests | §19.5 | Results written down |
 | 7.3 | Every limit set to zero, one by one | §19.6 | The app pauses politely each time |
-| 7.4 | **Owner:** Atlas account. Repeat the 0.5 and 0.6 checks on Vercel and Atlas, then **owner approves** deploy and merge to `main` | §26 | All gates in §16.4 pass or have their planned answer; all security tests pass; works with the Mac off; rebuild from snapshot works |
+| 7.4 | **Owner:** Atlas account. Repeat the 0.5 and 0.6 checks on Vercel and Atlas, then **owner approves** deploy and merge to `main` | §26 | All gates in §16.4 pass or have their planned answer; all security tests pass; works with the Mac off; rebuild from snapshot works. **Partly done 2026-12-29:** live in Mumbai with `AI_MODE=off` and made-up data, on free plans. The main flow works on the live link: JD, checklist, 60 students matched in 12 s, proof, shortlist, publish, a student's upload read in 6 s. Found there and fixed: the PDF child process could not find its packages. Left: the gates, the 0.5 and 0.6 checks, scale, backup |
 
 ### Phase 8: Show it
 
