@@ -185,7 +185,7 @@ Each is still easy to change before the phase shown.
 | D93 | 2026-12-28 | **Claude writes the first version of `score.py`, `fit.py` and the metrics too,** ~~by the owner, by hand~~ | They would block every later phase, and the owner asked for the whole run. The worked example (§11.9) and tests stay, so the owner can rewrite each file against them. Interview answers still need the owner to know these three well | Default, the owner can take them back |
 | D94 | 2026-12-28 | **One nice-to-have never counts for more than three quarters of a must-have** (`w` in §11.3). ~~Nice-to-have always gets 20%~~ | Fairness pair "must beats nice" failed: with a single nice-to-have, it was worth 20 points and a must-have 13. 0.75 is the ratio the worked example already had, so §11.9 is unchanged | Active, starting value |
 | D95 | 2026-12-28 | **Sign-up, reset and resend are limited to 3 an hour per email and 100 an hour per address** (was 3 per address) | A campus shares one address, so 3 would block a class that signs up together. The email limit still protects each inbox | Active |
-| D96 | 2026-12-29 | **The look is Register** (owner: "Register. Book serif, ruled lines, dots in tens. I build all screens this way") | Chosen from three directions shown on all 28 screens. Dots in tens can be counted | Active |
+| D96 | 2026-12-29 | **The look is Register** (owner: "Register. Book serif, ruled lines, dots in tens. I build all screens this way") | Chosen from three directions shown on all 28 screens. Dots in tens can be counted | Superseded by D108 |
 | D97 | 2026-12-29 | **One password box with "Show"**, ~~typed twice~~ | People see what they typed, so the second box only adds work. A forgotten password can be reset by email | Active |
 | D98 | 2026-12-29 | **A resume is put in use when it is first read,** and replaces the student's earlier one for that role. "Stop using" takes it out | A student who had to click "publish" could forget, and would never be matched. Missing a student is the worst mistake (§3) | Active. Confirmed by the owner on 2026-12-29: "Yes, keep it" |
 | D99 | 2026-12-29 | **A JD that isn't on the form is first sorted into the form's fields by AI** (prompt `jd_sort.v1`, one more request). Rules read from a scan don't block until the officer turns them on | One path for every JD. A misread cutoff would remove students | Active |
@@ -197,6 +197,7 @@ Each is still easy to change before the phase shown.
 | D105 | 2026-12-29 | **When a resume gives orders to its reader, code no longer raises a mark to "listed"** | The AI had answered "not shown", but the order itself names the skill, so our own correction gave it 0.35. Costs honest students nothing on E8. A person looks at flagged resumes anyway | Active |
 | D106 | 2026-12-29 | **The assistant's answer arrives whole, not word by word,** and an answer that calls a student a liar or a claim verified is never shown | Code removes claims without proof and a second model checks the rest. Text that is already on the screen can't be taken back. The panel shows which tool is at work meanwhile | Active |
 | D107 | 2026-12-29 | **Pinecone and the MCP server move to v2** (owner). Changes D12, D61 and D75: v1 has one database and one search engine | No officer or student needs either to use Prism. Pinecone adds a second copy to keep in step, and v1's search over 8,000 entries already takes about 0.2 s | Active |
+| D108 | 2026-12-29 | **Rebuild the whole UI** (owner, after seeing it live: "the UI is very very very shitty, need to actually rebuild the whole UI"). Replaces D96. The new direction is not chosen yet | It was chosen from drawings and did not hold up as a real product. APIs, services and what each screen must do (§8) stay; looks and layouts change. No new screens in the old look. The next direction is judged on real screens in the browser | Active, direction open |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -456,6 +457,8 @@ components/
 we write and test them. The official TalentCLEF scorer, also Python, checks our metrics.
 
 ## 7. Design system
+
+**To be replaced (D108).** This describes what is live now. Agree on the new direction before building any screen.
 
 **The look is Register (D96):** a college register. The rules in §8.1 apply on top. Nothing of the old look is reused (D85). The two directions that lost stay in `design/` until Phase 7.
 
