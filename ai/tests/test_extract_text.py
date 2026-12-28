@@ -126,3 +126,33 @@ def test_accepts_the_largest_file_the_web_app_accepts() -> None:
     pdf = pdf_with(text, extra=b"%" + b"0" * (padding - 100) + b"\n")
     assert 4_100_000 < len(pdf) <= MAX_BYTES
     assert len(extract_pages(pdf)) == 1
+
+
+def shape(x: float, y: float, size: float) -> str:
+    return f"0 g {x} {y} {size} {size} re f"
+
+
+def test_a_small_shape_before_a_line_is_its_bullet() -> None:
+    """Chrome draws the bullets of a list as shapes, so the text alone has none."""
+    drawn = f"{shape(61, 723, 3)} {line('Built order pages')} {line('No bullet here', 700)}"
+    (page,) = read(pdf_with(drawn))
+    assert words((page,)) == "• Built order pages No bullet here"
+
+
+@pytest.mark.parametrize(
+    "drawing",
+    [
+        pytest.param(shape(20, 723, 3), id="far away"),
+        pytest.param(shape(56, 718, 14), id="as big as a letter"),
+        pytest.param("0 g 40 716 500 0.7 re f", id="a rule"),
+        pytest.param(f"{shape(66, 723, 3)} {line('Before', x=28)}", id="between two words"),
+    ],
+)
+def test_other_shapes_are_not_bullets(drawing: str) -> None:
+    (page,) = read(pdf_with(f"{drawing} {line('Built order pages')}"))
+    assert "•" not in words((page,))
+
+
+def test_a_symbol_font_bullet_is_kept_as_a_bullet() -> None:
+    document = remove_hidden_text([page_of("\uf0b7", "Built", "\uf0b7React")])
+    assert words(document.pages) == "• Built •React"
