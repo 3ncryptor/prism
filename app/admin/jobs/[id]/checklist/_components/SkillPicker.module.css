@@ -1,0 +1,33 @@
+.add {
+  display: flex;
+  gap: 8px;
+}
+
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.chosen li {
+  display: flex;
+  align-items: center;
+  padding-left: 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.chosen button {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.locked {
+  margin-top: 16px;
+}
