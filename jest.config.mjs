@@ -9,6 +9,7 @@ const config = {
   testPathIgnorePatterns: [
     "<rootDir>/.next/",
     "<rootDir>/node_modules/",
+    "<rootDir>/ai/",
     "<rootDir>/tests/e2e/",
     "<rootDir>/tests/evaluation/",
   ],

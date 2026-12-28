@@ -175,6 +175,8 @@ Each is still easy to change before the phase shown.
 | D82 | 2026-12-28 | **Basic CI: one job** with secret scan, lint, types, tests and build (owner: "no need for a production grade CI") | Browser tests, package audit and evaluation gates run by hand before a phase ends | Active |
 | D83 | 2026-12-28 | **One clear frontend structure (§6.1)** (owner: "for frontend have a clear structure"). Shared parts in `components/`, parts of one screen in that route's `_components/` | v0.1 spreads UI over `lib/ui`, `lib/layout`, `app/shared` and loose files beside pages, and has two `Card` components | Active |
 | D84 | 2026-12-28 | **One Vercel project holds both apps, using Vercel Services** (owner: "it should ideally be just one vercel project"). ~~Two projects~~ | One deploy and one rollback for web and AI together, and the AI service has no public address [S]. Each service keeps its own size and time limits [S]. Risk: Services is in beta, and its free allowance for calls between services isn't stated ⚠ verify in 7.4. **Fallback:** two projects, by changing `vercel.json` and one URL, no app code | Active |
+| D85 | 2026-12-28 | **The whole frontend is redesigned from zero** (owner: "we will be actually reworking the whole frontend design"). Nothing of the old look, components or animations is reused | The owner rejected the old design. Moving old parts would carry it along | Active |
+| D86 | 2026-12-28 | **Delete old code in two steps, each with the owner's approval:** the old frontend in 0.9, the old engine at the end of Phase 5 | The frontend has no further use and only three small tests depend on it. The old engine is the baseline S3 the new one must beat. Both stay readable on `main` and in git | Active. Owner approved 0.9: "it should be a clean codebase" |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -337,8 +339,8 @@ repeat up to 6 steps → answer with proof links → code checks the links.
 
 | Path | Purpose | Phase |
 |---|---|---|
-| `lib/auth`, `lib/email`, `lib/http`, `lib/motion` | Kept. Session and sign-in fixes in P1 | kept |
-| `components/{ui,layout,shared}` | Shared UI, moved from `lib/ui`, `lib/layout` and `app/shared` (§6.1) | P2 |
+| `lib/auth`, `lib/email`, `lib/http` | Kept. Session and sign-in fixes in P1 | kept |
+| `components/{ui,layout,shared}` | Shared UI, all new (§6.1, D85) | P2 |
 | `lib/jobs/enqueue.ts` (S) | Saves a job, then calls the runner | P1 |
 | `lib/files/store.ts` (S) | Save and read files in GridFS | P1 |
 | `lib/ai-client/*` (S) | Generated types and signed calls to the AI service | P1 |
@@ -394,7 +396,6 @@ components/
   ui/                                    buttons, inputs, card, badge: no data, no knowledge of Prism
   layout/                                app shell, sidebar, top bar, page header, empty state
   shared/                                Prism parts used by officers and students, such as proof lists
-lib/motion/                              animation hooks
 ```
 
 **Inside every screen folder**
@@ -412,8 +413,7 @@ lib/motion/                              animation hooks
 3. A part starts in `_components/`. It moves to `components/shared` when a second area needs it.
 4. One component per file, under about 200 lines. Colours and sizes come from the tokens in `globals.css`.
 
-**Moving there:** `lib/ui` and `lib/layout` move to `components/` in 2.5, the first feature with screens, and the two `Card` components become one. Old
-officer screens are replaced in Phase 4, not moved.
+**Getting there:** `components/` starts empty and is filled from 2.5 on. Nothing moves from `lib/ui`, `lib/layout`, `lib/motion` or `app/shared` (D85).
 
 ### Dependency ledger (new)
 
@@ -433,9 +433,11 @@ we write and test them. The official TalentCLEF scorer, also Python, checks our 
 
 ## 7. Design system
 
-Keep the tokens, components and rules in `AGENTS.md` §6: light surfaces, navy accent, status
-colours only for status. New components: checklist editor, proof card (requirement, mark, quote,
-source), confidence chip with its reason, compare table, quota meter. No new palette or animation library. WCAG 2.2 AA.
+**Open until 2.5 (D85).** The old palette, components and motion rules, including `AGENTS.md` §6, no longer apply. In 2.5 the owner picks one of two or
+three directions shown on a real screen (O4 with made-up students), before any component is built.
+
+**Fixed whatever the look:** WCAG 2.2 AA; works at 390 px; status never shown by colour alone; proof quote with its source, confidence with its reason,
+compare table and quota meter exist as components; no new animation library without the owner's yes.
 
 ## 8. Screens
 
@@ -787,6 +789,7 @@ The model returns a chance for each of five answers. The mark is their weighted 
 |---|---|---|
 | `a_result` | Used in a job, project or club, and the entry states a result | 1.0 |
 | `b_used` | Used, no result stated | 0.8 |
+| 0.9 | **Owner approves:** delete the old frontend (71 files, about 4,900 lines) and its packages. First move the sign-in and rate-limit logic out of the pages; sign-in, sign-up and reset stay as plain unstyled forms | §6.1, §7 | Sign-in tests pass; app builds; no import of the old UI remains |
 | `c_related` | A closely related skill was used | 0.5 |
 | `d_listed` | Only named in a skills or course list | 0.35 |
 | `e_not_shown` | Not shown, or only being learned or planned | 0 |
@@ -902,6 +905,7 @@ suit an AI role. v0.1 skips students with no matching or general resume, without
 |---|---|---|---|
 | Exact tag only | 8.6 | 210 | 394 |
 | Exact tag or general (v0.1) | 4.7 | 359 | 274 |
+| 4.8 | Landing page in the new design | §6.1, §7 | The owner approves it; it says what Prism does in one screen |
 | Each student's closest tag | 0.7 | 600 | 0 |
 | All resumes, tag only sets order (**chosen**) | 0 | 1,200 | 0 |
 
@@ -2160,7 +2164,7 @@ demo. Extra, in cutting order: X7, X9, quality page, MCP server, student results
 | 0.1 | Branch `v1`; Node 24, Next.js and `mongodb` upgrades; CI | §4, §27 | **Done 2026-12-28.** CI green |
 | 0.2 | **Owner:** ~~no billing~~ (confirmed 2026-12-28) and ~~Decision 2 works on the key~~ (tested 2026-12-28); note the Flash-Lite limits; check Google's usage rules on hiring | §13.2, §15 | Numbers are in `AI_LIMITS`; the rule is written down |
 | 0.3 | **Owner:** ~~Vercel Hobby account~~ (set up, 2026-12-28). Atlas Free moves to 7.4 (D80) | §26.2 | Atlas made without a card, or the fallback is chosen |
-| 0.4 | `ai/` project with uv, FastAPI, pytest, ruff; short Python notes for a Node developer | §6 | `uv run pytest` passes in CI |
+| 0.4 | `ai/` project with uv, FastAPI, pytest, ruff; short Python notes for a Node developer | §6 | **Built 2026-12-28.** `uv run pytest` passes in CI |
 | 0.5 | Run both parts on the Mac, deploy later (D80): web calls Python; it embeds one line, reads MongoDB, parses a PDF in a separate process, runs 240 s | §5.3, §24 | Cold start, size and time per resume are written down |
 | 0.6 | Search test on the local Atlas image (about 630 MB download): 10,000 vectors, `$search`, `$vectorSearch`, `$rankFusion`, a transaction | §12.1, §21 | Each works, or its fallback is chosen |
 | 0.7 | One Decision request in Python; one typed answer, one tool call and one trace through Pydantic AI | §13, §15, §28 | The trace contains no resume text |
@@ -2188,7 +2192,8 @@ speed, package size for Vercel, exact comparison speed.
 | 2.2 | Skill list with aliases and implied skills | §10.0 | Every skill in the 8 JDs is found under each alias |
 | 2.3 | Resume pipeline | §9 | G1, G2; ST6; a retry leaves one active version |
 | 2.4 | JD form reader, checklist draft, order and role check | §10.0 | All fields right on E4; JD part of G11 |
-| 2.5 | Move shared UI to `components/`; screens S1 and S2 | §6.1, §8 | A student can upload, see what was read, and report a mistake |
+| 2.5 | New design: directions to choose from, then tokens and base components; restyle sign-in pages | §6.1, §7 | The owner picked a direction; `AGENTS.md` §6 is rewritten; accessibility check passes |
+| 2.6 | Screens S1 and S2 | §6.1, §8 | A student can upload, see what was read, and report a mistake |
 
 ### Phase 3: Matching engine
 

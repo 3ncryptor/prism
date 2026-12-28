@@ -10,3 +10,5 @@ test-results
 playwright-report
 docs
 *.md
+**/.venv
+**/__pycache__

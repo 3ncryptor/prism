@@ -35,3 +35,13 @@ jobs:
       - run: npx next typegen && npm run typecheck
       - run: npm test
       - run: npm run build
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: ai
+      - name: Python lint and tests
+        working-directory: ai
+        run: |
+          uv sync --locked
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run pytest
