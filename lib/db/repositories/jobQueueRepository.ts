@@ -44,10 +44,16 @@ export class JobQueueRepository {
     return { job: queueJobSchema.parse(result.value), isNew: !result.lastErrorObject?.updatedExisting };
   }
 
-  async findByKey(key: string): Promise<QueueJob | null> {
+  async findByKey(key: string, session?: ClientSession): Promise<QueueJob | null> {
     const collection = await this.getCollection();
-    const job = await collection.findOne({ key });
+    const job = await collection.findOne({ key }, { session });
     return job ? queueJobSchema.parse(job) : null;
+  }
+
+  async findByKeys(keys: string[]): Promise<QueueJob[]> {
+    const collection = await this.getCollection();
+    const jobs = await collection.find({ key: { $in: keys } }).toArray();
+    return jobs.map((job) => queueJobSchema.parse(job));
   }
 
   /** Stops counting at `limit`. */

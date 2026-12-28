@@ -32,8 +32,12 @@ export function errorResponse(error: ApiError, headers?: HeadersInit): Response 
 
 /** Reads and checks a JSON body. Throws INVALID with a message for each wrong field. */
 export async function readJson<T extends z.ZodType>(request: Request, schema: T): Promise<z.infer<T>> {
-  const body: unknown = await request.json().catch(() => undefined);
-  const parsed = schema.safeParse(body);
+  return readValues(await request.json().catch(() => undefined), schema);
+}
+
+/** The same check for values that are not JSON, such as the fields of a form. */
+export function readValues<T extends z.ZodType>(values: unknown, schema: T): z.infer<T> {
+  const parsed = schema.safeParse(values);
   if (parsed.success) return parsed.data;
 
   const fields = Object.fromEntries(

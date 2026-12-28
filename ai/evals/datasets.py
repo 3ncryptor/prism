@@ -1,14 +1,21 @@
-"""Load the test sets that rank resumes: E1 and E2. Spec: buildPlan.md section 16.1."""
+"""The shape of a test set that ranks resumes, and the public set E1. E2 is in datasets_e2.py.
+
+Spec: buildPlan.md section 16.1.
+"""
 
 import hashlib
 import io
-import json
 import re
 import urllib.request
 import zipfile
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Literal
+
+from evals.split_e1 import split_job, split_resume
+from prism.engine.eligibility import StudentFacts, check_rules, eligibility
+from prism.models.checklist import Checklist
+from prism.models.proof import ProofItem
 
 CACHE = Path(__file__).parent / ".cache"
 MADE = Path(__file__).parent / "data" / "made"
@@ -23,12 +30,42 @@ _HEADER_LINES = 15  # the name and address block is never longer than this in E1
 
 
 @dataclass(frozen=True)
+class Part:
+    """A resume with its entries."""
+
+    student_id: str
+    role: str | None
+    text: str
+    entries: tuple[ProofItem, ...]
+    has_hidden_text: bool = False
+
+
+@dataclass(frozen=True)
 class Dataset:
+    """S1 and S2 need only the texts. S3 and S4 also need the parts and the checklists."""
+
     name: str
     version: str
     jobs: dict[str, str]
     resumes: dict[str, str]
-    right: dict[str, set[str]]  # job ID to the IDs of the resumes that fit it
+    right: dict[str, set[str]]  # job ID to the students that fit it. In E1 a resume is a student
+    titles: Mapping[str, str] = field(default_factory=dict)  # job ID to job title
+    checklists: Mapping[str, Checklist] = field(default_factory=dict)
+    parts: Mapping[str, Part] = field(default_factory=dict)
+    facts: Mapping[str, StudentFacts] = field(default_factory=dict)  # by student. None in E1
+
+    def student_of(self, resume_id: str) -> str:
+        return self.parts[resume_id].student_id if self.parts else resume_id
+
+    def excluded(self, job_id: str) -> set[str]:
+        """Students a rule of the job excludes. They are left out for every system alike, so that
+        no system looks better only because it checks the graduation year."""
+        rules = self.checklists[job_id].rules if self.facts else ()
+        return {
+            student_id
+            for student_id, facts in self.facts.items()
+            if eligibility(check_rules(rules, facts)) == "NOT_ELIGIBLE"
+        }
 
 
 def load_e1() -> Dataset:
@@ -62,26 +99,23 @@ def parse_e1(archive: bytes) -> Dataset:
                 right = _parse_answers(text)
     if set(right) != set(jobs) or not all(ids <= resumes.keys() for ids in right.values()):
         raise ValueError("E1 answers name a job or resume that is not in the files")
-    return Dataset("E1", E1_SHA256[:12], jobs, resumes, right)
-
-
-def load_e2(split: Literal["tuning", "final"] = "tuning") -> Dataset:
-    """The made-up campus set. The right resumes for a job are those of its good students that
-    show enough themselves. Use "final" once per milestone, and write down each use.
-    """
-    texts = CACHE / "made" / "e2" / "resumes.json"
-    if not texts.exists():
-        raise SystemExit("E2 is not built yet. Run: uv run python -m evals make-data")
-    answers = json.loads((MADE / "e2" / "answers.json").read_text())
-    jobs = {job["id"]: job for job in json.loads((MADE / "e2" / "jobs.json").read_text())}
-    chosen = [job_id for job_id, job in jobs.items() if job["split"] == split]
     return Dataset(
-        name="E2" if split == "tuning" else "E2-final",
-        version=json.loads((MADE / "manifest.json").read_text())["version"],
-        jobs={job_id: jobs[job_id]["checklist"]["jdText"] for job_id in chosen},
-        resumes={row["id"]: row["text"] for row in json.loads(texts.read_text())},
-        right={job_id: set(answers["jobs"][job_id]["goodResumes"]) for job_id in chosen},
+        name="E1",
+        version=E1_SHA256[:12],
+        jobs=jobs,
+        resumes=resumes,
+        right=right,
+        titles={job_id: _title(text) for job_id, text in jobs.items()},
+        checklists={job_id: split_job(job_id, text) for job_id, text in jobs.items()},
+        parts={i: Part(i, None, text, split_resume(i, text)) for i, text in resumes.items()},
     )
+
+
+def _title(job: str) -> str:
+    """The first line, except in the one job that starts with "We are seeking a ... to join"."""
+    first = job.strip().split("\n")[0]
+    named = re.match(r"We are seeking an? (.+?) to join", first)
+    return named[1] if named else first
 
 
 def without_personal_details(text: str) -> str:

@@ -41,10 +41,117 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/checklists/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Checklist */
+        post: operations["preview_checklist_internal_checklists_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** BatchChoice */
+        BatchChoice: {
+            /** Value */
+            value: number;
+            /** Adds */
+            adds: number;
+        };
+        /** BatchRule */
+        BatchRule: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "BATCH";
+            /** Anyof */
+            anyOf: number[];
+            /**
+             * Blocking
+             * @default true
+             */
+            blocking: boolean;
+        };
+        /** BranchChoice */
+        BranchChoice: {
+            /** Value */
+            value: string;
+            /** Adds */
+            adds: number;
+        };
+        /** BranchRule */
+        BranchRule: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "BRANCH";
+            /** Anyof */
+            anyOf: string[];
+            /**
+             * Blocking
+             * @default true
+             */
+            blocking: boolean;
+        };
+        /** CgpaChoice */
+        CgpaChoice: {
+            /** Value */
+            value: number;
+            /** Adds */
+            adds: number;
+        };
+        /** CgpaRule */
+        CgpaRule: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "MIN_CGPA";
+            /** Value */
+            value: number;
+            /**
+             * Blocking
+             * @default true
+             */
+            blocking: boolean;
+        };
+        /**
+         * ChecklistPreview
+         * @description `eligible`, `unknown` and `excluded` add up to `students`. Unknown shuts nobody out.
+         */
+        ChecklistPreview: {
+            /** Students */
+            students: number;
+            /** Eligible */
+            eligible: number;
+            /** Unknown */
+            unknown: number;
+            /** Excluded */
+            excluded: number;
+            /** Rules */
+            rules: components["schemas"]["RuleEffect"][];
+            /** Several */
+            several: number;
+            /** Cgpa */
+            cgpa: components["schemas"]["CgpaChoice"][];
+            /** Branches */
+            branches: components["schemas"]["BranchChoice"][];
+            /** Batches */
+            batches: components["schemas"]["BatchChoice"][];
+        };
         /** ErrorBody */
         ErrorBody: {
             /**
@@ -66,6 +173,24 @@ export interface components {
                 [key: string]: string;
             } | null;
         };
+        /**
+         * ExperienceRule
+         * @description Never blocks unless the officer switches it on, whatever the JD says.
+         */
+        ExperienceRule: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "MIN_EXPERIENCE_MONTHS";
+            /** Value */
+            value: number;
+            /**
+             * Blocking
+             * @default false
+             */
+            blocking: boolean;
+        };
         /** Health */
         Health: {
             /**
@@ -86,6 +211,22 @@ export interface components {
             /** Left */
             left: number;
         };
+        /** PreviewRequest */
+        PreviewRequest: {
+            /** Rules */
+            rules: components["schemas"]["Rule"][];
+        };
+        Rule: components["schemas"]["BatchRule"] | components["schemas"]["CgpaRule"] | components["schemas"]["BranchRule"] | components["schemas"]["ExperienceRule"];
+        /** RuleEffect */
+        RuleEffect: {
+            rule: components["schemas"]["RuleName"];
+            /** Only */
+            only: number;
+            /** Unknown */
+            unknown: number;
+        };
+        /** @enum {string} */
+        RuleName: "BATCH" | "MIN_CGPA" | "BRANCH" | "MIN_EXPERIENCE_MONTHS";
     };
     responses: never;
     parameters: never;
@@ -140,6 +281,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobsRun"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    preview_checklist_internal_checklists_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistPreview"];
                 };
             };
             /** @description Default Response */

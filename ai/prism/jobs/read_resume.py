@@ -27,13 +27,12 @@ from prism.documents.skills import default_skills
 from prism.jobs.queue import JobRecord
 from prism.jobs.runner import JobError, Step
 from prism.retrieval.embed import MODEL_NAME, count_tokens, embed_texts
-from prism.retrieval.pieces import MAX_TOKENS, CountTokens, cut
+from prism.retrieval.pieces import texts_to_embed
 from prism.store.database import get_database
 from prism.store.files import read_file
-from prism.store.resumes import ResumeGoneError, ResumeStore, StoredItem, to_binary
+from prism.store.resumes import ResumeGoneError, ResumeStore, to_binary
 
 ITEMS_PER_STEP = 16
-MAX_HEADING = 200  # characters
 MAX_HIDDEN_TEXT = 5_000  # characters, enough for a person to see what was hidden
 NO_TEXT = (
     "This PDF is a picture of a page, so Prism can't read it. "
@@ -134,18 +133,6 @@ def _embed(store: ResumeStore, job: JobRecord, resume: dict[str, Any], version_i
         {item_id: (text_hash, vectors[text_hash]) for item_id, text_hash in hashes.items()},
     )
     return Step.next("INDEXING", {"versionId": version_id, "done": done + len(items)})
-
-
-def texts_to_embed(item: StoredItem, count: CountTokens) -> list[str]:
-    """The entry in pieces. Each starts with its type and title, so it makes sense alone."""
-    kind = item.type.replace("_", " ").capitalize()
-    title = item.title[:MAX_HEADING]
-    room = MAX_TOKENS - count(f"{kind}: {title}")
-    pieces = cut(item.text, count, room)
-    return [
-        f"{kind}: {piece}" if piece.startswith(title) else f"{kind}: {title}\n{piece}"
-        for piece in pieces
-    ]
 
 
 def _hash(pieces: list[str]) -> str:

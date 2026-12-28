@@ -34,4 +34,8 @@ export async function ensureIndexes(db: Db): Promise<void> {
 
   // The AI service writes one draft per version, also when its job repeats a step.
   await db.collection("checklists").createIndex({ jobId: 1, version: 1 }, { unique: true });
+
+  // One company per name, whatever its case and spaces.
+  await db.collection("companies").createIndex({ nameKey: 1 }, { unique: true });
+  await db.collection("jobs").createIndex({ companyId: 1, createdAt: -1 });
 }

@@ -83,7 +83,7 @@ def make_data(only: Collection[str] = SETS, has_pdfs: bool = True) -> None:
     if has_pdfs:
         folders = sorted({(LOCAL / path).parent for path in files.local if path.endswith(".html")})
         if folders:
-            _print_pdfs(folders)
+            print_pdfs(folders)
         if "E4" in only:
             _keep_pdfs(LOCAL / "e4", KEPT / "e4")
     print(f"Wrote {', '.join(only)}. Kept in Git: {KEPT}. The rest: {LOCAL}")
@@ -175,7 +175,7 @@ def _compact(value: Any) -> str:  # noqa: ANN401
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
-def _print_pdfs(folders: list[Path]) -> None:
+def print_pdfs(folders: list[Path]) -> None:
     node = shutil.which("node")
     if node is None:
         raise SystemExit("Node was not found. The PDFs are printed by scripts/html-to-pdf.mjs")

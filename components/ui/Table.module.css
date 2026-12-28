@@ -61,4 +61,11 @@
   .stacks tbody th {
     font-weight: 700;
   }
+
+  /* The heading row is hidden here, so a cell can carry its own heading in data-label. */
+  .stacks td[data-label]::before {
+    content: attr(data-label) " ";
+    color: var(--ink-soft);
+    font-size: var(--text-small);
+  }
 }
