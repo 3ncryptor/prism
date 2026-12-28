@@ -1,51 +1,94 @@
+import { createHash } from "node:crypto";
+import {
+  checkSlidingWindowLog,
+  reserveSlidingWindowSlot,
+  type SlidingWindowRule,
+} from "@/lib/services/rateLimit/slidingWindowLog";
 import { checkTokenBucket } from "@/lib/services/rateLimit/tokenBucket";
-import { checkSlidingWindowLog } from "@/lib/services/rateLimit/slidingWindowLog";
 
 export { RateLimitExceededError } from "@/lib/services/rateLimit/errors";
 
-/**
- * Sign-up uses a token bucket: a few in a row are fine, then a slow steady
- * rate. Reset and verification emails use a sliding window, per email and per
- * address, so nobody can flood an inbox. Moves to MongoDB in feature 1.4.
- */
+/** Starting values from buildPlan.md section 24.4. */
+const MINUTE = 60;
+const HOUR = 60 * MINUTE;
+const SIGN_IN_WINDOW = 15 * MINUTE;
+const EMAIL_ACTION_LIMIT = 3;
+const ROUTE_LIMIT = 60;
+
+type EmailAction = "signup" | "forgot-password" | "resend-verification";
+
+/** Hashed so the collection holds no emails or addresses, and a very long input can't make a long key. */
+function limitKey(name: string, ...identity: string[]): string {
+  const hash = createHash("sha256").update(JSON.stringify(identity.map((part) => part.toLowerCase()))).digest("hex");
+  return `${name}:${hash}`;
+}
 
 /**
- * Keyed by IP, not email — there's no
- * account yet to key by at signup time. Small capacity, slow refill:
- * generous enough for a few real students signing up from the same campus
- * NAT, tight enough to stop mass fake-account creation.
+ * Counts one sign-in attempt, or throws. The returned function takes it back
+ * out, so only failures stay in the count.
+ *
+ * The first rule is the plan's: 5 failures per account and address. The other
+ * two stop guessing that is spread over many addresses, or over many accounts.
+ * They are looser, so a stranger can't easily lock someone out, and one shared
+ * campus address doesn't block everyone.
  */
-export async function checkSignupLimit(ipAddress: string): Promise<void> {
+export async function reserveSignInAttempt(email: string, address: string): Promise<() => Promise<void>> {
+  const rules: SlidingWindowRule[] = [
+    { key: limitKey("sign-in", email, address), limit: 5, windowSeconds: SIGN_IN_WINDOW },
+    { key: limitKey("sign-in-account", email), limit: 20, windowSeconds: SIGN_IN_WINDOW },
+    { key: limitKey("sign-in-address", address), limit: 50, windowSeconds: SIGN_IN_WINDOW },
+  ];
+
+  const releases: (() => Promise<void>)[] = [];
+  const releaseAll = async () => {
+    await Promise.all(releases.map((release) => release()));
+  };
+  try {
+    for (const rule of rules) releases.push(await reserveSlidingWindowSlot(rule));
+  } catch (error) {
+    await releaseAll();
+    throw error;
+  }
+  return releaseAll;
+}
+
+/** Same idea for the "current password" check of someone who is signed in. */
+export function reservePasswordCheck(userId: string): Promise<() => Promise<void>> {
+  return reserveSlidingWindowSlot({ key: limitKey("password-check", userId), limit: 5, windowSeconds: SIGN_IN_WINDOW });
+}
+
+function emailActionRule(action: EmailAction, by: "address" | "email", value: string): SlidingWindowRule {
+  return { key: limitKey(`${action}-${by}`, value), limit: EMAIL_ACTION_LIMIT, windowSeconds: HOUR };
+}
+
+export async function checkSignupLimit(address: string): Promise<void> {
+  await checkSlidingWindowLog(emailActionRule("signup", "address", address));
+}
+
+/** Also counted per email, so many addresses together can't flood one inbox. */
+async function checkEmailSendLimit(action: EmailAction, email: string, address: string): Promise<void> {
+  await checkSlidingWindowLog(emailActionRule(action, "address", address));
+  await checkSlidingWindowLog(emailActionRule(action, "email", email));
+}
+
+export async function checkForgotPasswordLimit(email: string, address: string): Promise<void> {
+  await checkEmailSendLimit("forgot-password", email, address);
+}
+
+export async function checkResendVerificationLimit(email: string, address: string): Promise<void> {
+  await checkEmailSendLimit("resend-verification", email, address);
+}
+
+/** Every signed-in API route: 60 a minute per user. */
+export async function checkUserRouteLimit(userId: string): Promise<void> {
+  await checkSlidingWindowLog({ key: limitKey("route-user", userId), limit: ROUTE_LIMIT, windowSeconds: MINUTE });
+}
+
+/** Every public API route. An address can be a whole campus, so a burst is fine and the average is limited. */
+export async function checkPublicRouteLimit(address: string): Promise<void> {
   await checkTokenBucket({
-    key: `ratelimit:signup:${ipAddress}`,
-    capacity: 5,
-    refillRatePerSecond: 1 / 600, // 1 token per 10 min → ~6/hour sustained
-  });
-}
-
-/** same non-enumerating, mail-bomb-prevention shape as checkForgotPasswordLimit. */
-export async function checkResendVerificationLimit(email: string, ipAddress: string): Promise<void> {
-  await checkSlidingWindowLog({
-    key: `ratelimit:resend-verification:email:${email.toLowerCase()}`,
-    limit: 3,
-    windowSeconds: 600,
-  });
-  await checkSlidingWindowLog({
-    key: `ratelimit:resend-verification:ip:${ipAddress}`,
-    limit: 20,
-    windowSeconds: 3600,
-  });
-}
-
-export async function checkForgotPasswordLimit(email: string, ipAddress: string): Promise<void> {
-  await checkSlidingWindowLog({
-    key: `ratelimit:forgot-password:email:${email.toLowerCase()}`,
-    limit: 3,
-    windowSeconds: 600,
-  });
-  await checkSlidingWindowLog({
-    key: `ratelimit:forgot-password:ip:${ipAddress}`,
-    limit: 20,
-    windowSeconds: 3600,
+    key: limitKey("route-public", address),
+    capacity: ROUTE_LIMIT,
+    refillRatePerSecond: ROUTE_LIMIT / MINUTE,
   });
 }

@@ -17,8 +17,12 @@ export function getMongoUri(): string {
   return requireEnv("MONGODB_URI");
 }
 
-export function getRedisUrl(): string {
-  return requireEnv("REDIS_URL");
+const NOT_PRODUCTION = new Set(["local", "test"]);
+
+/** `APP_ENV` decides when it is set, because the local container also runs with NODE_ENV=production. */
+export function isProduction(): boolean {
+  const appEnv = process.env.APP_ENV;
+  return appEnv ? !NOT_PRODUCTION.has(appEnv) : process.env.NODE_ENV === "production";
 }
 
 /** Address of the Python service in ai/. */

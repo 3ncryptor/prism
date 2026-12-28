@@ -38,9 +38,11 @@ Needs Node 24, Docker and, for `ai/`, [uv](https://docs.astral.sh/uv/). Copy `.e
 
 ```bash
 npm ci
-docker compose up -d mongo redis
-npm run seed
+docker compose up -d mongo
+npm run seed            # test accounts; prints new passwords each time
 npm run dev
 ```
+
+To make a real placement cell account, run `npm run create-officer`.
 
 The AI service has its own notes in [ai/README.md](ai/README.md).

@@ -6,25 +6,17 @@ export interface SlidingWindowConfig {
 export interface SlidingWindowResult {
   allowed: boolean;
   retryAfterSeconds: number;
-  /** Surviving timestamps after this call — persist these for the next call. */
+  /** Surviving timestamps after this call, to keep for the next one. */
   nextTimestamps: number[];
 }
 
 /**
- * Pure sliding-window-log algorithm — no I/O, deterministic, directly unit
- * testable. The Redis-backed `checkSlidingWindowLog` (slidingWindowLog.ts)
- * mirrors this exact logic atomically via a Lua script (ZREMRANGEBYSCORE to
- * evict, ZCARD to count, ZADD to record), so this function is the spec that
- * script implements.
+ * Sliding window as a pure function. `RateLimitRepository.addHit` applies the
+ * same rules inside MongoDB; this is the version that can be tested without one.
  *
- * Chosen over a fixed window for forgot-password: a fixed window can let
- * through up to 2x its stated limit right at the window boundary (e.g. 3
- * requests just before the window rolls over, then 3 more just after) —
- * for a security-sensitive, low-volume endpoint like this, that imprecision
- * matters more than the cost of tracking individual timestamps. Rejected
- * attempts are NOT counted (only admitted ones are), so the log is always
- * bounded by `limit` entries and an attacker hammering a locked-out key
- * can't grow it further.
+ * A fixed window can let through twice its limit around the moment it resets,
+ * which is too loose for sign-in and emails. Rejected calls are not counted,
+ * so the list never grows past `limit`.
  */
 export function computeSlidingWindow(
   timestampsSeconds: number[],

@@ -17,19 +17,11 @@ export interface TokenBucketResult {
 }
 
 /**
- * Pure token-bucket algorithm — no I/O, deterministic, directly unit
- * testable. The Redis-backed `checkTokenBucket` (tokenBucket.ts) runs the
- * same read-refill-consume-write logic atomically via a Lua script; this
- * function is the spec that Lua script mirrors, kept here so the algorithm
- * itself can be verified without a real Redis instance.
+ * Token bucket as a pure function. `RateLimitRepository.takeToken` applies the
+ * same rules inside MongoDB; this is the version that can be tested without one.
  *
- * Chosen over a fixed window for resume/JD uploads: legitimate usage is
- * bursty (a student tagging resumes for several job roles in one sitting,
- * an admin bulk-importing JDs at the start of a hiring season), and a hard
- * fixed-window wall would reject that burst outright. A token bucket lets
- * the burst through up to `capacity`, then throttles to `refillRatePerSecond`
- * — the job runner then smooths the resulting queue
- * ingestion downstream, so this layer only needs to stop *sustained* abuse.
+ * It allows a burst of up to `capacity`, then a steady `refillRatePerSecond`.
+ * That suits addresses shared by many people, such as a campus network.
  */
 export function computeTokenBucket(
   state: TokenBucketState | null,
