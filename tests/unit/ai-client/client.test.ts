@@ -55,7 +55,7 @@ describe("AI service client", () => {
   describe("callAi", () => {
     const answerSchema = z.object({ status: z.enum(["ok", "degraded"]), database: z.enum(["ok", "down"]) });
     const call = () =>
-      callAi("get", "/internal/health", { actor: { id: "officer1", role: "ADMIN" }, schema: answerSchema, timeoutMs: 200 });
+      callAi("get", "/internal/health", { actor: { id: "officer1", role: "ADMIN" }, schema: answerSchema, timeoutMs: 1_000 });
 
     it("signs what it sends with the first secret", async () => {
       reply = { status: 200, body: '{"status":"ok","database":"ok"}' };
@@ -91,7 +91,7 @@ describe("AI service client", () => {
     });
 
     it("reports a slow service as unavailable", async () => {
-      reply = { status: 200, body: "{}", delayMs: 600 };
+      reply = { status: 200, body: "{}", delayMs: 2_000 };
 
       await expect(call()).rejects.toMatchObject({ code: "UNAVAILABLE", status: null });
     });

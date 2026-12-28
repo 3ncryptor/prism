@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). Built early: 2.2, most of 2.3, 3.1, 3.2. Next: the rest of Phase 2. Clickable screens are in `design/`; the owner picks a direction (2.5). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
+| **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). 2.5 done; 2.1, 2.3 and 2.4 built with open points (§30); 3.1 and 3.2 done early. Clickable screens are in `design/`; the owner chose Register (D96). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
 | **Branch** | Work on `v1`, cut from `main`. `main` stays as v0.1 until Phase 7 |
 | **Last updated** | 2026-12-28 |
 | **Doc version** | 2.4: final prompts written and tested, guardrails and AI-graded evals added (§15.1, §16.14, D76 to D79). 2.3: owner confirmed Pinecone as second search engine for the assistant, Phase 6 (D75). 2.2: AI reader attacked and hardened (§17.1 to §17.4), attack tests enlarged, live checks and real backups added (D71 to D75). 2.1: AI now reads every resume, using a free model made for decisions (D64 to D66); new resumes are sorted by role and matched to open JDs without officer work (D67); fit no longer decides who is read. 2.0: full review |
@@ -187,6 +187,8 @@ Each is still easy to change before the phase shown.
 | D95 | 2026-12-28 | **Sign-up, reset and resend are limited to 3 an hour per email and 100 an hour per address** (was 3 per address) | A campus shares one address, so 3 would block a class that signs up together. The email limit still protects each inbox | Active |
 | D96 | 2026-12-29 | **The look is Register** (owner: "Register. Book serif, ruled lines, dots in tens. I build all screens this way") | Chosen from three directions shown on all 28 screens. Dots in tens can be counted | Active |
 | D97 | 2026-12-29 | **One password box with "Show"**, ~~typed twice~~ | People see what they typed, so the second box only adds work. A forgotten password can be reset by email | Active |
+| D98 | 2026-12-29 | **A resume is put in use when it is first read,** and replaces the student's earlier one for that role. "Stop using" takes it out | A student who had to click "publish" could forget, and would never be matched. Missing a student is the worst mistake (§3) | Default, the owner can change it |
+| D99 | 2026-12-29 | **A JD that isn't on the form is first sorted into the form's fields by AI** (prompt `jd_sort.v1`, one more request). Rules read from a scan don't block until the officer turns them on | One path for every JD. A misread cutoff would remove students | Active |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -2564,6 +2566,7 @@ documents that hold AI output. Types come from Zod for web data and Pydantic for
 | `nonces` | Used signatures, removed after 2 minutes | `value` unique; expiry index |
 | `rateLimits` | Counts per user, address and action | `key` unique; expiry index |
 | `labels` | Item verdicts and pair choices, labeller, whether they had seen our answer | `{jobId, itemId, resumeVersionId, labeller}` unique |
+| `resumeReports` | What a student says Prism read wrongly, with the entry | `{resumeId}` |
 | `skills`, `jobRoles`, `auditLogs`, tokens | Kept | kept |
 
 ```ts
@@ -2925,10 +2928,10 @@ speed, package size for Vercel, exact comparison speed.
 
 | # | Feature | Spec | Done when |
 |---|---|---|---|
-| 2.1 | Test data E2, E4, E5, E8 and E9; two made-up seasons with outcomes for Insights | §16.1 | Same seed gives the same files; 100 answers checked by a person |
+| 2.1 | Test data E2, E4, E5, E8 and E9; two made-up seasons with outcomes for Insights | §16.1 | **Built 2026-12-29:** `python -m evals make-data` makes all sets from one seed in about 14 s. **Waiting for the owner:** check the 100 answers in `ai/evals/data/made/e2/review-100.html` |
 | 2.2 | Skill list with aliases and implied skills | §10.0 | **Done 2026-12-28.** 220 skills; every one is found under every alias. Repeat the check on the 8 JDs when 2.1 makes them |
-| 2.3 | Resume pipeline | §9 | **Reading part built 2026-12-28.** One made-up resume in 6 layouts: 144 of 144 lines in the right entry, nothing personal left; 8 ways of hiding text all caught. Still to do: saving, embedding and activating (needs 1.3), G1 and G2 on the full E4 |
-| 2.4 | JD form reader, checklist draft, order and role check | §10.0 | All fields right on E4; JD part of G11 |
+| 2.3 | Resume pipeline | §9 | **Built 2026-12-29, but G1 and G2 fail.** Saving, embedding and activating work: killed at 18 points, each retry gave one version with the same entries. On E4 the reader keeps 94.4% of lines (98% needed), merges entries in 21 of 30 files and left 5 addresses and 6 college names. Being fixed |
+| 2.4 | JD form reader, checklist draft, order and role check | §10.0 | **Built 2026-12-29.** 3 made-up JDs through the real models: drafts sensible, the planted order found, no false alarm. Still to do: all fields right on E4; JD part of G11 |
 | 2.5 | New design: directions to choose from, then tokens and base components; restyle sign-in pages | §6.1, §7 | **Done 2026-12-29.** The owner chose Register (D96). Landing, sign-in and account pages use it. 8 pages pass axe (WCAG 2.2 AA) in light and dark at 390 and 1,280 px |
 | 2.6 | Screens S1 and S2 | §6.1, §8 | A student can upload, see what was read, and report a mistake |
 
