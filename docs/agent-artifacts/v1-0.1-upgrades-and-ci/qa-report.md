@@ -5,7 +5,7 @@
 - [x] Driver against a real server: PASS on MongoDB 7.0, 8.0 and 8.3
 - [x] Docker image: PASS, builds on Node 24. Not started with `docker compose`
 - [x] CI file: valid by actionlint; read-only, no secrets
-- [ ] CI green on GitHub: PENDING, needs a push
+- [x] CI green on GitHub: PASS (run 52342107061, 277 tests, no leaked secrets in 60 commits)
 - [x] Vercel offers Node 24: PASS (vercel.com docs, 2026-12-28)
 
 ### Regressions
@@ -15,4 +15,4 @@ None. The 2 E2E failures found were also present on `main`.
 `agentUpgrade: false`, and the 2 E2E test corrections.
 
 ### Verdict
-PASS locally. The feature closes when CI is green.
+PASS

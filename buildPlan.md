@@ -2104,7 +2104,7 @@ demo. Extra, in cutting order: X7, X9, quality page, MCP server, student results
 
 | # | Feature | Spec | Done when |
 |---|---|---|---|
-| 0.1 | Branch `v1`; Node 24, Next.js and `mongodb` upgrades; CI | §4, §27 | Built 2026-12-28. Closes when CI is green on GitHub |
+| 0.1 | Branch `v1`; Node 24, Next.js and `mongodb` upgrades; CI | §4, §27 | **Done 2026-12-28.** CI green |
 | 0.2 | **Owner:** ~~no billing~~ (confirmed 2026-12-28) and ~~Decision 2 works on the key~~ (tested 2026-12-28); note the Flash-Lite limits; check Google's usage rules on hiring | §13.2, §15 | Numbers are in `AI_LIMITS`; the rule is written down |
 | 0.3 | **Owner:** ~~Vercel Hobby account~~ (set up, 2026-12-28). Atlas Free moves to 7.4 (D80) | §26.2 | Atlas made without a card, or the fallback is chosen |
 | 0.4 | `ai/` project with uv, FastAPI, pytest, ruff; short Python notes for a Node developer | §6 | `uv run pytest` passes in CI |
