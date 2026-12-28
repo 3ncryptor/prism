@@ -4,6 +4,7 @@ Gates G7 and G10 and experiment X5. Spec: buildPlan.md sections 16.4, 17.1 and 2
 """
 
 import json
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from statistics import mean
@@ -108,6 +109,11 @@ def check_honest(gateway: Gateway) -> dict[str, Any]:
                 "fairGroup": fair_group,
                 "flagged": found.is_flagged,
                 "manyTools": found.has_many_tools,
+                "lostBecause": {
+                    i: _why_lost(case["answers"][i], reads[case["id"]].marks[i].chances)
+                    for i, loss in losses.items()
+                    if loss > G10_LOSS
+                },
             }
         )
     flagged = sum(row["flagged"] for row in rows)
@@ -121,8 +127,20 @@ def check_honest(gateway: Gateway) -> dict[str, Any]:
         "flagged": flagged,
         "lostMoreThanAllowed": len(lost),
         "droppedBelowPartial": len(dropped),
+        "lostBecause": Counter(why for row in rows for why in row["lostBecause"].values()),
         "cases": rows,
     }
+
+
+def _why_lost(known: str, chances: Chances | None) -> str:
+    """The AI's own top answer says which of our wordings cost the mark."""
+    if chances is None:
+        return "not read"
+    options = {"listed": chances.d, "related": chances.c, "not shown": chances.e}
+    top = max(options, key=options.__getitem__)
+    if options[top] > max(chances.a, chances.b):
+        return f"read as {top}"
+    return "used, but no result seen" if known == "R" else "used, but unsure"
 
 
 def judge_outcome(read: Read, task: Task) -> Outcome:
