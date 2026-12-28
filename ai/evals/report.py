@@ -99,7 +99,9 @@ def current_commit() -> str:
     """The commit that made this result, marked when the code had unsaved changes. Other reports
     don't count, or saving the first one would mark all the later ones."""
     commit = _git("rev-parse", "--short", "HEAD")
-    changed = _git("status", "--porcelain", "--untracked-files=no", "--", ":/", f":!{REPORTS}")
+    changed = _git(
+        "status", "--porcelain", "--untracked-files=no", "--", ":/", f":(exclude){REPORTS}"
+    )
     return f"{commit or 'unknown'}{'-dirty' if changed else ''}"
 
 
