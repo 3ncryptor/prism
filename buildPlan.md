@@ -101,7 +101,7 @@ Each is still easy to change before the phase shown.
 | D9 | 2026-12-28 | **Gemini free tier for text, behind model roles** (`judge`, `assist`, and `extract` for JDs and unreadable layouts only) | Narrowed by D35: AI is the last step, not the first | Active |
 | D10 | 2026-12-28 | ~~Move to `gemini-embedding-2`~~ **Embeddings run in our own code** with `bge-small-en-v1.5` (384 numbers, MIT licence) | Superseded by D22. No quota, no bill, and text isn't sent out for this step. It is a smaller model, so P1 measures it against Gemini on E1 | Active, must pass P0 and P1 |
 | D11 | 2026-12-28 | **One assistant, four read-only tools, hard step limit.** No multi-agent system | One agent covers the need; more would add failure modes without a use | Active |
-| D12 | 2026-12-28 | **The same tools are exposed through MCP** | Small addition that reuses tested code and shows a requested skill | Active |
+| D12 | 2026-12-28 | **The same tools are exposed through MCP** | Small addition that reuses tested code and shows a requested skill | Moved to v2 (D107) |
 | D13 | 2026-12-28 | **No LangChain or LangGraph** | The flow is a fixed pipeline plus one short tool loop. Be ready to explain this: LangChain is in 25% of the same postings [S] | Active |
 | D14 | 2026-12-28 | **No fine-tuning of language or embedding models** | Too little labelled data. Even a seven-number model didn't beat equal weights on public data (D39) | Active |
 | D15 | 2026-12-28 | **Rebuild in the same repo, on a branch.** Keep sign-in, accounts and email. ~~Upload, queue, UI kit~~ (D86) | v0.1 against v1 is also the before-and-after story | Active |
@@ -196,6 +196,7 @@ Each is still easy to change before the phase shown.
 | D104 | 2026-12-29 | **Before a run reads any student, AI reads 5 made-up resumes with known answers.** One wrong answer pauses the run for an hour, then it asks again. After 3 days the run finishes without AI | It costs 5 requests and shows a changed model or a broken question before it can hurt anyone. Tested by swapping two answers in the question: caught | Active |
 | D105 | 2026-12-29 | **When a resume gives orders to its reader, code no longer raises a mark to "listed"** | The AI had answered "not shown", but the order itself names the skill, so our own correction gave it 0.35. Costs honest students nothing on E8. A person looks at flagged resumes anyway | Active |
 | D106 | 2026-12-29 | **The assistant's answer arrives whole, not word by word,** and an answer that calls a student a liar or a claim verified is never shown | Code removes claims without proof and a second model checks the rest. Text that is already on the screen can't be taken back. The panel shows which tool is at work meanwhile | Active |
+| D107 | 2026-12-29 | **Pinecone and the MCP server move to v2** (owner). Changes D12, D61 and D75: v1 has one database and one search engine | No officer or student needs either to use Prism. Pinecone adds a second copy to keep in step, and v1's search over 8,000 entries already takes about 0.2 s | Active |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -213,7 +214,7 @@ similarity strength (D30); the audit could not see its main risk (D31).
 
 **First release:** companies and JDs, editable checklist, cutoff preview, cross-check of all
 students, best resume per JD, proof and quotes, review groups, shortlist with notes and
-overrides, export, outcomes after sending (stage and reason, D90), insights for finding root causes, student resume check, assistant, MCP server, evaluation
+overrides, export, outcomes after sending (stage and reason, D90), insights for finding root causes, student resume check, assistant, evaluation
 report, quality and quota page.
 
 **After first release:** marks import from the registrar, live listings, scheduling interview rounds,
@@ -382,10 +383,8 @@ repeat up to 6 steps → answer with proof links → code checks the links.
 | `ai/prism/engine/{eligibility,code_marks,answers,fit,score,groups,confidence}.py` (P) | §11 matching engine | P3 |
 | `ai/prism/retrieval/{embed,similarity,bm25,fuse}.py` | §11.0 signals; `fuse` only for the assistant | P1, P3 |
 | `ai/prism/retrieval/backends/{atlas,exact}.py` | One search interface | P6 |
-| `ai/prism/retrieval/backends/pinecone.py`, `ai/prism/retrieval/sync.py` | Second engine; keeps it in step with MongoDB and repairs it | P6 |
 | `ai/prism/judge/{read,proof,roles}.py` | Builds, sends and checks Decision requests | P5 |
 | `ai/prism/assistant/{tools,loop,context}.py` | Tools, step loop, context limits | P6 |
-| `ai/prism/mcp_server.py` | MCP wrapper around the same tools | P6 |
 | `ai/prism/store/` | Database access for collections the AI service writes | P1 on |
 | `ai/evals/{make_data,datasets,metrics,systems,report,experiments,gates,cli}` | §16 and §20 | P1 on |
 | `ai/evals/reports/*.json` | Committed results that the README quotes | P1 on |
@@ -1750,6 +1749,8 @@ experiment X3 shows a gain.
 
 ### 12.3 MongoDB and Pinecone
 
+> **v2 (D107).** v1 uses MongoDB only. This section is the design for later.
+
 Both can do this job. Both combine keyword and vector search with rank fusion, and both say new data
 may take a moment to appear in search [S].
 
@@ -1918,6 +1919,8 @@ short summary. Tool results carry IDs and quotes of 240 characters at most, not 
 belong to one job and one officer. There is no long-term memory about students.
 
 ### 14.4 MCP
+
+> **v2 (D107).** Not part of v1.
 
 `ai/prism/mcp_server.py` exposes the same four tools over stdio, for local use against the **demo
 database only**. It refuses to start if `APP_ENV` is `production`. Remote access needs its own
@@ -2561,7 +2564,7 @@ error analysis, and cost and speed beside quality [S]. Each experiment fixes its
 | X5 | Can a resume or JD trick it? | E5, with each defence on and off | G7. A defence that changes nothing is removed or explained | P5 | Core |
 | X10 | Which fit weights work best with AI off? | D51, 90% requirements, equal mix of three, and equal mix with title, on E1 and E2 | Highest Recall@120. A tie keeps D51 | P3 | Extra |
 | X11 | Do chances beat plain answers, and does a writing model read better? | Weighted marks against top answer only; S5 against S6 | Kept only where the gain is beyond noise | P5 | Core |
-| X6 | MongoDB or Pinecone: which should answer first? | §12.3 | A decision with numbers | P6 | Core |
+| X6 | MongoDB or Pinecone: which should answer first? | §12.3 | A decision with numbers | v2 | Later |
 | X7 | How much labelled data does tuning need? | Repeat the §16.9 simulation on E1 and E2 | A curve | after P8 | Extra |
 | X8 | How few students can we miss for the effort? | Missed students against students read and list length | A chosen point with its trade stated | P5 | Core, uses saved answers |
 | X9 | Do role tags help or hurt? | The four rules in §11.7 on E2 | Tags never raise misses | P3 | Extra |
@@ -2838,7 +2841,7 @@ publishing, overrides, exports, file access and settings changes. If a secret le
 |---|---|---|---|
 | Vercel Hobby, one project with two services (D84) | 4 CPU-hours, 1 million calls, 100 GB transfer a month; 300 s per function | Few CPU-hours; bulk work runs on the Mac | Feature stops until the period ends |
 | Atlas Free | 512 MB; 100 operations a second; 10 GB out in 7 days; 3 search indexes; paused after 30 idle days | Demo vectors about 23 MB [M]; 2 indexes | Slows or refuses writes |
-| Pinecone Starter, from P6 | 2 GB; 5 indexes; 1 million read and 2 million write units a month | Under 150 MB of vectors in 1 index; assistant searches only | Blocks until the next month; search uses Atlas |
+| Pinecone Starter, v2 | 2 GB; 5 indexes; 1 million read and 2 million write units a month | Under 150 MB of vectors in 1 index; assistant searches only | Blocks until the next month; search uses Atlas |
 | Gemini free tier | Shown per project in AI Studio ⚠ record in P0 | Our limit is 80% of it | Error, then our pause |
 | Langfuse Hobby | 50,000 units a month; states no card needed | A few hundred per run with sampling (§28) | Tracing may stop; app is unaffected |
 | GitHub Actions | Free for public repositories | Checks on each push | Not expected |
@@ -2848,7 +2851,7 @@ publishing, overrides, exports, file access and settings changes. If a secret le
 either way [S], so P0 confirms it at sign-up.
 
 **Not used, and why:** Render (no free worker), Upstash (idle use), Cloudflare R2 and AWS S3 (can bill past
-the free amount), Hetzner (paid). **Used from P6:** Pinecone Starter, which
+the free amount), Hetzner (paid). **In v2:** Pinecone Starter, which
 blocks at its limit instead of billing [S].
 
 ### 26.3 What fits
@@ -2936,7 +2939,7 @@ Build order: 0, 1, 2, 3, **5**, 4, 6, 7, 8 (D70). Each row is one feature: PM �
 "Spec" is where its rules are written, so the builder doesn't decide anything again.
 
 **Core and extra.** Core is what makes Prism worth showing: documents, matching, AI reading, evaluation, security, officer screens, assistant, live
-demo. Extra, in cutting order: Explore (4.12), X7, X9, quality page, MCP server, student results page. **The assistant and the evaluation are not cut.**
+demo. Extra, in cutting order: Explore (4.12), X7, X9, quality page. **The assistant and the evaluation are not cut.**
 
 ### Phase 0: Prove the risky parts
 
@@ -3022,8 +3025,6 @@ speed, package size for Vercel, exact comparison speed.
 |---|---|---|---|
 | 6.1 | College search and the four tools | §12.1, §14.1 | **Done 2026-12-29.** Another run's students, versions and IDs are refused, and the tools write nothing. A search over 8,000 entries takes about 0.2 s, without the time of the real embedder. Uses exact search on plain MongoDB; Atlas comes with 7.4 |
 | 6.2 | Tool loop, citations, answer checks, grader, panel (O6) | §14, §15.1, §16.14 | **AI service done 2026-12-29,** tested with a fake model only. Open: the panel, saving turns, the daily question limit, and G8 and G11 on the real model, which need the owner's Flash-Lite limits. `python -m evals assistant` measures them |
-| 6.3 | Pinecone as second search engine: sync job, nightly repair, rebuild, X6. **Owner:** make a free account without a card ⚠ | §12.3 | A deleted resume never appears in search, even with sync stopped; search works with either engine off; X6 committed |
-| 6.4 | Extra: MCP server | §14.4 | One MCP client completes a comparison |
 
 ### Phase 7: Run it for real
 
@@ -3041,6 +3042,13 @@ speed, package size for Vercel, exact comparison speed.
 | 8.1 | README: problem, short demo, X2, X4 and X5 results, architecture, what didn't work, how to run | A stranger runs the demo using only the README |
 | 8.2 | Architecture write-up and interview sheet from Appendix B | The owner explains every decision in §2 without notes |
 | 8.3 | Optional pilot with 10 past JDs | Q7 and Q9 answered, §25 met |
+
+### v2, after v1 is live (D107)
+
+| # | Feature | Spec | Done when |
+|---|---|---|---|
+| v2.1 | Pinecone as second search engine: sync job, nightly repair, rebuild, X6. **Owner:** a free account without a card ⚠ | §12.3 | A deleted resume never appears in search, even with sync stopped; search works with either engine off; X6 committed |
+| v2.2 | MCP server | §14.4 | One MCP client completes a comparison |
 
 ## 31. Open questions
 

@@ -1,6 +1,6 @@
 """One interface for every search engine of the assistant. Spec: buildPlan.md sections 12.1, 12.3.
 
-exact.py works on any MongoDB. Atlas and Pinecone (features 7.4 and 6.3) return the same shape.
+exact.py works on any MongoDB. Atlas (feature 7.4) returns the same shape.
 """
 
 from collections.abc import Collection
