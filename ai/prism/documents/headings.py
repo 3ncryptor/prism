@@ -27,9 +27,9 @@ _KEYWORDS: tuple[tuple[Section, str], ...] = (
     ("PROJECT", r"projects?|personal work|portfolio|open source"),
     ("CLUB", r"responsibilit\w*|leadership|extra ?-?curriculars?|co ?-?curriculars?"
              r"|volunteer\w*|clubs?|societ\w+|activities|community|positions? held"),
+    ("JOB", r"experiences?|employment|internships?|work history|professional background"),
     ("CERTIFICATE", r"certificat\w+|courses?|coursework|trainings?|moocs?"),
     ("ACHIEVEMENT", r"achievements?|awards?|hono[u]?rs?|competitions?|publications?|hackathons?"),
-    ("JOB", r"experiences?|employment|internships?|work history|professional background|career"),
     ("SKILL_LIST", r"skills?|skillset|technologies|tech stack|tools?|languages?|competenc\w+"
                    r"|proficienc\w+|expertise"),
     ("EDUCATION", r"education\w*|academics?|qualifications?|schooling"),
@@ -45,7 +45,6 @@ _FILLERS = frozenset(
     " programming software soft positions position details background set additional"
     " career history known service".split()
 )
-_CAREER_OBJECTIVE = re.compile(r"\bcareer (?=objective|summary|profile)", re.I)
 
 MAX_HEADING_WORDS = 6
 _CUT_OFF = re.compile(r"(?:\b(?:and|or|of|the)|&)$", re.I)  # "Clubs and", with more on the next row
@@ -123,7 +122,7 @@ def find_headings(lines: Sequence[Line]) -> list[Part]:
 
 def usual_name(written: str) -> Section | None:
     """The section, if the whole text is a heading in the usual words: "Relevant Coursework"."""
-    text = _CAREER_OBJECTIVE.sub("", written.strip())
+    text = written.strip()
     if not _has_heading_shape(text) or _CUT_OFF.search(text):
         return None
     rest = _ANY_KEYWORD.sub(" ", text)
@@ -134,7 +133,6 @@ def usual_name(written: str) -> Section | None:
 
 def likely_name(text: str) -> Section | None:
     """The section for any usual word in the text. Only for a line known to be a heading."""
-    text = _CAREER_OBJECTIVE.sub("", text)
     return next((name for name, pattern in _PATTERNS if pattern.search(text)), None)
 
 

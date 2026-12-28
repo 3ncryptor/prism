@@ -2,6 +2,7 @@
 
 import pytest
 
+from prism.documents.headings import usual_name
 from prism.documents.lines import to_lines
 from prism.documents.sections import Entry, split_resume
 from prism.models.document import Page
@@ -358,3 +359,11 @@ def test_the_header_row_of_a_table_is_not_a_heading() -> None:
     (entry,) = entries(page(*TOP, heading(90, "Education"), header, at(40, 122, "B.Tech")))
     assert entry.type == "EDUCATION"
     assert entry.lines[0] == "Course Year"
+
+
+def test_internships_with_training_are_jobs() -> None:
+    assert usual_name("Internships and Training") == "JOB"
+    assert usual_name("Career Objective") == "OTHER"
+    assert usual_name("Training and Certifications") == "CERTIFICATE"
+    assert usual_name("Clubs and") is None
+    assert usual_name("Coding Club") is None

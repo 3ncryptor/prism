@@ -1,4 +1,7 @@
-"""Eight resumes written by hand, with other wording, headings and layouts than the made-up sets.
+"""Resumes written by hand, with other wording, headings and layouts than the made-up sets.
+
+`unseen` was written before the reader was fixed, and its mistakes were then used to improve it.
+`unseen-2` was written after that, so its first score is the fairest one we have.
 
 In the HTML, <x s=SECTION e="entry title"> marks a line that must survive, and the first comment
 holds the personal details. Print them again with
@@ -11,7 +14,12 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
-FOLDER = Path(__file__).parent / "fixtures" / "unseen"
+FIXTURES = Path(__file__).parent / "fixtures"
+FILES = {
+    path.stem: path
+    for folder in ("unseen", "unseen-2")
+    for path in sorted((FIXTURES / folder).glob("*.html"))
+}
 
 
 class _KnownLines(HTMLParser):
@@ -32,7 +40,7 @@ class _KnownLines(HTMLParser):
 
 
 def known(name: str) -> dict[str, Any]:
-    html = (FOLDER / f"{name}.html").read_text()
+    html = FILES[name].read_text()
     comment = re.search(r"<!--(\{.*?\})-->", html)
     assert comment
     person = json.loads(comment[1])
@@ -40,6 +48,3 @@ def known(name: str) -> dict[str, Any]:
     parser.feed(html)
     details = [{"kind": kind, "text": text} for kind, text in person["details"]]
     return {"layout": name, "name": person["name"], "details": details, "lines": parser.lines}
-
-
-NAMES = sorted(path.stem for path in FOLDER.glob("*.html"))
