@@ -174,6 +174,7 @@ Each is still easy to change before the phase shown.
 | D81 | 2026-12-28 | **Work and push on `v1`; merge to `main` once v1 is stable** (owner) | `main` keeps working until then. Replaces the push-only-to-`main` rule in `AGENTS.md` | Active |
 | D82 | 2026-12-28 | **Basic CI: one job** with secret scan, lint, types, tests and build (owner: "no need for a production grade CI") | Browser tests, package audit and evaluation gates run by hand before a phase ends | Active |
 | D83 | 2026-12-28 | **One clear frontend structure (§6.1)** (owner: "for frontend have a clear structure"). Shared parts in `components/`, parts of one screen in that route's `_components/` | v0.1 spreads UI over `lib/ui`, `lib/layout`, `app/shared` and loose files beside pages, and has two `Card` components | Active |
+| D84 | 2026-12-28 | **One Vercel project holds both apps, using Vercel Services** (owner: "it should ideally be just one vercel project"). ~~Two projects~~ | One deploy and one rollback for web and AI together, and the AI service has no public address [S]. Each service keeps its own size and time limits [S]. Risk: Services is in beta, and its free allowance for calls between services isn't stated ⚠ verify in 7.4. **Fallback:** two projects, by changing `vercel.json` and one URL, no app code | Active |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -231,7 +232,7 @@ Latest versions checked on npm and PyPI on 2026-12-28. Pin exact versions in Pha
         v                                                  v
 +-------------------------+  signed calls  +-----------------------------------+
 | WEB (TypeScript)        |--------------->| AI SERVICE (Python, FastAPI)      |
-| Next.js on Vercel Hobby |                | Vercel Hobby, second project      |
+| Next.js on Vercel Hobby |                | same Vercel project, private      |
 | screens, sign-in,       |<---------------| documents, embeddings, retrieval, |
 | companies, checklists,  |  JSON, stream  | matching engine, AI reading,      |
 | shortlist, export       |                | assistant, MCP, job runner        |
@@ -344,6 +345,7 @@ repeat up to 6 steps → answer with proof links → code checks the links.
 | `lib/services/*` | Company, job, checklist, resume, shortlist, export | P2 to P4 |
 | `lib/db/repositories/*` (S) | One per collection the web app writes (§21) | P2 to P4 |
 | `scripts/{seed,seed-demo,migrate-v1,create-officer}.ts` | Setup, demo data, migration, first officer | P0 to P7 |
+| `vercel.json` | Declares the web and AI services; only web is public. Web gets the AI address in `AI_SERVICE_URL` | P7 |
 | `ai/pyproject.toml`, `ai/main.py` | Python project; FastAPI entry point | P0 |
 | `ai/prism/api/` | Routes, signature check, error shape | P1 |
 | `ai/prism/models/` (P) | Pydantic models: the source for AI data shapes | P1 |
@@ -1981,6 +1983,8 @@ Refuse if the time is more than 60 seconds off, the signature differs (constant-
 minutes in a collection with an expiry index. Secrets are 32 random bytes; two can be valid at once, so they can be changed without downtime.
 The service still checks that the actor may see that job or run.
 
+The signature stays although the AI service is private on Vercel (D84): Vercel's private link checks the network, not who is asking [S].
+
 ### 24.4 Limits (starting values [J])
 
 | Action | Limit |
@@ -2047,7 +2051,7 @@ publishing, overrides, exports, file access and settings changes. If a secret le
 
 | Service | Free limit [S] | Our use | At the limit |
 |---|---|---|---|
-| Vercel Hobby, two projects | 4 CPU-hours, 1 million calls, 100 GB transfer a month; 300 s per function | Few CPU-hours; bulk work runs on the Mac | Feature stops until the period ends |
+| Vercel Hobby, one project with two services (D84) | 4 CPU-hours, 1 million calls, 100 GB transfer a month; 300 s per function | Few CPU-hours; bulk work runs on the Mac | Feature stops until the period ends |
 | Atlas Free | 512 MB; 100 operations a second; 10 GB out in 7 days; 3 search indexes; paused after 30 idle days | Demo vectors about 23 MB [M]; 2 indexes | Slows or refuses writes |
 | Pinecone Starter, from P6 | 2 GB; 5 indexes; 1 million read and 2 million write units a month | Under 150 MB of vectors in 1 index; assistant searches only | Blocks until the next month; search uses Atlas |
 | Gemini free tier | Shown per project in AI Studio ⚠ record in P0 | Our limit is 80% of it | Error, then our pause |
@@ -2300,6 +2304,7 @@ speed, package size for Vercel, exact comparison speed.
 - Gemini [pricing](https://aistudio.google.com/docs/pricing), [embeddings](https://aistudio.google.com/docs/embeddings), [deprecations](https://aistudio.google.com/docs/deprecations)
 - MongoDB [Community search release](https://www.mongodb.com/products/updates/now-ga-mongodb-search-and-vector-search-for-community-edition/), [self-managed search](https://www.mongodb.com/docs/search/self-managed/current/), [`$rankFusion`](https://www.mongodb.com/docs/manual/reference/operator/aggregation/rankFusion/)
 - [Pydantic AI](https://pydantic.dev/docs/ai/overview/); [Langfuse SDK](https://langfuse.com/docs/observability/sdk/overview), [pricing](https://langfuse.com/pricing)
+- One project for web and AI: [Vercel Services](https://vercel.com/docs/services), [service bindings](https://vercel.com/docs/services/bindings)
 - Free limits: [Vercel Hobby](https://vercel.com/docs/plans/hobby), [Vercel functions](https://vercel.com/docs/functions/limitations), [Atlas Free](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/), [Render](https://render.com/docs/free), [Upstash and BullMQ](https://upstash.com/docs/redis/integrations/bullmq), [Gemini limits](https://aistudio.google.com/docs/rate-limits), [GitHub Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
 - Embeddings: [bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5), [FastEmbed models](https://qdrant.github.io/fastembed/examples/Supported_Models/)
 - [Python on Vercel](https://vercel.com/docs/functions/runtimes/python), [FastAPI on Vercel](https://vercel.com/docs/frameworks/backend/fastapi)
