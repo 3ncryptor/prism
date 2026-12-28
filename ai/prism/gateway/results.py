@@ -38,6 +38,7 @@ class DecideOptions(TypedDict):
     # Returns a short code such as "wrong-entry" for an answer to ask again, or None.
     check: NotRequired[Callable[[Decision], str | None]]
     keep_trace: NotRequired[bool]
+    fresh: NotRequired[bool]  # ask the model even when an answer is saved
 
 
 class ExtractOptions[T](TypedDict):

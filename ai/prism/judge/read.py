@@ -78,6 +78,7 @@ def read_resume(
     *,
     run_id: str | None = None,
     purpose: Purpose = "run",
+    fresh: bool = False,
 ) -> Reading:
     """Raises one of gateway/errors.py. BadAnswer means that a second try was wrong too."""
     check_can_send(resume)
@@ -92,6 +93,7 @@ def read_resume(
         names=[resume.student_name],
         links=Links(resume_id=resume.id, run_id=run_id),
         purpose=purpose,
+        fresh=fresh,
     )
     return Reading(
         chances={item.id: _chances(answer.choices[name]) for name, item in names.items()},

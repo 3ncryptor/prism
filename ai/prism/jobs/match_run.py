@@ -6,11 +6,12 @@ Spec: buildPlan.md section 11.6. The web app creates the run and adds the job wi
 Stage      What happens                                            Afterwards
 (none)     students, resume versions, settings and prompts fixed   the run can't change any more
 PLACING    rules, fit and marks from code                          everyone has a first result
+CHECKING   AI reads one made-up resume with known answers       a wrong answer pauses the run
 READING    AI reads one resume, the best fit first                 that student's result is better
 RANKING    final marks, groups and order; everyone is counted      status DONE
 PROVING    AI picks the best proof for the top of the list         only the shown entry changes
 
-Without AI, READING and PROVING are left out and the order is by fit.
+Without AI, CHECKING, READING and PROVING are left out and the order is by fit.
 """
 
 import logging
@@ -24,6 +25,7 @@ from prism.engine.answers import names_many_tools
 from prism.engine.eligibility import StudentFacts
 from prism.engine.groups import Order
 from prism.engine.match import Resume, Student, code_marks, place_by_fit
+from prism.engine.reading_watch import reading_stats, reading_warnings
 from prism.engine.run_results import rank_records
 from prism.gateway.errors import (
     AiOff,
@@ -37,6 +39,7 @@ from prism.gateway.errors import (
 from prism.gateway.service import get_gateway
 from prism.jobs.queue import MAX_ATTEMPTS, JobRecord, LeaseLostError
 from prism.jobs.runner import JobError, PostponeJob, Step
+from prism.judge.known_answers import known_resumes, wrong_answers
 from prism.judge.proof import PROMPT as PROOF_PROMPT
 from prism.judge.proof import pick_proof
 from prism.judge.read import PROMPT as READ_PROMPT
@@ -68,6 +71,7 @@ from prism.store.runs import RunGoneError, RunStore
 MAX_AGE = timedelta(days=3)  # a run that waits for the daily limit goes on the next day
 FAILURES_IN_A_ROW = 2  # after these the model is down, not the resume unreadable
 MODEL_DOWN_S = 15 * 60
+CHECK_AGAIN_S = 60 * 60  # after a wrong answer about a made-up resume
 
 type Fields = dict[str, Any]
 
@@ -83,6 +87,7 @@ def match_run_step(job: JobRecord) -> Step:
     stages = {
         None: _start,
         "PLACING": _place,
+        "CHECKING": _check_ai,
         "READING": _read,
         "RANKING": _rank,
         "PROVING": _prove,
@@ -168,7 +173,7 @@ def _place(store: RunStore, job: JobRecord, run: Fields) -> Step:
     waiting = [r for record in ranked for r in record.resumes if r.state == "WAITING"]
     waiting.sort(key=lambda result: (-result.fit, result.resume.resume_id))
     store.update(job, run["_id"], {"readQueue": [r.resume.resume_id for r in waiting]})
-    return Step.next("READING" if waiting else "RANKING", {"next": 0, "failed": 0})
+    return Step.next("CHECKING" if waiting else "RANKING", {"next": 0, "failed": 0})
 
 
 def _to_student(
@@ -213,6 +218,30 @@ def _first_result(
         marks=tuple(code_marks(checklist, resume, settings).values()),
         notes=tuple(notes),
     )
+
+
+def _check_ai(store: RunStore, job: JobRecord, run: Fields) -> Step:
+    """One made-up resume per step. No student is read until every answer is right."""
+    place, known = job.progress["next"], known_resumes()
+    if place >= len(known):
+        return Step.next("READING", {"next": 0, "failed": 0})
+    if _is_too_old(run):
+        return _go_on_without_ai(store, job, run)
+    try:
+        wrong = wrong_answers(get_gateway(), known[place], run["_id"])
+    except (AiOff, SettingMissing) as error:
+        logger.warning("Run %s: AI is not available: %s", run["_id"], error)
+        return _go_on_without_ai(store, job, run)
+    except TryLater as error:
+        raise _wait(error) from None
+    except ModelFailed:
+        raise PostponeJob(MODEL_DOWN_S, "AI_DOWN") from None
+    except BadAnswer:
+        wrong = [f"{known[place].id}: no usable answer"]
+    if wrong:
+        logger.error("Run %s paused, the AI gave wrong answers: %s", run["_id"], "; ".join(wrong))
+        raise PostponeJob(CHECK_AGAIN_S, "AI_CHECK_FAILED")
+    return Step.next("CHECKING", {"next": place + 1, "failed": 0})
 
 
 def _read(store: RunStore, job: JobRecord, run: Fields) -> Step:
@@ -338,6 +367,8 @@ def _rank(store: RunStore, job: JobRecord, run: Fields) -> Step:
         "resumesRead": states["READ"],
         "resumesNotRead": states["NOT_READ"] + states["WAITING"],
         "proofQueue": proof_for if uses_ai else [],
+        "warnings": reading_warnings(ranked, store.earlier_readings(run["_id"])),
+        "readingStats": reading_stats(ranked),
         "applicants": [],  # facts about students are not kept longer than needed
     }
     store.finish(job, run["_id"], changes)

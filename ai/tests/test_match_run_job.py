@@ -6,6 +6,7 @@ import pytest
 from pymongo.database import Database
 
 import prism.jobs.match_run as match_run
+import prism.judge.known_answers as known_answers
 import prism.retrieval.match_vectors as match_vectors
 from prism.gateway.errors import AiOff, SettingMissing
 from prism.models.checklist import CgpaRule
@@ -35,6 +36,7 @@ def db(jobs_database: Database, monkeypatch: pytest.MonkeyPatch) -> Database:
     embed = match_vectors.embed_job
     monkeypatch.setattr(match_run, "embed_job", lambda checklist: embed(checklist, fake_embed))
     monkeypatch.setattr(match_vectors, "count_tokens", count_words)
+    monkeypatch.setattr(match_run, "known_resumes", tuple)  # has its own tests below
     create_run_indexes(jobs_database)
     return jobs_database
 
@@ -309,3 +311,39 @@ def match_run_handlers() -> dict:
     from prism.jobs.handlers import HANDLERS
 
     return HANDLERS
+
+
+@pytest.mark.usefixtures("rig")
+def test_no_student_is_read_after_a_wrong_answer_about_a_known_resume(
+    db: Database, reader: WordReader, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """WordReader can't tell a list of tools from work, as a broken question could not."""
+    monkeypatch.setattr(match_run, "known_resumes", known_answers.known_resumes)
+    add_applicant(db, "Asha", USED)
+    run_id = add_run(db, add_checklist(db, ITEMS))
+
+    for _ in range(2):
+        assert work(db) == 0
+        wake(db)
+
+    waiting = db["jobQueue"].find_one({"payload.runId": run_id})
+    assert waiting and waiting["waitReason"] == "AI_CHECK_FAILED"
+    assert find_run(db, run_id)["status"] == "RUNNING"
+    assert results(db, run_id)["Asha"]["resumes"][0]["state"] == "WAITING"
+    assert not any("Built an app with" in text for text in reader.asked)
+
+
+@pytest.mark.usefixtures("rig")
+def test_students_are_read_after_right_answers(
+    db: Database, reader: WordReader, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    right = [k for k in known_answers.known_resumes() if k.id == "skills-in-use"]
+    monkeypatch.setattr(match_run, "known_resumes", lambda: right)
+    add_applicant(db, "Asha", USED)
+
+    for _ in range(2):  # asked again for each run, though the answer is saved
+        run_id = add_run(db, add_checklist(db, ITEMS))
+        assert work(db) == 1
+        assert results(db, run_id)["Asha"]["resumes"][0]["state"] == "READ"
+
+    assert sum("Hostel Mess Tracker" in text for text in reader.asked) == 2

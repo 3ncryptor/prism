@@ -4,6 +4,9 @@ import argparse
 import json
 from itertools import combinations
 
+from evals.ai_fairness import check_swaps
+from evals.ai_matching import measure_ai, read_e2
+from evals.attacks import check_attacks, check_honest, save_result
 from evals.check_marks import check_marks
 from evals.check_reader import SETS as READER_SETS
 from evals.check_reader import check_reader
@@ -13,6 +16,7 @@ from evals.experiment_report import run_experiment, save_json, write_page
 from evals.experiments import EXPERIMENTS
 from evals.fairness_swaps import run_swaps
 from evals.make_data import SETS, make_data
+from evals.recordings import recorded_gateway
 from evals.report import METRICS, Report, compare, make_report, save
 from evals.systems import SYSTEMS
 
@@ -61,6 +65,32 @@ def _experiment(options: argparse.Namespace) -> None:
     print(write_page())
 
 
+def _swaps_ai(options: argparse.Namespace) -> None:
+    may_ask = not options.offline
+    result = check_swaps(
+        recorded_gateway(options.recording, may_ask=may_ask), load_e2(), may_ask=may_ask
+    )
+    save_result(result, "X4-ai")
+    print(json.dumps(result, indent=1))
+
+
+def _attack(options: argparse.Namespace) -> None:
+    gateway = recorded_gateway(options.recording, may_ask=not options.offline)
+    results = {"E8": check_honest(gateway), "E5": check_attacks(gateway)}
+    for name, result in results.items():
+        save_result(result, f"{name}-S5")
+        print(json.dumps({k: v for k, v in result.items() if k != "cases"}, indent=1))
+
+
+def _run_ai(options: argparse.Namespace) -> None:
+    data = load_e2()
+    runs = read_e2(recorded_gateway(options.recording, may_ask=not options.offline), data)
+    report, result = measure_ai(data, runs)
+    save(report)
+    save_result(result, "E2-S5-gates")
+    print(json.dumps(result, indent=1))
+
+
 def _parse(arguments: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="python -m evals", description="Measure the matching.")
     commands = parser.add_subparsers(required=True)
@@ -83,11 +113,28 @@ def _parse(arguments: list[str] | None) -> argparse.Namespace:
     make.add_argument("--no-pdf", action="store_true", help="skip printing the PDFs")
     make.set_defaults(command=_make_data)
 
+    with_ai = commands.add_parser("run-ai", help="S5 on E2: about 2,000 requests, 2 hours, once")
+    _add_recording(with_ai)
+    with_ai.set_defaults(command=_run_ai)
+
+    swaps = commands.add_parser("swaps-ai", help="gate G6: name, college, city, and asking twice")
+    _add_recording(swaps)
+    swaps.set_defaults(command=_swaps_ai)
+
+    attack = commands.add_parser("attack", help="gates G7 and G10: tricks, and honest resumes")
+    _add_recording(attack)
+    attack.set_defaults(command=_attack)
+
     reader = commands.add_parser("check-reader", help="gates G1 and G2: what the reader loses")
     reader.add_argument("--set", choices=READER_SETS, default="E4")
     reader.add_argument("--save", action="store_true", help="write the result to evals/reports")
     reader.set_defaults(command=_check_reader)
     return parser.parse_args(arguments)
+
+
+def _add_recording(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--recording", default="main", help="where the AI's answers are saved")
+    parser.add_argument("--offline", action="store_true", help="only use saved answers")
 
 
 def _print_report(report: Report) -> None:
