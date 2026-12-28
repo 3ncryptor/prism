@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). 2.5 done; 2.1, 2.3 and 2.4 built with open points (§30); 3.1 and 3.2 done early. Clickable screens are in `design/`; the owner chose Register (D96). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
+| **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). 2.5 done; 2.3 and 2.6 done; 2.1 and 2.4 built with open points (§30); 3.1, 3.2 and 5.1 done. Clickable screens are in `design/`; the owner chose Register (D96). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
 | **Branch** | Work on `v1`, cut from `main`. `main` stays as v0.1 until Phase 7 |
 | **Last updated** | 2026-12-28 |
 | **Doc version** | 2.4: final prompts written and tested, guardrails and AI-graded evals added (§15.1, §16.14, D76 to D79). 2.3: owner confirmed Pinecone as second search engine for the assistant, Phase 6 (D75). 2.2: AI reader attacked and hardened (§17.1 to §17.4), attack tests enlarged, live checks and real backups added (D71 to D75). 2.1: AI now reads every resume, using a free model made for decisions (D64 to D66); new resumes are sorted by role and matched to open JDs without officer work (D67); fit no longer decides who is read. 2.0: full review |
@@ -2931,7 +2931,7 @@ speed, package size for Vercel, exact comparison speed.
 |---|---|---|---|
 | 2.1 | Test data E2, E4, E5, E8 and E9; two made-up seasons with outcomes for Insights | §16.1 | **Built 2026-12-29:** `python -m evals make-data` makes all sets from one seed in about 14 s. **Waiting for the owner:** check the 100 answers in `ai/evals/data/made/e2/review-100.html` |
 | 2.2 | Skill list with aliases and implied skills | §10.0 | **Done 2026-12-28.** 220 skills; every one is found under every alias. Repeat the check on the 8 JDs when 2.1 makes them |
-| 2.3 | Resume pipeline | §9 | **Built 2026-12-29, but G1 and G2 fail.** Saving, embedding and activating work: killed at 18 points, each retry gave one version with the same entries. On E4 the reader keeps 94.4% of lines (98% needed), merges entries in 21 of 30 files and left 5 addresses and 6 college names. Being fixed |
+| 2.3 | Resume pipeline | §9 | **Done 2026-12-29. G1 and G2 pass:** on E4 and E2 every known line is kept, in the right section and entry, and no detail is left (before: 94.4% of lines on E4, entries merged in 21 of 30 files). Those files share a small vocabulary. **On 12 new hand-written resumes the first score was 87 to 88% of lines in the right section, with none lost and no detail left**, so expect 85 to 90% on unfamiliar resumes. Weak spots: unusual headings over unclear entries, skills as tags without commas, a city after a removed college. All test PDFs come from Chrome; try real Word and LaTeX files before trusting this. Saving was killed at 18 points and each retry gave one version |
 | 2.4 | JD form reader, checklist draft, order and role check | §10.0 | **Built 2026-12-29.** 3 made-up JDs through the real models: drafts sensible, the planted order found, no false alarm. Still to do: all fields right on E4; JD part of G11 |
 | 2.5 | New design: directions to choose from, then tokens and base components; restyle sign-in pages | §6.1, §7 | **Done 2026-12-29.** The owner chose Register (D96). Landing, sign-in and account pages use it. 8 pages pass axe (WCAG 2.2 AA) in light and dark at 390 and 1,280 px |
 | 2.6 | Screens S1, S4, S2 and A7 | §6.1, §8 | **Done 2026-12-29.** A student can upload, see what was read, report a mistake, replace, stop using and delete a resume, keep their facts, and change or delete the account. Browser tests cover each. Not yet: Prism suggesting the role |
@@ -2968,7 +2968,7 @@ speed, package size for Vercel, exact comparison speed.
 
 | # | Feature | Spec | Done when |
 |---|---|---|---|
-| 5.1 | Decision request with structured entries and flag, answer checks, marks from chances | §13, §17.1, §11.2, §11.4 | A missing or broken answer never becomes zero; recorded tests pass |
+| 5.1 | Decision request with structured entries and flag, answer checks, marks from chances | §13, §17.1, §11.2, §11.4 | **Done 2026-12-29.** A missing or broken answer never becomes zero. Checked with recorded answers and one live request on a made-up resume |
 | 5.2 | Reading stage with pacing, proof entries, pause at the daily limit | §11.6, §15 | G9; a run paused today finishes tomorrow |
 | 5.3 | X1, X2, X5, X8, X11, rest of X4; repeat-answer test; the four hidden attack families; one person who knows the rules tries to cheat for an hour | §16, §17, §20 | G3 to G7 and G10 results committed |
 | 5.3b | Known-answer resumes and live warnings | §17.4 | A deliberately broken question version is caught before any student is read |

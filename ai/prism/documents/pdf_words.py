@@ -1,6 +1,7 @@
 """Words with their place, size and whether anyone can see them. Runs only in the child process."""
 
 import io
+import re
 from typing import Any
 
 import numpy as np
@@ -10,6 +11,7 @@ from numpy.typing import NDArray
 from pdfminer.pdfdocument import PDFPasswordIncorrect
 from pdfplumber.utils.exceptions import PdfminerException
 
+from prism.documents.drawn_bullets import with_drawn_bullets
 from prism.models.document import Edge, Page, Word
 
 SMALLEST_READABLE_SIZE = 4.0  # points; the smallest text in real resumes is about 7
@@ -20,6 +22,9 @@ TOUCHING = 0.08  # of the letter size, between two pieces of one word; a real sp
 LINE_TOLERANCE = 3.0
 
 MAX_EDGES = 5_000  # a form has a few hundred; a drawing with more is not a form
+
+# Font names: "Arial-BoldMT", "Inter-SemiBold", and LaTeX's "CMBX10".
+_BOLD_FONT = re.compile(r"bold|black|heavy|demi|cmbx|sfbx", re.I)
 
 type Pixels = NDArray[np.uint8]
 
@@ -46,9 +51,13 @@ def read_pages(
             if characters > max_characters:
                 raise PdfProblemError("TOO_LONG")
             result = _read_page(page, _render(picture))
-            if with_edges:
-                result = result.model_copy(update={"edges": _read_edges(page)})
-            pages.append(result)
+            # A form is read by its boxes, a resume by its lists.
+            more = (
+                {"edges": _read_edges(page)}
+                if with_edges
+                else {"words": with_drawn_bullets(page, result.words)}
+            )
+            pages.append(result.model_copy(update=more))
         return tuple(pages)
 
 
@@ -101,7 +110,7 @@ def _word(raw: dict[str, Any], pixels: Pixels) -> Word:
         top=raw["top"],
         bottom=raw["bottom"],
         size=raw["size"],
-        bold="bold" in raw["fontname"].lower(),
+        bold=bool(_BOLD_FONT.search(raw["fontname"])),
         hidden=raw["size"] < SMALLEST_READABLE_SIZE or not _is_visible(raw, pixels),
     )
 

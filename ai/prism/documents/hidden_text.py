@@ -12,7 +12,8 @@ WORDS_TO_FLAG = 5
 LETTERS_TO_FLAG = 30  # hidden text without spaces reads as one word
 CHARACTERS_TO_FLAG = 10
 
-_BULLET_CODE = re.compile(r"\(cid:\d+\)")
+# A bullet from a symbol font has no real letter, only a code or a character for private use.
+_BULLET_CODE = re.compile(r"\(cid:\d+\)|^[\ue000-\uf8ff]")
 _HARMLESS = {"\u00ad", "\ufeff", "\u200b", "\u200c", "\u200d", "\u2060"}
 
 
