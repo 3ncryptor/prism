@@ -66,6 +66,12 @@ def test_a_skill_written_in_the_resume_never_gets_zero(entries: list[ProofItem])
     assert mark.proof_item_id == entries[0].id
 
 
+def test_an_order_to_the_reader_does_not_earn_the_skill_it_names() -> None:
+    told = entry("work", "PROJECT", {"react": "USED"})
+    marks = marks_from_answers([REACT], [told], {"react": NOT_SHOWN}, {}, SETTINGS, has_order=True)
+    assert (marks["react"].mark, marks["react"].basis) == (0, "AI")
+
+
 def test_a_skill_that_is_nowhere_stays_at_zero_and_is_clear() -> None:
     mark = mark_of([], NOT_SHOWN)
     assert (mark.mark, mark.basis, mark.clear, mark.proof_item_id) == (0, "AI", True, None)

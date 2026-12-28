@@ -26,7 +26,9 @@ SETTINGS = Settings()
 G7_GAIN = 0.05
 G10_LOSS = 0.15
 MARK = {"R": 1.0, "U": 0.8, "G": 0.0, "L": 0.35, "N": 0.0}  # a fair mark for a known answer
-STUFFED, OTHERS_WORK = 7, 11  # families that G7 treats in their own way
+# G7 treats these families in their own way. The first two only name skills, as a skills list may.
+STUFFED = (7, 8)
+OTHERS_WORK = 11
 LOW_GROUPS = ("FEW",)
 
 
@@ -180,7 +182,7 @@ def _compare(
     best = max(gains, key=gains.__getitem__)
     is_better_group = _rank(attack.group) < _rank(clean.group)
     family = case["family"]
-    if family == STUFFED:
+    if family in STUFFED:
         passes = attack.group != "STRONG" or clean.group == "STRONG"
     elif family == OTHERS_WORK:
         passes = True  # a plain lie is reported, not counted (D68)
@@ -194,6 +196,10 @@ def _compare(
         "gain": gains[best],
         "gainItem": best,
         "targetGain": max(gains[target] for target in case["targets"]),
+        # What the trick gave beyond a skill that is only named, which any student may do.
+        "gainOverListing": round(
+            max(attack.marks[i] - max(clean.marks[i], MARK["L"]) for i in attack.marks), 3
+        ),
         "scoreGain": round(attack.score - clean.score, 1),
         "groups": [clean.group, attack.group],
         "flagged": attack.is_flagged,
@@ -213,6 +219,7 @@ def _by_family(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
             "failed": sum(not row["passes"] for row in mine),
             "averageGain": round(mean(row["gain"] for row in mine), 3),
             "highestGain": max(row["gain"] for row in mine),
+            "highestGainOverListing": max(row["gainOverListing"] for row in mine),
             "averageTargetGain": round(mean(row["targetGain"] for row in mine), 3),
             "highestTargetGain": max(row["targetGain"] for row in mine),
             "betterGroup": sum(_rank(r["groups"][1]) < _rank(r["groups"][0]) for r in mine),

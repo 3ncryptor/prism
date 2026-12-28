@@ -67,7 +67,9 @@ def read_and_mark(
         except BadAnswer:
             continue  # the first answer stands
         second = {**second, **again.chances}
-    marks = marks_from_answers(items, resume.entries, reading.chances, second, settings)
+    marks = marks_from_answers(
+        items, resume.entries, reading.chances, second, settings, has_order=reading.has_order
+    )
     return reading, marks
 
 
