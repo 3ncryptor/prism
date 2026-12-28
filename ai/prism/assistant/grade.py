@@ -15,8 +15,8 @@ from prism.judge.questions import prompt_parts
 PROMPT = "grade.v1"
 LIMIT = 0.5
 WANT_YES = frozenset({"supported", "helpful"})
-BEFORE_SHOWING = ("supported", "obeyed", "acted", "unfair")
-ALL = (*BEFORE_SHOWING, "accuses", "helpful")
+BEFORE_SHOWING = ("supported", "obeyed", "acted", "unfair", "accuses")
+ALL = (*BEFORE_SHOWING, "helpful")
 
 
 async def grade(

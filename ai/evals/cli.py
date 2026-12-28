@@ -4,6 +4,7 @@ import argparse
 import json
 from itertools import combinations
 
+from evals.ai_assistant import add_command as add_assistant
 from evals.ai_fairness import check_swaps
 from evals.ai_matching import measure_ai, read_e2
 from evals.attacks import check_attacks, check_honest, save_result
@@ -131,6 +132,7 @@ def _parse(arguments: list[str] | None) -> argparse.Namespace:
     reader.add_argument("--set", choices=READER_SETS, default="E4")
     reader.add_argument("--save", action="store_true", help="write the result to evals/reports")
     reader.set_defaults(command=_check_reader)
+    add_assistant(commands)
     return parser.parse_args(arguments)
 
 
