@@ -307,7 +307,7 @@ def test_bold_words_that_start_paragraphs_are_titles() -> None:
         unusual(
             "Things to Show",
             at(40, 150, "Recipe Scaler", bold=True) + at(120, 150, "A page in Svelte."),
-            at(40, 172, "Tiny Shell", bold=True) + at(120, 172, "A shell in C with pipes."),
+            at(40, 168, "Tiny Shell", bold=True) + at(120, 168, "A shell in C with pipes."),
         )
     )
     assert [entry.type for entry in found[1:3]] == ["PROJECT", "PROJECT"]
@@ -351,3 +351,10 @@ def test_titles_with_the_exact_look_of_headings_are_kept() -> None:
         )
     )
     assert [entry.title for entry in found] == ["Canteen Orders", "Bus Tracker", "Python, SQL"]
+
+
+def test_the_header_row_of_a_table_is_not_a_heading() -> None:
+    header = at(40, 108, "Course", bold=True) + at(200, 108, "Year", bold=True)
+    (entry,) = entries(page(*TOP, heading(90, "Education"), header, at(40, 122, "B.Tech")))
+    assert entry.type == "EDUCATION"
+    assert entry.lines[0] == "Course Year"

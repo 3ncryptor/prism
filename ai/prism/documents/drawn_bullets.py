@@ -14,6 +14,7 @@ MAX_SHAPES = 3_000  # a resume has a few hundred; more is a drawing
 SMALLEST, LARGEST = 0.12, 0.6  # of the letter size
 MAX_STRETCH = 1.6  # a bullet is about as wide as it is high
 MAX_DISTANCE = 2.5  # letter sizes between the bullet and its text
+SEPARATOR_DISTANCE = 1.5  # a dot this close after a word separates two words
 
 
 def with_drawn_bullets(page: Any, words: Sequence[Word]) -> tuple[Word, ...]:  # noqa: ANN401 - pdfplumber has no types
@@ -54,4 +55,4 @@ def _text_after(shape: dict[str, Any], beside: list[Word]) -> Word | None:
         return None
     # A dot between two words is a separator, not a bullet.
     before = [other.x1 for other in beside if other.x0 < shape["x0"]]
-    return None if before and shape["x0"] - max(before) < MAX_DISTANCE * size else word
+    return None if before and shape["x0"] - max(before) < SEPARATOR_DISTANCE * size else word

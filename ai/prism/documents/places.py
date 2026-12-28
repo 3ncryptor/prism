@@ -55,7 +55,7 @@ COLLEGE = re.compile(
 
 _NOT_A_PLACE = r"(?!(?:Rs|INR|USD|Rank|Score|Top|Over|About)\b)"
 _PIN = r"(?!\d{3}\s?000\b)[1-9]\d{2}\s?\d{3}\b"
-_NEXT = rf"(?:[\s,–-]+(?:{_WORD}|{_PIN})){{0,10}}"
+_NEXT = rf"(?:[\s,–-]+(?:{_WORD}(?:\s\d{{1,3}}(?=,))?|{_PIN})){{0,10}}"  # "Sector 9, Mohali"
 ADDRESS = re.compile(
     # "Flat 3, Rose Apartments", "H.No. 12-4/7, Gandhi Nagar"
     r"\b(?:Flat|Plot|House|Door|H\.?\s?No|D\.?\s?No)\.?\s*(?:No\.?)?\s*[-#:]?\s*[\dA-Z][\w/-]*,"

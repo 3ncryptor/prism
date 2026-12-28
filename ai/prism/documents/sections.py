@@ -6,7 +6,6 @@ A wrong guess never loses text: a line that fits nowhere is kept in an OTHER ent
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from statistics import median
 from typing import Literal
 
 from prism.documents.dates import ENDS_WITH_DATE, RANGE, has_end_date
@@ -16,8 +15,8 @@ from prism.models.document import Line
 BULLET = re.compile(r"^\s*(?:[•●○▪■◦‣⁃∙·*➢➤►✓✔]|[-–—o](?=\s)|\d{1,2}[.)](?=\s))\s*")
 _NAMED_LIST = re.compile(r"[A-Z][\w &/]{1,30}:\s")  # "Languages: Python, SQL"
 _SKILLS = re.compile(r"[^\s,.]+(?: [^\s,.]+){0,2}(?:, [^\s,]+(?: [^\s,]+){0,2})+")  # "Go, Power BI"
-EXTRA_SPACE = 0.25  # line heights above an entry, over the usual space
-MOST_USUAL_SPACE = 0.5  # line heights; more is always a gap between two things
+EXTRA_SPACE = 0.4  # line heights above an entry, over the usual space
+MOST_USUAL_SPACE = 0.3  # line heights; more is always a gap between two things
 INDENT = 3.0  # points
 SAME_SIZE = 0.6  # points
 
@@ -112,8 +111,8 @@ def _entries(draft: _Draft) -> list[Entry]:
 
 def _group(texts: list[_Text]) -> list[list[_Text]]:
     groups = [[texts[0]]]
-    others = [text.first.space_before for text in texts[1:]]
-    usual_space = min(median(others), MOST_USUAL_SPACE) if others else 0.0
+    spaces = [line.space_before for text in texts for line in (text.first, text.last)][2:]
+    usual_space = min([MOST_USUAL_SPACE, *(space for space in spaces if space > 0)])
     margin = min(
         (text.first.x0 for text in texts if text.is_bullet == texts[0].is_bullet), default=0.0
     )

@@ -37,6 +37,7 @@ NAME = "Dev Kumar Malhotra"
         ("14 Lake View Road, Pune 411001", "[ADDRESS]"),
         ("Flat 3, Rose Apartments, Baner, Pune", "[ADDRESS]"),
         ("H.No. 12-4/7, Gandhi Nagar", "[ADDRESS]"),
+        ("Plot 18, Sector 9, Mohali, Punjab 160062", "[ADDRESS]"),
         ("Indore, Madhya Pradesh - 452 001", "[ADDRESS]"),
         ("dev.m@example.com | 14 Lake View Road, Pune 411001", "[EMAIL] | [ADDRESS]"),
     ],

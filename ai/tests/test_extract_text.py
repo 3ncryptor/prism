@@ -156,3 +156,9 @@ def test_other_shapes_are_not_bullets(drawing: str) -> None:
 def test_a_symbol_font_bullet_is_kept_as_a_bullet() -> None:
     document = remove_hidden_text([page_of("\uf0b7", "Built", "\uf0b7React")])
     assert words(document.pages) == "• Built •React"
+
+
+def test_a_bullet_near_the_end_of_another_column_is_still_a_bullet() -> None:
+    drawn = f"{shape(61, 723, 3)} {line('Built order pages')} {line('Left', x=16)}"
+    (page,) = read(pdf_with(drawn))
+    assert words((page,)) == "Left • Built order pages"

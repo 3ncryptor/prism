@@ -216,6 +216,8 @@ def _split_side_headings(lines: Sequence[Line]) -> list[Part]:
     usual = {n: b for n, b in blocks.items() if usual_name(b.text) and b.stands_out}
     # Two usual headings show where the headings stand. Then others there are headings as well.
     column = next(iter(usual.values())) if len(usual) > 1 else None
+    if column is None:  # one alone could be the first cell of a table's header row
+        usual = {n: b for n, b in usual.items() if not b.rows[0].after_label_bold}
     result: list[Part] = []
     done = 0
     for n, line in enumerate(lines):
