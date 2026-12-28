@@ -179,6 +179,8 @@ Each is still easy to change before the phase shown.
 | D87 | 2026-12-28 | **The whole v1 folder tree exists from the start** (owner: "so that one can see the tree structure of the codebase"). Files not built yet hold only a note with their feature and section | The structure can be read before the code exists. Risk: empty files look finished, so each one says "Not built yet", and the note goes when the feature is built. Find what is left with `git grep -l "Not built yet"` | Active |
 | D88 | 2026-12-28 | **`buildPlan.md` is the only major document; `docs/` is removed** (owner: "the whole major documentation would be buildPlan only"). The product case moved to Appendix D. QA results go in the feature's commit message and its row in §30 | One place to look and nothing to keep in step. Old files stay in git history | Active |
 | D89 | 2026-12-28 | **Prism merges keyword and vector results itself (`fuse.py`). `$rankFusion` is not used** | The local MongoDB 8.0.40 refuses it ("not allowed with the current configuration"), and Atlas Free also runs 8.0 [S]. Our own merge is a few lines, works on any server and with Pinecone, and allows a weighted mix | Active |
+| D90 | 2026-12-28 | **Prism records what happens after sending** (interviewed, offer, accepted, stopped by) **and gets an Insights area** (owner: "placement portals need tonn of data analysis, to actually find the RCA of different situations") | Without outcomes, analysis stops at the shortlist and can't explain a bad season. It stays a record: no scheduling, no offer management | Waiting for owner, with the screens |
+| D91 | 2026-12-28 | **Insights states causes only when they are exact arithmetic;** other patterns are called "likely" and carry a range. No prediction of who will be placed | 500 students and a few hundred outcomes can't support more. A confident wrong cause would hurt students | Waiting for owner, with the screens |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -196,11 +198,11 @@ similarity strength (D30); the audit could not see its main risk (D31).
 
 **First release:** companies and JDs, editable checklist, cutoff preview, cross-check of all
 students, best resume per JD, proof and quotes, review groups, shortlist with notes and
-overrides, export, company picks, student resume check, assistant, MCP server, evaluation
+overrides, export, outcomes after sending (stage and reason, D90), insights for finding root causes, student resume check, assistant, MCP server, evaluation
 report, quality and quota page.
 
-**After first release:** marks import from the registrar, live listings, interview rounds,
-offers, Hindi interface.
+**After first release:** marks import from the registrar, live listings, scheduling interview rounds,
+managing offers, Hindi interface.
 
 **Never in this project:** automatic rejection, resume writing, personality or photo analysis,
 multi-college, model training.
@@ -346,6 +348,7 @@ repeat up to 6 steps → answer with proof links → code checks the links.
 | `lib/jobs/enqueue.ts` (S) | Saves a job, then calls the runner | P1 |
 | `lib/files/store.ts` (S) | Save and read files in GridFS | P1 |
 | `lib/ai-client/*` (S) | Generated types and signed calls to the AI service | P1 |
+| `lib/insights/` (P) | Range for a percentage, mix and rate split, "Explain", list of allowed measures (§8.6) | P4 |
 | `lib/services/*` | Company, job, checklist, resume, shortlist, export | P2 to P4 |
 | `lib/db/repositories/*` (S) | One per collection the web app writes (§21) | P2 to P4 |
 | `scripts/{seed,seed-demo,migrate-v1,create-officer}.ts` | Setup, demo data, migration, first officer | P0 to P7 |
@@ -379,18 +382,21 @@ app/
   layout.tsx  page.tsx  globals.css      root layout, landing page, design tokens
   (auth)/                                sign-in, sign-up, verify-email, forgot-password, reset-password
   admin/                                 officer only; layout.tsx checks the role
-    page.tsx                             O1 companies
+    page.tsx                             O0 today
+    companies/                           O1 companies
     companies/[id]/                      O2 company and its JDs
     jobs/[id]/
       checklist/                         O3
       results/                           O4, with the assistant panel O6
       shortlist/                         O5, with the assistant panel O6
+      why/                               O11
       _components/                       parts used by more than one job screen, such as the assistant panel
-    students/                            O9 students by role
+    students/                            O9 students;  [id]/ is O10
+    insights/                            I1; skills/, left-behind/, outcomes/, explore/ are I2 to I5
     quality/                             O7
     settings/                            O8
   student/                               student only; layout.tsx checks the role
-    page.tsx                             S1 my resumes
+    page.tsx                             S1 my resumes;  resumes/[id]/ is S4
     profile/                             S2
     results/                             S3
   api/                                   web API (§22), not UI
@@ -435,7 +441,7 @@ we write and test them. The official TalentCLEF scorer, also Python, checks our 
 
 ## 7. Design system
 
-**Open until 2.5 (D85).** The old palette, components and motion rules, including `AGENTS.md` §6, no longer apply. In 2.5 the owner picks one of two or
+**Open until 2.5 (D85),** apart from the rules in §8.1. The old palette, components and motion rules, including `AGENTS.md` §6, no longer apply. In 2.5 the owner picks one of two or
 three directions shown on a real screen (O4 with made-up students), before any component is built.
 
 **Fixed whatever the look:** WCAG 2.2 AA; works at 390 px; status never shown by colour alone; proof quote with its source, confidence with its reason,
@@ -443,63 +449,763 @@ compare table and quota meter exist as components; no new animation library with
 
 ## 8. Screens
 
-Every layout needs the owner's approval before it is built (`AGENTS.md` §3).
+**Status:** drawn 2026-12-28, waiting for the owner's approval. Nothing here is built. The owner asked for "a Modern, minimal and a clean design, but no ai-slop", low
+cognitive load, proper KPIs, and analytics good enough to find root causes in the placement process.
 
-| ID | Screen | Route | Phase |
+All people, companies and numbers below are made up. They describe one season, so they add up from screen to screen.
+
+### 8.1 Rules for every screen
+
+Taken from the Emil Kowalski, Impeccable and data visualisation guides, and cut down to what a dense working tool needs.
+
+| Rule | What it means here |
+|---|---|
+| **One question per screen** | The question is written above each drawing. Anything that doesn't answer it goes to another screen or behind a click |
+| **At most 4 things at once** | 4 KPIs, 4 visible choices, 4 columns that matter. The rest opens on demand |
+| **Every number opens its students** | Click any count or bar and get the list of people behind it. No dead-end figures |
+| **Nothing to remember** | What a decision needs is on the same screen: rule beside its effect, mark beside its quote |
+| **The next action is obvious** | One filled button per screen, named for what it does ("Approve checklist", never "Submit") |
+| **Say how sure we are** | Under 10 people: show the count, no percentage. Percentages carry a range. Causes are called "likely" unless they are exact arithmetic |
+| **Keyboard first for officers** | `J` `K` move, `Enter` open, `S` shortlist, `/` search, `Cmd K` go anywhere. Keyboard actions never animate |
+| **Motion only for change of state** | 150 to 250 ms, fades and small moves. None on page load. Off when the system asks for reduced motion |
+
+**Look, whatever direction wins in 2.5:** one type family with fixed sizes; numbers in equal-width digits; space and thin lines instead of boxes; one accent colour, used only for
+actions and selection; status shown with an icon and a word, never colour alone.
+
+**Not allowed:** cards inside cards, rows of identical icon cards, gradients, glass blur, giant numbers with a tiny label, decorative sparklines and rings, small caps labels above
+headings, emoji as icons, pie or donut charts, two scales on one chart, pop-ups for normal tasks.
+
+**The one thing people should remember: one dot is one student.** With 500 students we can draw everyone. Funnels and groups are made of dots, not bars. Hover shows a
+name, click opens the student, drag selects a group. It suits this product because the point is not to lose anyone. A bar replaces the dots above 1,000 students or on a small phone.
+
+### 8.2 Map
+
+```text
+Officer                                           Student
+  Today                /admin              O0       My resumes      /student               S1
+  Companies            /admin/companies    O1         One resume    /student/resumes/[id]  S4
+    Company            .../[id]            O2       My facts        /student/profile       S2
+      Job  Checklist   /admin/jobs/[id]/   O3       My results      /student/results       S3
+           Results          checklist...   O4
+           Shortlist                       O5     Everyone
+           Why                             O11      Landing  sign in  sign up  verify      A1 to A6
+           + Ask panel on all four         O6       forgot  reset
+  Students             /admin/students     O9       Account  /account                      A7
+    Student            .../[id]            O10
+  Insights             /admin/insights     I1 to I5
+  Quality              /admin/quality      O7
+  Settings             /admin/settings     O8
+```
+
+Four places in the main menu, two for upkeep. A job has four tabs in the order the work happens.
+
+### 8.3 KPIs
+
+Every KPI has one definition, used on every screen. Hovering it shows this text.
+
+| KPI | Definition | Where | What to do when it is bad |
 |---|---|---|---|
-| O1 | Companies | `/admin` | P4 |
-| O2 | Company and its JDs | `/admin/companies/[id]` | P4 |
-| O3 | Checklist editor | `/admin/jobs/[id]/checklist` | P4 |
-| O4 | Cross-check results | `/admin/jobs/[id]/results` | P4 |
-| O5 | Shortlist and export | `/admin/jobs/[id]/shortlist` | P4 |
-| O6 | Assistant panel | on O4 and O5 | P6 |
-| O7 | Quality and free limits | `/admin/quality` | P7 |
-| O8 | Settings: skills, roles, rules | `/admin/settings` | P4 |
-| O9 | Students by role | `/admin/students` | P4 |
-| S1 | My resumes and what Prism read | `/student` | P2 |
-| S2 | My facts | `/student/profile` | P2 |
-| S3 | Published results | `/student/results` | P4 |
-| A | Sign in, sign up, verify, reset | kept | kept |
+| **Placed** | Students with an accepted offer ÷ students available | Today, Insights | Open Season: which step loses people? |
+| **Never shortlisted** | Available students on no shortlist this season | Today, Insights | Open Left behind |
+| **Days to shortlist** | Average days from JD upload to export | Today, Companies | See which step is slow: checklist, reading or review |
+| **Offers per 10 sent** | Offers ÷ students sent × 10 | Today, Outcomes | Compare by group, company and reason |
+| Good matches | Strong + Good ÷ eligible, for one job | Results, Why | Open Why: which rule or skill? |
+| Proof gap | JDs asking for a skill against students with proof of it | Skills | Training, or resume help if it is only listed |
+| Override success | Offers per 10 sent, for students the officer added against Prism's group | Outcomes | If it beats Prism's, our rules are wrong |
+| Unread and Needs a look | Resumes no one, person or AI, has settled | Today, Quality | Clear the list |
 
-**States on every screen:** loading, empty, error with retry, long names, 390 px wide, keyboard only.
+### 8.4 Before signing in
 
-**O3 Checklist editor**
-- **Purpose:** is this what the company wants, and who would it exclude?
-- **Sections:** JD text beside editable items (must or nice, core, any-one-of, accepted equivalents); rules
-  (graduation year, CGPA, branch); live counts of eligible, excluded and unknown.
-- **States:** drafting; draft failed (start from an empty checklist); approved and read-only.
-- **Done when:** changing a cutoff updates counts in under 300 ms, and approval creates a new version.
+**A1 Landing.** *What is this, and is it for me?*
 
-**O4 Results**
-- **Purpose:** who should I send, and why?
-- **Sections:** progress; group tabs with counts; table (student, resume used, must-haves, best
-  proof); detail panel with every item, mark, quote and a link to the resume.
-- **States:** running (shows stage); finished without AI (banner says why); waiting for tomorrow's quota; failed.
-- **Done when:** the officer can trace any mark to a line in the resume in two clicks.
+```text
++--------------------------------------------------------------------------------------+
+| Prism                                                                  [Sign in]     |
+|                                                                                      |
+|                                                                                      |
+| Every student checked.                                                               |
+| Every match backed by a line from their resume.                                      |
+|                                                                                      |
+| Prism compares all your students' resumes with a job description and gives the       |
+| placement cell a shortlist it can explain.                                           |
+|                                                                                      |
+| [Try the demo]    How it works                                                       |
+|                                                                                      |
+|                                                                                      |
+|   The company asks for          What the resume says                                 |
+|   ----------------------------------------------------------------------------       |
+|   Building REST APIs            "Built the order API in FastAPI, used by 400         |
+|                                  students"                        Used, result       |
+|   Docker                        "Python, Docker, Git"             Only listed        |
+|   Kubernetes                    Nothing found                     Not shown          |
+|                                                                                      |
+|                                                                                      |
+| Measured, not promised       [result table, filled in after experiment X4]           |
+| Code on GitHub               The demo uses made-up people only                       |
++--------------------------------------------------------------------------------------+
+```
 
-**S1 My resumes**
-- **Purpose:** did Prism understand my resume?
-- **Sections:** one card per role; what was read; skills listed without proof; publish switch.
-- **Done when:** a student can see and report a misread item.
+The example is the product, so there are no feature cards and no stock pictures. "Try the demo" shows only when `DEMO_MODE` is on. Hovering a requirement marks the words in the quote.
 
-**The other screens**
+**A2 Sign in, A3 Sign up, A4 Verify, A5 Forgot, A6 Reset.** *Let me in.* One narrow column, one job each.
 
-| ID | Shows | Actions | Special states | Done when |
-|---|---|---|---|---|
-| O1 | Companies with number of JDs and last activity; search | Add company | None yet: "Add your first company" | Adding one opens its page |
-| O2 | JDs with role tags, status and last run | Upload JD PDF | Reading; unreadable file; not on the college form | A PDF becomes a draft checklist without typing |
-| O5 | Chosen students, resume used, note, override reason | Add, remove, note, mark company pick, export CSV, print | Empty; student withdrew | The export matches the screen |
-| O6 | Question box, answer with proof links, steps taken | Ask, stop, open proof | Quota reached; nothing found | Every claim opens its proof |
-| O7 | Quota used today, failures by step, rejected answers, resumes still to read, storage | None | No runs yet | The owner sees why a run is waiting |
-| O8 | Skill list, roles, settings number in use | Add alias; settings are read-only | Alias already used | A new alias works on the next run |
-| O9 | Students grouped by role, best resume, strongest skills, new since last visit | Filter by role, skill, batch; open resume | No resumes yet | A new resume appears under its roles without any officer action |
-| S2 | CGPA, branch, graduation year, availability | Save | Missing facts explained | A missing CGPA shows as "unknown", not zero |
-| S3 | Published group, proof found, unclear items | Open resume | Nothing published | No score, rank or other student appears |
+```text
++--------------------------------------------------------------------------------------------+
+| Sign in               Create your account    Check your email     Choose a new password    |
+|                                                                                            |
+| Email                 Full name              We sent a link to    New password             |
+| [_______________]     [_______________]      asha@example.com     [_______________]        |
+|                       College email                               At least 8 characters    |
+| Password     Show     [_______________]      Not there after a                             |
+| [_______________]     Password      Show     minute? Check spam,  Confirm                  |
+|                       [_______________]      or                   [_______________]        |
+| [Sign in        ]     At least 8 characters                                                |
+|                       [Create account ]      [Send a new link]    [Save password  ]        |
+| Forgot password?                                                                           |
+| New here? Sign up     Have one? Sign in      Wrong address?       Link expired? Get        |
+|                                              Change it            a new one                |
++--------------------------------------------------------------------------------------------+
+```
 
-**O4 columns:** position, student, resume used, score, group, confidence, core items met, best proof. Default 60 rows, with "show more". A banner says
-how many have been read so far, and how many are new since the last visit.
+**States:** wrong password (says "email or password", never which), not verified (offers a new link in place), too many tries (says when to try again), link expired. The typed email is
+kept after an error. **A7 Account** (both roles): name, email, change password, delete my account.
 
-**O3 additions:** star up to 3 core items; join items into "any one of"; list of things that can't be checked; add a skill from the list.
+### 8.5 Officer: daily work
+
+**O0 Today.** *What needs me now, and is the season going well?*
+
+```text
++-------------+--------------------------------------------------------------------------------------+
+| Prism       | Today                                                   Search  Cmd K   Priya v      |
+|             | Season 2028, 500 students, 24 jobs                                                   |
+| > Today     |                                                                                      |
+|   Companies | Placed            Never shortlisted   Days to shortlist   Offers per 10 sent         |
+|   Students  | 118 of 500        239                 3.2                 3.0                        |
+|   Insights  | 24%, +11 this     157 of them were    was 4.1             was 2.6 last month         |
+|             | month             eligible                                                           |
+|             |                                                                                      |
+|   Quality   | Needs you                                                                  5         |
+|   Settings  | ------------------------------------------------------------------------------       |
+|             | Approve checklist   Northwind, Backend Intern      2 rules to confirm   [Review]     |
+|             | Settle 9 students   Acme, AI Engineer Intern       unknown CGPA: 6        [Open]     |
+|             | Record outcomes     Lumen, Data Analyst            12 sent 9 days ago   [Record]     |
+|             | 3 new students      Acme, AI Engineer Intern       1 is Strong             [See]     |
+|             | 38 have no resume   ME 12, ECE 12, CSE 8, IT 6     no change in 14 days    [See]     |
+|             |                                                                                      |
+|             | Open jobs                       Stage                Good matches     Waiting        |
+|             | ------------------------------------------------------------------------------       |
+|             | Acme, AI Engineer Intern        Reviewing            36 of 71          1 day         |
+|             | Northwind, Backend Intern       Checklist            not run           2 days        |
+|             | Helio, SDE 1                    Reading 412 of 640   so far 58         today         |
+|             | Orbit, Product Intern           Sent                 19 of 88          4 days        |
+|             |                                                              [All 6 open jobs]       |
++-------------+--------------------------------------------------------------------------------------+
+```
+
+- **Order:** things only the officer can do come first, oldest first. When the list is empty: "Nothing is waiting for you", and the open jobs move up.
+- KPIs compare with last month. Clicking one opens the Insights screen that explains it, already filtered.
+- **First use:** no numbers at all, just three steps: add a company, upload a JD, invite students.
+
+**O1 Companies.** *Who are we working with, and which relationships pay off?*
+
+```text
++-------------+--------------------------------------------------------------------------------------+
+| Prism       | Companies   14                                                   [Add company]       |
+|             | [Search companies          ]   All   Open jobs   Quiet for 30 days                   |
+|   Today     |                                                                                      |
+| > Companies | Company        Jobs   Open   Sent    Offers    Days to shortlist   Last activity     |
+|   Students  | Acme              3      1     31        11                  2.4   today             |
+|   Insights  | Northwind         2      1     12         5                  3.0   2 days ago        |
+|             | Lumen             1      0     12   waiting                  2.1   9 days ago        |
+|             | Helio             4      1     58        21                  3.9   today             |
+|   Quality   | Orbit             2      1     20         2                  4.4   4 days ago        |
+|   Settings  | ...                                                                                  |
++-------------+--------------------------------------------------------------------------------------+
+```
+
+Sorted by last activity; any heading re-sorts. "Quiet for 30 days" is the follow-up list. Adding a company asks for its name only, in the row itself, then opens its page.
+
+**O2 Company.** *What have they asked for, and what happened?*
+
+```text
++-------------+--------------------------------------------------------------------------------------+
+| Prism       | Companies / Acme                                              [Upload JD (PDF)]      |
+|             | 3 jobs, 31 students sent, 17 interviewed, 11 offers                                  |
+|   Today     |                                                                                      |
+| > Companies | Job                      Roles    Stage       Eligible   Good   Sent   Offers        |
+|   Students  | AI Engineer Intern       AI SDE   Reviewing         71     36      -        -        |
+|   Insights  | Backend Engineer         SDE      Closed           142     51     19        8        |
+|             | Data Intern              DATA     Closed            96     22     12        3        |
+|             |                                                                                      |
+|   Quality   | What Acme tends to want                              What stops our students         |
+|   Settings  | Asked for in 3 of 3 jobs: Python, SQL                After the test        9         |
+|             | Asked for in 2 of 3 jobs: Docker, REST APIs          After the interview   6         |
+|             | Lowest CGPA cutoff: 7.0, highest: 8.0                Withdrew              5         |
+|             |                                                                                      |
+|             | Notes   "Prefers people who can explain one project in depth."            Edit       |
++-------------+--------------------------------------------------------------------------------------+
+```
+
+**Uploading:** the row appears at once and says what it is doing: Reading the form, Drafting the checklist, Ready to review. If the file can't be read, the row says why and offers "Write
+the checklist yourself". "What Acme tends to want" needs at least 2 jobs.
+
+**O3 Checklist.** *Is this what the company wants, and who does it shut out?*
+
+```text
++-------------+--------------------------------------------------------------------------------------+
+| Prism       | Acme / AI Engineer Intern                                              Ask  |        |
+|             | Checklist    Results    Shortlist    Why              Draft 2, not approved          |
+|   Today     |                                                                                      |
+| > Companies | Requirements  7                                   Who can apply                      |
+|   Students  | drag to reorder                                   71 of 462 with a resume            |
+|   Insights  |                                                   ..............ooooo                |
+|             | Core  the job can't be done without these                                            |
+|             | * Building LLM apps                      Must     CGPA at least    [ 8.0 ]           |
+|   Quality   | * FastAPI or Django        any one of    Must       7.5 adds 48                      |
+|   Settings  |                                                     7.0 adds 113                     |
+|             | Also needed                                       Branch           [CSE IT ECE]      |
+|             |   SQL                                    Must       adding ME adds 6                 |
+|             |   Docker                                 Must     Graduating       [ 2028 ]          |
+|             |                                                   Unknown facts    6 students        |
+|             | Good to have                                        kept, shown in Needs a look      |
+|             |   Kubernetes                             Nice                                        |
+|             |   React                                  Nice     Only CGPA stops      236           |
+|             |   Open source work                       Nice     Only branch stops     61           |
+|             | [+ Add requirement]                               Both stop             94           |
+|             |                                                                                      |
+|             | From the JD, for "FastAPI or Django":             Can't be checked from a resume     |
+|             | "hands-on with a Python web framework             "Quick learner", "Team player"     |
+|             |  such as FastAPI or Django"                                                          |
+|             |                                                           [Approve checklist]        |
++-------------+--------------------------------------------------------------------------------------+
+```
+
+- **The effect sits beside the rule.** Counts change as the officer types, in under 300 ms. "7.5 adds 48" answers the usual next question before it is asked.
+- Clicking a requirement shows the JD sentence it came from. `Must`, `Nice` and core are changed in place; up to 3 can be core.
+- Approving freezes this version and offers "Check all students". Editing later makes a new draft; the old results stay.
+- **States:** drafting (requirements appear one by one), draft failed (empty list and the JD text), edited by someone else (shows both versions), approved (read-only).
+
+**O4 Results.** *Who should I send, and why?*
+
+```text
++-------------+--------------------------------------------------------------------------------------+
+| Prism       | Acme / AI Engineer Intern                                              Ask  |        |
+|             | Checklist    Results    Shortlist 4    Why          All 71 read, 3 new since Mon     |
+|   Today     |                                                                                      |
+| > Companies | Strong 14   Good 22   Partial 19   Few 7   Needs a look 9       Not eligible 391     |
+|   Students  | oooooooooooooo  oooooooooooooooooooooo  ...................  .......  ?????????      |
+|   Insights  |                                                                                      |
+|             |     Student            Resume   Core    Confidence   Best proof                      |
+|             | ------------------------------------------------------------------------------       |
+|   Quality   |  1  Asha Rao           AI       2 of 2  High         "Built a RAG chatbot used       |
+|   Settings  |  2  Dev Malhotra       SDE      2 of 2  High         "Deployed an LLM service o      |
+|             |  3  Sara Khan      +   AI       2 of 2  Medium       "Fine-tuned a support mode      |
+|             |  4  Ishaan Pillai      SDE      2 of 2  High         "Agent that books hostel l      |
+|             |  5  Meera Joshi    new AI       2 of 2  High         "Search over 2,000 lectur       |
+|             |  6  Kabir Sethi    +   DATA     2 of 2  Medium       "FastAPI service for exam       |
+|             | ...                                                                                  |
+|             | 14 Strong shown                                                 [Show Good, 22]      |
+|             |                                                                                      |
+|             | J K move   Enter open   S shortlist   C compare   / search                           |
++-------------+--------------------------------------------------------------------------------------+
+```
+
+Five columns; the rest is one key away. The dots are the filter: click a group or drag across dots. `+` means already on the shortlist. **Opening a student** narrows the list and puts the
+proof beside it, so the officer never loses their place:
+
+```text
++-------------+--------------------------------------------------------------------------------------+
+| Prism       | Acme / AI Engineer Intern                                              Ask  |        |
+|             | Checklist    Results    Shortlist 4    Why                                           |
+|   Today     |                                                                                      |
+| > Companies |  1  Asha Rao       2 of 2  |  Sara Khan                        [Add to shortlist]    |
+|   Students  |  2  Dev Malhotra   2 of 2  |  CSE, CGPA 8.4, 2028          Strong, 81, position 3    |
+|   Insights  |  3  Sara Khan      2 of 2  |  Used her AI resume. It beat SDE by 12.   Open resume   |
+|             |  4  Ishaan Pillai  2 of 2  |                                                         |
+|             |  5  Meera Joshi    2 of 2  |  Building LLM apps    core     Used, with a result      |
+|   Quality   |  6  Kabir Sethi    2 of 2  |    "Fine-tuned a support model, 31% fewer tickets"      |
+|   Settings  |  7  Rohan Das      2 of 2  |    Project: HelpDesk                                    |
+|             |  8  Nila Varma     2 of 2  |  FastAPI or Django    core     Used                     |
+|             |  9  Arjun Nair     2 of 2  |    "Served it with FastAPI"       Project: HelpDesk     |
+|             | 10  Tara Bose      2 of 2  |  SQL                  must     Used                     |
+|             | 11  Vikram Shah    2 of 2  |    "Wrote the reporting queries"     Job: 2 months      |
+|             | 12  Zoya Ali       2 of 2  |  Docker               must     Only listed     ask her  |
+|             | 13  Om Kulkarni    2 of 2  |    "Python, Docker, Git"                Skills list     |
+|             | 14  Leela Menon    2 of 2  |  Kubernetes, React, Open source        Not shown  3     |
+|             |                            |                                                         |
+|             |                            |  Medium confidence: Docker is unclear.                  |
+|             |                            |  Suggested question: "Where have you used Docker?"      |
++-------------+--------------------------------------------------------------------------------------+
+```
+
+- **Two clicks from any mark to the resume line:** open the student, then click the quote. The PDF opens at that line.
+- **Compare:** tick two or three students, press `C`. One table, one row per requirement, and only the rows that differ are shown first.
+- **Needs a look** opens as a queue: one student at a time with the reason ("CGPA unknown", "hidden text found") and two or three possible answers. Finishing one opens the next.
+- **While reading:** results appear as they come, with "Reading 412 of 640, best matches first, about 14 minutes left". The page can be closed.
+- **States:** no AI ("Marks come from skill matching only"), waiting for tomorrow's free quota, failed (which step, and Retry), nobody Strong (says so, and links to Why).
+
+**O5 Shortlist and outcomes.** *Is this list ready to send, and later, what happened to them?* Drawn after the officer recorded Lumen's reply.
+
+```text
++-------------+--------------------------------------------------------------------------------------+
+| Prism       | Lumen / Data Analyst                                                   Ask  |        |
+|             | Checklist    Results    Shortlist 12    Why            Sent to Lumen 9 days ago      |
+|   Today     |                                                                                      |
+| > Companies | Sent          Interviewed      Offer        Accepted              [Export again]     |
+|   Students  | 12            7                3            2                                        |
+|   Insights  | oooooooooooo  ooooooo.....     ooo....      oo.                                      |
+|             |                                                                                      |
+|             | [ ] Student          Group    Now               Stopped by            Note           |
+|   Quality   | ------------------------------------------------------------------------------       |
+|   Settings  | [ ] Aarti Menon      Strong   Offer accepted                                         |
+|             | [ ] Farhan Qureshi   Strong   Offer, waiting                          Has 2 offers   |
+|             | [x] Gita Suresh      Good     Not selected      Interview: depth                     |
+|             | [x] Harsh Vora       Good     Not selected      [Pick a reason v]                    |
+|             | [ ] Ila Banerjee     Partial  Interviewed                             Added by you:  |
+|             | ...                                                                   strong SQL     |
+|             | 2 selected   [Move to v]   [Set reason v]                        [Paste a result]    |
++-------------+--------------------------------------------------------------------------------------+
+```
+
+- **Before sending** the same table shows group, core items and note, with one filled button: **Export**. Adding someone from outside Strong and Good asks for a one-line reason.
+- **Paste a result:** companies reply with a list of names or emails. The officer pastes it, picks "Interviewed", and Prism matches the names, showing any it can't match. That is about 20 seconds
+  a round, because analytics is worthless if nobody fills in outcomes.
+- **Reasons** are a fixed list so they can be counted: test, interview depth, communication, withdrew, role filled, other.
+- **States:** empty ("Add students from Results", with the 14 Strong one click away), a student withdrew, a student was placed elsewhere since (warned before export).
+
+**O11 Why.** *Why did this job get so few, or so many, good students?* This is the root-cause screen for one job.
+
+```text
++-------------+--------------------------------------------------------------------------------------+
+| Prism       | Acme / AI Engineer Intern                                              Ask  |        |
+|             | Checklist    Results    Shortlist 4    Why                                           |
+|   Today     |                                                                                      |
+| > Companies | 36 good matches from 500 students. The CGPA cutoff cost the most.                    |
+|   Students  |                                                                                      |
+|   Insights  | 500 students   oooooooooooooooooooooooooooooooooooooooooooooooooo                    |
+|             |  -38 no resume                                                                       |
+|             | 462            oooooooooooooooooooooooooooooooooooooooooooooo                        |
+|   Quality   |  -236 CGPA only   -61 branch only   -94 both                                         |
+|   Settings  |  71 eligible   ooooooo                                                               |
+|             |  -26 marks too low   -9 need a look                                                  |
+|             |  36 good       oooo                                            one o = 10 here       |
+|             |                                                                                      |
+|             | What would change it                              Eligible    Good matches           |
+|             | CGPA 8.0 to 7.5                                        +48     about +11 to +19      |
+|             | Allow ME                                                +6              0 to 2       |
+|             | Docker from must to nice                                 0                   +8      |
+|             | Settle the 9 in Needs a look                             0               0 to 9      |
+|             |                                                                                      |
+|             | Which requirement stops the 71          Used   Only listed   Not shown               |
+|             | Building LLM apps            core         23            19          29   #####--...  |
+|             | FastAPI or Django            core         41            12          18   ########--  |
+|             | SQL                          must         52             9          10   ##########  |
+|             | Docker                       must         17            14          40   ###---..... |
+|             |                                                                                      |
+|             | [Try these changes in the checklist]               [Copy as a note to Acme]          |
++-------------+--------------------------------------------------------------------------------------+
+```
+
+- **Exact or estimated, always marked.** People lost to each rule, and "Docker to nice", are exact: the engine recalculates them. Students outside the cutoff were never read by AI, so "about +11 to
+  +19" comes from skill matching and is shown as a range.
+- **"Copy as a note"** writes three factual lines the officer can send: "At CGPA 8.0, 71 students qualify. At 7.5, 119 do." This is the screen's real use: talking a company into a better cutoff.
+
+**O6 Ask panel.** *The question I can't find a button for.* Opens on the right of any job tab.
+
+```text
++----------------------------------------------------------------------+
+| Ask about this job                                        Close      |
+| ---------------------------------------------------------------      |
+| You    Who has shipped something with RAG but                        |
+|        doesn't list it as a skill?                                   |
+|                                                                      |
+| Prism  Three students show it in a project:                          |
+|        Meera Joshi    "Search over 2,000 lectures"   [open]          |
+|        Rohan Das      "Answers from hostel rules"    [open]          |
+|        Nila Varma     "Chat with lab manuals"        [open]          |
+|        Checked: 71 eligible students            2 steps v            |
+|                                                                      |
+| Try    What if Docker becomes good to have?                          |
+|        Why is Asha above Dev?                                        |
+| ---------------------------------------------------------------      |
+| [Ask about these students                             ] [Send]       |
+| Answers use this job's resumes only.      41 questions left today    |
++----------------------------------------------------------------------+
+```
+
+Every claim opens its proof. A "what if" answer offers the change in O3 and never applies it. **States:** thinking (names the step: "Searching resumes"), quota used up, nothing found.
+
+**O9 Students.** *Who do we have, and who is being left out?*
+
+```text
++-------------+--------------------------------------------------------------------------------------+
+| Prism       | Students   500                                                   [Export CSV]        |
+|             | [Search name, skill or roll number    ]                                              |
+|   Today     |                                                                                      |
+|   Companies | All 500   Never shortlisted 239   No resume 38   Placed 118        More filters v    |
+| > Students  |                                                                                      |
+|   Insights  | Student          Branch   CGPA   Roles      Shortlisted   Furthest       Resume      |
+|             | Asha Rao         CSE       9.1   AI SDE               5   Offer          Good        |
+|             | Bilal Ahmed      ECE       7.2   SDE                  0   none           Proof thin  |
+|   Quality   | Charu Goel       IT        8.0   DATA                 3   Interviewed    Good        |
+|   Settings  | Deepak Yadav     ME        6.8   none                 0   none           Missing     |
+|             | Esha Kapoor      CSE       7.9   SDE PRODUCT          2   Shortlisted    New         |
+|             | ...                                                                                  |
+|             | 50 of 500                                                          [Show more]       |
++-------------+--------------------------------------------------------------------------------------+
+```
+
+Four ready-made filters; role, skill, branch and CGPA range sit under "More filters". Roles are suggested by AI (§11.7). Every filter is in the address bar, so a view can be bookmarked or shared
+with a colleague. Selecting students offers "Copy emails", so the officer can contact a group.
+
+**O10 One student.** *Why hasn't this student been placed, and what would help?* The root-cause screen for one person.
+
+```text
++-------------+--------------------------------------------------------------------------------------+
+| Prism       | Students / Bilal Ahmed                                              Open resume      |
+|             | ECE, CGPA 7.2, graduating 2028. Available. SDE resume, updated 3 weeks ago.          |
+|   Today     |                                                                                      |
+|   Companies | Not shortlisted in 24 jobs. Main reason: skills listed without proof.                |
+| > Students  |                                                                                      |
+|   Insights  | 24 jobs     ........................                                                 |
+|             | Blocked     xxxxxxxxxxxxx              13   CGPA cutoff 10, branch 3                 |
+|             | Too low     ---------                   9   eligible, not a good match               |
+|   Quality   | Close       ==                          2   Partial, one core item short             |
+|   Settings  |                                                                                      |
+|             | What would have helped                                  Jobs it would open           |
+|             | Proof for React (listed, never used in a project)                        4           |
+|             | Proof for SQL                                                            3           |
+|             | CGPA 7.5                                           can't change; 3 cutoffs           |
+|             |                                                                                      |
+|             | Job                              Result          What was missing                    |
+|             | Helio, SDE 1                     Partial, 48     React only listed                   |
+|             | Orbit, Web Intern                Partial, 41     React only listed                   |
+|             | Northwind, Backend Intern        Few, 22         SQL, Docker                         |
+|             | ...                                                                [All 24]          |
+|             |                                                                                      |
+|             | Note for the student   "Add the project where you used React..."    [Copy]           |
++-------------+--------------------------------------------------------------------------------------+
+```
+
+"What would have helped" recalculates this student's own past results with that one item proven. It is arithmetic, not a prediction of being hired. The wording is about the resume, never about
+the person. The officer copies the note; Prism sends nothing.
+
+### 8.6 Officer: Insights
+
+For finding root causes across the season. Five tabs, each named by the question it answers. All of them share one filter line: season, branch, role, company, dates. Changing a filter
+updates every figure on the page.
+
+**I1 Season.** *Where do we lose students between resume and offer?*
+
+```text
++-------------+--------------------------------------------------------------------------------------+
+| Prism       | Insights   Season   Left behind   Skills   Outcomes   Explore                        |
+|             | 2028 season     All branches v     All roles v     All companies v                   |
+|   Today     |                                                                                      |
+|   Companies | Most students are lost between "eligible" and "shortlisted": 157 of 500.             |
+|   Students  |                                                                                      |
+| > Insights  | Students          500  oooooooooooooooooooooooooooooooooooooooooooooooooo            |
+|             | Resume ready      462  oooooooooooooooooooooooooooooooooooooooooooooo       -38      |
+|             | Eligible for one  418  oooooooooooooooooooooooooooooooooooooooooo           -44      |
+|   Quality   | Shortlisted       261  oooooooooooooooooooooooooo                          -157      |
+|   Settings  | Interviewed       164  oooooooooooooooo                                     -97      |
+|             | Offer accepted    118  oooooooooooo                                         -46      |
+|             |                        one o = 10 students here; one each on a full screen           |
+|             |                                                                                      |
+|             | By branch     Students   Resume   Eligible   Shortlisted   Interviewed   Placed      |
+|             | CSE                210      202        196           142            94       71      |
+|             | IT                 110      104         98            63            39       29      |
+|             | ECE                120      108         92            46            25       15      |
+|             | ME                  60       48         32            10             6        3      |
+|             |                                                                                      |
+|             | Why did it change?   Placed by this date: 24%, last season 27%       [Compare v]     |
+|             |   Fewer CSE and IT students in the batch                      -1 point   mix         |
+|             |   ECE placed less often than last season                      -2 points  rate        |
+|             |   Everything else                                              0 points              |
+|             |                                                                                      |
+|             | Offers accepted so far                                        . last season          |
+|             |  130 |                                                   . . . o this season         |
+|             |      |                                        . . . o o o                            |
+|             |   60 |                       . . . . o o o o                                         |
+|             |    0 +----------------------------------------------------------                     |
+|             |       Aug          Sep          Oct          Nov          Dec                        |
++-------------+--------------------------------------------------------------------------------------+
+```
+
+- **The sentence at the top is written by code** from the largest drop, and changes with the filters. No AI text on this page.
+- Select dots or a table cell to see those students, or to compare them with everyone else (see "Explain" below).
+- **"Why did it change?" separates two different causes.** *Mix*: the batch itself is different. *Rate*: the same kind of student is doing better or worse. They need opposite actions, and a plain
+  percentage hides which it is. It needs a second season of data; until then the block says so.
+
+**I2 Left behind.** *Why are 239 students on no shortlist, and which can we help this week?*
+
+```text
++-------------+--------------------------------------------------------------------------------------+
+| Prism       | Insights   Season   Left behind   Skills   Outcomes   Explore                        |
+|             | 2028 season     All branches v     All roles v                                       |
+|   Today     |                                                                                      |
+|   Companies | 239 students have never been shortlisted. 35 of them need only a second look.        |
+|   Students  |                                                                                      |
+| > Insights  | What stopped them first                         Students   Who can fix it            |
+|             | ------------------------------------------------------------------------------       |
+|             | No resume uploaded                 ####              38    Student: remind them      |
+|   Quality   | Never met a cutoff                 ####              44    Company: ask for less     |
+|   Settings  | Skills only listed, no proof       ######            64    Student: rewrite resume   |
+|             | A core skill is missing            ######            58    Training                  |
+|             | Good match, ranked just below      ##                23    You: second look          |
+|             | Needs a look, never settled        #                 12    You: settle them          |
+|             |                                                                                      |
+|             | Good match, ranked just below   23                             [Copy 23 emails]      |
+|             | Student          Branch   Best result                       Missed by                |
+|             | Esha Nambiar     CSE      Helio, SDE 1, Good 71             4 places                 |
+|             | Faiz Khan        IT       Acme, Data Intern, Good 69        2 places                 |
+|             | Gauri Patil      ECE      Northwind, Backend, Good 66       7 places                 |
+|             | ...                                                                    [All 23]      |
++-------------+--------------------------------------------------------------------------------------+
+```
+
+Each student is counted once, under the **first** thing that stopped them, so the rows add up to 239. "Who can fix it" turns the chart into a to-do list.
+
+**I3 Skills.** *What do companies want that our students can't show?*
+
+```text
++-------------+--------------------------------------------------------------------------------------+
+| Prism       | Insights   Season   Left behind   Skills   Outcomes   Explore                        |
+|             | 2028 season     All branches v     All roles v                                       |
+|   Today     |                                                                                      |
+|   Companies | Docker is the widest gap: 11 of 24 jobs ask for it, 9% of students show it.          |
+|   Students  |                                                                                      |
+| > Insights  | Skill          Jobs asking   Students with proof     Only listed   Good to act on    |
+|             | ------------------------------------------------------------------------------       |
+|             | Docker                  11   #....................  42      96     Resume help       |
+|   Quality   | LLM apps                 9   ###..................  61      83     Resume help       |
+|   Settings  | Kubernetes               6   ....................    9      51     Training          |
+|             | React                   14   #######..............  168     71     no gap            |
+|             | SQL                     17   #########............  203     98     no gap            |
+|             | Java                    10   #####................  121    140     Resume help       |
+|             |                                                                                      |
+|             | Skills against branches, share of students with proof                                |
+|             |               CSE     IT    ECE     ME                                               |
+|             | Docker        14%     9%     4%     2%          darker = more students               |
+|             | LLM apps      19%    14%     6%     4%                                               |
+|             | SQL           59%    49%    24%    19%                                               |
+|             |                                                                                      |
+|             | If 30 students who only list Docker added proof of it:      [Change the skill v]     |
+|             |   7 of the 11 jobs asking for it would gain at least one good match.                 |
++-------------+--------------------------------------------------------------------------------------+
+```
+
+"Only listed" is the cheap fix: those students may know the skill and just haven't shown it. Many listed means resume help; few listed means training. This table is what the placement cell can take to a
+department head.
+
+**I4 Outcomes.** *Do our shortlists work, and is Prism right?*
+
+```text
++-------------+--------------------------------------------------------------------------------------+
+| Prism       | Insights   Season   Left behind   Skills   Outcomes   Explore                        |
+|             | 2028 season     All branches v     All roles v     All companies v                   |
+|   Today     |                                                                                      |
+|   Companies | 412 sent, 124 offers. Strong students get offers more often than Good ones.          |
+|   Students  |                                                                                      |
+| > Insights  | Offers per 10 sent, by Prism's group. The line is the likely range                   |
+|             | Strong   190 sent  74 offers 3.9               |--o-|                                |
+|             | Good     158 sent  41 offers 2.6          |-o--|                                     |
+|   Quality   | Others    64 sent   9 offers 1.4     |--o---|                                        |
+|   Settings  |                              0       2       4       6       8       10              |
+|             |                                                                                      |
+|             | Why 288 got no offer                    163 reasons recorded, 125 missing            |
+|             | Test                   #############                  61                             |
+|             | Interview depth        #########                      44                             |
+|             | Communication          ######                         27                             |
+|             | Withdrew               ####                           19                             |
+|             | Role filled            ###                            12       [Add missing]         |
+|             |                                                                                      |
+|             | What do students stopped by the test have in common?                                 |
+|             |                                       Stopped by test   Others sent                  |
+|             | Listed the core skill, no proof               38%            17%    likely           |
+|             | From the SDE role                             64%            55%    unclear          |
+|             | CGPA under 7.5                                21%            19%    no               |
++-------------+--------------------------------------------------------------------------------------+
+```
+
+- **The last table is "Explain".** It works for any selected group on any Insights page: it compares the group with everyone else on every fact we hold, and lists the differences that are large
+  and unlikely to be luck. It says "likely", because a pattern is not proof of a cause.
+- Groups with little data show counts and a wide range instead of a confident number.
+- **This page also judges Prism.** If Good did as well as Strong, our groups would be wrong, and §16.10 would use these results to correct the weights.
+
+**I5 Explore.** *My own question.* For the officer who wants to dig, and for the monthly report.
+
+```text
++-------------+--------------------------------------------------------------------------------------+
+| Prism       | Insights   Season   Left behind   Skills   Outcomes   Explore                        |
+|             | [Ask in words: "placed students by branch and CGPA"              ]   Saved views v   |
+|   Today     |                                                                                      |
+|   Companies | Count     [Students v]          Rows     [Branch v]                                  |
+|   Students  | Show as   [Placed of all v]      Columns  [CGPA band v]                              |
+| > Insights  | Only      [Graduating 2028 x]  [Has a resume x]  [+ filter]                          |
+|             |                                                                                      |
+|             |                under 6.5     6.5 to 7.5    7.5 to 8.5    8.5 and up         All      |
+|   Quality   | CSE              2 of 15       16 of 52      31 of 85      22 of 50   71 of 202      |
+|   Settings  | IT                0 of 9        6 of 29       15 of 45       8 of 21   29 of 104     |
+|             | ECE              0 of 14        4 of 38        7 of 40       4 of 16   15 of 108     |
+|             | ME                0 of 8        1 of 19        1 of 15        1 of 6     3 of 48     |
+|             |                                                                                      |
+|             | Table   Heatmap   Bars                         [Save view]   [Export CSV]            |
+|             |                                                                                      |
+|             | Selected: ECE, 6.5 to 7.5, 38 students                    [See them]   [Explain]     |
++-------------+--------------------------------------------------------------------------------------+
+```
+
+- **Three choices build any table:** what to count, rows, columns. Filters narrow it. The chart type follows from the choices, so nobody can pick a misleading one.
+- **Ask in words** fills in those same controls and shows them, so the officer can check what was understood. AI never writes a database query and never states a number itself.
+- **Can count:** students, job results, shortlist entries, offers. **Can split by:** branch, CGPA band, role, company, job, group, skill, stage, reason, month. That covers questions we haven't thought of.
+
+### 8.7 Officer: upkeep
+
+**O7 Quality.** *Is Prism working today?*  **O8 Settings.** *What does it know?*
+
+```text
++-------------+--------------------------------------------------------------------------------------+
+| Prism       | Quality                                              All working, checked 2 min ago  |
+|             |                                                                                      |
+|   Today     | Free requests left today              Waiting to be read                             |
+|   Companies | Resume reading   7,840 of 8,000       Helio, SDE 1     228 resumes, 14 min           |
+|   Students  | JD drafts          412 of 450         New uploads        3 resumes, 1 min            |
+|   Insights  | Ask panel           41 of 120         Resets in 6 h 12 min                           |
+|             |                                                                                      |
+|             | Problems this week                                               Last seen           |
+| > Quality   | Resume could not be read             4   scanned PDF           today    [See]        |
+|   Settings  | AI answer rejected by our checks     2   proof not found       2 days   [See]        |
+|             | Storage                       61 of 512 MB                                           |
+|             | Last backup                   last night, restore tested 12 days ago                 |
++-------------+--------------------------------------------------------------------------------------+
+```
+```text
++-------------+--------------------------------------------------------------------------------------+
+| Prism       | Settings   Skills   Roles   Scoring   Officers                                       |
+|             |                                                                                      |
+|   Today     | [Search 214 skills          ]                                      [Add a skill]     |
+|   Companies | Skill            Also written as                    Implies        Used in jobs      |
+|   Students  | Kubernetes       k8s, kube                          Docker                    6      |
+|   Insights  | FastAPI          fast api                           Python, REST              5      |
+|             | PostgreSQL       postgres, psql                     SQL                       7      |
+|             | ...                                                                                  |
+|   Quality   | Unknown words seen in recent resumes:   LangGraph 11   Supabase 9   [Add]  [Skip]    |
+| > Settings  |                                                                                      |
++-------------+--------------------------------------------------------------------------------------+
+```
+
+Scoring is shown but read-only: settings change only through a tested release (§16.11). Officers can invite another officer; nobody can sign up as one.
+
+### 8.8 Student
+
+Students visit rarely, often on a phone. One column, plain words, no scores, no comparison with others.
+
+**S1 My resumes** and **S4 One resume.** *Is my resume in, and did Prism understand it?*
+
+```text
++----------------------------------------------------------------------------------------------+
+| Prism        My resumes   My facts   My results            |  My resumes / SDE               |
+|                                                            |                                 |
+| 2 resumes. Companies can be shown both.                    |  This is what Prism read.       |
+|                                                            |                                 |
+| SDE                                        In use          |  Shown in your work             |
+| order_app.pdf, updated 3 weeks ago                         |  React, Node.js, SQL            |
+| 2 skills have no proof yet                    [Open]       |    Canteen app                  |
+| -----------------------------------------------------      |                                 |
+| AI                                   Reading, 20 s         |  Listed, but no proof           |
+| ai_resume.pdf, uploaded just now                           |  Docker, Kubernetes             |
+| -----------------------------------------------------      |  Add where you used them, or    |
+|                                                            |  companies may not count them.  |
+| [Upload a resume]                                          |                                 |
+| PDF with real text, up to 5 MB                             |  Read wrongly?  [Report it]     |
+|                                                            |  [Replace]  [Stop using]        |
++----------------------------------------------------------------------------------------------+
+```
+
+**Uploading:** choose the file, pick a role (Prism suggests one), done. Errors say what to do: "This PDF is a picture of a page. Export it again from Word or Google Docs."
+
+**S2 My facts** and **S3 My results.** *Am I counted correctly, and where do I stand?*
+
+```text
++----------------------------------------------------------------------------------------------+
+| My facts                                                   |  My results                     |
+|                                                            |                                 |
+| Branch             CSE                                     |  Acme, AI Engineer Intern       |
+| Graduating         2028                                    |  Good match                     |
+| CGPA               [ 8.4 ]                                 |  Shown      Python, FastAPI     |
+| Phone              [__________]                            |  Not clear  Docker              |
+|                                                            |    You listed it. Add where     |
+| [x] I'm available for placement                            |    you used it.                 |
+|     Turn this off to be left out of new jobs.              |  ---------------------------    |
+|                                                            |  Helio, SDE 1                   |
+| Missing CGPA means "unknown", not zero.                    |  Not eligible                   |
+|                                        [Save facts]        |  Needs CGPA 8.5 or more         |
++----------------------------------------------------------------------------------------------+
+```
+
+Results appear only after the officer publishes them. Group and proof are shown; score, position and other students never are. **Empty:** "Nothing published yet. Your resumes are checked for every
+open job automatically."
+
+### 8.9 Small screens, and every screen's other states
+
+Officers get the full product on a laptop. On a phone they can check Today, open a student and read a shortlist; Explore says it needs a wider screen.
+
+```text
++----------------------------------------------------------------------------+
+| O0 on a phone         |  O4 on a phone         |  O4, student open         |
+|                       |                        |                           |
+| Prism          Menu   |  < AI Engineer Intern  |  < Sara Khan              |
+| Placed 118 of 500     |  Strong 14   Good 22 > |  Strong, 3 of 71          |
+| 24%, +11              |                        |  Medium confidence        |
+| ----------------------|  1 Asha Rao            |                           |
+| Needs you         5   |    2 of 2, High        |  Building LLM apps        |
+| Approve checklist     |  2 Dev Malhotra        |  Used, with a result      |
+|   Northwind    [Open] |    2 of 2, High        |  "Fine-tuned a support    |
+| Settle 9 students     |  3 Sara Khan         + |   model, 31% fewer..."    |
+|   Acme         [Open] |    2 of 2, Medium      |  [Add to shortlist]       |
++----------------------------------------------------------------------------+
+```
+
+| State | What every screen does |
+|---|---|
+| Loading | Grey lines in the shape of the content. After 5 s it names what it is doing |
+| Empty, first use | One sentence on what will appear, and the one action that starts it |
+| Empty, filtered | "No students match", with the filters listed and "Clear filters" |
+| Error | What failed, whether anything was lost, and Retry. Never a code alone |
+| Out of date | "Results changed 2 minutes ago", with Refresh. The page never jumps by itself |
+| No access | Sends to the person's own home page |
+| Not found | "This job was removed", with a link one level up |
+
+### 8.10 What Insights needs that Prism doesn't have yet
+
+| Need | Change | Cost |
+|---|---|---|
+| What happened after sending | `shortlists` gains `stage` (sent, interviewed, offer, accepted), `stoppedBy` and dates. It is a record only: Prism still doesn't schedule rounds or manage offers | About 20 seconds of the officer's time per round |
+| Last season's numbers | Kept by season; empty in the first year, and the screens say so | None |
+| Trends | One small record a day, `dailyStats` | Tiny |
+| Fast counts | MongoDB aggregations in the web app. One endpoint accepts only a fixed list of measures and splits, so no free-form queries | §21, §22 |
+| Honest statistics | Three small tested functions: a range for a percentage, the mix and rate split, and "Explain" | Written in TypeScript, `lib/insights/` |
+
+**Limits to state openly.** One season is 500 students and a few hundred outcomes. That is enough to see where people are lost and which skills are short. It is not enough to predict who will be placed,
+so Prism doesn't. Demo outcomes are made up, so they prove the screens work, not that the findings are true. Insights never splits by gender, religion, caste or region, and Prism doesn't hold them.
+
+**Build order, and what to cut first:** outcomes (O5), Why (O11), Season, Left behind, Skills, Outcomes, Explore. If time runs short, cut from the end: Explore's "ask in words" first, then Explore.
+
+### 8.11 Done when
+
+| Screens | Done when |
+|---|---|
+| O0 | Every item opens the place where it is solved; an empty list says so |
+| O1, O2 | A PDF becomes a draft checklist without typing |
+| O3 | Changing a cutoff updates counts in under 300 ms; approving makes a new version |
+| O4, O6 | Any mark traces to a resume line in two clicks; every claim opens its proof |
+| O5 | The export matches the screen; a pasted reply of 12 names is recorded in under 30 s |
+| O9, O10 | A new resume appears under its roles without any officer action |
+| O11, I1 to I5 | Every number opens exactly the students it counts, and the same KPI is equal on every screen |
+| O7, O8 | The owner sees why a run is waiting; a new alias works on the next run |
+| S1 to S4 | A student can see and report a misread item. A missing CGPA is "unknown", not zero. No score, rank or other student appears |
+| All | Keyboard only, 390 px wide, long names, and each state in §8.9 |
 
 ## 9. Document pipeline
 
@@ -1827,7 +2533,8 @@ documents that hold AI output. Types come from Zod for web data and Pydantic for
 | `runs` | Frozen inputs, stage, totals, quota used | `jobId` unique where active; `{jobId, createdAt}` |
 | `runResults` | One per run and student: marks, proof, group, resume scores | `{runId, studentId}` unique; `{runId, group, score}` for O4 |
 | `verdicts` | Careful-read cache | `cacheKey` unique |
-| `shortlists` | Student, note, override reason, company pick | `{jobId, studentId}` unique |
+| `shortlists` | Student, note, override reason; after sending: stage, stopped by, date of each stage (D90) | `{jobId, studentId}` unique; `{studentId}` for O10; `{season, stage}` for Insights |
+| `dailyStats`, `savedViews` | One record a day of KPI totals; an officer's saved Explore tables | `{season, day}` unique; `{officerId}` |
 | `assistantThreads` | Turns, summary, cited proof | `{jobId, officerId, updatedAt}` |
 | `aiCalls`, `aiQuota` | Usage; daily counts | `{createdAt}`; `{model, day}` unique |
 | `jobQueue` | Background work | `key` unique; `{state, runAfter, leaseUntil}` for claiming |
@@ -1899,11 +2606,18 @@ Input is validated with Zod in the web app and Pydantic in the AI service. Lists
 | `GET /api/admin/runs/:id/results` | O | group, cursor | results | none |
 | `GET /api/admin/runs/:id/results/:studentId` | O | none | all marks and proof | none |
 | `POST /api/admin/runs/:id/publish` | O | on or off | run | run not finished |
-| `PUT, DELETE /api/admin/jobs/:id/shortlist/:studentId` | O | note, override reason, picked | entry | reason needed outside Strong and Good |
+| `PUT, DELETE /api/admin/jobs/:id/shortlist/:studentId` | O | note, override reason | entry | reason needed outside Strong and Good |
 | `GET /api/admin/jobs/:id/export` | O | format | CSV or printable page | none |
 | `POST /api/admin/jobs/:id/assistant` | O | message, thread | text stream | `QUOTA_REACHED` |
 | `GET /api/admin/students` | O | role, skill, batch, cursor | students by role, new since last visit | none |
 | `POST /api/admin/jobs/:id/open` | O | on or off | job; open JDs match new resumes | not approved |
+| `POST /api/admin/jobs/:id/outcomes` | O | student IDs or pasted names, stage, reason | recorded, not matched | names that match two students |
+| `GET /api/admin/today` | O | none | KPIs, things to do, open jobs | none |
+| `GET /api/admin/students/:id` | O | none | facts, every job result, what would have helped | none |
+| `GET /api/admin/jobs/:id/why` | O | none | losses by rule, effect of changes, requirement counts | no finished run |
+| `GET /api/admin/insights/:view` | O | season, branch, role, company, dates | figures for I1 to I4 | unknown view |
+| `POST /api/admin/insights/query` | O | measure, rows, columns, filters, all from a fixed list | table, and student IDs behind a cell | not on the list |
+| `POST /api/admin/insights/explain` | O | a group of students, filters | differences from the rest, with size and range | under 10 students |
 | `GET /api/admin/quality` | O | month | quota use, failures, resumes still to read | none |
 | `GET, POST /api/resumes` | S | role, file | resume or list | file rejected; 9 uploads a day |
 | `GET, DELETE /api/resumes/:id` | S | none | what Prism read | none |
@@ -2155,7 +2869,7 @@ Build order: 0, 1, 2, 3, **5**, 4, 6, 7, 8 (D70). Each row is one feature: PM �
 "Spec" is where its rules are written, so the builder doesn't decide anything again.
 
 **Core and extra.** Core is what makes Prism worth showing: documents, matching, AI reading, evaluation, security, officer screens, assistant, live
-demo. Extra, in cutting order: X7, X9, quality page, MCP server, student results page. **The assistant and the evaluation are not cut.**
+demo. Extra, in cutting order: Explore (4.12), X7, X9, quality page, MCP server, student results page. **The assistant and the evaluation are not cut.**
 
 ### Phase 0: Prove the risky parts
 
@@ -2190,7 +2904,7 @@ speed, package size for Vercel, exact comparison speed.
 
 | # | Feature | Spec | Done when |
 |---|---|---|---|
-| 2.1 | Test data E2, E4, E5, E8 and E9 | §16.1 | Same seed gives the same files; 100 answers checked by a person |
+| 2.1 | Test data E2, E4, E5, E8 and E9; two made-up seasons with outcomes for Insights | §16.1 | Same seed gives the same files; 100 answers checked by a person |
 | 2.2 | Skill list with aliases and implied skills | §10.0 | Every skill in the 8 JDs is found under each alias |
 | 2.3 | Resume pipeline | §9 | G1, G2; ST6; a retry leaves one active version |
 | 2.4 | JD form reader, checklist draft, order and role check | §10.0 | All fields right on E4; JD part of G11 |
@@ -2218,6 +2932,10 @@ speed, package size for Vercel, exact comparison speed.
 | 4.6 | Student results (S3), settings (O8) | §8 | No score, rank or other student is ever shown to a student |
 | 4.7 | Role suggestions, Students by role (O9), new resumes matched to open JDs | §11.6, §11.7 | A new resume appears in the right roles and open JDs with no officer action |
 | 4.8 | Landing page in the new design | §6.1, §7 | The owner approves it; it says what Prism does in one screen |
+| 4.9 | Outcomes after sending: stages, reasons, paste a result (O5) | §8, D90 | A pasted reply of 12 names is recorded in under 30 s; unmatched names are shown |
+| 4.10 | Today (O0), one student (O10) and Why (O11) | §8 | Losses add up to the total; "what would change it" equals a real recalculation |
+| 4.11 | Insights: Season, Left behind, Skills, Outcomes, with "Explain" | §8.6 | Every number opens exactly the students it counts; statistics functions match worked examples |
+| 4.12 | Extra: Explore, saved views; then "ask in words" (needs Phase 6) | §8.6 | Any table equals a direct database count; only listed fields are accepted |
 
 **Phase done when** someone who hasn't seen Prism goes from JD to export without help, on 600 made-up students locally.
 
