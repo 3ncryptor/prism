@@ -5,11 +5,16 @@ from collections.abc import Sequence
 from itertools import pairwise
 from statistics import median
 
+from prism.documents.dates import ENDS_WITH_DATE, RANGE
+from prism.documents.headings import usual_name
 from prism.models.document import Line, Page, Word
 
 MIN_COLUMN_ROWS = 6
 MIN_GUTTER = 8.0  # points of empty space between two columns
-MAX_LABEL_WORDS = 4
+MAX_LABEL_WORDS = 5  # "Jan 2027 - Mar 2027"
+MAX_BULLET_INDENT = 12
+MIN_FILLED = 0.5  # of a column's rows; headings or dates beside the text fill far fewer
+BULLETS = "•●○▪■◦‣⁃∙·*➢➤►✓✔-–—"
 SAME_START = 4.0  # points; lines of one column start this close to each other
 
 type Row = list[Word]
@@ -50,12 +55,16 @@ def _blocks(rows: list[Row], width: float) -> list[list[Row]]:
 
 def _find_columns(rows: list[Row], width: float) -> tuple[int, int, float] | None:
     """The longest run of rows with an empty strip at the same place and real text on both sides."""
-    best: tuple[int, int, float] | None = None
+    best = _columns_by_headings(rows)
+    if best:
+        return best
     starts = Counter(
         round(after.x0) for row in rows for before, after in pairwise(row) if _is_gap(before, after)
     )
     starts.update(round(row[0].x0) for row in rows if row[0].x0 > width * 0.25)
-    for x, count in starts.most_common(8):
+    # Titles, and the bullets under them, start a few points apart but are one column.
+    near = Counter({x: sum(starts[x + step] for step in range(MAX_BULLET_INDENT)) for x in starts})
+    for x, count in near.most_common(8):
         if count < MIN_COLUMN_ROWS or not width * 0.2 < x < width * 0.8:
             continue
         gutter = x - SAME_START / 2
@@ -68,6 +77,28 @@ def _find_columns(rows: list[Row], width: float) -> tuple[int, int, float] | Non
                 best = (run_start, index, gutter)
             run_start = index + 1
     return best
+
+
+def _columns_by_headings(rows: list[Row]) -> tuple[int, int, float] | None:
+    """Two headings side by side, such as "Summary" and "Projects", show even short columns."""
+    for start, row in enumerate(rows):
+        for size, (before, after) in enumerate(pairwise(row), start=1):
+            sides = (row[:size], row[size:])
+            if not _is_gap(before, after) or not all(usual_name(_text(side)) for side in sides):
+                continue
+            gutter = after.x0 - SAME_START / 2
+            crossing = (n for n in range(start, len(rows)) if _crosses(rows[n], gutter))
+            end = next(crossing, len(rows))
+            left = [n for n in range(start, end) if rows[n][0].x1 <= gutter]
+            right = [n for n in range(start, end) if rows[n][-1].x0 >= gutter]
+            is_filled = min(_filled(rows[start:end], gutter)) >= MIN_FILLED
+            if min(len(left), len(right)) > 1 and is_filled:
+                return start, end, gutter
+    return None
+
+
+def _text(row: Row) -> str:
+    return " ".join(word.text for word in row)
 
 
 def _is_gap(before: Word, after: Word) -> bool:
@@ -88,8 +119,20 @@ def _is_two_columns(rows: list[Row], gutter: float) -> bool:
     right = [side for row in rows if (side := [w for w in row if w.x0 >= gutter])]
     if min(len(left), len(right)) < MIN_COLUMN_ROWS:
         return False
+    if min(_filled(rows, gutter)) < MIN_FILLED:
+        return False
     aligned = sum(abs(side[0].x0 - gutter) <= SAME_START * 2 for side in right)
     return aligned >= len(right) * 0.4 and _words_per_row(left) >= 2 <= _words_per_row(right)
+
+
+def _filled(rows: list[Row], gutter: float) -> tuple[float, float]:
+    """For each side, the part of its rows that has text, from its first text to its last."""
+    left = [n for n, row in enumerate(rows) if row[0].x1 <= gutter]
+    right = [n for n, row in enumerate(rows) if row[-1].x0 >= gutter]
+    return (
+        len(left) / (left[-1] - left[0] + 1),
+        len(right) / (right[-1] - right[0] + 1),
+    )
 
 
 def _words_per_row(rows: list[Row]) -> float:
@@ -118,20 +161,28 @@ def _lines(rows: list[Row], page: int) -> list[Line]:
             0.0 if previous_bottom is None else max(0.0, (top - previous_bottom) / (height or 1))
         )
         previous_bottom = max(word.bottom for word in row)
+        label = _text(row[:label_size])
+        if RANGE.fullmatch(label) or ENDS_WITH_DATE.fullmatch(label):
+            # Dates in a column of their own. Read them as if they stood at the right edge.
+            row = [*row[label_size:], *row[:label_size]]
+            label, label_size = "", 0
+        lead = row[1] if len(row) > 1 and row[0].text in BULLETS else row[0]
+        after = row[label_size] if label_size else None
         result.append(
             Line(
-                text=" ".join(word.text for word in row),
+                text=_text(row),
                 page=page,
                 x0=row[0].x0,
-                x1=row[-1].x1,
+                x1=max(word.x1 for word in row),
                 top=top,
                 size=median(word.size for word in row),
-                bold=row[0].bold,
+                bold=lead.bold,
                 space_before=space,
                 column_right=column_right,
                 first_word_width=row[0].x1 - row[0].x0,
-                label=" ".join(word.text for word in row[:label_size]) or None,
-                after_label_x0=row[label_size].x0 if label_size else None,
+                label=label or None,
+                after_label_x0=after.x0 if after else None,
+                after_label_bold=after.bold if after else False,
             )
         )
     return result

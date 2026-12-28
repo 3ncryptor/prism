@@ -20,7 +20,8 @@ _NOT_A_NAME = (
     r"|The|An?|My|Our|This|Every|Each|Any|At|In|On|Of|For|From|To|By|With|Student|Inter|First"
     r"|THE|MY|OUR|AT|IN|FOR|FROM|INTER)(?!['’\w]))"
 )
-_NAME = rf"(?:{_NOT_A_NAME}{_WORD}(?:\s+(?:and|&|AND))?\s+)"
+_NEXT_WORD = rf"(?:{_WORD}(?:\s+(?:and|&|AND))?\s+)"
+_NAME = rf"(?:{_NOT_A_NAME}{_NEXT_WORD}{_NEXT_WORD}{{0,6}})"
 _PLACE_OF_STUDY = _any(
     *("University", "College", "Institute", "Institution", "Polytechnic", "Vidyapeeth"),
     *("Vidyapith", "Vidyalaya", "Mahavidyalaya", "Vishwavidyalaya", "Gurukul"),
@@ -36,16 +37,17 @@ _KIND_OF_SCHOOL = _any(
     *("Central", "Grammar", "Matriculation", "Residential", "Boarding"),
 )
 _OF = _any("of", "for", "and") + "|&"
-_MORE = rf"(?:,?\s+(?:{_OF})(?:\s+{_WORD}){{1,4}}){{0,4}}"  # "of Science and Technology"
-_CITY = rf"(?:,\s+{_WORD}(?:\s+{_WORD})?(?=\s*(?:$|[,|(;.\d–-])))?"
+_REST = rf"\s+(?!(?:B|M|Ph)\.|Bachelor|Master|Diploma|Class){_WORD}"  # not the degree after it
+_MORE = rf"(?:,?\s+(?:{_OF})(?:{_REST}){{1,4}}){{0,4}}"  # "of Science and Technology"
+_CITY = rf"(?:,{_REST}(?:{_REST})?(?=\s*(?:$|[,|(;\d–-]|\.(?!\w))))?"
 
 COLLEGE = re.compile(
-    rf"\b(?:{_NAME}{{1,7}}{_PLACE_OF_STUDY}\b{_MORE}{_CITY}"
-    rf"|{_PLACE_OF_STUDY}\s+{_any('of')}\s+{_WORD}{_MORE}(?:\s+{_WORD}){{0,2}}{_CITY}"
-    rf"|{_NAME}{{0,7}}{_any('School', 'Academy', 'Faculty', 'Department')}\s+{_any('of')}"
-    rf"\s+{_FIELD}\b(?:\s+{_WORD}){{0,2}}{_MORE}{_CITY}"
-    rf"|{_NAME}{{1,7}}{_any('School')}\s+{_any('of')}\s*$"  # the rest is on the next line
-    rf"|{_NAME}{{1,6}}{_KIND_OF_SCHOOL}\s+{_any('School')}\b(?!\s+[A-Z][a-z]){_CITY}"
+    rf"\b(?:{_NAME}{_PLACE_OF_STUDY}\b{_MORE}{_CITY}"
+    rf"|{_PLACE_OF_STUDY}\s+{_any('of')}\s+{_WORD}{_MORE}(?:{_REST}){{0,2}}{_CITY}"
+    rf"|{_NAME}?{_any('School', 'Academy', 'Faculty', 'Department')}\s+{_any('of')}"
+    rf"\s+{_FIELD}\b(?:{_REST}){{0,2}}{_MORE}{_CITY}"
+    rf"|{_NAME}{_any('School')}\s+{_any('of')}\s*$"  # the rest is on the next line
+    rf"|{_NAME}{_KIND_OF_SCHOOL}\s+{_any('School')}\b(?!\s+[A-Z][a-z]){_CITY}"
     r"|(?:I?IIT|IISER|IISc|(?:MN|SV|V|M|MA)?NIT|BITS|VIT|DTU|NSUT|IGDTUW|COEP|VJTI|KIIT|JNTU)"
     r"(?:[\s,-]+[A-Z][a-z]+)?\b)",
     re.MULTILINE,
@@ -79,10 +81,18 @@ _ADDRESS_WORDS = re.compile(
 )
 
 
+# Any name before the word, whatever the removal thinks of it.
+_NAMED_COLLEGE = re.compile(
+    r"\b(?!(?:The|My|Our|This|Every|Each|Any|At|In|On|Of|For|From|To|By|With|Inter)\s)"
+    rf"[A-Z][\w.'’-]*\s+{_any('University', 'College', 'Institute', 'Polytechnic')}\b"
+)
+
+
 def college_left(text: str) -> bool:
     """Also in small letters, and across the end of a line."""
     joined = " ".join(text.split())
-    return bool(COLLEGE.search(text) or _COLLEGE_WORDS.search(joined))
+    checks = (COLLEGE.search(text), _COLLEGE_WORDS.search(joined), _NAMED_COLLEGE.search(text))
+    return any(checks)
 
 
 def address_left(text: str) -> bool:

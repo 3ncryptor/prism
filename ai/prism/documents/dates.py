@@ -11,8 +11,16 @@ RANGE = re.compile(
     rf"\b(?P<start>{_POINT}|{_MONTH})\s*(?:-|–|—|to|until)\s*(?P<end>{_POINT}|{_NOW})\b", re.I
 )
 ENDS_WITH_DATE = re.compile(rf"\b(?:{_MONTH}\s*,?\s*)?(?:19|20)\d{{2}}\s*$", re.I)
+_CLOSING = re.compile(r"[\s).,\]]+$")
 
 MAX_MONTHS = 120
+
+
+def has_end_date(text: str) -> bool:
+    """A title row: "Canteen Orders  Jan 2027 - Mar 2027", or with the dates in brackets."""
+    text = _CLOSING.sub("", text)
+    ranges = list(RANGE.finditer(text))
+    return bool(ENDS_WITH_DATE.search(text) or (ranges and ranges[-1].end() == len(text)))
 
 
 def months_worked(text: str, today: date) -> int | None:

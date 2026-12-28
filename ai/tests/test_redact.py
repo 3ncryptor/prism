@@ -29,6 +29,8 @@ NAME = "Dev Kumar Malhotra"
         ("Larkfield Institute of Engineering & Technology | 2028", "[COLLEGE] | 2028"),
         ("Pandit Oakes Mahavidyalaya", "[COLLEGE]"),
         ("College of Engineering, Larkfield", "[COLLEGE]"),
+        ("Larkfield Engineering College", "[COLLEGE]"),
+        ("Larkfield Institute of Technology, Pune B.Tech, 2028", "[COLLEGE], Pune B.Tech, 2028"),
         ("Larkfield Academy of Higher Education", "[COLLEGE]"),
         ("MNNIT Allahabad", "[COLLEGE]"),
         ("Built a portal for Larkfield College students", "Built a portal for [COLLEGE] students"),
