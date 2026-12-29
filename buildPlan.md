@@ -2541,7 +2541,7 @@ P7 runs these tests locally and records the results:
 
 - 540 students with 1,035 resumes: every step together takes 3 to 4 s. Most of it is reading and
   saving records. Not measured on the live site at this size yet.
-- Runner killed 26 times while a run was working (placing 15, ranking 7, matching 4): the
+- Runner killed 26 times while a run was working (placing 17, ranking 6, updating matches 3): the
   final results were identical to an uninterrupted run every time.
 - Live site: a warm request takes 0.2 s. After a quiet spell the AI service needs about 10 s to
   start, so opening any officer page now wakes it.
