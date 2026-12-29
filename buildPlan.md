@@ -6,10 +6,10 @@
 
 | | |
 |---|---|
-| **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). 2.5 done; 2.3 and 2.6 done; 2.1 and 2.4 built with open points (§30). Phase 3 done. 4.1 to 4.5, 5.1 and 5.2 done. Clickable screens are in `design/`; the owner chose Register (D96). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
+| **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). 2.5 done; 2.3 and 2.6 done; 2.1 and 2.4 built with open points (§30). Phase 3 done. 4.1 to 4.5, 5.1 and 5.2 done. The look is being replaced: the new screens wait for the owner's review in `design/v2/` (D113). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
 | **Branch** | Work on `v1`, cut from `main`. `main` stays as v0.1 until Phase 7 |
 | **Last updated** | 2026-12-29 |
-| **Doc version** | 2.5: AI reads a resume once, at upload, and a match takes seconds (D112). 2.4: final prompts written and tested, guardrails and AI-graded evals added (§15.1, §16.14, D76 to D79). 2.3: owner confirmed Pinecone as second search engine for the assistant, Phase 6 (D75). 2.2: AI reader attacked and hardened (§17.1 to §17.4), attack tests enlarged, live checks and real backups added (D71 to D75). 2.1: AI now reads every resume, using a free model made for decisions (D64 to D66); new resumes are sorted by role and matched to open JDs without officer work (D67); fit no longer decides who is read. 2.0: full review |
+| **Doc version** | 2.6: new look proposed with all screens to click (D113, §7.1). 2.5: AI reads a resume once, at upload, and a match takes seconds (D112). 2.4: final prompts written and tested, guardrails and AI-graded evals added (§15.1, §16.14, D76 to D79). 2.3: owner confirmed Pinecone as second search engine for the assistant, Phase 6 (D75). 2.2: AI reader attacked and hardened (§17.1 to §17.4), attack tests enlarged, live checks and real backups added (D71 to D75). 2.1: AI now reads every resume, using a free model made for decisions (D64 to D66); new resumes are sorted by role and matched to open JDs without officer work (D67); fit no longer decides who is read. 2.0: full review |
 
 ## Contents
 
@@ -202,6 +202,7 @@ Each is still easy to change before the phase shown.
 | D110 | 2026-12-29 | **Clicking Match gives a full result in seconds** (owner: "it should do the work faster in seconds not in about 65 minutes"). Target: under 10 s for 500 students on the live site, AI on or off. **1.** AI reads each resume once, in the background after upload, and saves what each entry shows, with its quote; this does not depend on a JD. **2.** Approving a checklist prepares what is particular to that JD. **3.** The click only compares saved data in code. **4.** AI then checks only the unclear students, in the background, best fit first; the page says how many are left, and publishing or exporting before the end gives a warning | Slow work moves to when nobody waits, and is paid once per resume instead of once per resume and JD. Changes §11.6: today AI reads after the click. Risks to measure before switching: a reading that does not know the JD may miss unusual requirements, so those stay unclear and are checked in step 4; and it must pass G3 to G10 like the present one | Active, to be built and measured |
 | D111 | 2026-12-29 | **A paid key is a budget, not permission to call freely** (owner: "its not like we just feed in unlimited amount of api, so we need to create a system that actually build for scale"). The number of AI reads grows with resumes, not with resumes times jobs (D110). Never pay twice for the same text, question and model. A fixed number of calls run at once, set by the limits. New uploads and a waiting officer go before background work. A daily token budget for each college, with a clear pause at the end. Each run records its calls, tokens and cost | 500 students with 2 resumes and 40 jobs: 1,000 reads in place of up to 40,000. The free key is for development only and does not decide the design. Before D110 is built, three designs are compared on accuracy, missed students, time and tokens: A, reading after the click; B, reading at upload; C, B with a check of unclear students. The fastest one that is no less accurate than A and misses no more good students wins | Active, to be built and measured |
 | D112 | 2026-12-29 | **AI reads each resume once, after its upload, and a run only looks up what was saved** (owner: "take that option that gives the fastest answers, and requires least tokens for a cost effective work"). This is design B of D111. AI lists the skills that the work shows without naming them, each with an exact quote; code checks the quote and does the rest. No AI call follows the click. Replaces D64 to D66, step 4 of D110, the test questions before a run (D104) and the separate proof request | About 1,700 tokens and 2 to 3 s per resume, once for all jobs, in place of about 2,500 per resume and job. On 49 resumes and 5 jobs it was right on 95.8% of requirements, code alone on 76%. On the 40 resumes and 2 jobs that both designs read, it was right more often than the reading per job (95.8% against 93.1%), with 7 instead of 3 of 173 used skills missed. Letting AI read only a top 100 by similarity was measured too: it would have lost 7 of 101 good students. The cost: a trick is caught less often (§17.2) | Active; the gates were run on small samples |
+| D113 | 2026-12-29 | **New look: a Linear-like frame, Apple-like depth and movement, and one dot per student as the signature** (owner: "the overall website's feel should be premium and easy UI/UX"). shadcn/ui on Tailwind 4 as the standard library, single files copied from DevClub UI, `motion` where CSS can't be interrupted. Replaces D96 and, once built, the "no CSS framework" choice in §7.2 | The structure was liked, the look was not. The owner reviews `design/v2/index.html` before any real screen is built | **Proposed, waiting for the owner** |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -462,6 +463,87 @@ we write and test them. The official TalentCLEF scorer, also Python, checks our 
 
 ## 7. Design system
 
+### 7.1 The new look (proposed, D113)
+
+**Open `design/v2/index.html`** (double click, no server). It has all 37 screens, light and dark, laptop and phone, and every movement below works in it.
+The bar at the bottom left goes from screen to screen. Nothing of this is in the app yet; it waits for the owner's review.
+
+**What the owner asked for (2026-12-29):** "the overall website's feel should be premium and easy UI/UX", "good amount of microinteractions and animations",
+Linear's overall design and Apple's design sense, standard component libraries plus `ui.devclubxnst.com`. The structure stays ("I actually liked the structure"); the look was
+"too AI slopy and very bland".
+
+| Part | Choice | Why |
+|---|---|---|
+| Frame | A tinted ground, a 228 px sidebar, and the work on one raised, rounded sheet | From Linear. The menu steps back and the work comes forward |
+| Type | Geist, 13.5 px body, numbers in equal width. Headings tighten as they grow | Next.js ships it, so nothing new to download. One family, fixed sizes |
+| Colour | Black buttons. Cobalt only for selection, focus and links. One blue scale for the groups, darkest is strongest; amber waits for a person; grey is out | The data brings the colour, so the screen is not bland and a colour never has two meanings |
+| Depth | Panels, menus and the preview of a resume float with soft shadows. Glass only on what floats above moving content | From Apple. Depth says what is in front, it is not decoration |
+| Warmth | Companies have a coloured app icon, students a tinted circle | Lists are scanned by shape and colour before they are read |
+| Signature | **One dot is one student.** The same 500 dots flow between groups when a rule changes | It shows what the product is for: nobody is lost without a reason |
+| Default theme | Light, with a full dark theme and a switch | The placement office works in daylight |
+
+**The headline is the answer.** Each page opens with a sentence ("239 students were never shortlisted. 35 of them only need a second look from you."), not with a label.
+
+#### Movement
+
+| Moment | What moves | Time |
+|---|---|---|
+| Match finishes | 500 dots fly into their groups. This is the big moment, and it happens once per run | About 1 s, springs |
+| CGPA slider, branch, "Try it" on Why | Dots cross over while the slider moves, and the count rolls | Springs, can change direction midway |
+| Any press | The button gives by 3% | 120 ms |
+| Tabs and menu | The grey pill slides to the new place | 260 ms |
+| Add to shortlist | Plus becomes a tick, the tab's count steps, a message offers Undo | 200 ms |
+| Reorder the checklist | The row follows the hand and the others make room | 200 to 280 ms |
+| Open a quote | The resume slides in with that line marked | 420 ms |
+| Menus | Grow out of the button that opened them | 180 ms |
+| Ask | Shows each step while it happens, then folds them away above the answer | As long as the work |
+| Upload | The file takes its place in the list and names each step | As long as the work |
+| Delete account | Hold for 1.6 s; letting go cancels | Slow on purpose |
+
+**What never moves:** anything done from the keyboard (`J` `K` `S` `C`, `Cmd K`), because officers do it hundreds of times a day. With "reduce motion" on, dots and panels jump to their
+end place and only fades stay.
+
+#### Components
+
+| Need | Take | Note |
+|---|---|---|
+| Buttons, menus, dialogs, tooltips, tabs, slider, switch, table, form | **shadcn/ui** on Radix, with Tailwind 4 | The standard choice. The code is copied into our repo, so it can look like Prism and nobody else |
+| `Cmd K`, messages with Undo | `cmdk`, `sonner` | Both small and widely used |
+| Movement | CSS first. `motion` only for the sliding pill, drag to reorder and panels that can be interrupted | New library: needs the owner's yes |
+| Rolling number, confirm by morphing, upload area, thinking steps, message box, stepper, invite button | **DevClub UI**, one file at a time | See below |
+| Dots, proof squares | Our own | No library has them |
+
+**DevClub UI is copied, not installed.** `@devclubnst/ui` 2.3.0 (MIT, checked 2026-12-29) lists `next` 16.4.2, `react` 19.3.0, three.js and gsap as its own dependencies. Installing it brings a second Next
+and about 7.6 MB for a few parts. Its docs say "Every component is a single file you own", so copying is the intended way. Its orbs, galleries, candy buttons and clocks are left out:
+they draw attention to themselves on a screen used for work.
+
+**What Tailwind costs.** Today styles are CSS modules. shadcn needs Tailwind, so both live side by side until the last screen has moved, then the modules go. The alternative is Radix without
+shadcn, styled in CSS modules: no Tailwind, but each component is written by hand. Recommended: Tailwind.
+
+#### Where the rules come from
+
+- **Emil Kowalski's skills:** what may move, for how long, and which curve. Installed.
+- **Impeccable:** the list of things that make a page look machine-made. Read, not installed.
+- **Matt Pocock's skills:** none is about visual design. The nearest, `prototype`, says to try ideas in throwaway pages before real code, which `design/v2/` is.
+
+#### Building it, after the owner approves
+
+| # | Step | Done when |
+|---|---|---|
+| U1 | Tailwind, shadcn, colours and type as variables, the frame, `Cmd K`, theme switch | Old pages open inside the new frame with nothing broken |
+| U2 | Dots, proof squares, groups, resume panel | Each works by keyboard and has a test |
+| U3 | Checklist, Results, one student open, Needs a look, Compare | The main flow test passes on the new screens |
+| U4 | Today, Companies, Company, Students, Student | Every number opens its students |
+| U5 | Shortlist, outcomes, Why, Ask | A pasted reply of 12 names is recorded in under 30 s |
+| U6 | Student side, sign in, landing | A student uploads from a phone |
+| U7 | Insights, Quality, Settings | The same KPI is equal on every screen |
+| U8 | Remove the old styles, `design/index.html` and unused code | axe clean on all screens, light and dark, 390 and 1,280 px; browser tests pass |
+
+**Checked on the preview (2026-12-29):** 27 interactions run by a script, all pass. axe (WCAG 2.1 AA) finds nothing on the 37 screens as they open, light or dark. No page is wider than a 390 px phone; wide tables scroll inside themselves.
+Not checked: a real phone, a screen reader, and other browsers than Chromium.
+
+### 7.2 What is live now: Register
+
 **To be replaced (D108).** This describes what is live now. Agree on the new direction before building any screen.
 
 **The look is Register (D96):** a college register. The rules in §8.1 apply on top. Nothing of the old look is reused (D85). The two directions that lost stay in `design/` until Phase 7.
@@ -502,9 +584,9 @@ Taken from the Emil Kowalski, Impeccable and data visualisation guides, and cut 
 | **The next action is obvious** | One filled button per screen, named for what it does ("Approve checklist", never "Submit") |
 | **Say how sure we are** | Under 10 people: show the count, no percentage. Percentages carry a range. Causes are called "likely" unless they are exact arithmetic |
 | **Keyboard first for officers** | `J` `K` move, `Enter` open, `S` shortlist, `/` search, `Cmd K` go anywhere. Keyboard actions never animate |
-| **Motion only for change of state** | 150 to 250 ms, fades and small moves. None on page load. Off when the system asks for reduced motion |
+| **Motion only for change of state** | 120 to 300 ms, panels up to 420 ms, dots by spring (§7.1). A page fades in once. Gentler when the system asks for reduced motion |
 
-**Look:** one type family with fixed sizes; numbers in equal-width digits; space and thin lines instead of boxes; one accent colour, used only for
+**Look (D113 changes this where §7.1 says otherwise, for example glass on floating parts):** one type family with fixed sizes; numbers in equal-width digits; space and thin lines instead of boxes; one accent colour, used only for
 actions and selection; status shown with an icon and a word, never colour alone.
 
 **Not allowed:** cards inside cards, rows of identical icon cards, gradients, glass blur, giant numbers with a tiny label, decorative sparklines and rings, small caps labels above
