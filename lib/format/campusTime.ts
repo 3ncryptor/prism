@@ -10,6 +10,12 @@ export function campusTime(moment: Date, now: Date = new Date()): string {
   return isToday ? time.format(moment) : `${time.format(moment)} on ${date.format(moment)}`;
 }
 
+/** "2026-12-29", which also sorts by time. */
+export const campusDay = (moment: Date): string => dayOf.format(moment);
+
+/** Noon at the college, so that no other time zone moves it to another day. */
+export const fromCampusDay = (day: string): Date => new Date(`${day}T12:00:00+05:30`);
+
 /** "29 December 2026" */
 export const campusDate = (moment: Date): string =>
   new Intl.DateTimeFormat("en-IN", { timeZone: CAMPUS, day: "numeric", month: "long", year: "numeric" }).format(moment);

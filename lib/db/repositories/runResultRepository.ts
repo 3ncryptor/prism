@@ -23,6 +23,12 @@ export class RunResultRepository {
     return Object.fromEntries(counts.map(({ _id, count }) => [_id, count]));
   }
 
+  /** The group of every student of a run. */
+  async listGroups(runId: string): Promise<Map<string, Group>> {
+    const found = await (await this.results()).find({ runId }, { projection: { studentId: 1, group: 1 } }).toArray();
+    return new Map(found.map(({ studentId, group }) => [studentId, group]));
+  }
+
   /** Student IDs, best first. */
   async listGroup(runId: string, group: Group): Promise<string[]> {
     const found = await (await this.results())
