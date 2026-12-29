@@ -86,3 +86,5 @@ svg.chart { width: 100%; height: auto; display: block; overflow: visible; } svg.
   .sub { flex-wrap: wrap; height: auto; padding: 8px 12px; row-gap: 8px; } .sub .tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; } .sub .end { margin-left: 0; width: 100%; } .sub .end:empty { display: none; } .sub .end .btn.main { flex: 1; justify-content: center; }
   .groups .field-dots { min-width: 440px; } .kpis a { padding-right: 8px; } .file { flex-wrap: wrap; } .queue li { padding: 8px 10px; } .queue .cut { white-space: normal; }
 }
+@media (min-width: 761px) and (max-width: 1240px) { .sub .seg button { font-size: 0; gap: 0; } .sub [data-act="match"] { font-size: 0; gap: 0; width: 34px; padding: 0; } }
+@media (min-width: 761px) and (max-width: 960px) { .sub { height: auto; min-height: 46px; flex-wrap: wrap; padding-block: 7px; } .tw { overflow-x: auto; } .ck { grid-template-columns: 1fr 270px; } .kpis a { padding-inline: 12px 6px; } .page { padding-inline: 22px; } }
