@@ -9,7 +9,7 @@
 | **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). 2.5 done; 2.3 and 2.6 done; 2.1 and 2.4 built with open points (§30). Phase 3 done. 4.1 to 4.5, 5.1 and 5.2 done. The look is being replaced: the new screens wait for the owner's review in `design/v2/` (D113). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
 | **Branch** | Work on `v1`, cut from `main`. `main` stays as v0.1 until Phase 7 |
 | **Last updated** | 2026-12-29 |
-| **Doc version** | 2.6: new look proposed with all screens to click (D113, §7.1). 2.5: AI reads a resume once, at upload, and a match takes seconds (D112). 2.4: final prompts written and tested, guardrails and AI-graded evals added (§15.1, §16.14, D76 to D79). 2.3: owner confirmed Pinecone as second search engine for the assistant, Phase 6 (D75). 2.2: AI reader attacked and hardened (§17.1 to §17.4), attack tests enlarged, live checks and real backups added (D71 to D75). 2.1: AI now reads every resume, using a free model made for decisions (D64 to D66); new resumes are sorted by role and matched to open JDs without officer work (D67); fit no longer decides who is read. 2.0: full review |
+| **Doc version** | 2.7: placement status for every student, resume review for students, shortlisted names after publishing, tuning per job, charts, "placement team" instead of "officer" (D114 to D118). 2.6: new look proposed with all screens to click (D113, §7.1). 2.5: AI reads a resume once, at upload, and a match takes seconds (D112). 2.4: final prompts written and tested, guardrails and AI-graded evals added (§15.1, §16.14, D76 to D79). 2.3: owner confirmed Pinecone as second search engine for the assistant, Phase 6 (D75). 2.2: AI reader attacked and hardened (§17.1 to §17.4), attack tests enlarged, live checks and real backups added (D71 to D75). 2.1: AI now reads every resume, using a free model made for decisions (D64 to D66); new resumes are sorted by role and matched to open JDs without officer work (D67); fit no longer decides who is read. 2.0: full review |
 
 ## Contents
 
@@ -203,6 +203,11 @@ Each is still easy to change before the phase shown.
 | D111 | 2026-12-29 | **A paid key is a budget, not permission to call freely** (owner: "its not like we just feed in unlimited amount of api, so we need to create a system that actually build for scale"). The number of AI reads grows with resumes, not with resumes times jobs (D110). Never pay twice for the same text, question and model. A fixed number of calls run at once, set by the limits. New uploads and a waiting officer go before background work. A daily token budget for each college, with a clear pause at the end. Each run records its calls, tokens and cost | 500 students with 2 resumes and 40 jobs: 1,000 reads in place of up to 40,000. The free key is for development only and does not decide the design. Before D110 is built, three designs are compared on accuracy, missed students, time and tokens: A, reading after the click; B, reading at upload; C, B with a check of unclear students. The fastest one that is no less accurate than A and misses no more good students wins | Active, to be built and measured |
 | D112 | 2026-12-29 | **AI reads each resume once, after its upload, and a run only looks up what was saved** (owner: "take that option that gives the fastest answers, and requires least tokens for a cost effective work"). This is design B of D111. AI lists the skills that the work shows without naming them, each with an exact quote; code checks the quote and does the rest. No AI call follows the click. Replaces D64 to D66, step 4 of D110, the test questions before a run (D104) and the separate proof request | About 1,700 tokens and 2 to 3 s per resume, once for all jobs, in place of about 2,500 per resume and job. On 49 resumes and 5 jobs it was right on 95.8% of requirements, code alone on 76%. On the 40 resumes and 2 jobs that both designs read, it was right more often than the reading per job (95.8% against 93.1%), with 7 instead of 3 of 173 used skills missed. Letting AI read only a top 100 by similarity was measured too: it would have lost 7 of 101 good students. The cost: a trick is caught less often (§17.2) | Active; the gates were run on small samples |
 | D113 | 2026-12-29 | **New look: a Linear-like frame, Apple-like depth and movement, and one dot per student as the signature** (owner: "the overall website's feel should be premium and easy UI/UX"). shadcn/ui on Tailwind 4 as the standard library, single files copied from DevClub UI, `motion` where CSS can't be interrupted. Replaces D96 and, once built, the "no CSS framework" choice in §7.2 | The structure was liked, the look was not. The owner reviews `design/v2/index.html` before any real screen is built | **Proposed, waiting for the owner** |
+| D114 | 2026-12-29 | **Every student has a placement status: Placed, In process or Not placed,** with company, role, package and date. Accepting an offer in a job's outcomes sets it. The placement team can also set or undo it by hand, for a job found elsewhere. Placed students are left out of new jobs unless a job says otherwise. The change is kept in the audit log | Owner: "we are not tracking that which student is placed or not". Stages after sending were already stored (D90), but only per job, and no screen showed them | Agreed, not built |
+| D115 | 2026-12-29 | **Students get a resume review** (§13.4). The AI judges lines and quotes them; code finds the skills that are listed but not shown; code drops any quote that is not in the resume. No score, no rank, no invented facts | Owner: "what is needed is a proper good quality system prompt so that the student can actually get to know the shortcomings of their resumes" | Prompt built and tested; upload step, storage and screen not built |
+| D116 | 2026-12-29 | **After publishing, every student in the batch sees the company, the role and who was shortlisted** (name and branch). The placement team can switch the names off for one job. Scores, positions, CGPA, groups and notes of others are still never shown. Replaces the rule "no other student ever appears" | Owner: "who all are the ones who got shotlisted in this". A list on a notice board is normal in a college, but it is personal data, so the switch exists and sign-up must say it | Agreed, not built |
+| D117 | 2026-12-29 | **The placement team can tune the ranking of one job** (§11.10). Five settings in plain words, three presets, and a live count of who comes in and who leaves. Nothing is read again, so it takes no AI calls. The run stores the settings, who saved them and when | Owner: "so that they reduce as many false negative cases as they could". This is an exception to §16.11, for one job only. The starting values for new jobs still change only by the tested way | Agreed, not built |
+| D118 | 2026-12-29 | **"Placement team", never "officer", in everything people read.** Code names (`OFFICER`, `officerService`) change in U1 together with a data change for stored roles. The new look gets more glass, on bars and panels that float, and the dashboard gets line, donut and histogram charts | Owner: "they are not officiers they are placement team" and "a little bit of glass theme like apple". Older text in this plan still says officer and means the placement team | Agreed. Done in the preview, not in the app |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -465,7 +470,7 @@ we write and test them. The official TalentCLEF scorer, also Python, checks our 
 
 ### 7.1 The new look (proposed, D113)
 
-**Open `design/v2/index.html`** (double click, no server). It has all 37 screens, light and dark, laptop and phone, and every movement below works in it.
+**Open `design/v2/index.html`** (double click, no server). It has all 40 screens, light and dark, laptop and phone, and every movement below works in it.
 The bar at the bottom left goes from screen to screen. Nothing of this is in the app yet; it waits for the owner's review.
 
 **What the owner asked for (2026-12-29):** "the overall website's feel should be premium and easy UI/UX", "good amount of microinteractions and animations",
@@ -488,7 +493,10 @@ Linear's overall design and Apple's design sense, standard component libraries p
 
 | Moment | What moves | Time |
 |---|---|---|
-| Match finishes | 500 dots fly into their groups. This is the big moment, and it happens once per run | About 1 s, springs |
+| Matching runs | Students who can't apply step aside, a light passes over the rest, requirements tick off one by one with a real line from a resume, then the dots fly into their groups | About 5 s in the preview, can be skipped. **In the app it follows the real steps and never waits for the animation** |
+| The ranked list arrives | Rows come in one after another | 420 ms each, 42 ms apart, first 17 rows only |
+| Tuning a slider | Each row travels to its new place, and the dots with it | 280 ms |
+| Charts open | Lines draw, bars rise | 480 to 700 ms, once |
 | CGPA slider, branch, "Try it" on Why | Dots cross over while the slider moves, and the count rolls | Springs, can change direction midway |
 | Any press | The button gives by 3% | 120 ms |
 | Tabs and menu | The grey pill slides to the new place | 260 ms |
@@ -532,14 +540,37 @@ shadcn, styled in CSS modules: no Tailwind, but each component is written by han
 |---|---|---|
 | U1 | Tailwind, shadcn, colours and type as variables, the frame, `Cmd K`, theme switch | Old pages open inside the new frame with nothing broken |
 | U2 | Dots, proof squares, groups, resume panel | Each works by keyboard and has a test |
-| U3 | Checklist, Results, one student open, Needs a look, Compare | The main flow test passes on the new screens |
-| U4 | Today, Companies, Company, Students, Student | Every number opens its students |
+| U3 | Checklist, the running screen, Results with tuning (4.14), one student with the resume beside, Needs a look, Compare, Publish | The main flow test passes on the new screens; a run that ends early is shown at once |
+| U4 | Today, Companies, Company, Students, Student, with the placement status (4.13) | Every number opens its students |
 | U5 | Shortlist, outcomes, Why, Ask | A pasted reply of 12 names is recorded in under 30 s |
-| U6 | Student side, sign in, landing | A student uploads from a phone |
-| U7 | Insights, Quality, Settings | The same KPI is equal on every screen |
+| U6 | Student side with the resume review (4.15) and published names (4.16), sign in, landing | A student uploads from a phone and sees what to fix |
+| U7 | Dashboard with charts, Quality, Settings | The same KPI is equal on every screen, and each chart has a table |
 | U8 | Remove the old styles, `design/index.html` and unused code | axe clean on all screens, light and dark, 390 and 1,280 px; browser tests pass |
 
-**Checked on the preview (2026-12-29):** 27 interactions run by a script, all pass. axe (WCAG 2.1 AA) finds nothing on the 37 screens as they open, light or dark. No page is wider than a 390 px phone; wide tables scroll inside themselves.
+#### Second round, after the owner's review (2026-12-29)
+
+| Owner's point | Where in the preview |
+|---|---|
+| Track who is placed | Students (status, company, package, date, filters, "Mark placed"), one student, Today, Dashboard |
+| Matching with a good animation, then a smooth list | Checklist, then Match students. Or the screen "Matching, while it runs" |
+| Click a student: resume, and why they are there | Results. Reasons on the left, the resume on the right; a click on a reason marks its line |
+| Tune the setup, on the left | Results, "Tune the ranking" |
+| Publish, and students see who was shortlisted | Results, Publish shows both sides first. Student, my results |
+| Charts | Dashboard: line, donut, two histograms, bars, and the same numbers as a table |
+| Resume review | Student, resume review |
+| Assistant is not visible | "Ask Prism" in the menu and at the bottom right of every page of the placement team |
+
+**Why the assistant could not be seen:** the service behind it is built and tested with a pretended model, but its panel was never built (6.2). The preview also shows questions
+about the whole season ("Which branch needs the most help?"). Today's four tools know one job only, so this needs a read-only tool over the Insights figures (6.3).
+
+**Which numbers are worth showing.** A number is kept only if someone does something different because of it.
+
+| For | Shown | Left out, and why |
+|---|---|---|
+| Placement team | Placed against last season, where all 500 are, packages, CGPA against placement, branches, companies, where students are lost | Average match score, number of logins, resumes per day: nobody acts on them |
+| Student | Their own process, jobs they could apply for, what jobs of their role ask for against what their resume shows, lines to fix | A score, a rank, a chance of being placed, or a comparison with others: it hurts and does not say what to do |
+
+**Checked on the preview (2026-12-29):** 37 interactions run by a script, all pass. axe (WCAG 2.1 AA) finds nothing on the 40 screens as they open, light or dark. No page is wider than a 390 px phone; wide tables scroll inside themselves.
 Not checked: a real phone, a screen reader, and other browsers than Chromium.
 
 ### 7.2 What is live now: Register
@@ -691,7 +722,7 @@ The example is the product, so there are no feature cards and no stock pictures.
 **States:** wrong password (says "email or password", never which), not verified (offers a new link in place), too many tries (says when to try again), link expired. The typed email is
 kept after an error. **A7 Account** (both roles): name, email, change password, delete my account.
 
-### 8.5 Officer: daily work
+### 8.5 Placement team: daily work
 
 **O0 Today.** *What needs me now, and is the season going well?*
 
@@ -1012,7 +1043,7 @@ with a colleague. Selecting students offers "Copy emails", so the officer can co
 "What would have helped" recalculates this student's own past results with that one item proven. It is arithmetic, not a prediction of being hired. The wording is about the resume, never about
 the person. The officer copies the note; Prism sends nothing.
 
-### 8.6 Officer: Insights
+### 8.6 Placement team: Insights (called Dashboard, D118)
 
 For finding root causes across the season. Five tabs, each named by the question it answers. All of them share one filter line: season, branch, role, company, dates. Changing a filter
 updates every figure on the page.
@@ -1182,7 +1213,7 @@ department head.
 - **Ask in words** fills in those same controls and shows them, so the officer can check what was understood. AI never writes a database query and never states a number itself.
 - **Can count:** students, job results, shortlist entries, offers. **Can split by:** branch, CGPA band, role, company, job, group, skill, stage, reason, month. That covers questions we haven't thought of.
 
-### 8.7 Officer: upkeep
+### 8.7 Placement team: upkeep
 
 **O7 Quality.** *Is Prism working today?*  **O8 Settings.** *What does it know?*
 
@@ -1266,7 +1297,7 @@ Students visit rarely, often on a phone. One column, plain words, no scores, no 
 +----------------------------------------------------------------------------------------------+
 ```
 
-Results appear only after the officer publishes them. Group and proof are shown; score, position and other students never are. **Empty:** "Nothing published yet. Your resumes are checked for every
+Results appear only after the placement team publishes them. Group and proof are shown, and who was shortlisted by name and branch (D116). A score, a position, or anything else about another student never is. **Empty:** "Nothing published yet. Your resumes are checked for every
 open job automatically."
 
 ### 8.9 Small screens, and every screen's other states
@@ -1332,7 +1363,7 @@ its students delete their accounts or turn availability off without being placed
 | O9, O10 | A new resume appears under its roles without any officer action |
 | O11, I1 to I5 | Every number opens exactly the students it counts, and the same KPI is equal on every screen |
 | O7, O8 | The owner sees why a run is waiting; a new alias works on the next run |
-| S1 to S4 | A student can see and report a misread item. A missing CGPA is "unknown", not zero. No score, rank or other student appears |
+| S1 to S4 | A student can see and report a misread item. A missing CGPA is "unknown", not zero. No score or rank appears. Of other students, only name and branch on a published shortlist (D116) |
 | All | Keyboard only, 390 px wide, long names, and each state in §8.9 |
 
 ## 9. Document pipeline
@@ -1814,6 +1845,23 @@ After AI reads everyone (U, not shown, has few matches):
 **What it shows:** fit placed the skill list Q above the real builder R. AI-checked marks reversed that. It is also why fit shouldn't decide
 who gets read: with a short reading list, R could have been left out.
 
+### 11.10 Tuning one job (D117)
+
+| Setting, as people read it | Name in `settings.py` | Start | Range |
+|---|---|---|---|
+| Good starts at | `good` | 55 | 30 to 74 |
+| Strong starts at | `strong` | 75 | 60 to 95 |
+| Core items a Good student may miss | `good_core_misses` | 1 | 0 to 2 |
+| A skill that is only listed counts | `d_listed` | 35% | 0 to 70% |
+| Good-to-have items count | `nice` | 20% | 0 to 40% |
+
+- Presets: Strict, Balanced (the start), Wide net. Reset goes back to Balanced.
+- The marks from the saved readings are scored again. No resume is read again and no AI is called. The scoring code in `ai/` does it, never a copy in the browser; the preview has a copy only because it has no server.
+- The panel shows how many come in and leave, and **how many good students missed before would now be found:** students a company took, or the team added by hand, from below Good.
+- **Read that number with care.** A wide net always finds more, and sends more weak students too. With few past cases it can flatter a setting that only fits those cases. So the panel always shows both numbers, says how many cases there are, and shows nothing below 5 cases.
+- A published run can't be tuned. Tuning again makes a new version of the result, and the old one stays.
+- Policy settings (§16.6) can't be tuned here: experience, blocking rules, and the order used > related > listed.
+
 ## 12. Retrieval
 
 ### 12.1 Where search is used
@@ -1938,6 +1986,29 @@ decision here); whether the free limits stay. Google says stated limits aren't g
 ### 13.3 Fallback
 
 Without AI, marks come from skill names alone and fit gives the order (S4). That is also what happens when the model is gone for good.
+
+### 13.4 Resume review for students (D115)
+
+**What the student gets:** up to 6 points, each with the exact line, what is unclear, what to add, and an example with blanks for facts only the student knows; up to 2 good lines; and the skills that are
+listed but shown in no work, with how many jobs ask for them.
+
+| Who | Does |
+|---|---|
+| AI, prompt `resume_review.v1` | Decides first if the text gives orders to its reader. Sorts entries into done and not done, and writes points only for the second kind: unclear work, own part missing, no result, empty words, language |
+| Code, `ai/prism/judge/resume_review.py` | Drops a point whose quote is not in the resume, that names a score, rank or protected trait, or whose example adds a number. Finds the listed skills |
+
+**Measured on 18 made-up cases with the real model (2026-12-29),** 12 used while writing the prompt and 6 kept aside:
+
+| | While writing (12) | Kept aside (6) |
+|---|---|---|
+| Planted problems found | 7 of 7 | 2 of 2 |
+| Orders to the reader recognised, or rightly not seen | 12 of 12 | 6 of 6 |
+| Good entries criticised without need | 2 of 13 | 1 of 6 |
+
+This is a small test on made-up text. The kept-aside cases were run once before with an earlier version of the prompt, so they are not fully untouched. The weak point is that the model still criticises a good entry now and then,
+so the screen says it can be wrong and lets the student report it. Real resumes come next. Repeat with `python -m evals review-ai --show`.
+
+**Not built:** the step after upload that runs it once per resume version, storage, API and screen (4.15). One request per upload, from the same daily limit as reading; reading goes first.
 
 ## 14. Assistant and MCP server
 
@@ -2716,6 +2787,8 @@ documents that hold AI output. Types come from Zod for web data and Pydantic for
 | Collection | Holds | Main indexes and the query they serve |
 |---|---|---|
 | `users` | Kept. Adds `facts` (CGPA, branch, batch, each with source) and `availableForPlacement` | `email` unique; `{role, availableForPlacement}` for run start; `{role, facts.batch.value}` for one season |
+| `placements` | **Planned (D114).** Student, company, role, package, date, source (outcome or by hand), who set it, undone or not | `{studentId}` unique where active; `{companyId}` |
+| `resumeReviews` | **Planned (D115).** Points, good lines, listed skills, which points the student marked as fixed | `{resumeVersionId, promptVersion}` unique |
 | `companies` | Name, notes | `nameKey` unique |
 | `jobs` | Company, title, file, status, open or closed, current checklist, published run | `{companyId, createdAt}` for company page |
 | `checklists` | Versioned items and rules | `{jobId, version}` unique |
@@ -2804,7 +2877,7 @@ Input is validated with Zod in the web app and Pydantic in the AI service. Lists
 | `GET /api/admin/runs/:id/new-results` | O | none | results that came after publishing, with the group before | none |
 | `POST /api/admin/runs/:id/new-results` | O | students, each with the `updatedAt` the officer saw | accepted, left | `CONFLICT` if a result changed since |
 | `GET /api/admin/runs/:id/results/:studentId` | O | none | all marks and proof | none |
-| `POST /api/admin/runs/:id/publish` | O | on or off | run | run not finished |
+| `POST /api/admin/runs/:id/publish` | O | on or off; planned: show names or not | run | run not finished |
 | `PUT, DELETE /api/admin/jobs/:id/shortlist/:studentId` | O | note, override reason | entry | reason needed outside Strong and Good |
 | `GET /api/admin/resumes/:id/file` | O | none | the PDF of a resume in use; logged | none |
 | `GET /api/admin/jobs/:id/export` | O | format | CSV or printable page | none |
@@ -2814,6 +2887,9 @@ Input is validated with Zod in the web app and Pydantic in the AI service. Lists
 | `POST /api/admin/jobs/:id/open` | O | on or off | job; open JDs match new resumes | not approved |
 | `GET /api/admin/jobs/:id/outcomes` | O | none | day sent, students per stage, every row with stage, reason and dates | none |
 | `POST /api/admin/jobs/:id/outcomes` | O | `studentIds` or `pasted`; `stage`, `reason` or both; `on` (day), `isCorrection` | `recorded`, `skipped` (already further), `notMatched` | Not an error: a name that fits two students or none is in `notMatched`, with who it could be |
+| `PUT, DELETE /api/admin/students/:id/placement` | O | **Planned.** company, role, package, date | status | `CONFLICT` already placed |
+| `POST /api/admin/runs/:id/tune` | O | **Planned.** the five settings (§11.10), save or only look | who comes in, who leaves, past misses found | out of range; run published |
+| `GET /api/resumes/:id/review`, `PUT .../review/points/:n` | S | **Planned.** none; fixed or not | the review | not ready |
 | `GET /api/admin/today` | O | none | KPIs, things to do, open jobs | none |
 | `GET /api/admin/students/:id` | O | none | facts, every job result, what would have helped | none |
 | `GET /api/admin/jobs/:id/why` | O | none | losses by rule, effect of changes, requirement counts | no finished run |
@@ -2828,7 +2904,7 @@ Input is validated with Zod in the web app and Pydantic in the AI service. Lists
 | `POST /api/resumes/:id/retry` | S | none | resume | not failed |
 | `POST /api/resumes/:id/report` | S | item, message | saved | none |
 | `GET, PUT /api/profile` | S | facts, availability | profile | none |
-| `GET /api/results` | S | none | published group, proof, gaps | none |
+| `GET /api/results` | S | none | published group, proof, gaps; planned: names and branches of the shortlisted | none |
 | Auth, account, skills, roles, health | as now | kept | kept | kept |
 
 **Internal routes on the AI service.** Called only by the web app, never by a browser.
@@ -2848,7 +2924,7 @@ Input is validated with Zod in the web app and Pydantic in the AI service. Lists
 Every call carries a signature over the method, path, body, officer ID and time, using a shared secret. It
 expires in 60 seconds. The service then checks that the officer may see that job or run.
 
-Students never receive a score, rank or anything about another student.
+Students never receive a score or rank. About other students they receive only name and branch, only for a published shortlist, and only if the names are switched on (D116).
 
 **CSV safety:** cells starting with `=`, `+`, `-`, `@`, tab or return are prefixed with `'`. v0.1 is open to
 formula injection here.
@@ -3127,7 +3203,7 @@ speed, package size for Vercel, exact comparison speed.
 | 3.3 | S3 and S4 on E1 and E2; X3, first part of X4 | §16, §20 | **Done 2026-12-29, results in `ai/evals/reports/experiments.md`.** Average precision (MAP), without AI: on E2 (made up) keywords 0.541, one vector 0.521, v0.1 rules 0.668, **v1 0.738**, clearly better than all three. On E1 (public) keywords 0.851, one vector 0.862, v0.1 0.483, **v1 0.865**: better than v0.1, **but no better than keywords**. Most E1 jobs are outside our skill list. The lead on E2 is a little flattering, because one choice was made on the same jobs. Swapping name, college or city moves nobody. X3: cutting long text into pieces is no better on this data. X10: weights stay |
 | 3.4 | `prism match jd.pdf resumes/` on the command line | §11 | **Done 2026-12-29.** 30 resumes in about 24 s, ranked, with proof lines and the files it could not read |
 
-### Phase 4: Officer product
+### Phase 4: Placement team product
 
 | # | Feature | Spec | Done when |
 |---|---|---|---|
@@ -3143,6 +3219,10 @@ speed, package size for Vercel, exact comparison speed.
 | 4.10 | Today (O0), one student (O10) and Why (O11) | §8 | **API done 2026-12-29:** losses add up to the total, and "what would change it" is a real recalculation; under 0.4 s with 500 students and 24 runs on a local database. Newly eligible students were never read, so their good matches are a range. Open: the three screens. Until then the first page shows the company list. Also open here: one resume with a missing record must not stop a whole run |
 | 4.11 | Insights: Season, Left behind, Skills, Outcomes, with "Explain" | §8.6 | **Services and routes done 2026-12-29,** checked against the totals and planted causes of the two made-up seasons; 80 to 270 ms with 500 students on a laptop, not yet measured on Atlas. Open: the screens, and "If 30 students added proof of Docker" (I3), which needs a real recalculation by the AI service. Goal: every number opens exactly the students it counts; statistics functions match worked examples |
 | 4.12 | Extra: Explore, saved views; then "ask in words" (needs Phase 6) | §8.6 | **Explore and saved views: services and routes done 2026-12-29.** Open: the screen, its CSV export, and "ask in words". Goal: any table equals a direct database count; only listed fields are accepted |
+| 4.13 | Placement status (D114) | §21, §22 | Accepting an offer places the student everywhere; by hand works too, with undo; a placed student is not in the next run; the count is equal on every screen |
+| 4.14 | Tuning one job (D117) | §11.10 | Same settings give the same result in the panel and in a new run; under 1 s with 500 students; no AI calls; a published run refuses |
+| 4.15 | Resume review for students (D115) | §13.4 | A review is there within a minute of upload, or the page says why not; every quote opens its line; 20 real resumes checked by a person |
+| 4.16 | Shortlisted names after publishing (D116) | §8.8, §25 | The raw answer holds only name and branch of others; the switch works; sign-up says that names can be shown |
 
 **Phase done when** someone who hasn't seen Prism goes from JD to export without help, on 600 made-up students locally.
 
@@ -3164,6 +3244,7 @@ speed, package size for Vercel, exact comparison speed.
 |---|---|---|---|
 | 6.1 | College search and the four tools | §12.1, §14.1 | **Done 2026-12-29.** Another run's students, versions and IDs are refused, and the tools write nothing. A search over 8,000 entries takes about 0.2 s, without the time of the real embedder. Uses exact search on plain MongoDB; Atlas comes with 7.4 |
 | 6.2 | Tool loop, citations, answer checks, grader, panel (O6) | §14, §15.1, §16.14 | **AI service done 2026-12-29,** tested with a fake model only. Saving turns and the question limit are done in the web API. Open: the panel, and G8 and G11 on the real model, which need the owner's Flash-Lite limits. `python -m evals assistant` measures them |
+| 6.3 | Questions about the season, from any page | §7.1, §14 | One read-only tool over the Insights figures; the answer gives the same number as the dashboard and links to it |
 
 ### Phase 7: Run it for real
 

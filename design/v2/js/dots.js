@@ -13,7 +13,7 @@ class Dots {
   // groups: [{ ids, color, min }]. Returns the left edge of each group, for the labels above
   layout(groups) {
     const w = this.c.offsetWidth || 600; if (this.stack) return this.rowsLayout(groups, w); const n = groups.reduce((a, g) => a + g.ids.length, 0), gap = 18; let s = this.max || 13, rows, cols;
-    for (; s > 4; s -= .5) { rows = Math.max(4, Math.floor((this.h || 112) / s)); cols = groups.map((g) => Math.ceil(g.ids.length / rows)); if (cols.reduce((a, k, i) => a + Math.max(k * s, groups[i].min ?? 62) + gap, -gap) <= w) break; }
+    for (; s > 4; s -= .5) { rows = Math.max(2, Math.floor((this.h || 112) / s)); cols = groups.map((g) => Math.ceil(g.ids.length / rows)); if (cols.reduce((a, k, i) => a + Math.max(k * s, groups[i].min ?? 62) + gap, -gap) <= w) break; }
     let x = 0; const to = [], at = [];
     const tone = getComputedStyle(this.c); groups.forEach((g, i) => { const c = tone.getPropertyValue(g.color).trim(); at.push(x); g.ids.forEach((id, k) => to.push({ id, x: x + Math.floor(k / rows) * s + s / 2, y: (k % rows) * s + s / 2, c, g: i, a: 1 })); x += Math.max(cols[i] * s, g.min ?? 62) + gap; });
     this.r = Math.min(s * .36, 4.6); this.w = w; this.rows = Math.min(rows, Math.max(...groups.map((g) => g.ids.length), 1)); return { to, at, n };

@@ -36,6 +36,7 @@ const STUDENTS = names.map((name, i) => {
   // 3 used with a result, 2 used, 1 only listed, 0 not shown
   const lv = { 0: [3, 2, 2, 1.6, .5, 1, .4], 1: [2, 1.8, 2, 1, .3, 1, .3], 2: [1, 1.6, 1.5, .8, .2, 1, .2], 3: [.2, .8, .9, .4, 0, 1, 0], 4: [1.4, 1.5, 1.2, .8, .2, 1, .2] }[s.g] || [.3, .7, 1, .4, .1, .8, .1];
   s.m = lv.map((v, k) => Math.max(0, Math.min(3, Math.round(v + (k > 1 || s.g > 1 ? rnd() * 1.4 - .7 : 0)))));
+  if (i % 7 === 4 && s.g === 1) s.m[1] = 1; // Good, with one core item that is only listed
   if (s.g === 0) { s.m[0] = i % 3 ? 3 : 2; s.m[1] = 2; } if (s.g === 0 && i === 2) s.m = [3, 2, 2, 1, 0, 0, 0];
   s.q = s.m.map((v, k) => { const pool = QUOTES[REQS[k].id]; return v > 1 ? pool[(i + k) % pool.length] : v === 1 ? ["Python, SQL, " + (REQS[k].any ? "Django" : REQS[k].name) + ", Git", "Skills list"] : null; });
   s.why = s.g === 4 ? (i < 68 ? "CGPA unknown" : i < 70 ? "Hidden text found" : "Two graduation years") : ""; if (i >= 62 && i < 68) s.noCgpa = true;
@@ -52,8 +53,37 @@ const COMPANIES = [
   { id: "lumen", name: "Lumen", c: "#28723f", jobs: 1, open: 0, sent: 12, offers: 3, days: 2.1, last: "9 days ago" },
   { id: "cobalt", name: "Cobalt Labs", c: "#2456b8", jobs: 3, open: 1, sent: 44, offers: 16, days: 2.8, last: "12 days ago" },
   { id: "fern", name: "Fern Health", c: "#7a3f86", jobs: 2, open: 1, sent: 26, offers: 9, days: 3.6, last: "34 days ago" },
+  { id: "tarnwell", name: "Tarnwell", c: "#1c6e8c", jobs: 3, open: 0, sent: 96, offers: 27, days: 3.1, last: "21 days ago" },
+  { id: "brightmoor", name: "Brightmoor", c: "#b0483f", jobs: 2, open: 0, sent: 63, offers: 18, days: 3.4, last: "26 days ago" },
+  { id: "kestrel", name: "Kestrel Pay", c: "#5b6472", jobs: 2, open: 0, sent: 50, offers: 12, days: 2.9, last: "33 days ago" },
 ];
 const co = (id) => COMPANIES.find((c) => c.id === id);
 const SKILLS = [["Docker", 11, 42, 96, "Resume help"], ["LLM apps", 9, 61, 83, "Resume help"], ["Kubernetes", 6, 9, 51, "Training"], ["Java", 10, 121, 140, "Resume help"], ["React", 14, 168, 71, "No gap"], ["SQL", 17, 203, 98, "No gap"]];
 const LEFT = [["No resume uploaded", 38, "Student", "Remind them"], ["Never met a cutoff", 44, "Company", "Ask for less"], ["Skills listed without proof", 64, "Student", "Rewrite the resume"], ["A core skill is missing", 58, "Training", "Plan a course"], ["Good match, ranked just below", 23, "You", "Take a second look"], ["Needs a look, never settled", 12, "You", "Settle them"]];
 const OUT = [["Aarti Menon", 0, "Offer accepted", ""], ["Farhan Qureshi", 0, "Offer, waiting", "Has 2 offers"], ["Gita Suresh", 1, "Not selected", "Interview depth"], ["Harsh Vora", 1, "Not selected", ""], ["Ila Banerjee", 2, "Interviewed", "Added by you: strong SQL"], ["Parth Goel", 0, "Offer accepted", ""], ["Riya Bhat", 1, "Interviewed", ""], ["Uday Iyer", 1, "Interviewed", ""], ["Naina Shah", 1, "Not selected", "Test"], ["Tejas Das", 1, "Not selected", "Test"], ["Jaya Reddy", 2, "Not selected", "Test"], ["Mohit Sinha", 1, "Not selected", "Withdrew"]];
+
+/* Where each student stands this season. Everything the dashboard shows is counted from this one list.
+   Nobody who is ranked for Acme (ids 0 to 70) is placed yet, because placed students are left out of new jobs. */
+const LIFT = { CSE: .7, IT: .5, ECE: 0, ME: -.6 };
+const likely = (s) => (s.noCgpa ? 7 : s.cgpa) + LIFT[s.branch] + ((s.id * 37) % 100) / 60;
+const stageOf = (() => {
+  const best = (a) => [...a].sort((x, y) => likely(y) - likely(x)), stage = new Map(), put = (a, k) => a.forEach((s) => stage.set(s.id, k)), left = () => STUDENTS.filter((s) => !stage.has(s.id));
+  put(STUDENTS.filter((s) => s.g < 0), 5); put(best(STUDENTS.filter((s) => (s.id > 118 && s.id < 414) || s.id > 431).filter((s) => s.g >= 0 && s.id !== 300)).slice(0, STAGES[0][1]), 0);
+  put([...left()].filter((s) => s.id > 70 && s.id !== 300).sort((x, y) => x.cgpa - y.cgpa).slice(0, STAGES[4][1]), 4);
+  put(best(left()).slice(0, STAGES[1][1]), 1); put(best(left()).slice(0, STAGES[2][1]), 2); put(left(), 3);
+  return (s) => stage.get(s.id);
+})();
+const HIRED = [["acme", 11, "AI Engineer Intern"], ["helio", 20, "SDE 1"], ["northwind", 5, "Backend Intern"], ["orbit", 2, "Product Intern"], ["lumen", 2, "Data Analyst"], ["cobalt", 15, "Software Engineer"], ["fern", 9, "Data Engineer"], ["tarnwell", 26, "Graduate Engineer"], ["brightmoor", 17, "Systems Engineer"], ["kestrel", 11, "Web Developer"]];
+const PAY = [[3, 31], [6, 42], [9, 24], [12, 12], [15, 6], [18, 3]]; // lakh a year, from this figure, and how many
+const MONTHS = [["Aug", 4], ["Sep", 18], ["Oct", 29], ["Nov", 41], ["Dec", 26]];
+const spread = (rows) => rows.flatMap((r) => Array(r[1]).fill(r));
+// The placed ones have better marks than the rest, as in a real batch
+STUDENTS.filter((s) => stageOf(s) === 0).forEach((s, i) => { s.cgpa = Math.min(9.8, Math.round((s.cgpa + ((i * 29) % 24) / 10) * 10) / 10); });
+const PLACED = (() => {
+  const jobs = spread(HIRED), pay = spread(PAY), when = spread(MONTHS);
+  return new Map(STUDENTS.filter((s) => stageOf(s) === 0).map((s, i) => { const j = jobs[(i * 37) % 118], p = pay[(i * 53) % 118], w = when[(i * 61) % 118]; return [s.id, { co: j[0], role: j[2], pay: p[0] + ((i * 7) % 30) / 10, when: 1 + ((i * 11) % 27) + " " + w[0] }]; }));
+})();
+const placedCount = () => PLACED.size;
+const isBusy = (s) => !PLACED.has(s.id) && [1, 2].includes(stageOf(s));
+const statusOf = (s) => (PLACED.has(s.id) ? "Placed" : isBusy(s) ? "In process" : "Not placed");
+const share = (n, of) => Math.round((n / of) * 100);
