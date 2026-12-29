@@ -1,7 +1,7 @@
 import { createServer, type IncomingHttpHeaders, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { z } from "zod";
-import { AiServiceError, callAi, getAiHealth } from "@/lib/ai-client/client";
+import { AiServiceError, callAi, getAiHealth, wakeAi } from "@/lib/ai-client/client";
 import { signCall } from "@/lib/ai-client/sign";
 
 const SECRET = "a".repeat(32);
@@ -49,6 +49,16 @@ describe("AI service client", () => {
       reply = badReply;
 
       await expect(getAiHealth()).rejects.toThrow(AiServiceError);
+    });
+  });
+
+  describe("wakeAi", () => {
+    it("asks for the service's health and doesn't throw when that fails", async () => {
+      received = undefined as unknown as typeof received;
+      reply = { status: 500, body: "{}" };
+
+      await expect(wakeAi()).resolves.toBeUndefined();
+      expect(received.url).toBe("/internal/health");
     });
   });
 

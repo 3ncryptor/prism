@@ -2,9 +2,11 @@ import { z } from "zod";
 import { getAiServiceSecret, getAiServiceUrl } from "@/lib/config/env";
 import { signedHeaders, type Actor } from "@/lib/ai-client/sign";
 import type { components, paths } from "@/lib/ai-client/types";
+import { logger } from "@/lib/logger";
 
 const HEALTH_TIMEOUT_MS = 3_000;
 const DEFAULT_TIMEOUT_MS = 10_000;
+const WAKE_TIMEOUT_MS = 30_000;
 
 export type AiHealth = components["schemas"]["Health"];
 
@@ -74,6 +76,15 @@ export async function callAi<M extends Method, P extends PathWith<M>>(
 /** The one unsigned route: it shows only up or down. */
 export async function getAiHealth(): Promise<AiHealth> {
   return send("/internal/health", {}, aiHealthSchema, HEALTH_TIMEOUT_MS);
+}
+
+/** After a quiet spell the service needs about 10 s to start. Never throws: nothing waits for it. */
+export async function wakeAi(): Promise<void> {
+  try {
+    await send("/internal/health", {}, aiHealthSchema, WAKE_TIMEOUT_MS);
+  } catch (error) {
+    logger.warn({ err: error }, "The AI service did not wake up");
+  }
 }
 
 async function send<T>(path: string, request: RequestInit, schema: z.ZodType<T>, timeoutMs: number): Promise<T> {
