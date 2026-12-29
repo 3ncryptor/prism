@@ -11,10 +11,14 @@ import { BRANCHES } from "@/lib/config/branches";
 import { RESUME_ROLES } from "@/lib/config/resumeRoles";
 import { OTHER_BRANCH, type StudentFilter, type StudentView } from "@/lib/schemas/studentList";
 import type { SkillName } from "@/lib/skills";
-import styles from "./Students.module.css";
 
 const TYPING_PAUSE_MS = 300;
-const VIEWS: [StudentView, string][] = [["ALL", "All"], ["PLACED", "Placed"], ["IN_PROCESS", "In process"], ["NOT_SHORTLISTED", "Never shortlisted"], ["NO_RESUME", "No resume"]];
+/** The dots above filter by placement. */
+const VIEWS: [StudentView, string][] = [
+  ["ALL", "All"],
+  ["NOT_SHORTLISTED", "Never shortlisted"],
+  ["NO_RESUME", "No resume"],
+];
 const CGPA_STEPS = ["9", "8.5", "8", "7.5", "7", "6.5", "6"];
 
 interface StudentFiltersProps {
@@ -53,22 +57,20 @@ export function StudentFilters({ filter, counts, hasShortlists, skills }: Studen
   }
 
   return (
-    <div className={styles.filters} aria-busy={isLoading}>
+    <div className="mt-6 mb-3.5 flex flex-wrap items-center gap-x-4 gap-y-2.5" aria-busy={isLoading}>
       <SearchBox label="Search by name" value={search} onChange={handleSearch} />
-      <div className={styles.quick}>
-        <ToggleGroup label="Show">
-          {VIEWS.filter(([view]) => view !== "NOT_SHORTLISTED" || hasShortlists).map(([view, label]) => (
-            <Toggle key={view} isOn={filter.view === view} onClick={() => show({ view })}>
-              {label} {counts[view]}
-            </Toggle>
-          ))}
-        </ToggleGroup>
-        <Button aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
-          More filters{used > 0 && `, ${used} in use`}
-        </Button>
-      </div>
+      <ToggleGroup label="Show">
+        {VIEWS.filter(([view]) => view !== "NOT_SHORTLISTED" || hasShortlists).map(([view, label]) => (
+          <Toggle key={view} isOn={filter.view === view} onClick={() => show({ view })}>
+            {label} {counts[view]}
+          </Toggle>
+        ))}
+      </ToggleGroup>
+      <Button aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
+        More filters{used > 0 && `, ${used} in use`}
+      </Button>
       {isOpen && (
-        <div className={styles.more}>
+        <div className="grid w-full grid-cols-2 gap-x-3.5 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
           <Select label="Role" value={role ?? ""} onChange={(event) => show({ role: event.target.value })}>
             <option value="">Any role</option>
             {Object.entries(RESUME_ROLES).map(([value, label]) => (

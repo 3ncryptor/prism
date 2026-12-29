@@ -74,7 +74,7 @@ function findNeverShortlisted({ available, entries }: KpiFacts, until: Date): st
 }
 
 /** From the upload of a JD to the first student sent for it. */
-function averageDays({ jobs, entries }: KpiFacts, until: Date): number | null {
+export function averageDays({ jobs, entries }: Pick<KpiFacts, "jobs" | "entries">, until: Date): number | null {
   const entriesOf = Map.groupBy(entries, ({ jobId }) => jobId);
   const days = jobs.flatMap(({ id, createdAt }) => {
     const sent = (entriesOf.get(id) ?? []).flatMap(({ stageDates }) => stageDates.SENT?.getTime() ?? []);

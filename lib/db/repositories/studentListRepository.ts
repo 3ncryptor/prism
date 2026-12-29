@@ -10,8 +10,9 @@ const IN_VIEW: Record<StudentView, Document> = {
   ALL: {},
   PLACED: { status: "PLACED" },
   IN_PROCESS: { status: "IN_PROCESS" },
-  // Someone placed elsewhere needs no shortlist.
-  NOT_SHORTLISTED: { shortlisted: 0, status: { $ne: "PLACED" } },
+  NOT_PLACED: { status: "NOT_PLACED" },
+  // As the KPI counts them: someone placed elsewhere, or not looking, needs no shortlist.
+  NOT_SHORTLISTED: { shortlisted: 0, status: { $ne: "PLACED" }, availableForPlacement: { $ne: false } },
   NO_RESUME: { resumes: [] },
 };
 
@@ -92,7 +93,7 @@ export class StudentListRepository {
           ...(Object.keys(cgpa).length > 0 && { "facts.cgpa.value": cgpa }),
         },
       },
-      { $project: { name: 1, email: 1, facts: 1, id: { $toString: "$_id" } } },
+      { $project: { name: 1, email: 1, facts: 1, availableForPlacement: 1, id: { $toString: "$_id" } } },
       {
         $lookup: {
           from: "resumes",

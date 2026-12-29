@@ -6,7 +6,6 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { FormActions } from "@/components/ui/FormActions";
 import { Input } from "@/components/ui/Input";
 import { callApi } from "@/lib/http/postJson";
-import styles from "./AddCompanyForm.module.css";
 
 /** Opens the new company's page, where its first JD is uploaded. */
 export function AddCompanyForm({ canCancel = false }: { canCancel?: boolean }) {
@@ -25,7 +24,7 @@ export function AddCompanyForm({ canCancel = false }: { canCancel?: boolean }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className={styles.form}>
+    <form onSubmit={handleSubmit} noValidate className="mt-5 max-w-88">
       {/* The officer just asked for this form, so typing can start at once. */}
       <Input label="Company name" name="name" maxLength={100} autoComplete="off" autoFocus={canCancel} error={error} />
       <FormActions>

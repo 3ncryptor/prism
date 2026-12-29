@@ -75,6 +75,13 @@ describe("placement by hand", () => {
     await api.recordOutcomes(jobId, { studentIds: [bela], reason: "OTHER" });
     expect(dataOf(await api.student(bela)).student.status).toBe("NOT_PLACED");
     expect((await view("IN_PROCESS")).count).toBe(0);
+
+    // The company screens count the same two students.
+    const [row] = dataOf(await api.companies()).companies;
+    expect(row).toMatchObject({ name: "Acme", sent: 2, offers: 1, daysToShortlist: 0 });
+    const { jobs, stops } = dataOf(await api.company(row.id));
+    expect(jobs).toMatchObject([{ matches: { good: 2, eligible: 2 }, sent: 2, offers: 1 }]);
+    expect(stops).toEqual([{ reason: "OTHER", students: 1 }]);
   });
 
   it("refuses wrong input and people who are not students", async () => {

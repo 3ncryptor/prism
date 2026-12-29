@@ -1,6 +1,6 @@
 import type { CompanyRow } from "@/lib/services/companyService";
 
-export type SortKey = "name" | "jobs" | "openJobs" | "lastActivityAt";
+export type SortKey = "name" | "jobs" | "openJobs" | "sent" | "offers" | "daysToShortlist" | "lastActivityAt";
 export type Filter = "ALL" | "OPEN" | "QUIET";
 
 export interface View {
@@ -17,6 +17,10 @@ const ORDER: Record<SortKey, (a: CompanyRow, b: CompanyRow) => number> = {
   name: (a, b) => a.name.localeCompare(b.name),
   jobs: (a, b) => b.jobs - a.jobs,
   openJobs: (a, b) => b.openJobs - a.openJobs,
+  sent: (a, b) => b.sent - a.sent,
+  offers: (a, b) => b.offers - a.offers,
+  // Slowest first. A company without a sent list has no number, so it counts as the smallest.
+  daysToShortlist: (a, b) => (b.daysToShortlist ?? -1) - (a.daysToShortlist ?? -1),
   lastActivityAt: (a, b) => b.lastActivityAt.getTime() - a.lastActivityAt.getTime(),
 };
 

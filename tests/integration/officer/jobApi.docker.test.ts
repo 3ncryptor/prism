@@ -386,6 +386,7 @@ describe("companies, JDs and checklists with the real AI service and MongoDB, AI
       () => api.accept(id, []),
       () => api.why(id),
       () => api.student(id),
+      () => api.setGoals({}),
       () => api.place(id, {}),
       () => api.unplace(id),
       () => api.today(),

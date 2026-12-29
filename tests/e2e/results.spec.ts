@@ -454,3 +454,55 @@ test("a student's page says what would have opened a job, with a note to copy", 
     await ai.stop();
   }
 });
+
+/** Two students sent a list to a company: one accepted, one stopped after the test. */
+async function addOutcomes(jobId: string, ids: string[]): Promise<string> {
+  return withDatabase(async (db) => {
+    const now = new Date();
+    const entry = (studentId: string, end: object) => ({
+      _id: randomUUID(), jobId, studentId, note: "", overrideReason: null, sentGroup: "GOOD", addedBy: "officer", createdAt: now, updatedAt: now, ...end,
+    });
+    await db.collection<{ _id: string }>("shortlists").insertMany([
+      entry(ids[0], { stage: "ACCEPTED", stoppedBy: null, stageDates: { SENT: now, ACCEPTED: now } }),
+      entry(ids[1], { stage: "SENT", stoppedBy: "TEST", stageDates: { SENT: now } }),
+    ]);
+    const job = await db.collection<{ _id: string; companyId: string }>("jobs").findOne({ _id: jobId });
+    return job!.companyId;
+  });
+}
+
+for (const look of LOOKS) {
+  test(`goals and a company with outcomes meet WCAG 2.2 AA and fit, ${look.colorScheme}, ${look.viewport.width} px`, async ({ browser, baseURL }) => {
+    const { jobId, ids } = await addRun([{ name: "Asha Rao", group: "GOOD" }, { name: "Dev Malhotra", group: "GOOD" }]);
+    const companyId = await addOutcomes(jobId, ids);
+    const context = await browser.newContext({ baseURL, ...look });
+    const page = await context.newPage();
+    await openAsOfficer(page);
+
+    // Other tests may have set goals already, because the whole team shares them.
+    await page.getByRole("link", { name: /^(Set|Change) goals$/ }).click();
+    await page.getByLabel("Students placed").fill("a lot");
+    await page.getByRole("button", { name: "Save goals" }).click();
+    await expect(page.getByLabel("Students placed")).toHaveAccessibleDescription("Enter a number.");
+    await expectAccessible(page, "goals");
+    for (const [label, value] of [["Students placed", "75"], ["Never shortlisted", "50"], ["Days from JD", "2"], ["Offers per 10", "4"]]) {
+      await page.getByLabel(label).fill(value);
+    }
+    await page.getByRole("button", { name: "Save goals" }).click();
+    await expect(page.getByText("Goal 75%")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Change goals" })).toBeVisible();
+    // A list sent on the day of the JD took 0 days, which is not "nothing to measure".
+    await expect(page.getByText("Nothing to measure yet")).toHaveCount(0);
+    await expectAccessible(page, "today with goals");
+
+    await page.goto(`/admin/companies/${companyId}`);
+    await expect(page.getByText("1 job, 1 open, 2 students sent, 1 offer")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Where our students stop" })).toBeVisible();
+    await expect(page.getByRole("table", { name: "Jobs" })).toContainText("2 of 2");
+    await expectAccessible(page, "company with outcomes");
+    await page.goto("/admin/companies");
+    await page.getByRole("searchbox").fill("no such company");
+    await expect(page.getByText("No company matches.")).toBeVisible();
+    await context.close();
+  });
+}

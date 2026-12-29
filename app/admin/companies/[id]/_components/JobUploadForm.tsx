@@ -9,7 +9,6 @@ import { Select } from "@/components/ui/Select";
 import { Message } from "@/components/ui/Status";
 import { RESUME_ROLES } from "@/lib/config/resumeRoles";
 import { callApi } from "@/lib/http/postJson";
-import styles from "./JobUploadForm.module.css";
 
 const MAX_MB = 4;
 
@@ -58,7 +57,7 @@ export function JobUploadForm({ companyId, cancelTo }: JobUploadFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className={styles.form}>
+    <form onSubmit={handleSubmit} noValidate className="mt-6 max-w-104">
       <h2>Upload a job description</h2>
       {errors.form && <Message tone="bad">{errors.form}</Message>}
       <Input label="Job title" name="title" maxLength={120} autoComplete="off" placeholder="AI Engineer Intern" error={errors.title} />

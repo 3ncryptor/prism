@@ -6,6 +6,7 @@ export function describeFilter({ q, view, role, skill, branch, minCgpa, maxCgpa 
   return [
     view === "PLACED" && "placed",
     view === "IN_PROCESS" && "in process with a company",
+    view === "NOT_PLACED" && "not placed",
     view === "NO_RESUME" && "no resume",
     view === "NOT_SHORTLISTED" && "never shortlisted",
     q && `the name "${q}"`,

@@ -37,7 +37,8 @@ export type AuditAction =
   | "OUTCOMES_RECORDED"
   /** By hand, for a job found outside Prism. The target is the student. */
   | "STUDENT_PLACED"
-  | "STUDENT_PLACEMENT_UNDONE";
+  | "STUDENT_PLACEMENT_UNDONE"
+  | "GOALS_CHANGED";
 
 /** IDs only. Never put an email, name, token or request body in an entry (buildPlan.md section 24.5). */
 export interface AuditEntry {

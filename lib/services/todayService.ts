@@ -6,7 +6,9 @@ import { runUpdateRepository } from "@/lib/db/repositories/runUpdateRepository";
 import { shortlistRepository } from "@/lib/db/repositories/shortlistRepository";
 import { studentStandingRepository } from "@/lib/db/repositories/studentStandingRepository";
 import { campusMonthStart } from "@/lib/format/campusTime";
+import type { Goals } from "@/lib/schemas/goals";
 import { ACTIVE_STATUSES, type Run } from "@/lib/schemas/run";
+import { getGoals } from "@/lib/services/goalService";
 import { listJobs, type JobRecords } from "@/lib/services/jobService";
 import { getRun, type RunView } from "@/lib/services/runService";
 import { findUnsettled } from "@/lib/services/settlementService";
@@ -20,6 +22,7 @@ export interface TodayView {
   students: number;
   jobs: number;
   kpis: TodayKpis | null;
+  goals: Goals;
   todo: Todo[];
   /** The one that waits longest first. */
   openJobs: OpenJob[];
@@ -27,13 +30,14 @@ export interface TodayView {
 
 /** What needs the officer now, and how the placements go. */
 export async function getToday(now = new Date()): Promise<TodayView> {
-  const [records, companies, hasStudents, available, entries, placedByHand] = await Promise.all([
+  const [records, companies, hasStudents, available, entries, placedByHand, goals] = await Promise.all([
     listJobs(),
     companyRepository.list(),
     studentStandingRepository.hasStudents(),
     studentStandingRepository.listAvailable(),
     shortlistRepository.listCounted(),
     placementRepository.list(),
+    getGoals(),
   ]);
   const runs = await findRuns(records);
   const companyOf = new Map(companies.map(({ _id, name }) => [_id, name]));
@@ -50,6 +54,7 @@ export async function getToday(now = new Date()): Promise<TodayView> {
     students: available.length,
     jobs: records.length,
     kpis: isSetUp ? findKpis({ available, entries, placedByHand, jobs, everEligible: new Set(everEligible) }, now, campusMonthStart(now)) : null,
+    goals,
     todo: findTodos(facts, available.filter(({ hasResume }) => !hasResume), now),
     openJobs: facts
       .filter(({ records: { job } }) => job.isOpen)

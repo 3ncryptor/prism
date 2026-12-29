@@ -5,7 +5,7 @@ import { resumeRoleSchema } from "@/lib/schemas/resume";
 import { optional } from "@/lib/schemas/zodHelpers";
 
 /** The ready-made filters of O9. */
-export const STUDENT_VIEWS = ["ALL", "PLACED", "IN_PROCESS", "NOT_SHORTLISTED", "NO_RESUME"] as const;
+export const STUDENT_VIEWS = ["ALL", "PLACED", "IN_PROCESS", "NOT_PLACED", "NOT_SHORTLISTED", "NO_RESUME"] as const;
 export type StudentView = (typeof STUDENT_VIEWS)[number];
 
 export const OTHER_BRANCH = "OTHER";

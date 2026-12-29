@@ -23,9 +23,9 @@ export class ShortlistRepository {
   }
 
   /** Every entry of every job, with only what counting takes. */
-  async listCounted(): Promise<CountedEntry[]> {
+  async listCounted(jobIds?: string[]): Promise<CountedEntry[]> {
     const fields = { _id: 0, studentId: 1, jobId: 1, stage: 1, stoppedBy: 1, stageDates: 1, createdAt: 1, updatedAt: 1 };
-    return (await this.getCollection()).find().project<CountedEntry>(fields).toArray();
+    return (await this.getCollection()).find(jobIds ? { jobId: { $in: jobIds } } : {}).project<CountedEntry>(fields).toArray();
   }
 
   /** The newest students whom a company took, or whom an officer added against Prism's group. */

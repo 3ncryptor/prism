@@ -30,7 +30,9 @@ export function TodoList({ todo, now }: { todo: Todo[]; now: Date }) {
             </span>
             <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
               <p className="font-medium">{title}</p>
-              <p className="text-small text-soft">{[place, detail, one.since && `Came ${timeAgo(one.since, now)}`].filter(Boolean).join(". ")}</p>
+              <p className="text-small text-soft">
+                {[place, detail?.replace(/\.$/, ""), one.since && `Came ${timeAgo(one.since, now)}`].filter(Boolean).join(". ")}
+              </p>
             </div>
             <ButtonLink href={href} aria-label={`${action}: ${title}${place ? `, ${place}` : ""}`}>
               {action}

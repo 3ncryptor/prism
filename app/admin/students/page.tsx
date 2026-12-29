@@ -1,15 +1,23 @@
 import type { Metadata } from "next";
+import { StudentDots } from "@/app/admin/students/_components/StudentDots";
 import { StudentFilters } from "@/app/admin/students/_components/StudentFilters";
 import { StudentTable } from "@/app/admin/students/_components/StudentTable";
+import { describeFilter } from "@/app/admin/students/_components/describeFilter";
 import { toQuery } from "@/app/admin/students/_components/query";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DownloadLink } from "@/components/ui/Button";
 import { requireRole } from "@/lib/auth/guard";
 import { studentFilterSchema } from "@/lib/schemas/studentList";
 import { getSkills } from "@/lib/services/skillService";
-import { listStudents } from "@/lib/services/studentListService";
+import { listStudents, type StudentList } from "@/lib/services/studentListService";
 
 export const metadata: Metadata = { title: "Students" };
+
+/** With a search or filter, the counts are only of the students found. */
+function titleOf({ ALL, PLACED }: StudentList["counts"], isNarrowed: boolean): string {
+  if (isNarrowed) return `${ALL} ${ALL === 1 ? "student" : "students"} found, ${PLACED} placed`;
+  return ALL === 0 ? "Students" : `${PLACED} of ${ALL} students are placed`;
+}
 
 /** O9. The filters are in the address, so a view can be kept or shared. Spec: buildPlan.md section 8.5. */
 export default async function StudentsPage({ searchParams }: PageProps<"/admin/students">) {
@@ -22,7 +30,15 @@ export default async function StudentsPage({ searchParams }: PageProps<"/admin/s
 
   return (
     <>
-      <PageHeader title="Students" actions={<DownloadLink href={`/api/admin/students/export?${query}`}>Export CSV</DownloadLink>} />
+      <PageHeader
+        title={titleOf(list.counts, Boolean(describeFilter({ ...filter, view: "ALL" })))}
+        actions={<DownloadLink href={`/api/admin/students/export?${query}`}>Export CSV</DownloadLink>}
+      />
+      {list.counts.ALL > 0 && (
+        <div className="mt-5">
+          <StudentDots filter={filter} counts={list.counts} />
+        </div>
+      )}
       <StudentFilters
         filter={filter}
         counts={list.counts}

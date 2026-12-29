@@ -32,6 +32,10 @@ export function onlyListed(key: string): object {
   return { marks, score: 35, resumes: [{ resume, fit: 1, state: "READ", marks, notes: [] }] };
 }
 
+/** As a finished run saves them. */
+const countGroups = (students: MadeUpStudent[]) =>
+  Object.fromEntries([...Map.groupBy(students, ({ group }) => group)].map(([group, members]) => [group, members.length]));
+
 /**
  * A job, its approved checklist and a run with these results, as the AI service would save them.
  * Runs without AI give few groups, so tests of the groups use this.
@@ -59,7 +63,7 @@ export async function addMadeUpRun(db: Db, students: MadeUpStudent[], fields: ob
   });
   await insert("runs", {
     _id: runId, jobId, checklistVersion: 1, status: "DONE", isPublished: false, createdBy: "o", createdAt: now, usesAi: true,
-    students: students.length, settings: SETTINGS, finishedAt: now, ...fields,
+    students: students.length, settings: SETTINGS, finishedAt: now, groups: countGroups(students), ...fields,
   });
 
   const ids: string[] = [];

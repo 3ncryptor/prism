@@ -7,12 +7,12 @@ import { PlacementChip } from "@/components/shared/PlacementChip";
 import { EmptyState } from "@/components/layout/EmptyState";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Message, Status } from "@/components/ui/Status";
+import { cn } from "@/lib/cn";
 import { Table } from "@/components/ui/Table";
 import { RESUME_ROLES } from "@/lib/config/resumeRoles";
 import { callApi } from "@/lib/http/postJson";
 import type { StudentFilter } from "@/lib/schemas/studentList";
 import type { ResumeState, StudentList, StudentRow } from "@/lib/services/studentListService";
-import styles from "./Students.module.css";
 
 const RESUME: Record<ResumeState, { tone: "good" | "warning" | "bad"; words: string }> = {
   GOOD: { tone: "good", words: "Good" },
@@ -88,8 +88,8 @@ export function StudentTable({ query, first, filter }: StudentTableProps) {
           ))}
         </tbody>
       </Table>
-      <div className={styles.end}>
-        <p role="status" className="muted small">
+      <div className="mt-2.5 flex items-center justify-between gap-4">
+        <p role="status" className="text-small text-soft">
           {students.length} of {first.counts[filter.view]}
         </p>
         {cursor && (
@@ -117,21 +117,27 @@ function Row({ student, hasShortlists, isTicked, onTick }: RowProps) {
   const { tone, words } = RESUME[resume];
 
   return (
-    <tr className={styles.row}>
-      <td className={styles.tick}>
-        <input type="checkbox" aria-label={`Select ${name}`} checked={isTicked} onChange={(event) => onTick(id, event.target.checked)} />
+    <tr className="max-sm:relative">
+      <td className="w-8.5 max-sm:absolute max-sm:top-2 max-sm:right-0 max-sm:w-auto">
+        <input
+          type="checkbox"
+          className="size-4.5 accent-accent"
+          aria-label={`Select ${name}`}
+          checked={isTicked}
+          onChange={(event) => onTick(id, event.target.checked)}
+        />
       </td>
-      <th scope="row" className={styles.name}>
+      <th scope="row" className="wrap-anywhere max-sm:pr-8.5!">
         <Link href={`/admin/students/${id}`}>{name}</Link>
       </th>
-      <td className={branch ? undefined : styles.none}>{branch}</td>
+      <td className={cn(!branch && "max-sm:hidden!")}>{branch}</td>
       <td data-number data-label="CGPA">
-        {cgpa ?? <span className="muted">not given</span>}
+        {cgpa ?? <span className="text-soft">not given</span>}
       </td>
-      <td className={roles.length + suggestedRoles.length > 0 ? undefined : styles.none}>
+      <td className={cn(roles.length + suggestedRoles.length === 0 && "max-sm:hidden!")}>
         {labels(roles)}
         {suggestedRoles.length > 0 && (
-          <span className="muted">
+          <span className="text-soft">
             {roles.length > 0 && ", "}
             {labels(suggestedRoles)} suggested
           </span>
@@ -166,7 +172,10 @@ function Selection({ chosen, onClear }: { chosen: StudentRow[]; onClear: () => v
   }
 
   return (
-    <section aria-label="Selected students" className={styles.selection}>
+    <section
+      aria-label="Selected students"
+      className="sticky bottom-2 z-20 max-frame:bottom-[calc(var(--tabbar)+8px)] mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl bg-float px-4 py-2.5 shadow-float"
+    >
       <p>{count} selected</p>
       <Button onClick={() => void copy()}>Copy emails</Button>
       <Button look="text" onClick={onClear}>

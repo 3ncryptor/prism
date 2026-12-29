@@ -25,7 +25,9 @@ import * as quality from "@/app/api/admin/quality/route";
 import * as today from "@/app/api/admin/today/route";
 import * as student from "@/app/api/admin/students/[id]/route";
 import * as placement from "@/app/api/admin/students/[id]/placement/route";
+import * as goals from "@/app/api/admin/goals/route";
 import * as why from "@/app/api/admin/jobs/[id]/why/route";
+import type { Goals } from "@/lib/schemas/goals";
 import type { ChecklistPreview } from "@/lib/services/checklistService";
 import type { CompanyRow, CompanyView, getCompany } from "@/lib/services/companyService";
 import type { ChecklistView, getJob, JobView } from "@/lib/services/jobService";
@@ -118,6 +120,7 @@ export const officerApi = {
   quality: async () => read<QualityView>(await quality.GET(request("/api/admin/quality"), none)),
   today: async () => read<TodayView>(await today.GET(request("/api/admin/today"), none)),
   why: async (id: string) => read<{ why: WhyView }>(await why.GET(request(`/api/admin/jobs/${id}/why`), at(id))),
+  setGoals: async (input: unknown) => read<{ goals: Goals }>(await goals.PUT(request("/api/admin/goals", json("PUT", input)), none)),
   place: async (id: string, input: unknown) =>
     read<{ placement: { company: string } }>(await placement.PUT(request(`/api/admin/students/${id}/placement`, json("PUT", input)), at(id))),
   unplace: async (id: string) =>

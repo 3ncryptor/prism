@@ -1,4 +1,5 @@
 import { ObjectId, type Db } from "mongodb";
+import { NO_GOALS } from "@/lib/schemas/goals";
 import { codeOf, dataOf } from "../resumes/api";
 import { signedIn } from "../resumes/session";
 import { startTestDatabase } from "../testDatabase";
@@ -30,7 +31,7 @@ describe("GET /api/admin/today", () => {
 
   it("shows only the first steps on the first day", async () => {
     expect(dataOf(await api.today())).toEqual({
-      setup: { hasCompany: false, hasJob: false, hasStudents: false }, students: 0, jobs: 0, kpis: null, todo: [], openJobs: [],
+      setup: { hasCompany: false, hasJob: false, hasStudents: false }, students: 0, jobs: 0, kpis: null, goals: NO_GOALS, todo: [], openJobs: [],
     });
   });
 
@@ -98,6 +99,17 @@ describe("GET /api/admin/today", () => {
 
     expect(today.todo).toEqual([expect.objectContaining({ kind: "RECORD_OUTCOMES", jobId, students: 1 })]);
     expect(today.kpis).toMatchObject({ neverShortlisted: { value: 0 }, daysToShortlist: { value: 3 }, offersPer10Sent: { value: 0 } });
+  });
+
+  it("keeps the goals of the team, and says who changed them", async () => {
+    const goals = { placed: 75, neverShortlisted: 50, daysToShortlist: null, offersPer10Sent: 4 };
+    expect(dataOf(await api.setGoals(goals)).goals).toEqual(goals);
+    expect(dataOf(await api.today()).goals).toEqual(goals);
+    for (const wrong of [{ ...goals, placed: 101 }, { ...goals, daysToShortlist: 0 }, { placed: 75 }]) {
+      expect(codeOf(await api.setGoals(wrong))).toEqual([400, "INVALID"]);
+    }
+    expect(dataOf(await api.today()).goals).toEqual(goals);
+    expect(await db.collection("auditLogs").countDocuments({ action: "GOALS_CHANGED", actorId: signedIn.user!.id })).toBe(1);
   });
 
   it("is for officers only", async () => {

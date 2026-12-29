@@ -100,6 +100,16 @@ test("an officer finds students, keeps the view in the address, copies emails an
     await expect(page.getByRole("row", { name: `${group} Asha` })).toContainText("SDE, AI suggested");
   });
 
+  await test.step("the dots filter by placement, and a second press shows everyone", async () => {
+    await expect(page.getByRole("heading", { name: "61 students found, 0 placed" })).toBeVisible();
+    await page.getByRole("link", { name: "0 Placed", exact: true }).click();
+    await expect(page.getByText("No students match")).toBeVisible();
+    await page.getByRole("link", { name: "0 Placed", exact: true }).click();
+    await expect(page.getByText("50 of 61")).toBeVisible();
+    await page.getByRole("button", { name: "Show more" }).click();
+    await expect(page.getByText("61 of 61")).toBeVisible();
+  });
+
   await test.step("copy the emails of the ticked students", async () => {
     await page.getByLabel(`Select ${group} 000`).check();
     await page.getByLabel(`Select ${group} Asha`).check();
@@ -139,6 +149,8 @@ for (const look of LOOKS) {
     }
     await page.goto("/admin/students");
     await page.getByRole("checkbox").first().check();
+    // Not behind the menu at the bottom of a phone.
+    await page.getByRole("button", { name: "Copy emails" }).click({ trial: true });
     await expectAccessible(page, "with a selection");
     await context.close();
   });

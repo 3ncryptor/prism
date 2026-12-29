@@ -7,9 +7,8 @@ import { FormActions } from "@/components/ui/FormActions";
 import { Message } from "@/components/ui/Status";
 import { TextArea } from "@/components/ui/TextArea";
 import { callApi } from "@/lib/http/postJson";
-import styles from "./CompanyNotes.module.css";
 
-/** What officers want to remember about a company. Only officers see it, and AI never does. */
+/** What the placement team wants to remember about a company. Only the team sees it, and AI never does. */
 export function CompanyNotes({ companyId, notes }: { companyId: string; notes: string }) {
   const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
@@ -29,10 +28,10 @@ export function CompanyNotes({ companyId, notes }: { companyId: string; notes: s
 
   if (isEditing) {
     return (
-      <form onSubmit={handleSubmit} noValidate className={styles.notes}>
+      <form onSubmit={handleSubmit} noValidate className="max-w-160">
         <h2>Notes</h2>
         {error && <Message tone="bad">{error}</Message>}
-        <TextArea label="Notes for officers" name="notes" rows={5} maxLength={2000} defaultValue={notes} autoFocus />
+        <TextArea label="Notes for the placement team" name="notes" rows={5} maxLength={2000} defaultValue={notes} autoFocus />
         <FormActions>
           <Button type="submit" disabled={isSaving}>
             {isSaving ? "Saving…" : "Save notes"}
@@ -46,9 +45,9 @@ export function CompanyNotes({ companyId, notes }: { companyId: string; notes: s
   }
 
   return (
-    <section className={styles.notes}>
+    <section className="max-w-160">
       <h2>Notes</h2>
-      <p className={notes ? styles.text : "muted"}>{notes || "Nothing written yet."}</p>
+      <p className={notes ? "mt-2 mb-1 wrap-anywhere whitespace-pre-wrap" : "mt-2 mb-1 text-soft"}>{notes || "Nothing written yet."}</p>
       <Button look="text" onClick={() => setIsEditing(true)}>
         {notes ? "Edit notes" : "Add notes"}
       </Button>

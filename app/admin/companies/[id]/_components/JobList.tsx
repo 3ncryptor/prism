@@ -5,18 +5,28 @@ import { ButtonLink } from "@/components/ui/Button";
 import { FormActions } from "@/components/ui/FormActions";
 import { Table } from "@/components/ui/Table";
 import { timeAgo } from "@/lib/format/timeAgo";
+import type { CompanyDetail } from "@/lib/services/companyService";
 import type { JobView } from "@/lib/services/jobService";
-import styles from "./JobList.module.css";
 
-export function JobList({ jobs, now }: { jobs: JobView[]; now: Date }) {
+export function JobList({ jobs, now }: { jobs: CompanyDetail["jobs"]; now: Date }) {
   return (
-    <div className={styles.list}>
+    <section className="mt-7 wrap-anywhere">
+      <h2 className="mb-1">Jobs</h2>
       <Table caption="Jobs" stacks>
         <thead>
           <tr>
             <th scope="col">Job</th>
             <th scope="col">Roles</th>
             <th scope="col">Stage</th>
+            <th scope="col" data-number>
+              Good matches
+            </th>
+            <th scope="col" data-number>
+              Sent
+            </th>
+            <th scope="col" data-number>
+              Offers
+            </th>
             <th scope="col" data-number>
               Added
             </th>
@@ -26,12 +36,21 @@ export function JobList({ jobs, now }: { jobs: JobView[]; now: Date }) {
           {jobs.map((job) => (
             <tr key={job.id}>
               <th scope="row">
-                <Link href={`/admin/jobs/${job.id}/checklist`}>{job.title}</Link>
+                <Link href={`/admin/jobs/${job.id}/${job.matches ? "results" : "checklist"}`}>{job.title}</Link>
               </th>
               <td data-label="Roles">{job.roles.join(", ")}</td>
               <td>
                 <StageStatus stage={job.stage} />
                 {job.error && <DraftProblem job={job} message={job.error.message} canRetry={job.error.canRetry} />}
+              </td>
+              <td data-number data-label="Good matches">
+                {job.matches ? `${job.matches.good} of ${job.matches.eligible}` : <span className="text-soft">Not matched</span>}
+              </td>
+              <td data-number data-label="Sent">
+                {job.sent}
+              </td>
+              <td data-number data-label="Offers">
+                {job.offers}
               </td>
               <td data-number data-label="Added">
                 {timeAgo(job.createdAt, now)}
@@ -40,7 +59,7 @@ export function JobList({ jobs, now }: { jobs: JobView[]; now: Date }) {
           ))}
         </tbody>
       </Table>
-    </div>
+    </section>
   );
 }
 
