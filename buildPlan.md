@@ -396,7 +396,7 @@ repeat up to 6 steps → answer with proof links → code checks the links.
 | `lib/services/*` | Company, job, checklist, resume, shortlist, export | P2 to P4 |
 | `lib/db/repositories/*` (S) | One per collection the web app writes (§21) | P2 to P4 |
 | `scripts/graphify.sh`, `.graphifyignore` | Code map for people and coding agents: `npm run graph` | P5 |
-| `scripts/{seed,seed-demo,migrate-v1,create-officer}.ts` | Setup, demo data, migration, first officer | P0 to P7 |
+| `scripts/{seed,seed-demo,migrate-v1,add-user}.ts` | Setup, demo data, migration, first officer | P0 to P7 |
 | `vercel.json` | Declares the web and AI services; only web is public. Web gets the AI address in `AI_SERVICE_URL` | P7 |
 | `ai/pyproject.toml`, `ai/main.py` | Python project; FastAPI entry point | P0 |
 | `ai/prism/api/` | Routes, signature check, error shape | P1 |
@@ -2983,7 +2983,7 @@ Checked in the service layer on every call, by role **and** owner, never only in
 | Officer routes | Student calls them | Role check in one shared wrapper; a test lists every route and fails if one lacks it | ST2 |
 | AI service | Called directly, or an old call replayed | Signed calls (24.3); no public routes; API docs off when deployed | ST3 |
 | Officer account | Guessing, stolen session | 5 failures per 15 minutes per account and address; same reply for wrong email or password; reset ends sessions | ST4 |
-| Default admin | v0.1 seeds a known password | Removed. `create-officer.ts` asks for one; seeding refuses to run in production | ST5 |
+| Default admin | v0.1 seeds a known password | Removed. `npm run user:add` asks for one; seeding refuses to run in production | ST5 |
 | Uploads | Harmful or huge PDF | `%PDF` signature, 4 MB, 10 pages, 200,000 characters; read in a separate process with a 30 s limit; links and scripts never opened; served as a download with a random name | ST6 |
 | Resume or JD text | Hidden instructions, stuffed keywords | §17. Hidden text goes to a person; model output is checked by code | ST7 |
 | Gemini | Personal details leave | Redaction runs before any call; the gateway rejects text containing an email, phone, link or the student's name | ST8 |

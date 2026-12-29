@@ -24,7 +24,7 @@ export async function signIn(page: Page, email: string, password: string): Promi
 }
 
 export async function createOfficer(email: string, password: string): Promise<void> {
-  await promisify(execFile)(process.execPath, ["node_modules/tsx/dist/cli.mjs", "scripts/create-officer.ts"], {
-    env: { ...process.env, OFFICER_EMAIL: email, OFFICER_NAME: "Test Officer", OFFICER_PASSWORD: password },
+  await promisify(execFile)(process.execPath, ["node_modules/tsx/dist/cli.mjs", "scripts/add-user.ts"], {
+    env: { ...process.env, USER_ROLE: "ADMIN", USER_EMAIL: email, USER_NAME: "Test Officer", USER_PASSWORD: password },
   });
 }

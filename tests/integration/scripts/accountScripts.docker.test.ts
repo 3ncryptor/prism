@@ -17,7 +17,7 @@ describe("account scripts (real MongoDB via Docker)", () => {
   afterAll(async () => stop(), 30_000);
   beforeEach(async () => void (await db.collection("users").deleteMany({})));
 
-  function run(script: string, env: Record<string, string>, input = ""): Promise<Run> {
+  function run(script: string, env: Record<string, string>): Promise<Run> {
     return new Promise((resolve, reject) => {
       const child = spawn(process.execPath, ["node_modules/tsx/dist/cli.mjs", script], {
         env: { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: "development", APP_ENV: "", MONGODB_URI: uri, ...env },
@@ -27,11 +27,11 @@ describe("account scripts (real MongoDB via Docker)", () => {
       child.stderr.on("data", (chunk) => (output += chunk));
       child.on("error", reject);
       child.on("close", (code) => resolve({ code, output }));
-      child.stdin.end(input);
+      child.stdin.end();
     });
   }
 
-  const officer = { OFFICER_EMAIL: "meera@college.example", OFFICER_NAME: "Meera", OFFICER_PASSWORD: "a-long-password" };
+  const officer = { USER_ROLE: "ADMIN", USER_EMAIL: "meera@college.example", USER_NAME: "Meera", USER_PASSWORD: "a-long-password" };
 
   it.each<Record<string, string>>([{ NODE_ENV: "production" }, { APP_ENV: "production" }])(
     "seed refuses to run with %j and changes nothing",
@@ -59,28 +59,28 @@ describe("account scripts (real MongoDB via Docker)", () => {
     }
   }, 30_000);
 
-  it("create-officer makes an officer from environment values and doesn't print the password", async () => {
-    const { code, output } = await run("scripts/create-officer.ts", { ...officer, NODE_ENV: "production" });
+  it("add-user makes a team account from environment values and doesn't print the password", async () => {
+    const { code, output } = await run("scripts/add-user.ts", { ...officer, NODE_ENV: "production" });
     expect(output).toMatch(/created/);
     expect(code).toBe(0);
-    expect(output).not.toContain(officer.OFFICER_PASSWORD);
+    expect(output).not.toContain(officer.USER_PASSWORD);
 
-    const user = await db.collection("users").findOne({ email: officer.OFFICER_EMAIL });
+    const user = await db.collection("users").findOne({ email: officer.USER_EMAIL });
     expect(user).toMatchObject({ role: "ADMIN", name: "Meera" });
-    expect(await bcrypt.compare(officer.OFFICER_PASSWORD, user!.passwordHash)).toBe(true);
+    expect(await bcrypt.compare(officer.USER_PASSWORD, user!.passwordHash)).toBe(true);
   }, 30_000);
 
-  it("create-officer reads stdin, and refuses an email that is taken", async () => {
-    const input = "meera@college.example\nMeera\na-long-password\n";
-    expect((await run("scripts/create-officer.ts", {}, input)).code).toBe(0);
+  it("add-user adds a student, and refuses an email that is taken", async () => {
+    expect((await run("scripts/add-user.ts", { ...officer, USER_ROLE: "STUDENT" })).code).toBe(0);
+    expect(await db.collection("users").findOne({ email: officer.USER_EMAIL })).toMatchObject({ role: "STUDENT" });
 
-    const second = await run("scripts/create-officer.ts", {}, input);
+    const second = await run("scripts/add-user.ts", officer);
     expect(second.code).not.toBe(0);
     expect(second.output).toMatch(/already exists/);
   }, 30_000);
 
-  it("create-officer refuses a short password", async () => {
-    const { code, output } = await run("scripts/create-officer.ts", { ...officer, OFFICER_PASSWORD: "short" });
+  it("add-user refuses a short password", async () => {
+    const { code, output } = await run("scripts/add-user.ts", { ...officer, USER_PASSWORD: "short" });
     expect(code).not.toBe(0);
     expect(output).toMatch(/at least 8/);
   }, 30_000);

@@ -8,7 +8,7 @@ import { seedUsers } from "@/lib/db/seed/seedUsers";
 
 async function main() {
   if (isProduction()) {
-    throw new Error("Seeding makes test accounts, so it does not run in production. Use `npm run create-officer`.");
+    throw new Error("Seeding makes test accounts, so it does not run in production. Use `npm run user:add`.");
   }
 
   await ensureIndexes(await getDb());
