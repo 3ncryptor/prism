@@ -7,6 +7,7 @@ from itertools import combinations
 from evals.ai_assistant import add_command as add_assistant
 from evals.ai_fairness import check_swaps
 from evals.ai_matching import check_reading
+from evals.ai_review import add_command as add_review
 from evals.attacks import check_attacks, check_honest, save_result
 from evals.check_marks import check_marks
 from evals.check_reader import SETS as READER_SETS
@@ -137,6 +138,7 @@ def _parse(arguments: list[str] | None) -> argparse.Namespace:
     reader.add_argument("--save", action="store_true", help="write the result to evals/reports")
     reader.set_defaults(command=_check_reader)
     add_assistant(commands)
+    add_review(commands)
     return parser.parse_args(arguments)
 
 
