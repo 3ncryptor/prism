@@ -5,7 +5,7 @@ const isTuned = () => Object.keys(DEFAULTS).some((k) => S.tune[k] !== S.saved[k]
 
 /* 1. Running. It shows what is being checked, and can be skipped */
 const RUN_SAYS = [["Asha Rao", "llm"], ["Meera Joshi", "api"], ["Rohan Das", "sql"], ["Nila Varma", "docker"], ["Sara Khan", "k8s"], ["Tara Bose", "react"], ["Kabir Sethi", "oss"]];
-SCREENS.run = { name: "Matching, while it runs", tab: "results", html: () => jobBar("") + jobTabs("results") + `<span class="sm dim hide-s">Acme, checklist version 2</span>${btn("Skip", "skiprun", "quiet")}</div></div>
+SCREENS.run = { name: "Matching, while it runs", tab: "results", html: () => jobBar("") + jobTabs("results") + `<span class="sm dim hide-s">Acme, criteria version 2</span>${btn("Skip", "skiprun", "quiet")}</div></div>
   <div class="runner"><div class="runhead"><h1 id="runh">Finding who can apply</h1><p class="lead" id="runp">500 students, one rule at a time</p></div>
   <div class="runstage"><div id="run-dots" class="field-dots"></div><span class="beam" aria-hidden="true"></span></div>
   <ol class="runreqs">${REQS.map((r) => `<li data-r="${r.id}"><span class="tickbox">${I("check")}</span>${r.name}</li>`).join("")}</ol>
@@ -82,7 +82,7 @@ const listHtml = () => {
 };
 const boardHtml = () => `<div class="board">${[0, 1, 2, 3, 4].map((g) => { const a = STUDENTS.filter((s) => s.g === g).sort(byRank); return `<section class="colm"><header>${grp(g)}<span class="count">${a.length}</span></header>${a.slice(0, 7).map((s) => `<article class="tick" data-act="stu:${s.id}"><div class="row">${av(s)}<b class="grow cut">${s.name}</b>${addBtn(s)}</div>${s.q[0] ? `<p class="sm mut">"${s.q[0][0]}"</p>` : ""}<div class="row between">${proofs(s)}<span class="sm dim">${s.branch} ${s.noCgpa ? "?" : s.cgpa.toFixed(1)}</span></div></article>`).join("")}${a.length > 7 ? `<button class="btn quiet s" data-act="group:${g}">${a.length - 7} more</button>` : ""}</section>`; }).join("")}</div>`;
 const fillList = () => { const l = $("#list"); if (l) l.innerHTML = S.view === "board" && S.sel === null ? boardHtml() : listHtml(); };
-const dotGroups = () => (innerWidth < 760 ? byGroup().slice(0, 5) : byGroup());
+const dotGroups = () => (innerWidth < 760 ? byGroup().slice(0, 5).map((g) => ({ ...g, min: innerWidth < 380 ? 40 : 54 })) : byGroup());
 
 /* 4. One student: why they are here on the left, the resume itself on the right */
 const paper = (s, k) => {
@@ -109,14 +109,8 @@ function pickStu(id, still) {
   S.dots?.mark(S.group);
 }
 
-SCREENS.results = { name: "Results", tab: "results", html: () => jobBar(`<span class="sm dim hide-s">Matched ${S.ran ? "just now" : "2 minutes ago"}</span>`) + jobTabs("results") + `<button class="btn ${S.tuneOn ? "held" : ""}" data-act="tune" aria-pressed="${S.tuneOn}">${I("settings")}Tune</button><div class="seg tabs hide-s" data-pill="view" role="tablist"><button role="tab" aria-selected="${S.view === "list"}" data-act="view:list">${I("list")}List</button><button role="tab" aria-selected="${S.view === "board"}" data-act="view:board">${I("board")}Board</button></div>${btn("Match again", "match", "", "undo")}<button class="btn main" data-act="publish">${S.published ? I("check") + "Published" : "Publish"}</button></div></div>
+SCREENS.results = { name: "Matches", tab: "results", html: () => jobBar(`<span class="sm dim hide-s">Matched ${S.ran ? "just now" : "2 minutes ago"}</span>`) + jobTabs("results") + `<button class="btn ${S.tuneOn ? "held" : ""}" data-act="tune" aria-pressed="${S.tuneOn}">${I("settings")}Tune</button><div class="seg tabs hide-s" data-pill="view" role="tablist"><button role="tab" aria-selected="${S.view === "list"}" data-act="view:list">${I("list")}List</button><button role="tab" aria-selected="${S.view === "board"}" data-act="view:board">${I("board")}Board</button></div>${btn("Match again", "match", "", "undo")}<a class="btn main" href="#job/shortlist">Next: shortlist</a></div></div>
   <div class="work ${S.sel !== null ? "open" : ""} ${S.tuneOn ? "tuned" : ""} ${S.arrive ? "arrive" : ""}" id="work">${S.tuneOn ? tuneHtml() : ""}<div class="mainlist"><div class="groups"><div id="gdots" class="field-dots grow"></div></div><div class="scroll" id="list">${S.view === "board" && S.sel === null ? boardHtml() : listHtml()}</div></div>${S.sel !== null ? detail(STUDENTS[S.sel], S.still) : ""}</div><div id="float"></div>`,
   after(r) { S.dots = field500($("#gdots", r), dotGroups(), { h: innerWidth < 760 ? 56 : 78, act: "group", sel: S.group, onPick: (id) => { if (STUDENTS[id].g === 5) return go("student/" + id); S.group = STUDENTS[id].g; pickStu(id); } }); drawTune(); drawFloat(); if (S.arrive) { S.arrive = false; setTimeout(() => $("#work")?.classList.remove("arrive"), 1200); } } };
 const drawFloat = () => { const f = $("#float"); if (!f) return; f.innerHTML = S.cmp.size ? `<div class="float">${S.cmp.size} to compare ${btn("Compare", "compare", "main s", "compare")}${ibtn("x", "nocmp", "Clear", "quiet s")}</div>` : ""; };
 
-/* 5. Publishing: exactly what students will see, before they see it */
-function publishDialog() {
-  const p = [...S.short].map((i) => STUDENTS[i]).sort(byRank);
-  if (!p.length) return toast("Shortlist at least one student first");
-  open(`<h2>Publish Acme, AI Engineer Intern</h2><p class="mut">Students get no email. The result appears on their page.</p><div class="pubcols"><section><h3>${I("people")}Every student in the batch sees</h3><p>Acme, AI Engineer Intern, and ${S.names ? `the ${p.length} shortlisted:` : `that ${p.length} were shortlisted.`}</p>${S.names ? `<ul class="names">${p.slice(0, 6).map((s) => `<li>${av(s)}${s.name}<span class="dim">${s.branch}</span></li>`).join("")}${p.length > 6 ? `<li class="dim">and ${p.length - 6} more</li>` : ""}</ul>` : ""}<div class="row pubsw">${sw(S.names, "pubnames", "Show the names")}<span>Show the names</span></div></section><section><h3>${I("lock")}Only the student sees</h3><ul class="plain"><li>If they are on the list</li><li>Which requirements their resume shows</li><li>What to add, for the ones it doesn't</li></ul><p class="sm dim">Never shown to students: scores, positions, CGPA or your notes on anyone.</p></section></div><div class="row" style="justify-content:flex-end">${btn("Cancel", "close", "quiet")}<button class="btn main" data-act="dopublish" autofocus>Publish</button></div>`, { cls: "dialog" });
-}
