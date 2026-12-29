@@ -29,6 +29,7 @@ export function useResultList(latest: ShownResults) {
   const [kept, setKept] = useState(latest);
   const [pages, setPages] = useState<Record<string, ResultPage>>({ "": latest.page });
   const [search, setSearch] = useState("");
+  const [version, setVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const term = search.trim().toLowerCase();
   const page = pages[term];
@@ -51,7 +52,8 @@ export function useResultList(latest: ShownResults) {
 
   return {
     ...kept,
-    stamp: stampOf(kept),
+    /** Places can change while every number stays the same, so a refresh counts too. */
+    stamp: `${version} ${stampOf(kept)}`,
     page,
     search,
     setSearch,
@@ -60,6 +62,7 @@ export function useResultList(latest: ShownResults) {
     hasChanged: stampOf(kept) !== stampOf(latest),
     refresh: () => {
       setKept(latest);
+      setVersion((now) => now + 1);
       setPages({ "": latest.page });
       setSearch("");
       setError(null);

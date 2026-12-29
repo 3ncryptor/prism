@@ -34,9 +34,9 @@ export function GroupFilter({ jobId, group: current, counts }: GroupFilterProps)
         href={resultsUrl(jobId, group)}
         aria-current={group === current ? "true" : undefined}
         scroll={false}
-        className="-ml-1 flex flex-col-reverse rounded-md px-1 text-small leading-4 whitespace-nowrap text-soft hover:text-ink hover:no-underline aria-[current]:font-semibold aria-[current]:text-ink"
+        className="-ml-1 flex flex-col-reverse rounded-md px-1 text-small leading-4 text-soft @min-[600px]:max-w-20 @min-[760px]:max-w-none @min-[760px]:whitespace-nowrap hover:text-ink hover:no-underline aria-[current]:font-semibold aria-[current]:text-ink"
       >
-        <span className="flex items-center gap-1.5">
+        <span className="flex items-baseline gap-1.5">
           <i aria-hidden="true" className="size-2 flex-none rounded-full" style={{ background: GROUP_COLORS[group] }} />
           {GROUP_NAMES[group]}
         </span>{" "}

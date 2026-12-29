@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { startAiService } from "../integration/aiService";
-import { addMadeUpRun, type MadeUpStudent } from "../integration/officer/results";
+import { addMadeUpRun, onlyListed, type MadeUpStudent } from "../integration/officer/results";
 import { expectAccessible, LOOKS } from "./accessibility";
 import { signIn } from "./helpers";
 import { addOfficer, addStudent, withDatabase } from "./records";
@@ -23,6 +23,11 @@ test.describe.configure({ mode: "default" });
 
 const addRun = (students = STUDENTS, fields = {}) => withDatabase((db) => addMadeUpRun(db, students, fields));
 
+const startAi = () => {
+  const env = { MONGODB_URI: process.env.MONGODB_URI!, AI_SERVICE_SECRET: process.env.AI_SERVICE_SECRET!, AI_MODE: "off", GEMINI_API_KEY: "" };
+  return startAiService(env, Number(process.env.E2E_AI_PORT));
+};
+
 async function openAsOfficer(page: Page): Promise<void> {
   const officer = await addOfficer();
   await signIn(page, officer.email, officer.password);
@@ -34,10 +39,9 @@ const heading = (page: Page, name: string) => page.getByRole("heading", { name, 
 
 test("an officer matches a student and gets from a mark to the page of the resume in two clicks", async ({ page, context }) => {
   test.slow();
-  const env = { MONGODB_URI: process.env.MONGODB_URI!, AI_SERVICE_SECRET: process.env.AI_SERVICE_SECRET!, AI_MODE: "off", GEMINI_API_KEY: "" };
   // Other files leave made-up resumes behind without all their records, and a run over them stops.
   await withDatabase(async (db) => void (await db.collection("resumes").deleteMany({})));
-  const ai = await startAiService(env, Number(process.env.E2E_AI_PORT));
+  const ai = await startAi();
   try {
     const { email, password } = await addStudent({ name: "Zoya Ali" });
     await signIn(page, email, password);
@@ -52,9 +56,22 @@ test("an officer matches a student and gets from a mark to the page of the resum
     const { jobId } = await withDatabase(async (db) => {
       const made = await addMadeUpRun(db, []);
       await db.collection("runs").deleteOne({ _id: made.runId as never });
-      const found = await db.collection("proofItems").find({ resumeId, "skills.0": { $exists: true } }).toArray();
+      const found = await db
+        .collection("proofItems")
+        .find({ resumeId, "skills.0": { $exists: true } })
+        .toArray();
       const names = [...new Set(found.flatMap(({ skills }) => skills.map(({ name }: { name: string }) => name)))].slice(0, 4);
-      const items = names.map((name, n) => ({ id: `i${n}`, kind: "MUST", core: false, text: name, skills: [name], anyOf: false, acceptEquivalents: [], check: "NAMED_SKILL", jdQuote: null }));
+      const items = names.map((name, n) => ({
+        id: `i${n}`,
+        kind: "MUST",
+        core: false,
+        text: name,
+        skills: [name],
+        anyOf: false,
+        acceptEquivalents: [],
+        check: "NAMED_SKILL",
+        jdQuote: null,
+      }));
       await db.collection("checklists").updateOne({ jobId: made.jobId }, { $set: { items, rules: [] } });
       return made;
     });
@@ -86,7 +103,10 @@ test("an officer matches a student and gets from a mark to the page of the resum
     await expect(heading(page, "Zoya Ali")).toBeVisible();
     await page.setViewportSize({ width: 1280, height: 720 });
 
-    const source = page.getByRole("article").getByRole("link", { name: /Opens the PDF in a new tab/ }).first();
+    const source = page
+      .getByRole("article")
+      .getByRole("link", { name: /Opens the PDF in a new tab/ })
+      .first();
     await expect(source).toHaveAttribute("href", /\/api\/admin\/resumes\/.+\/file#page=[12]$/);
     const response = await page.request.get((await source.getAttribute("href"))!);
     expect(response.headers()["content-type"]).toBe("application/pdf");
@@ -164,6 +184,48 @@ test("an officer works through the groups with the keyboard and fills the shortl
   await expect(page.getByLabel("Search names in Strong")).not.toBeFocused();
 });
 
+test("tuning shows who comes in, and using it moves them", async ({ page }) => {
+  test.slow();
+  const ai = await startAi();
+  try {
+    const { jobId } = await addRun(
+      [
+        { name: "Asha Rao", group: "STRONG" },
+        { name: "Bela Nair", group: "PARTIAL", result: onlyListed("bela") },
+      ],
+      { groups: {} },
+    );
+    await openAsOfficer(page);
+    await page.goto(`/admin/jobs/${jobId}/results`);
+    await page.getByRole("button", { name: "Tune" }).click();
+    const panel = page.getByRole("region", { name: "Tune the ranking" });
+    await expect(panel.getByRole("button", { name: "Balanced" })).toHaveAttribute("aria-pressed", "true");
+    await expect(panel.getByText("No change")).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Use for this job" })).toBeDisabled();
+
+    await panel.getByRole("button", { name: "Wide net" }).click();
+    await expect(panel.getByText("1 comes in")).toBeVisible();
+    await expect(panel.getByText("Comes in: Bela Nair")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Good 1" })).toBeVisible();
+    // The keyboard moves a slider too, and the preset is let go.
+    await panel.getByRole("slider", { name: "Good starts at" }).press("ArrowRight");
+    await expect(panel.getByRole("slider", { name: "Good starts at" })).toHaveAttribute("aria-valuetext", "46");
+    await expect(panel.getByRole("button", { name: "Wide net" })).toHaveAttribute("aria-pressed", "false");
+    await expectAccessible(page, "results-tuning");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expectAccessible(page, "results-tuning-phone");
+    await page.setViewportSize({ width: 1280, height: 720 });
+
+    await panel.getByRole("button", { name: "Use for this job" }).click();
+    await expect(panel.getByText("No change")).toBeVisible();
+    await panel.getByRole("button", { name: "Close tuning" }).click();
+    await page.getByRole("link", { name: "Good 1" }).click();
+    await expect(student(page, "Bela Nair")).toBeVisible();
+  } finally {
+    await ai.stop();
+  }
+});
+
 test("a dot opens its group, and a full season fits", async ({ page }) => {
   const groups = ["STRONG", "GOOD", "PARTIAL", "FEW", "NEEDS_LOOK", "NOT_ELIGIBLE", "NOT_ELIGIBLE", "NOT_ELIGIBLE"] as const;
   const { jobId } = await addRun(Array.from({ length: 160 }, (_, n) => ({ name: `Student ${n}`, group: groups[n % groups.length] })));
@@ -183,9 +245,25 @@ test("results that change do not move the list until the officer asks", async ({
   await withDatabase(async (db) => {
     const now = new Date();
     await db.collection("jobQueue").insertOne({
-      _id: randomUUID() as never, key: `run.match:${runId}`, type: "run.match", state: "WAITING", stage: "RANKING", waitReason: null,
-      leaseUntil: null, runAfter: new Date(Date.now() + 3600_000), createdAt: now, updatedAt: now, payload: {}, progress: {}, attempts: 1, claim: 1,
-      error: null, restartAskedAt: null, finishedAt: null, slot: 1, studentId: null,
+      _id: randomUUID() as never,
+      key: `run.match:${runId}`,
+      type: "run.match",
+      state: "WAITING",
+      stage: "RANKING",
+      waitReason: null,
+      leaseUntil: null,
+      runAfter: new Date(Date.now() + 3600_000),
+      createdAt: now,
+      updatedAt: now,
+      payload: {},
+      progress: {},
+      attempts: 1,
+      claim: 1,
+      error: null,
+      restartAskedAt: null,
+      finishedAt: null,
+      slot: 1,
+      studentId: null,
     });
   });
   await openAsOfficer(page);
@@ -249,7 +327,17 @@ for (const { colorScheme, viewport } of LOOKS) {
     await withDatabase(async (db) => {
       const now = new Date();
       const entries = [ids[1], ids[3]].map((studentId) => ({
-        _id: randomUUID() as never, jobId, studentId, note: "", overrideReason: "Strong SQL", stage: null, stoppedBy: null, stageDates: {}, addedBy: "o", createdAt: now, updatedAt: now,
+        _id: randomUUID() as never,
+        jobId,
+        studentId,
+        note: "",
+        overrideReason: "Strong SQL",
+        stage: null,
+        stoppedBy: null,
+        stageDates: {},
+        addedBy: "o",
+        createdAt: now,
+        updatedAt: now,
       }));
       await db.collection("shortlists").insertMany(entries);
       await db.collection("users").updateOne({ name: LONG_NAME, email: `${ids[1]}@college.example` }, { $set: { availableForPlacement: false } });
@@ -257,13 +345,23 @@ for (const { colorScheme, viewport } of LOOKS) {
     await openAsOfficer(page);
     const results = `/admin/jobs/${jobId}/results`;
     for (const path of [
-      `${results}?group=STRONG`, `${results}?group=GOOD`, `${results}?group=NOT_ELIGIBLE`, `/admin/jobs/${failed}/results`,
-      `/admin/jobs/${jobId}/shortlist`, `/admin/jobs/${failed}/shortlist`, `/admin/jobs/${jobId}/shortlist/print`,
+      `${results}?group=STRONG`,
+      `${results}?group=GOOD`,
+      `${results}?group=NOT_ELIGIBLE`,
+      `/admin/jobs/${failed}/results`,
+      `/admin/jobs/${jobId}/shortlist`,
+      `/admin/jobs/${failed}/shortlist`,
+      `/admin/jobs/${jobId}/shortlist/print`,
     ]) {
       await page.goto(path);
       await expectAccessible(page, path);
     }
-    for (const [group, id] of [["STRONG", ids[1]], ["PARTIAL", ids[3]], ["NEEDS_LOOK", ids[4]], ["NOT_ELIGIBLE", ids[6]]]) {
+    for (const [group, id] of [
+      ["STRONG", ids[1]],
+      ["PARTIAL", ids[3]],
+      ["NEEDS_LOOK", ids[4]],
+      ["NOT_ELIGIBLE", ids[6]],
+    ]) {
       await page.goto(`${results}?group=${group}&student=${id}`);
       await expect(page.getByRole("article").getByText(/CGPA not known/)).toBeVisible();
       await expectAccessible(page, `${group} with a student open`);

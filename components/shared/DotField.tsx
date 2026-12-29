@@ -31,7 +31,7 @@ export function DotField({ groups, current, onPick }: DotFieldProps) {
 
   return (
     <div className="@container">
-      <div className="@min-[600px]:relative @min-[600px]:h-12 @max-[600px]:grid @max-[600px]:grid-cols-3 @max-[600px]:gap-x-3 @max-[600px]:gap-y-2.5">
+      <div className="@min-[600px]:relative @min-[600px]:h-16 @min-[760px]:h-12 @max-[600px]:grid @max-[600px]:grid-cols-3 @max-[600px]:gap-x-3 @max-[600px]:gap-y-2.5">
         {groups.map(({ key, label }, index) => (
           <div
             key={key}

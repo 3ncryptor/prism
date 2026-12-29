@@ -5,7 +5,7 @@ import { codeOf, dataOf } from "../resumes/api";
 import { signedIn } from "../resumes/session";
 import { startTestDatabase } from "../testDatabase";
 import { officerApi as api } from "./api";
-import { addMadeUpRun } from "./results";
+import { addMadeUpRun, onlyListed } from "./results";
 
 jest.mock("next/server", () => ({ after: jest.fn() }));
 jest.mock("../../../lib/auth/session", () => ({
@@ -16,16 +16,6 @@ jest.setTimeout(60_000);
 const USUAL = { good: 55, strong: 75, goodCoreMisses: 1, listed: 0.35, nice: 0.2 };
 /** Good starts lower, and a skill that is only listed counts for more. */
 const WIDE = { good: 35, strong: 62, goodCoreMisses: 2, listed: 0.6, nice: 0.3 };
-
-const listed = (id: string) => ({
-  itemId: id, mark: 0.35, chances: { a: 0, b: 0, c: 0, d: 1, e: 0 }, basis: "AI", clear: true, proofItemId: null,
-});
-/** Both skills only in the skills list: 35 of 100 with the usual numbers, 60 with the wide ones. */
-const onlyListed = (name: string, n: number) => {
-  const marks = [listed("react"), listed("docker")];
-  const resume = { resumeId: `r-${n}`, versionId: `v-${n}`, role: "AI", hasHiddenText: false, canSendToAi: true };
-  return { name, group: "PARTIAL" as const, result: { marks, score: 35, resumes: [{ resume, fit: 1, state: "READ", marks, notes: [] }] } };
-};
 
 describe("tuning one job", () => {
   const officer = new ObjectId().toString();
@@ -53,7 +43,7 @@ describe("tuning one job", () => {
   const strong = { name: "Asha", group: "STRONG" as const };
 
   it("shows who would come in, then ranks the run with exactly that", async () => {
-    const { runId, ids } = await addMadeUpRun(db, [strong, onlyListed("Bela", 1)], { groups: {} });
+    const { runId, ids } = await addMadeUpRun(db, [strong, { name: "Bela", group: "PARTIAL", result: onlyListed("bela") }], { groups: {} });
 
     const { preview: now } = dataOf(await api.previewTuning(runId));
     expect(now).toMatchObject({ tuning: USUAL, usual: USUAL, comesIn: [], leaves: [], missedBefore: null });
@@ -69,7 +59,7 @@ describe("tuning one job", () => {
   });
 
   it("says how many students missed before would be found, once there are enough", async () => {
-    const { jobId, runId, ids } = await addMadeUpRun(db, Array.from({ length: 5 }, (_, n) => onlyListed(`Student ${n}`, n)), { groups: {} });
+    const { jobId, runId, ids } = await addMadeUpRun(db, Array.from({ length: 5 }, (_, n) => ({ name: `Student ${n}`, group: "PARTIAL" as const, result: onlyListed(`s${n}`) })), { groups: {} });
     for (const id of ids.slice(1)) await api.shortlist(jobId, id, { reason: "Knows this well" });
     expect(dataOf(await api.previewTuning(runId, WIDE)).preview.missedBefore).toBeNull();
 

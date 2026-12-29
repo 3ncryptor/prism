@@ -25,6 +25,13 @@ const mark = (itemId: keyof typeof PROOF, answer: "a" | "b" | "c" | "d" | "e", s
   proofItemId: `${itemId}-${studentId}`,
 });
 
+/** A result with both skills only in the skills list: 35 of 100 with the usual numbers, and Good with a wide net. */
+export function onlyListed(key: string): object {
+  const marks = [mark("react", "d", key), mark("docker", "d", key)];
+  const resume = { resumeId: `resume-${key}`, versionId: `version-${key}`, role: "AI", hasHiddenText: false, canSendToAi: true };
+  return { marks, score: 35, resumes: [{ resume, fit: 1, state: "READ", marks, notes: [] }] };
+}
+
 /**
  * A job, its approved checklist and a run with these results, as the AI service would save them.
  * Runs without AI give few groups, so tests of the groups use this.
