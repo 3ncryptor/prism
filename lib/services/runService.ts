@@ -10,6 +10,7 @@ import type { QueueJob } from "@/lib/schemas/queueJob";
 import type { Run, RunWarning } from "@/lib/schemas/run";
 import { recordAudit } from "@/lib/services/auditService";
 import { findRecords } from "@/lib/services/jobService";
+import { findUnsettled } from "@/lib/services/settlementService";
 
 const DUPLICATE_KEY = 11000;
 
@@ -34,6 +35,8 @@ export type RunView = Pick<Run, "jobId" | "checklistVersion" | "isPublished" | "
   groups: Run["groups"];
   /** Results of later resumes. They wait until an officer accepts them, because this run is published. */
   newResults: number;
+  /** Students in Needs a look that no officer has settled. 0 until the run is done. */
+  toSettle: number;
   pause: RunPause | null;
   error: string | null;
   warnings: RunWarning[];
@@ -106,7 +109,8 @@ async function follow(run: Run): Promise<RunView> {
   // A finished run still has work in the queue: AI picks the proof for the top of the list.
   const [queueJob, counts] = await Promise.all([checkJob(runKey(run._id)), runRepository.countResumes(run._id)]);
   const closed = await closeIfStopped(run, queueJob);
-  return toRunView(closed, queueJob, counts);
+  const unsettled = closed.status === "DONE" ? (await findUnsettled([closed])).get(closed._id) : undefined;
+  return toRunView(closed, queueJob, counts, unsettled?.length);
 }
 
 /** A runner that keeps dying is stopped by the queue, and then nobody has told the run. */
@@ -120,7 +124,7 @@ async function closeIfStopped(run: Run, queueJob: QueueJob | null): Promise<Run>
 
 const isOver = ({ status }: Run) => status === "DONE" || status === "FAILED";
 
-export function toRunView(run: Run, queueJob: QueueJob | null, counts: Record<string, number>): RunView {
+export function toRunView(run: Run, queueJob: QueueJob | null, counts: Record<string, number>, toSettle = 0): RunView {
   const { _id: id, jobId, checklistVersion, isPublished, createdAt } = run;
   const { READ: read = 0, NOT_READ: notRead = 0, WAITING: waiting = 0 } = counts;
   return {
@@ -136,6 +140,7 @@ export function toRunView(run: Run, queueJob: QueueJob | null, counts: Record<st
     reading: { total: read + notRead + waiting, read, notRead },
     groups: run.groups,
     newResults: run.newResults ?? 0,
+    toSettle,
     pause: isOver(run) ? null : pauseOf(queueJob),
     error: run.status === "FAILED" ? (run.error?.message ?? "Something went wrong. Start the run again.") : null,
     warnings: run.warnings ?? [],

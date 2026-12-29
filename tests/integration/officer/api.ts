@@ -12,6 +12,7 @@ import * as publish from "@/app/api/admin/runs/[id]/publish/route";
 import * as newResults from "@/app/api/admin/runs/[id]/new-results/route";
 import * as results from "@/app/api/admin/runs/[id]/results/route";
 import * as result from "@/app/api/admin/runs/[id]/results/[studentId]/route";
+import * as settlement from "@/app/api/admin/runs/[id]/results/[studentId]/settlement/route";
 import * as resumeFile from "@/app/api/admin/resumes/[id]/file/route";
 import * as shortlist from "@/app/api/admin/jobs/[id]/shortlist/[studentId]/route";
 import * as exported from "@/app/api/admin/jobs/[id]/export/route";
@@ -21,6 +22,7 @@ import type { ChecklistView, getJob, JobView } from "@/lib/services/jobService";
 import type { NewResultRow } from "@/lib/services/newResultService";
 import type { ResultDetail, ResultPage } from "@/lib/services/resultService";
 import type { RunView } from "@/lib/services/runService";
+import type { SettlementView } from "@/lib/services/settlementService";
 import type { ShortlistEntryView } from "@/lib/services/shortlistService";
 import type { Answer } from "../resumes/api";
 import { json, request } from "../resumes/session";
@@ -81,6 +83,14 @@ export const officerApi = {
     read<ResultPage>(await results.GET(request(`/api/admin/runs/${id}/results?${new URLSearchParams(query)}`), at(id))),
   result: async (id: string, studentId: string) =>
     read<{ result: ResultDetail }>(await result.GET(request(`/api/admin/runs/${id}/results/${studentId}`), of(id, studentId))),
+  settle: async (id: string, studentId: string, input: unknown) =>
+    read<{ settled: SettlementView }>(
+      await settlement.PUT(request(`/api/admin/runs/${id}/results/${studentId}/settlement`, json("PUT", input)), of(id, studentId)),
+    ),
+  unsettle: async (id: string, studentId: string) =>
+    read<{ studentId: string }>(
+      await settlement.DELETE(request(`/api/admin/runs/${id}/results/${studentId}/settlement`, { method: "DELETE" }), of(id, studentId)),
+    ),
   newResults: async (id: string) => read<{ results: NewResultRow[] }>(await newResults.GET(request(`/api/admin/runs/${id}/new-results`), at(id))),
   accept: async (id: string, wanted: unknown) =>
     read<{ accepted: number; left: number }>(

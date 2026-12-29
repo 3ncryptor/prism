@@ -60,6 +60,11 @@ export async function ensureIndexes(db: Db): Promise<void> {
   await db.collection("runUpdates").createIndex({ runId: 1, studentId: 1 }, { unique: true });
   await db.collection("runUpdates").createIndex({ studentId: 1 });
 
+  // One answer of an officer for one student, checklist version and resume version.
+  const settlements = db.collection("settlements");
+  await settlements.createIndex({ jobId: 1, checklistVersion: 1, studentId: 1, versionId: 1 }, { unique: true });
+  await settlements.createIndex({ studentId: 1 });
+
   const shortlists = db.collection("shortlists");
   await shortlists.createIndex({ jobId: 1, studentId: 1 }, { unique: true });
   // Everything about one student, also for deleting an account.

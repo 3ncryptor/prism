@@ -77,6 +77,8 @@ export const resultsQuerySchema = z.object({
   group: z.enum(GROUPS, "Choose a group."),
   /** Where the next page starts. It comes from the page before. */
   cursor: z.coerce.number("Start from the first page.").int().min(0).max(100_000).default(0),
+  /** NO: only those that nobody has settled. For the queue of Needs a look. */
+  settled: z.enum(["ALL", "NO"], "Choose ALL or NO.").default("ALL"),
   search: z.string().trim().max(MAX_SEARCH, `Use at most ${MAX_SEARCH} characters.`).default(""),
 });
 export type ResultsQuery = z.infer<typeof resultsQuerySchema>;
