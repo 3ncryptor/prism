@@ -98,6 +98,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/runs/what-if": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * What If
+         * @description What each small change of the checklist would do to a finished run, one at a time.
+         */
+        post: operations["what_if_internal_runs_what_if_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/students/what-would-help": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * What Would Help
+         * @description One student's own past results, each with one more requirement proven. Not a prediction.
+         */
+        post: operations["what_would_help_internal_students_what_would_help_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/assistant": {
         parameters: {
             query?: never;
@@ -405,6 +445,35 @@ export interface components {
              */
             database: "ok" | "down";
         };
+        /** Help */
+        Help: {
+            /** Openings */
+            openings: components["schemas"]["Opening"][];
+        };
+        /** HelpRequest */
+        HelpRequest: {
+            studentId: components["schemas"]["Id"];
+            /** Runids */
+            runIds: components["schemas"]["Id"][];
+        };
+        Id: string;
+        /**
+         * ItemChange
+         * @description `good` is the difference in good matches. It can be negative.
+         */
+        ItemChange: {
+            /** Itemid */
+            itemId: string;
+            /**
+             * To
+             * @enum {string}
+             */
+            to: "MUST" | "NICE";
+            /** Good */
+            good: number;
+            /** Isexact */
+            isExact: boolean;
+        };
         /** JobsRun */
         JobsRun: {
             /** Finished */
@@ -440,6 +509,16 @@ export interface components {
              */
             eNotShown: number;
         };
+        /**
+         * Opening
+         * @description With this requirement shown in use, the student would have been a good match.
+         */
+        Opening: {
+            /** Runid */
+            runId: string;
+            /** Itemid */
+            itemId: string;
+        };
         /** @enum {string} */
         Outcome: "ANSWERED" | "NO_PROOF" | "TABLE" | "STOPPED";
         /** PreviewRequest */
@@ -459,6 +538,22 @@ export interface components {
             resumeId: string;
         };
         Rule: components["schemas"]["BatchRule"] | components["schemas"]["CgpaRule"] | components["schemas"]["BranchRule"] | components["schemas"]["ExperienceRule"];
+        /**
+         * RuleChange
+         * @description `eligible` is exact. Nobody has read these resumes for this job, so `good` is a range.
+         */
+        RuleChange: {
+            /** Rule */
+            rule: string;
+            /** Value */
+            value: number | string;
+            /** Eligible */
+            eligible: number;
+            /** Goodlow */
+            goodLow: number;
+            /** Goodhigh */
+            goodHigh: number;
+        };
         /** RuleEffect */
         RuleEffect: {
             rule: components["schemas"]["RuleName"];
@@ -557,6 +652,17 @@ export interface components {
         };
         /** @enum {string} */
         ToolName: "searchProof" | "getResult" | "compareStudents" | "previewChange";
+        /** WhatIf */
+        WhatIf: {
+            /** Rules */
+            rules: components["schemas"]["RuleChange"][];
+            /** Items */
+            items: components["schemas"]["ItemChange"][];
+        };
+        /** WhatIfRequest */
+        WhatIfRequest: {
+            runId: components["schemas"]["Id"];
+        };
     };
     responses: never;
     parameters: never;
@@ -706,6 +812,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Scoring"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    what_if_internal_runs_what_if_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhatIfRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatIf"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    what_would_help_internal_students_what_would_help_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HelpRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Help"];
                 };
             };
             /** @description Default Response */

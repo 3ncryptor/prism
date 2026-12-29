@@ -48,7 +48,7 @@ class SavedRun:
         self.uses_ai: bool = run["usesAi"]
         self.groups: Mapping[Group, int] = run["groups"]
         self.settings = Settings.model_validate(run["settings"])
-        self._added_skills = AddedSkills.model_validate(run.get("addedSkills") or {})
+        self.added_skills = AddedSkills.model_validate(run.get("addedSkills") or {})
         self.title = title
         self.checklist = checklist
 
@@ -68,7 +68,7 @@ class SavedRun:
 
     def entries(self, version_ids: Sequence[str]) -> Mapping[str, tuple[ProofItem, ...]]:
         versions = sorted(self._versions.intersection(version_ids))
-        return read_entries(self._database, versions, self._added_skills)
+        return read_entries(self._database, versions, self.added_skills)
 
     def search(
         self, query: str, version_ids: Collection[str], *, only_work: bool, limit: int
