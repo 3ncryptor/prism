@@ -57,6 +57,13 @@ export class RateLimitRepository {
     return { allowed: false, hits: hits.map((hit) => hit.at), now: doc.updatedAt };
   }
 
+  /** How many calls count now, without adding one. */
+  async countHits(key: string, windowSeconds: number): Promise<number> {
+    const doc = await (await this.getCollection()).findOne({ _id: key });
+    const since = Date.now() - windowSeconds * 1000;
+    return (doc?.hits ?? []).filter(({ at }) => at.getTime() > since).length;
+  }
+
   async removeHit(key: string, hitId: string): Promise<void> {
     const collection = await this.getCollection();
     await collection.updateOne({ _id: key }, { $pull: { hits: { id: hitId } } });

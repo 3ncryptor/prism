@@ -3,6 +3,7 @@ import type { ClientSession } from "mongodb";
 import { inTransaction } from "@/lib/db/client";
 import { jobQueueRepository } from "@/lib/db/repositories/jobQueueRepository";
 import { resumeRepository, SameResumeError } from "@/lib/db/repositories/resumeRepository";
+import { assistantThreadRepository } from "@/lib/db/repositories/assistantThreadRepository";
 import { runUpdateRepository } from "@/lib/db/repositories/runUpdateRepository";
 import { deleteFile, saveFile } from "@/lib/files/store";
 import { ApiError } from "@/lib/http/errors";
@@ -170,7 +171,10 @@ export async function deleteResume(id: string, studentId: string): Promise<void>
     await resumeRepository.remove(id, studentId, session);
     await jobQueueRepository.remove(jobKey(id), session);
     await matchAgain(studentId, false, session);
+    await assistantThreadRepository.removeOfResume(id, session);
   });
+  // Again, for an answer that was saved while this went on.
+  await assistantThreadRepository.removeOfResume(id);
 }
 
 /**

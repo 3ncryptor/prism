@@ -10,6 +10,7 @@ const STATUS: Record<ErrorCode, number> = {
   RATE_LIMITED: 429,
   INTERNAL: 500,
   QUOTA_REACHED: 503,
+  UNAVAILABLE: 503,
 };
 
 /** An error whose message is safe to show to the user. The route wrappers turn it into a JSON answer. */

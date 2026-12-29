@@ -16,6 +16,7 @@ import * as settlement from "@/app/api/admin/runs/[id]/results/[studentId]/settl
 import * as resumeFile from "@/app/api/admin/resumes/[id]/file/route";
 import * as shortlist from "@/app/api/admin/jobs/[id]/shortlist/[studentId]/route";
 import * as exported from "@/app/api/admin/jobs/[id]/export/route";
+import * as assistant from "@/app/api/admin/jobs/[id]/assistant/route";
 import * as today from "@/app/api/admin/today/route";
 import * as student from "@/app/api/admin/students/[id]/route";
 import * as why from "@/app/api/admin/jobs/[id]/why/route";
@@ -26,6 +27,7 @@ import type { NewResultRow } from "@/lib/services/newResultService";
 import type { ResultDetail, ResultPage } from "@/lib/services/resultService";
 import type { RunView } from "@/lib/services/runService";
 import type { StudentDetail } from "@/lib/services/studentDetailService";
+import type { AssistantEvent, ThreadView } from "@/lib/services/assistantService";
 import type { TodayView } from "@/lib/services/todayService";
 import type { WhyView } from "@/lib/services/whyService";
 import type { SettlementView } from "@/lib/services/settlementService";
@@ -97,6 +99,14 @@ export const officerApi = {
     read<{ studentId: string }>(
       await settlement.DELETE(request(`/api/admin/runs/${id}/results/${studentId}/settlement`, { method: "DELETE" }), of(id, studentId)),
     ),
+  thread: async (id: string) => read<ThreadView>(await assistant.GET(request(`/api/admin/jobs/${id}/assistant`), at(id))),
+  /** All lines of the answer, or the usual JSON when it was refused. */
+  ask: async (id: string, input: unknown): Promise<Answer<AssistantEvent[]>> => {
+    const response = await assistant.POST(request(`/api/admin/jobs/${id}/assistant`, json("POST", input)), at(id));
+    if (!response.headers.get("content-type")?.startsWith("application/jsonl")) return read(response);
+    const lines = (await response.text()).split("\n").filter(Boolean);
+    return { status: response.status, body: { ok: true, data: lines.map((line) => JSON.parse(line)) } };
+  },
   today: async () => read<TodayView>(await today.GET(request("/api/admin/today"), none)),
   why: async (id: string) => read<{ why: WhyView }>(await why.GET(request(`/api/admin/jobs/${id}/why`), at(id))),
   student: async (id: string) => read<StudentDetail>(await student.GET(request(`/api/admin/students/${id}`), at(id))),

@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
 import { userRepository, type UserRepository } from "@/lib/db/repositories/userRepository";
+import { assistantThreadRepository } from "@/lib/db/repositories/assistantThreadRepository";
 import { jobQueueRepository } from "@/lib/db/repositories/jobQueueRepository";
 import { runRepository } from "@/lib/db/repositories/runRepository";
 import { settlementRepository } from "@/lib/db/repositories/settlementRepository";
@@ -44,6 +45,8 @@ interface Deps {
   audit: typeof recordAudit;
   deleteAllResumes: typeof deleteAllResumes;
   deleteResults: (studentId: string) => Promise<void>;
+  /** Of an officer, or the answers about a student. */
+  deleteThreads: (user: Pick<User, "_id" | "role">) => Promise<void>;
 }
 
 const defaultDeps: Deps = {
@@ -57,6 +60,8 @@ const defaultDeps: Deps = {
     // After the results: without one, no officer can add the student again.
     await shortlistRepository.removeStudent(studentId);
   },
+  deleteThreads: ({ _id, role }) =>
+    role === "ADMIN" ? assistantThreadRepository.removeOfOfficer(_id) : assistantThreadRepository.removeOfStudent(_id),
 };
 
 const toAccount = ({ name, email, role }: User): Account => ({ name, email, role });
@@ -117,5 +122,7 @@ export async function deleteAccount(userId: string, currentPassword: string, dep
     await deps.deleteResults(userId);
   }
   await users.remove(userId);
+  // Last, because an answer is only kept while everyone in it has an account.
+  await deps.deleteThreads(user);
   await audit({ action: "ACCOUNT_DELETED", actorId: userId, targetId: userId });
 }
