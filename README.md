@@ -1,36 +1,65 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/readme/hero-dark.png">
+  <img alt="Prism. Every student checked against every job." src="design/readme/hero-light.png">
+</picture>
+
 # Prism
 
-Prism helps a college placement cell decide which students to send for a job, and shows the line in the resume behind every mark.
+A placement team often has one day to compare a job description (JD) with hundreds of resumes. Keyword search misses good students who describe a skill in other words, and an AI score can't be defended to a student who asks "why not me?".
 
-**Live:** [prism-nu-rosy.vercel.app](https://prism-nu-rosy.vercel.app). The first page after a quiet spell can take a few seconds.
+Prism turns the JD into criteria, compares every student with them, and shows the line in the resume behind every mark.
 
-A placement officer often has a day to match one job description (JD) with hundreds of resumes. Keyword search misses good students who describe a skill in other words, and an AI score can't be defended to a student who asks "why not me?". Prism turns the JD into a checklist, compares every student with it, and keeps the proof.
+**[Open Prism](https://prism-nu-rosy.vercel.app)** &nbsp;·&nbsp; [How it works](#how-a-match-is-made) &nbsp;·&nbsp; [What we measured](#measured-including-what-failed) &nbsp;·&nbsp; [Run it](#run-it) &nbsp;·&nbsp; [Every decision](buildPlan.md)
 
-![Results for one job, with the proof for each requirement](design/readme/results.png)
+<sub>The first page after a quiet spell can take a few seconds. Every person, company and number in the pictures is made up.</sub>
 
-## What works today
+## Who fits, at a glance
 
-| For the officer | For the student |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/readme/matches-dark.png">
+  <img alt="The matches for one job: 27 of 60 students are a good match, one dot per student, with the best proof for each" src="design/readme/matches-light.png">
+</picture>
+
+One dot is one student. The team can loosen or tighten the ranking and see who comes in before using it.
+
+## The line behind every mark
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/readme/proof-dark.png">
+  <img alt="One student's result: each requirement with a quote, and the same line marked in the resume" src="design/readme/proof-light.png">
+</picture>
+
+Open a mark, and Prism highlights the line in the resume itself.
+
+## How the season is going
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/readme/dashboard-dark.png">
+  <img alt="The dashboard: students placed, never shortlisted, days from JD to list, and where students are lost" src="design/readme/dashboard-light.png">
+</picture>
+
+Who is placed, who was never shortlisted, and the step where most students are lost. Every chart has a table.
+
+## What it does
+
+| Placement team | Students |
 |---|---|
-| Upload a JD as a PDF and approve its checklist | Upload a different resume for each kind of role |
-| See how many students each rule leaves in, while editing | See exactly what Prism read, and report a mistake |
-| Match every student in one run | See published results, with what was found and what was missing |
-| Open a mark to see the line in the original PDF | Never see a score, a rank or another student |
-| Shortlist, override with a reason, export or print | Take a resume out of use or delete everything |
+| Upload a JD and approve the criteria | Upload a different resume for each kind of role |
+| Match every student in one click | See what Prism read, and report a mistake |
+| Shortlist, and send the list to the company | Get a message in the app when results are out |
+| Publish results to all students at once | See what their resume showed, and what was missing |
+| Record what the company answered, and who is placed | Never see a score, a position or another student's marks |
+| Read every AI instruction, and add guidance | Take a resume out of use, or delete everything |
+
+It works on a phone, in light and dark, and passes automated WCAG 2.2 AA checks on every screen.
 
 ## How a match is made
 
-```text
-JD (PDF) ──> checklist ──> officer approves
-                               │
-Resume (PDF) ──> entries ──> remove personal details ──> eligibility rules
-                               │
-      AI reads the work once: skills shown without their name, each with a quote
-                               │
-        officer clicks Match ──> code compares ──> a mark for each requirement
-                               │
-          Strong / Good / Partial / Needs a look, each with proof
-```
+1. **The JD becomes criteria.** Prism drafts them, and a person approves them.
+2. **The resume is read once,** when it is uploaded. Names, contact details and links are removed before any AI sees it.
+3. **AI finds the proof.** It can point at a skill only with the exact words that show it.
+4. **Code decides.** It checks those words, applies the eligibility rules and gives each requirement a mark.
+5. **People choose.** Each student lands in Strong, Good, Partial, Few matches, Not eligible or Needs a look, and the team makes the shortlist.
 
 Choices that shaped it:
 
@@ -67,7 +96,7 @@ One AI reading per resume, on 50 made-up resumes and five jobs (2,107 requiremen
 | 20 tricks, such as fake entries and orders to the AI | **Fail:** naming skills in a made-up project still counts as using them. One stuffed project reached Strong |
 | 20 honest but unusual resumes | **Fail:** 6 lost more than 0.15 on some requirement. None was flagged or fell below Partial |
 
-Because two tests fail, **AI reading is switched off in the demo**. There, marks come from skill names only, and embeddings help to order the list.
+Because two tests fail, **AI is switched off on the live site**. There, marks come from skill names only, and embeddings help to order the list.
 
 ## Architecture
 
