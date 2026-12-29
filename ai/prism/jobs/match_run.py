@@ -188,7 +188,9 @@ def to_student(
     nothing = np.zeros((0, VECTOR_SIZE), dtype=np.float32)
     resumes = []
     for resume in applicant.resumes:
-        own = entries.get(resume.version_id, ())
+        # Without both, the resume was deleted or its record is damaged.
+        is_whole = resume.version_id in vectors
+        own = entries.get(resume.version_id, ()) if is_whole else ()
         pieces, lines = vectors.get(resume.version_id, (nothing, nothing))
         text = "\n\n".join(entry.text for entry in own)
         resumes.append(Resume(resume.resume_id, text, own, pieces, lines, resume.role))
@@ -212,12 +214,16 @@ def first_result(
         notes.append("DELETED")
     elif uses_ai and not in_run.can_send_to_ai:
         notes.append("DETAILS_LEFT")
-    is_readable = resume.entries and in_run.can_send_to_ai
-    state = "NOT_READ" if not is_readable else "WAITING"
+    if not resume.entries:
+        state = "NOT_READ"  # nothing to judge it by, so a person looks, also without AI
+    elif not uses_ai:
+        state = "CODE"
+    else:
+        state = "WAITING" if in_run.can_send_to_ai else "NOT_READ"
     return ResumeResult(
         resume=in_run,
         fit=fits[resume.id],
-        state=state if uses_ai else "CODE",
+        state=state,
         marks=tuple(code_marks(checklist, resume, settings).values()),
         notes=tuple(notes),
     )
@@ -345,6 +351,8 @@ def _go_on_without_ai(store: RunStore, job: JobRecord, run: Fields) -> Step:
 
 
 def _by_code(result: ResumeResult) -> ResumeResult:
+    if "DELETED" in result.notes:
+        return result
     notes = tuple(note for note in result.notes if note != "DETAILS_LEFT")
     return result.model_copy(update={"state": "CODE", "notes": notes})
 

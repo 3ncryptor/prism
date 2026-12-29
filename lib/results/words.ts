@@ -35,7 +35,7 @@ export const NOTE_WORDS: Record<ResultNote, string> = {
   MANY_TOOLS: "One entry names many of the skills this job asks for in a few words. Check that they were really used.",
   DETAILS_LEFT: "Personal details could not be removed, so this resume was not sent to AI. Its marks come from code alone.",
   READING_FAILED: "AI could not read this resume. Its marks come from code alone.",
-  DELETED: "The student deleted this resume, so its quotes are gone.",
+  DELETED: "The student deleted this resume, or its saved copy is damaged. Its quotes are gone.",
 };
 
 const list = new Intl.ListFormat("en-GB", { type: "disjunction" });

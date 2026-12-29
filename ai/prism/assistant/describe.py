@@ -45,7 +45,7 @@ _NOTES: Mapping[Note, str] = {
     "HIDDEN_TEXT": "the file has text that a person can't see, so an officer should look at it",
     "DETAILS_LEFT": "personal details could not be removed, so AI has not read this resume",
     "READING_FAILED": "AI could not read this resume",
-    "DELETED": "the student deleted this resume",
+    "DELETED": "this resume was deleted, or its saved copy is damaged",
 }
 
 type Fields = dict[str, Any]

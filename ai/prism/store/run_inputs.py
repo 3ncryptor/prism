@@ -1,10 +1,16 @@
-"""What a run reads: students, their resumes in use, the checklist and the settings."""
+"""What a run reads: students, their resumes in use, the checklist and the settings.
 
+A resume with a damaged record is left out and logged, so it can't stop everyone's run. The run
+puts its student in Needs a look.
+"""
+
+import logging
 from collections import defaultdict
 from collections.abc import Sequence
 from typing import Any
 
 from bson import ObjectId
+from pydantic import ValidationError
 from pymongo.database import Database
 
 from prism.documents.added_skills import AddedSkills, with_skills_of
@@ -16,6 +22,8 @@ from prism.retrieval.embed import Vectors
 from prism.store.resumes import unpack_vectors
 
 type Fields = dict[str, Any]
+
+logger = logging.getLogger(__name__)
 
 _PROOF_FIELDS = {
     field.alias or name: 1 for name, field in ProofItem.model_fields.items() if name != "id"
@@ -66,7 +74,7 @@ def _resumes_in_use(database: Database[Fields], whose: Fields) -> dict[str, list
     found = list(database["resumes"].find(chosen, fields).sort("_id"))
     versions = {"_id": {"$in": [resume["activeVersionId"] for resume in found]}}
     can_send = {
-        version["_id"]: version["canSendToAi"]
+        version["_id"]: version.get("canSendToAi", False)
         for version in database["resumeVersions"].find(versions, {"canSendToAi": 1})
     }
     by_student: dict[str, list[ResumeInRun]] = defaultdict(list)
@@ -86,15 +94,22 @@ def _resumes_in_use(database: Database[Fields], whose: Fields) -> dict[str, list
 def read_entries(
     database: Database[Fields], version_ids: Sequence[str], added: AddedSkills
 ) -> dict[str, tuple[ProofItem, ...]]:
-    """Entries by version, in the order of the resume. A deleted version is left out.
+    """Entries by version, in the order of the resume. A deleted or damaged version is left out.
 
     `added` belongs to the run. An entry read with another list gets its skills again from its
     text, so every resume of a run is measured by one list, whatever was stored when.
     """
-    return {
-        version_id: tuple(_with_list(record, added) for record in records)
-        for version_id, records in _records(database, version_ids, _PROOF_FIELDS).items()
-    }
+    entries = {}
+    for version_id, records in _records(database, version_ids, _PROOF_FIELDS).items():
+        try:
+            entries[version_id] = tuple(_with_list(record, added) for record in records)
+        except ValidationError as error:
+            # Names the fields, not their content.
+            fields = sorted(
+                {str(problem["loc"][0]) for problem in error.errors() if problem["loc"]}
+            )
+            logger.error("Resume version %s has a damaged entry: %s", version_id, fields)
+    return entries
 
 
 def read_entries_after(database: Database[Fields], after: str, count: int) -> list[ProofItem]:
@@ -112,16 +127,18 @@ def _with_list(record: Fields, added: AddedSkills) -> ProofItem:
 def read_match_vectors(
     database: Database[Fields], version_ids: Sequence[str]
 ) -> dict[str, tuple[Vectors, Vectors]]:
-    """Pieces and lines by version. A deleted version is left out."""
+    """Pieces and lines by version. A deleted or damaged version is left out."""
     chosen = {"_id": {"$in": list(version_ids)}}
     found = database["resumeVersions"].find(chosen, {"matchVectors": 1})
-    return {
-        version["_id"]: (
-            unpack_vectors(version["matchVectors"]["pieces"]),
-            unpack_vectors(version["matchVectors"]["lines"]),
-        )
-        for version in found
-    }
+    vectors = {}
+    for version in found:
+        packed = version.get("matchVectors") or {}
+        if "pieces" in packed and "lines" in packed:
+            pieces, lines = unpack_vectors(packed["pieces"]), unpack_vectors(packed["lines"])
+            vectors[version["_id"]] = (pieces, lines)
+        else:
+            logger.error("Resume version %s has no vectors", version["_id"])
+    return vectors
 
 
 def _records(

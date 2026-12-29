@@ -1,6 +1,7 @@
 """A whole matching run on a real MongoDB, with a pretended AI. Spec: buildPlan.md section 11.6."""
 
 from collections.abc import Callable
+from typing import Any
 
 import pytest
 from pymongo.database import Database
@@ -262,6 +263,33 @@ def test_a_resume_deleted_during_the_run_does_not_stop_it(
 
 
 @pytest.mark.usefixtures("rig")
+@pytest.mark.parametrize(
+    ("collection", "damage"),
+    [
+        ("resumeVersions", {"$unset": {"matchVectors": ""}}),
+        ("proofItems", {"$unset": {"text": ""}}),
+        ("proofItems", {"$set": {"type": "UNKNOWN"}}),
+    ],
+)
+def test_a_damaged_resume_needs_a_look_and_everyone_else_is_matched(
+    db: Database, monkeypatch: pytest.MonkeyPatch, collection: str, damage: dict[str, Any]
+) -> None:
+    monkeypatch.setattr(match_run, "get_gateway", raises(AiOff()))
+    job_id = add_checklist(db, ITEMS)
+    add_applicant(db, "Asha", USED)
+    damaged = add_applicant(db, "Bela", USED)
+    version = db["resumes"].find_one({"studentId": damaged})["activeVersionId"]
+    key = "_id" if collection == "resumeVersions" else "resumeVersionId"
+    assert db[collection].update_one({key: version}, damage).modified_count == 1
+
+    run_id = add_run(db, job_id)
+    assert work(db) == 1
+
+    found = results(db, run_id)
+    assert (found["Asha"]["group"], found["Bela"]["group"]) == ("STRONG", "NEEDS_LOOK")
+    assert find_run(db, run_id)["resumesNotRead"] == 1
+
+
 def test_a_run_that_cannot_start_says_why(db: Database) -> None:
     add_applicant(db, "Asha", USED)
     run_id = add_run(db, "no-such-job")
