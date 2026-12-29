@@ -3166,7 +3166,7 @@ Checked at start-up; a missing value stops the process with its name.
 | `LANGFUSE_*` | Optional tracing |
 | `AI_SERVICE_URL`, `AI_SERVICE_SECRET` | Web to AI service calls |
 | `PINECONE_API_KEY`, `PINECONE_INDEX` | Assistant search from P6. If missing, search uses Atlas only |
-| `SMTP_*`, `SIGNUP_EMAIL_DOMAIN` | Email and sign-up |
+| `SMTP_*`, `SIGNUP_EMAIL_DOMAIN` | Email and sign-up. `npm run email:setup` sets them for the live site. A personal Gmail sends 500 emails a day [S] |
 
 Local containers: `mongod` only. Deployed: none.
 

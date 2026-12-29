@@ -140,6 +140,8 @@ npm run seed:demo
 
 Before a deploy, `npm run indexes` adds the indexes a new version needs. `MONGODB_DB` picks the database, so staging and the live site can share one cluster.
 
+`npm run email:setup` lets the live site send email: it asks for a Gmail address and app password, sends a sample, then saves both on Vercel.
+
 Tests: `npm test`, `npm run test:e2e`, and in `ai/`, `uv run pytest`.
 
 ## Where it is going

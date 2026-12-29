@@ -19,6 +19,7 @@
     "test:integration": "NODE_OPTIONS=--experimental-vm-modules jest tests/integration",
     "test:watch": "NODE_OPTIONS=--experimental-vm-modules jest --watch",
     "test:e2e": "playwright test",
+    "email:setup": "tsx scripts/set-up-email.ts",
     "indexes": "tsx scripts/add-indexes.ts",
     "seed": "tsx scripts/seed.ts",
     "seed:demo": "tsx scripts/seed-demo.ts",

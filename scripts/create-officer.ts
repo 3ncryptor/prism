@@ -7,30 +7,19 @@
  * those are saved in the shell's history.
  */
 import "@/lib/config/loadEnv";
-import { createInterface } from "node:readline/promises";
 import { text } from "node:stream/consumers";
-import { Writable } from "node:stream";
 import { ZodError } from "zod";
 import { closeMongoConnection, getDb } from "@/lib/db/client";
 import { ensureIndexes } from "@/lib/db/indexes";
 import { createOfficer, type OfficerInput } from "@/lib/services/officerService";
+import { openTerminal } from "./askInTerminal";
 
-async function askInTerminal(): Promise<OfficerInput> {
-  let isHidden = false;
-  const output = new Writable({
-    write(chunk, _encoding, done) {
-      if (!isHidden) process.stdout.write(chunk);
-      done();
-    },
-  });
-  const terminal = createInterface({ input: process.stdin, output, terminal: true });
+async function askForOfficer(): Promise<OfficerInput> {
+  const terminal = openTerminal();
   try {
-    const email = await terminal.question("Email: ");
-    const name = await terminal.question("Name: ");
-    process.stdout.write("Password (not shown): ");
-    isHidden = true;
-    const password = await terminal.question("");
-    process.stdout.write("\n");
+    const email = await terminal.ask("Email: ");
+    const name = await terminal.ask("Name: ");
+    const password = await terminal.askHidden("Password (not shown): ");
     return { email: email.trim(), name, password };
   } finally {
     terminal.close();
@@ -42,7 +31,7 @@ async function readInput(): Promise<OfficerInput> {
   if (OFFICER_EMAIL && OFFICER_NAME && OFFICER_PASSWORD) {
     return { email: OFFICER_EMAIL, name: OFFICER_NAME, password: OFFICER_PASSWORD };
   }
-  if (process.stdin.isTTY) return askInTerminal();
+  if (process.stdin.isTTY) return askForOfficer();
 
   const [email = "", name = "", password = ""] = (await text(process.stdin)).split(/\r?\n/);
   return { email: email.trim(), name, password };
