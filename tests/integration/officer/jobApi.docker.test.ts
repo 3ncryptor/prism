@@ -277,8 +277,10 @@ describe("companies, JDs and checklists with the real AI service and MongoDB, AI
     expect((await checklistOf(id)).items[0].text).toBe("Mine");
 
     const now = inputFrom(await checklistOf(id));
-    const together = await Promise.all([api.save(id, now), api.save(id, now), api.approve(id, now)]);
-    expect(together.filter(({ body }) => body.ok)).toHaveLength(1);
+    const [first, second, approved] = await Promise.all([api.save(id, now), api.save(id, now), api.approve(id, now)]);
+    expect([first, second].filter(({ body }) => body.ok)).toHaveLength(1);
+    // Approved first: the save began draft 2. Saved first: the approval is refused, because it saw older criteria.
+    expect((await checklistOf(id)).version).toBe(approved.body.ok ? 2 : 1);
   });
 
   it("never changes an approved version: editing makes the next one", async () => {
@@ -388,6 +390,8 @@ describe("companies, JDs and checklists with the real AI service and MongoDB, AI
       () => api.thread(id),
       () => api.ask(id, {}),
       () => api.quality(),
+      () => api.previewTuning("none"),
+      () => api.tune("none", null as never),
     ];
     expect(calls).toHaveLength(Object.keys(api).length);
 

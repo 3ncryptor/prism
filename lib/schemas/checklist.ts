@@ -72,7 +72,7 @@ export const approveInputSchema = seenSchema;
 export const checklistInputSchema = seenSchema.extend({
   items: z
     .array(itemInputSchema)
-    .max(MAX_ITEMS, `A checklist holds at most ${MAX_ITEMS} requirements.`)
+    .max(MAX_ITEMS, `A job holds at most ${MAX_ITEMS} requirements.`)
     .refine((items) => !hasRepeats(items.map(({ id }) => id)), "Two requirements have the same ID.")
     .refine((items) => items.filter(({ core }) => core).length <= MAX_CORE, `Up to ${MAX_CORE} requirements can be core.`)
     .superRefine((items, context) =>

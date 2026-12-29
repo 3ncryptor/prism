@@ -268,8 +268,8 @@ test("results that change do not move the list until the officer asks", async ({
   });
   await openAsOfficer(page);
   await page.goto(`/admin/jobs/${jobId}/results`);
-  await expect(page.getByText("Putting students in order.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Publish to students" })).toHaveCount(0);
+  await expect(page.getByText("Matching students", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tune" })).toHaveCount(0);
 
   await withDatabase(async (db) => {
     await db.collection("runResults").updateOne({ runId, studentId: ids[0] }, { $set: { group: "GOOD" } });
@@ -282,9 +282,9 @@ test("results that change do not move the list until the officer asks", async ({
   await expect(student(page, "Asha Rao")).toBeHidden();
   await expect(page.getByText("The marks of this run differ from the last runs")).toBeVisible();
 
-  await page.getByRole("button", { name: "Publish to students" }).click();
+  await page.getByRole("link", { name: "Share", exact: true }).click();
   await expect(page.getByText("They never see a score, a position")).toBeVisible();
-  await page.getByRole("button", { name: "Publish now" }).click();
+  await page.getByRole("button", { name: "Publish to students" }).click();
   await expect(page.getByText("Students can see their own result.")).toBeVisible();
   await page.getByRole("button", { name: "Hide from students" }).click();
   await expect(page.getByText("Students can't see these results.")).toBeVisible();
@@ -300,9 +300,13 @@ test("an officer writes a note and exports the list as it is on the screen", asy
   await page.getByRole("link", { name: "Shortlist 1" }).click();
   await expect(page.getByText("Not available for placement any more")).toBeVisible();
 
-  // Straight from the field to the button: the last note must be in the file.
   await page.getByLabel("Note about =1+1").fill("Call first");
-  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export" }).click()]);
+  await page.getByLabel("Note about =1+1").press("Enter");
+  await expect(page.getByText("Saved")).toBeVisible();
+  await page.getByRole("link", { name: "Share the list" }).click();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export and mark as sent" }).click()]);
+  await expect(page.getByText("Marked as sent just now")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Shortlist 1 done" })).toBeVisible();
   expect(download.suggestedFilename()).toBe("acme-ai-engineer-intern-shortlist.csv");
   const csv = await readFile(await download.path(), "utf8");
   expect(csv).toContain(`'=1+1,${ids[0]}@college.example,Strong,1 of 1,Medium,Call first,`);
@@ -313,8 +317,10 @@ test("an officer writes a note and exports the list as it is on the screen", asy
   await expect(printed.getByRole("button", { name: "Print" })).toBeHidden();
   await expect(printed.getByRole("link", { name: "Companies" })).toBeHidden();
 
+  // Who was sent stays on the list, so the company's answer has a place.
+  await page.getByRole("link", { name: "Shortlist 1 done" }).click();
   await page.getByRole("button", { name: "Remove =1+1" }).click();
-  await expect(page.getByText("No one is on the shortlist yet")).toBeVisible();
+  await expect(page.getByRole("alert")).toBeVisible();
 });
 
 for (const { colorScheme, viewport } of LOOKS) {
@@ -351,6 +357,8 @@ for (const { colorScheme, viewport } of LOOKS) {
       `/admin/jobs/${failed}/results`,
       `/admin/jobs/${jobId}/shortlist`,
       `/admin/jobs/${failed}/shortlist`,
+      `/admin/jobs/${jobId}/share`,
+      `/admin/jobs/${failed}/share`,
       `/admin/jobs/${jobId}/shortlist/print`,
     ]) {
       await page.goto(path);
@@ -367,10 +375,8 @@ for (const { colorScheme, viewport } of LOOKS) {
       await expectAccessible(page, `${group} with a student open`);
     }
     await page.goto(`${results}?group=STRONG`);
-    await page.getByRole("button", { name: "Publish to students" }).click();
     await page.getByLabel("Compare Asha Rao").check();
     await page.getByLabel(`Compare ${LONG_NAME}`).check();
-    await expectAccessible(page, "the publish panel");
     await page.getByRole("button", { name: "Compare 2" }).click();
     await expect(page.getByText("Rows that differ come first.")).toBeVisible();
     await expectAccessible(page, "comparing");

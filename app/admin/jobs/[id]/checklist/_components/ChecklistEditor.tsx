@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { JobHeader } from "@/app/admin/jobs/[id]/_components/JobHeader";
-import { ApproveBar } from "@/app/admin/jobs/[id]/checklist/_components/ApproveBar";
+import { ApproveAction } from "@/app/admin/jobs/[id]/checklist/_components/ApproveAction";
 import { ChecklistItems } from "@/app/admin/jobs/[id]/checklist/_components/ChecklistItems";
 import { ConflictPanel } from "@/app/admin/jobs/[id]/checklist/_components/ConflictPanel";
 import { DraftNotes } from "@/app/admin/jobs/[id]/checklist/_components/DraftNotes";
@@ -13,12 +13,12 @@ import { Button } from "@/components/ui/Button";
 import { FormActions } from "@/components/ui/FormActions";
 import { Message } from "@/components/ui/Status";
 import { timeAgo } from "@/lib/format/timeAgo";
-import type { ChecklistView } from "@/lib/services/jobService";
+import type { ChecklistView, JobSteps } from "@/lib/services/jobService";
 import type { SkillName } from "@/lib/skills";
 import styles from "./ChecklistEditor.module.css";
 
 interface ChecklistEditorProps {
-  job: { id: string; title: string; shortlisted: number };
+  job: { id: string; title: string; shortlisted: number; steps: JobSteps; matchedVersion: number | null };
   company: { id: string; name: string };
   checklist: ChecklistView;
   skills: SkillName[];
@@ -44,10 +44,25 @@ export function ChecklistEditor({ job, company, checklist, skills, now, children
   return (
     <>
       <JobHeader
-        job={job}
+        job={{ ...job, steps: { ...job.steps, criteria: isApproved } }}
         company={company}
-        tab="checklist"
+        step="criteria"
         status={isLocked || (isApproved && !draft.isChanged) ? version : `${version}. ${saving}`}
+        action={
+          <ApproveAction
+            jobId={job.id}
+            isApproved={isApproved}
+            isMatched={job.matchedVersion === base.version}
+            hasMust={content.items.some(({ kind }) => kind === "MUST")}
+            isWaiting={draft.isChanged || draft.isBusy || theirs !== null}
+            isApproving={draft.isApproving}
+            isReopened={isReopened}
+            onApprove={async () => {
+              if (await draft.approve()) setIsReopened(false);
+            }}
+            onReopen={setIsReopened}
+          />
+        }
       />
       {children}
       {error && (
@@ -59,23 +74,17 @@ export function ChecklistEditor({ job, company, checklist, skills, now, children
         </>
       )}
       {theirs && <ConflictPanel mine={content} theirs={theirs} onLoadTheirs={draft.loadTheirs} onKeepMine={draft.keepMine} />}
+      <h2 className="mt-7 text-large tracking-tight">Is this what {company.name} wants?</h2>
+      <p className="mt-1 max-w-160 text-soft">
+        {isReopened
+          ? "Your first change starts a new draft. The approved version stays as it is."
+          : "Prism drafted this from the JD. Open a requirement to see the line it came from."}
+      </p>
       <DraftNotes checklist={base} />
       <div className={styles.columns}>
         <ChecklistItems items={content.items} skills={skills} isLocked={isLocked} onChange={(items) => draft.change({ items })} />
         <EligibilityRules jobId={job.id} rules={content.rules} isLocked={isLocked} onChange={(rules) => draft.change({ rules })} />
       </div>
-      <ApproveBar
-        jobId={job.id}
-        checklist={base}
-        hasMust={content.items.some(({ kind }) => kind === "MUST")}
-        isWaiting={draft.isChanged || draft.isBusy || theirs !== null}
-        isApproving={draft.isApproving}
-        isReopened={isReopened}
-        onApprove={async () => {
-          if (await draft.approve()) setIsReopened(false);
-        }}
-        onReopen={setIsReopened}
-      />
     </>
   );
 }

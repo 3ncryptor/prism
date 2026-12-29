@@ -38,10 +38,6 @@ export class ShortlistRepository {
       .toArray();
   }
 
-  async count(jobId: string): Promise<number> {
-    return (await this.getCollection()).countDocuments({ jobId });
-  }
-
   async find(jobId: string, studentId: string): Promise<ShortlistEntry | null> {
     const entry = await (await this.getCollection()).findOne({ jobId, studentId });
     return entry ? shortlistEntrySchema.parse(entry) : null;

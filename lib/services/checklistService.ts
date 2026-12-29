@@ -37,7 +37,7 @@ const previewSchema: z.ZodType<ChecklistPreview> = z.object({
 /** Someone else saved or approved it since this officer's page was loaded. Nothing was written. */
 export class ChecklistChangedError extends ApiError {
   constructor() {
-    super("CONFLICT", "Another officer changed this checklist while you were editing.");
+    super("CONFLICT", "Another officer changed these criteria while you were editing.");
     this.name = "ChecklistChangedError";
   }
 }
@@ -91,7 +91,7 @@ export async function previewRules(jobId: string, rules: Rule[], officerId: stri
   } catch (error) {
     if (!(error instanceof AiServiceError)) throw error;
     logger.error({ err: error, jobId }, "Students could not be counted");
-    throw new ApiError("INTERNAL", "Students can't be counted right now. Your checklist is not affected.");
+    throw new ApiError("INTERNAL", "Students can't be counted right now. Your criteria are not affected.");
   }
 }
 
@@ -100,7 +100,7 @@ async function findSeen(jobId: string, seen: Seen, session: ClientSession): Prom
   const records = await findRecords(jobId, session);
   const { checklist, queueJob } = records;
   if (isWorking(draftStateOf(checklist, queueJob).stage)) {
-    throw new ApiError("CONFLICT", "Prism is still drafting this checklist. Wait until it is ready.");
+    throw new ApiError("CONFLICT", "Prism is still drafting these criteria. Wait until they are ready.");
   }
   if (checklist.version !== seen.version || checklist.revision !== seen.revision) throw new ChecklistChangedError();
   return records;

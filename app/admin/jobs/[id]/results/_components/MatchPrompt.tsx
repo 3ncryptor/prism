@@ -4,7 +4,6 @@ import { EmptyState } from "@/components/layout/EmptyState";
 import { ButtonLink } from "@/components/ui/Button";
 import type { ChecklistView } from "@/lib/services/jobService";
 import type { RunView } from "@/lib/services/runService";
-import styles from "./RunProgress.module.css";
 
 interface MatchPromptProps {
   jobId: string;
@@ -25,10 +24,10 @@ export function MatchPrompt({ jobId, checklist: { status, version }, latest }: M
           </MatchButton>
         }
       >
-        Prism compares every available student&apos;s resumes with the approved checklist. You can leave while it works.
+        Prism compares every available student&apos;s resumes with the approved criteria. You can leave while it works.
       </EmptyState>
     ) : (
-      <EmptyState title="The checklist comes first" action={<ButtonLink look="main" href={checklistLink}>Open the checklist</ButtonLink>}>
+      <EmptyState title="The criteria come first" action={<ButtonLink look="main" href={checklistLink}>Open the criteria</ButtonLink>}>
         Check what Prism took from the JD and approve it. Then you can match students.
       </EmptyState>
     );
@@ -36,15 +35,15 @@ export function MatchPrompt({ jobId, checklist: { status, version }, latest }: M
   // A failed run has its own Retry, which uses the newest checklist too.
   if (isWorking(latest) || latest.stage === "FAILED" || version <= latest.checklistVersion) return null;
   return (
-    <div className={styles.progress}>
+    <div className="mt-4 rounded-2xl bg-sunk p-5">
       {status === "APPROVED" ? (
         <>
-          <p className={styles.line}>The checklist changed since these results.</p>
+          <p className="mb-2.5">The criteria changed since these results.</p>
           <MatchButton jobId={jobId}>Match students</MatchButton>
         </>
       ) : (
         <p>
-          These results use version {latest.checklistVersion} of the checklist. <ButtonLink look="text" href={checklistLink}>Approve the new draft</ButtonLink> to
+          These results use version {latest.checklistVersion} of the criteria. <ButtonLink look="text" href={checklistLink}>Approve the new draft</ButtonLink> to
           match again.
         </p>
       )}

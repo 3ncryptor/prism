@@ -58,6 +58,7 @@ export function EligibilityRules({ jobId, rules, isLocked, onChange }: Eligibili
           label="CGPA at least"
           value={cgpa?.value ?? null}
           max={10}
+          slideFrom={5}
           step={0.1}
           adds={adds.cgpa}
           blocking={cgpa?.blocking}

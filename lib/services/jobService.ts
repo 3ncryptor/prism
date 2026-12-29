@@ -5,6 +5,7 @@ import { checklistRepository } from "@/lib/db/repositories/checklistRepository";
 import { companyRepository } from "@/lib/db/repositories/companyRepository";
 import { jobQueueRepository } from "@/lib/db/repositories/jobQueueRepository";
 import { jobRepository } from "@/lib/db/repositories/jobRepository";
+import { runRepository } from "@/lib/db/repositories/runRepository";
 import { shortlistRepository } from "@/lib/db/repositories/shortlistRepository";
 import { deleteFile, saveFile } from "@/lib/files/store";
 import { ApiError } from "@/lib/http/errors";
@@ -33,6 +34,17 @@ export type ChecklistView = Pick<
   | "version" | "revision" | "status" | "items" | "rules" | "notCheckable" | "unfair"
   | "hasOrder" | "draftedBy" | "notes" | "jdText" | "approvedAt"
 >;
+
+/** Which steps of a job are finished. */
+export interface JobSteps {
+  criteria: boolean;
+  /** Someone was chosen from the matches. */
+  matches: boolean;
+  /** The company has the list, or a part of it. */
+  shortlist: boolean;
+  /** The company has everyone on it, and students can see their result. */
+  share: boolean;
+}
 
 /** Everything about one job, read together. */
 export interface JobRecords {
@@ -113,17 +125,36 @@ export async function listJobs(companyId?: string): Promise<JobRecords[]> {
 
 export async function getJob(
   id: string,
-): Promise<{ job: JobView & { shortlisted: number }; company: { id: string; name: string }; checklist: ChecklistView }> {
+): Promise<{
+  job: JobView & {
+    shortlisted: number;
+    steps: JobSteps;
+    /** The criteria that the newest run uses. Null before the first one. */
+    matchedVersion: number | null;
+  };
+  company: { id: string; name: string };
+  checklist: ChecklistView;
+}> {
   await sweepLostDrafts();
   const records = await findRecords(id);
   if (isBeingDrafted(records)) await checkJob(jobKey(id));
-  const [company, shortlisted] = await Promise.all([
+  const [company, entries, latest, publishedId] = await Promise.all([
     companyRepository.findById(records.job.companyId),
-    shortlistRepository.count(id),
+    shortlistRepository.list(id),
+    runRepository.findLatest(id),
+    runRepository.findPublishedId(id),
   ]);
   if (!company) throw new JobNotFoundError();
+  const sent = entries.filter(({ stage }) => stage !== null).length;
+  const steps: JobSteps = {
+    criteria: records.checklist.status === "APPROVED",
+    matches: entries.length > 0,
+    shortlist: sent > 0,
+    share: sent > 0 && sent === entries.length && publishedId !== null,
+  };
+  const matchedVersion = latest && latest.status !== "FAILED" ? latest.checklistVersion : null;
   return {
-    job: { ...toJobView(records), shortlisted },
+    job: { ...toJobView(records), shortlisted: entries.length, steps, matchedVersion },
     company: { id: company._id, name: company.name },
     checklist: toChecklistView(records.checklist),
   };

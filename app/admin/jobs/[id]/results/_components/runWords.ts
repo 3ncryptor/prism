@@ -5,7 +5,7 @@ import type { RunView } from "@/lib/services/runService";
 export function progressWords({ stage }: Pick<RunView, "stage">): string {
   switch (stage) {
     case "STARTING":
-      return "Comparing every resume with the checklist.";
+      return "Comparing every resume with the criteria.";
     case "RANKING":
       return "Putting students in order.";
     case "DONE":

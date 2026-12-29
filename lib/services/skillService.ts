@@ -101,7 +101,7 @@ export async function removeSkill(name: string, officerId: string): Promise<void
       throw new SkillNotFoundError();
     }
     if (await checklistRepository.usesSkill(name, session)) {
-      throw new ApiError("CONFLICT", "A checklist asks for this skill, so it can't be removed.");
+      throw new ApiError("CONFLICT", "A job asks for this skill, so it can't be removed.");
     }
     return {
       ...added,

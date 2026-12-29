@@ -1,13 +1,15 @@
+import type { ReactNode } from "react";
 import { Status } from "@/components/ui/Status";
 import type { ChecklistView } from "@/lib/services/jobService";
-import styles from "./DraftNotes.module.css";
 
-type Notes = Pick<ChecklistView, "notes" | "hasOrder" | "jdText">;
+type Notes = Pick<ChecklistView, "notes" | "hasOrder" | "jdText" | "notCheckable" | "unfair">;
+
+const quoted = (texts: string[]) => texts.map((text) => `"${text}"`).join(", ");
 
 /** What the officer should know before trusting the draft. */
-export function DraftNotes({ checklist: { notes, hasOrder, jdText } }: { checklist: Notes }) {
+export function DraftNotes({ checklist: { notes, hasOrder, jdText, notCheckable, unfair } }: { checklist: Notes }) {
   return (
-    <div className={styles.notes}>
+    <div className="mt-3.5 grid max-w-184 gap-3">
       {hasOrder && (
         <p>
           <Status tone="warning" icon="warning">
@@ -16,7 +18,7 @@ export function DraftNotes({ checklist: { notes, hasOrder, jdText } }: { checkli
         </p>
       )}
       {notes.length > 0 && (
-        <ul>
+        <ul className="grid gap-1">
           {notes.map((note) => (
             <li key={note}>
               <Status tone="warning">{note}</Status>
@@ -24,12 +26,22 @@ export function DraftNotes({ checklist: { notes, hasOrder, jdText } }: { checkli
           ))}
         </ul>
       )}
+      {notCheckable.length > 0 && <LeftOut why="Left out, because a resume can't show it:">{quoted(notCheckable)}</LeftOut>}
+      {unfair.length > 0 && <LeftOut why="Left out, because it isn't about the work:">{quoted(unfair)}</LeftOut>}
       {jdText && (
         <details>
-          <summary>The JD, as Prism read it</summary>
-          <p className={styles.jd}>{jdText}</p>
+          <summary className="w-fit cursor-pointer text-accent">The JD, as Prism read it</summary>
+          <p className="mt-2 max-h-96 overflow-y-auto rounded-xl bg-sunk p-4 [overflow-wrap:anywhere] whitespace-pre-wrap">{jdText}</p>
         </details>
       )}
     </div>
+  );
+}
+
+function LeftOut({ why, children }: { why: string; children: ReactNode }) {
+  return (
+    <p className="[overflow-wrap:anywhere]">
+      <span className="text-soft">{why}</span> {children}
+    </p>
   );
 }

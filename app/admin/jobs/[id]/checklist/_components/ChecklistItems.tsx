@@ -132,7 +132,7 @@ export function ChecklistItems({ items, skills, isLocked, onChange }: ChecklistI
           <Button data-add onClick={add} disabled={items.length >= MAX_ITEMS}>
             Add requirement
           </Button>
-          {items.length >= MAX_ITEMS && <p className="muted small">A checklist holds at most {MAX_ITEMS} requirements.</p>}
+          {items.length >= MAX_ITEMS && <p className="muted small">A job holds at most {MAX_ITEMS} requirements.</p>}
         </div>
       )}
     </section>

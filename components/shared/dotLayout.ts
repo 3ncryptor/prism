@@ -1,6 +1,12 @@
 /** Places one dot per student in columns, group beside group. The numbers are units of the drawing, not pixels. */
 
-export const FIELD = { width: 1000, height: 84 } as const;
+export interface Field {
+  width: number;
+  height: number;
+}
+export const FIELD: Field = { width: 1000, height: 84 };
+/** For a column beside something else. */
+export const SMALL_FIELD: Field = { width: 440, height: 170 };
 /** More dots than this are too many to draw, so a bar takes over. */
 export const MAX_DOTS = 1000;
 
@@ -25,22 +31,22 @@ export interface DotLayout {
   dots: PlacedDot[];
 }
 
-const rowsAt = (step: number) => Math.floor(FIELD.height / step);
-const widthAt = (step: number, size: number) => Math.max(Math.ceil(size / rowsAt(step)) * step, MIN_GROUP);
+const rowsAt = (step: number, field: Field) => Math.floor(field.height / step);
+const widthAt = (step: number, size: number, field: Field) => Math.max(Math.ceil(size / rowsAt(step, field)) * step, MIN_GROUP);
 
 /** The largest dots with which every group fits. */
-function findStep(sizes: number[]): number {
+function findStep(sizes: number[], field: Field): number {
   for (let step: number = STEP.largest; step > STEP.smallest; step -= STEP.by) {
-    const width = sizes.reduce((sum, size) => sum + widthAt(step, size) + GAP, -GAP);
-    if (width <= FIELD.width) return step;
+    const width = sizes.reduce((sum, size) => sum + widthAt(step, size, field) + GAP, -GAP);
+    if (width <= field.width) return step;
   }
   return STEP.smallest;
 }
 
-export function layoutDots(sizes: number[]): DotLayout {
-  const step = findStep(sizes);
-  const rows = rowsAt(step);
-  const lefts = sizes.map((_, group) => sizes.slice(0, group).reduce((sum, size) => sum + widthAt(step, size) + GAP, 0));
+export function layoutDots(sizes: number[], field: Field = FIELD): DotLayout {
+  const step = findStep(sizes, field);
+  const rows = rowsAt(step, field);
+  const lefts = sizes.map((_, group) => sizes.slice(0, group).reduce((sum, size) => sum + widthAt(step, size, field) + GAP, 0));
   const dots = sizes.flatMap((size, group) =>
     Array.from({ length: size }, (_, n) => ({
       group,

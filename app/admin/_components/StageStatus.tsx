@@ -5,7 +5,7 @@ const WORKING = { READING: "Reading the JD", DRAFTING: "Drafting the checklist",
 
 /** Where a job is between its JD and an approved checklist. */
 export function StageStatus({ stage }: { stage: DraftStage }) {
-  if (stage === "APPROVED") return <Status tone="good">Checklist approved</Status>;
+  if (stage === "APPROVED") return <Status tone="good">Criteria approved</Status>;
   if (stage === "DRAFT") return <Status tone="warning">Ready to review</Status>;
   if (stage === "FAILED") return <Status tone="bad">Not drafted</Status>;
   return (

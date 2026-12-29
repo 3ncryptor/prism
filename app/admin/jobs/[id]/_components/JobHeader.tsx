@@ -1,22 +1,31 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { Crumb } from "@/components/layout/Crumb";
 import { PageHeader } from "@/components/layout/PageHeader";
-import styles from "./JobHeader.module.css";
+import { cn } from "@/lib/cn";
+import type { JobSteps } from "@/lib/services/jobService";
 
-/** Why joins here when feature 4.6 builds it. */
-const TABS = { checklist: "Checklist", results: "Results", shortlist: "Shortlist" } as const;
+/** In the order the work is done. Outcomes joins here when step U5 builds it. */
+const STEPS = [
+  { step: "criteria", path: "checklist", label: "Criteria" },
+  { step: "matches", path: "results", label: "Matches" },
+  { step: "shortlist", path: "shortlist", label: "Shortlist" },
+  { step: "share", path: "share", label: "Share" },
+] as const;
 
 interface JobHeaderProps {
-  job: { id: string; title: string; shortlisted: number };
+  job: { id: string; title: string; shortlisted: number; steps: JobSteps };
   company: { id: string; name: string };
-  tab: keyof typeof TABS;
-  /** One short line at the right of the tabs. */
-  status: ReactNode;
+  step: keyof JobSteps;
+  /** One short line at the right of the steps. */
+  status?: ReactNode;
+  /** The one button that leads to the next step. */
+  action?: ReactNode;
 }
 
-/** The top of every page of a job. */
-export function JobHeader({ job, company, tab, status }: JobHeaderProps) {
+/** The top of every page of a job. It stays in view, so the next step is never a scroll away. */
+export function JobHeader({ job, company, step: current, status, action }: JobHeaderProps) {
   return (
     <>
       <PageHeader
@@ -26,16 +35,38 @@ export function JobHeader({ job, company, tab, status }: JobHeaderProps) {
           </Crumb>
         }
       />
-      <div className={styles.bar}>
-        <nav aria-label="Job" className={styles.tabs}>
-          {Object.entries(TABS).map(([path, label]) => (
-            <Link key={path} href={`/admin/jobs/${job.id}/${path}`} aria-current={path === tab ? "page" : undefined}>
-              {label}
-              {path === "shortlist" && job.shortlisted > 0 && ` ${job.shortlisted}`}
-            </Link>
-          ))}
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2.5 border-b border-line py-2.5 frame:sticky frame:top-0 frame:z-10 frame:bg-panel">
+        <nav aria-label="Steps of this job" className="-ml-2 flex max-w-full gap-0.5 max-sm:w-full max-sm:justify-between">
+          {STEPS.map(({ step, path, label }, index) => {
+            const isDone = job.steps[step];
+            const isCurrent = step === current;
+            return (
+              <Link
+                key={step}
+                href={`/admin/jobs/${job.id}/${path}`}
+                aria-current={isCurrent ? "step" : undefined}
+                className="flex min-h-(--control) items-center gap-1.5 rounded-lg px-2 text-soft hover:bg-hover hover:text-ink hover:no-underline aria-[current]:font-semibold aria-[current]:text-ink max-sm:px-1"
+              >
+                <i
+                  aria-hidden="true"
+                  className={cn(
+                    "grid size-5 flex-none place-items-center rounded-full text-[11px] font-semibold not-italic max-sm:hidden",
+                    isCurrent ? "bg-solid text-on-solid" : isDone ? "bg-good-soft text-good" : "bg-press",
+                  )}
+                >
+                  {isDone && !isCurrent ? <Check className="size-3" strokeWidth={3} /> : index + 1}
+                </i>
+                {label}
+                {step === "shortlist" && job.shortlisted > 0 && ` ${job.shortlisted}`}
+                {isDone && <span className="visually-hidden">done</span>}
+              </Link>
+            );
+          })}
         </nav>
-        <div className="muted">{status}</div>
+        <div className="ml-auto flex flex-wrap items-center gap-x-3.5 gap-y-2 max-sm:ml-0 max-sm:w-full">
+          {status && <div className="text-small text-soft">{status}</div>}
+          {action}
+        </div>
       </div>
     </>
   );

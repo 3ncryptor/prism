@@ -16,7 +16,7 @@ import { findRecords } from "@/lib/services/jobService";
  */
 export async function setJobOpen(jobId: string, isOpen: boolean, officerId: string): Promise<void> {
   const { checklist } = await findRecords(jobId);
-  if (isOpen && checklist.status !== "APPROVED") throw new ApiError("CONFLICT", "Approve the checklist first.");
+  if (isOpen && checklist.status !== "APPROVED") throw new ApiError("CONFLICT", "Approve the criteria first.");
   await inTransaction(async (session) => {
     await jobRepository.setOpen(jobId, isOpen, session);
     if (isOpen) await updateMatches({ jobId }, session);

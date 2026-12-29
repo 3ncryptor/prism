@@ -1,35 +1,27 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { JobHeader } from "@/app/admin/jobs/[id]/_components/JobHeader";
+import { loadJob } from "@/app/admin/jobs/[id]/_components/loadJob";
 import { MatchButton } from "@/app/admin/jobs/[id]/results/_components/MatchButton";
 import { MatchPrompt } from "@/app/admin/jobs/[id]/results/_components/MatchPrompt";
 import { ResultsView } from "@/app/admin/jobs/[id]/results/_components/ResultsView";
 import { resultsUrl } from "@/app/admin/jobs/[id]/results/_components/resultsUrl";
 import { RunProgress } from "@/app/admin/jobs/[id]/results/_components/RunProgress";
 import { isWorking } from "@/app/admin/jobs/[id]/results/_components/runWords";
+import { ButtonLink } from "@/components/ui/Button";
 import { requireRole } from "@/lib/auth/guard";
 import { timeAgo } from "@/lib/format/timeAgo";
 import { GROUPS } from "@/lib/schemas/run";
-import { getJob, JobNotFoundError } from "@/lib/services/jobService";
 import { getJobResults, type JobResults } from "@/lib/services/resultService";
 
-export const metadata: Metadata = { title: "Results" };
+export const metadata: Metadata = { title: "Matches" };
 // A visit may restart the job runner, which works after the page is sent (lib/jobs/enqueue.ts).
 export const maxDuration = 300;
-
-async function load(id: string) {
-  try {
-    return await getJob(id);
-  } catch (error) {
-    if (error instanceof JobNotFoundError) notFound();
-    throw error;
-  }
-}
 
 /** O4. Spec: buildPlan.md section 8. */
 export default async function ResultsPage({ params, searchParams }: PageProps<"/admin/jobs/[id]/results">) {
   await requireRole("ADMIN");
-  const { job, company, checklist } = await load((await params).id);
+  const { job, company, checklist } = await loadJob((await params).id);
   const asked = (await searchParams).group;
   const wanted = GROUPS.find((group) => group === asked);
   const results = await getJobResults(job.id, wanted);
@@ -46,11 +38,18 @@ export default async function ResultsPage({ params, searchParams }: PageProps<"/
       <JobHeader
         job={job}
         company={company}
-        tab="results"
+        step="matches"
         status={
           <>
             {summarise(results, now)} {canMatchAgain && <MatchButton jobId={job.id} look="text">Match again</MatchButton>}
           </>
+        }
+        action={
+          job.shortlisted > 0 && (
+            <ButtonLink look="main" href={`/admin/jobs/${job.id}/shortlist`}>
+              Check the shortlist
+            </ButtonLink>
+          )
         }
       />
       {latest && <RunProgress run={latest} isEarlierShown={hasResults && shown?.id !== latest.id} />}
@@ -66,7 +65,7 @@ export default async function ResultsPage({ params, searchParams }: PageProps<"/
 
 function summarise({ latest, shown }: JobResults, now: Date): string {
   if (!latest) return "Not matched yet";
-  if (isWorking(latest)) return "Matching students";
+  if (isWorking(latest)) return ""; // The page itself says it, with the step.
   if (!shown) return "No results";
   return `${shown.students ?? 0} matched ${timeAgo(shown.finishedAt ?? shown.createdAt, now)}.`;
 }

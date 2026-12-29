@@ -50,8 +50,8 @@ function DraftProblem({ job, message, canRetry }: { job: JobView; message: strin
       <p className="muted small">{message}</p>
       <FormActions>
         {canRetry && <RetryDraft jobId={job.id} title={job.title} />}
-        <ButtonLink look="text" href={`/admin/jobs/${job.id}/checklist`} aria-label={`Write the checklist yourself: ${job.title}`}>
-          Write the checklist yourself
+        <ButtonLink look="text" href={`/admin/jobs/${job.id}/checklist`} aria-label={`Write the criteria yourself: ${job.title}`}>
+          Write the criteria yourself
         </ButtonLink>
       </FormActions>
     </>

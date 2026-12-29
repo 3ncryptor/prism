@@ -7,7 +7,6 @@ import { CompareView } from "@/app/admin/jobs/[id]/results/_components/CompareVi
 import { GroupFilter } from "@/app/admin/jobs/[id]/results/_components/GroupFilter";
 import { GroupList } from "@/app/admin/jobs/[id]/results/_components/GroupList";
 import { KeyHelp } from "@/app/admin/jobs/[id]/results/_components/KeyHelp";
-import { PublishPanel } from "@/app/admin/jobs/[id]/results/_components/PublishPanel";
 import { NarrowList } from "@/app/admin/jobs/[id]/results/_components/ResultsTable";
 import { resultsUrl } from "@/app/admin/jobs/[id]/results/_components/resultsUrl";
 import { WARNING_WORDS } from "@/app/admin/jobs/[id]/results/_components/runWords";
@@ -228,9 +227,6 @@ export function ResultsView({ jobId, results }: { jobId: string; results: ShownR
         </div>
       </div>
       {!isComparing && <KeyHelp isOn={keys.isOn} onChange={keys.setIsOn} />}
-      {shown.stage === "DONE" && !student && !isComparing && !list.hasChanged && (
-        <PublishPanel run={results.shown} isEarlierPublished={results.isEarlierPublished} />
-      )}
     </>
   );
 }

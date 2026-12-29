@@ -28,7 +28,7 @@ async function load(id: string) {
 }
 
 function summarise(jobs: JobView[]): string {
-  if (jobs.length === 0) return "No jobs yet. Upload the first job description, and Prism drafts its checklist.";
+  if (jobs.length === 0) return "No jobs yet. Upload the first job description, and Prism drafts the criteria.";
   const open = jobs.filter(({ isOpen }) => isOpen).length;
   return `${jobs.length} ${jobs.length === 1 ? "job" : "jobs"}, ${open} open`;
 }
@@ -62,7 +62,7 @@ export default async function CompanyPage({ params, searchParams }: PageProps<"/
       {(isUploading || jobs.length === 0) && <JobUploadForm companyId={company.id} cancelTo={isUploading ? path : undefined} />}
       {/* Always here, so a screen reader says when the drafts are ready. */}
       <p role="status" className="visually-hidden">
-        {drafting > 0 ? `Prism is drafting ${drafting === 1 ? "1 checklist" : `${drafting} checklists`}.` : "No checklist is being drafted."}
+        {drafting > 0 ? `Prism is drafting the criteria of ${drafting === 1 ? "1 job" : `${drafting} jobs`}.` : "No criteria are being drafted."}
       </p>
       {drafting > 0 && <RefreshWhileReading />}
       {jobs.length > 0 && <JobList jobs={jobs} now={new Date()} />}

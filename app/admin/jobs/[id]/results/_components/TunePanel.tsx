@@ -105,7 +105,7 @@ export function TunePanel({ tune, isPublished, onClose, onUsed }: TunePanelProps
               </div>
             ))}
           </div>
-          {isPublished && <p className="mt-4 text-small">Students can see these results. Hide them before you use other numbers.</p>}
+          {isPublished && <p className="mt-4 text-small">Students can see these results. Hide them in Share before you use other numbers.</p>}
           <div className="mt-4 flex gap-2">
             <Button look="quiet" onClick={() => tune.change(preview.usual)} disabled={isSame(tuning, preview.usual)}>
               Reset

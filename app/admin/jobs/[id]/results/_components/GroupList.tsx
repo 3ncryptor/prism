@@ -31,7 +31,7 @@ export function GroupList({ jobId, list, isListed, onOpen, onToggleListed, ticke
     return (
       <div className="mt-6">
         <p>{group === "NEEDS_LOOK" ? "Nothing needs a look." : group === "NOT_ELIGIBLE" ? "No rule shut anyone out." : `No one is in ${name}.`}</p>
-        {group === "STRONG" && <p className="muted">No resume shows enough of the must-haves. A shorter checklist may help.</p>}
+        {group === "STRONG" && <p className="muted">No resume shows enough of the must-haves. Fewer criteria may help.</p>}
         {next && (
           <p>
             <ButtonLink look="text" href={resultsUrl(jobId, next)}>{`Show ${GROUP_NAMES[next]}, ${counts[next]}`}</ButtonLink>

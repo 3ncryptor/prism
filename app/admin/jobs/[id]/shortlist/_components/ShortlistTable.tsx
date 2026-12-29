@@ -1,8 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { downloadFile } from "@/app/admin/jobs/[id]/shortlist/_components/downloadFile";
 import { NoteField } from "@/app/admin/jobs/[id]/shortlist/_components/NoteField";
 import { ConfidenceChip } from "@/components/shared/ConfidenceChip";
 import { Button } from "@/components/ui/Button";
@@ -22,16 +21,10 @@ const WARNINGS = {
 export function ShortlistTable({ jobId, rows }: { jobId: string; rows: ShortlistRow[] }) {
   const router = useRouter();
   const [message, setMessage] = useState<{ tone: "good" | "bad"; text: string } | null>(null);
-  const [isExporting, setIsExporting] = useState(false);
-  /** Notes on their way to the server. The export waits for them, or it would miss the last one. */
-  const saving = useRef(new Set<Promise<unknown>>());
   const path = (studentId: string) => `/api/admin/jobs/${jobId}/shortlist/${studentId}`;
 
   const saveNote = async (studentId: string, note: string): Promise<string | null> => {
-    const call = callApi("PUT", path(studentId), { note });
-    saving.current.add(call);
-    const result = await call;
-    saving.current.delete(call);
+    const result = await callApi("PUT", path(studentId), { note });
     return result.ok ? null : result.error.message;
   };
   const remove = async ({ studentId, name }: ShortlistRow) => {
@@ -39,30 +32,12 @@ export function ShortlistTable({ jobId, rows }: { jobId: string; rows: Shortlist
     setMessage(result.ok ? { tone: "good", text: `${name} is off the shortlist.` } : { tone: "bad", text: result.error.message });
     router.refresh();
   };
-  const exportList = async () => {
-    setIsExporting(true);
-    await Promise.all(saving.current);
-    const error = await downloadFile(`/api/admin/jobs/${jobId}/export?format=csv`);
-    setMessage(error ? { tone: "bad", text: error } : { tone: "good", text: "Exported. The file has the rows below." });
-    setIsExporting(false);
-  };
-
   const warned = rows.filter(({ warning }) => warning).length;
   return (
     <>
-      <div className={styles.top}>
-        <h2>
-          {rows.length} {rows.length === 1 ? "student" : "students"} ready to send
-        </h2>
-        <div className={styles.actions}>
-          <a href={`/api/admin/jobs/${jobId}/export?format=print`} target="_blank" rel="noreferrer">
-            Print<span className="visually-hidden">, opens in a new tab</span>
-          </a>
-          <Button look="main" onClick={exportList} disabled={isExporting}>
-            {isExporting ? "Exporting…" : "Export"}
-          </Button>
-        </div>
-      </div>
+      <h2 className="mt-6">
+        {rows.length} {rows.length === 1 ? "student" : "students"} on the list
+      </h2>
       {warned > 0 && (
         <p className={styles.warning}>
           <Status tone="warning" icon="warning">
@@ -125,7 +100,6 @@ export function ShortlistTable({ jobId, rows }: { jobId: string; rows: Shortlist
           </tbody>
         </Table>
       </div>
-      <p className={`muted small ${styles.table}`}>The export holds these columns, names and emails. Send it only to the company.</p>
     </>
   );
 }

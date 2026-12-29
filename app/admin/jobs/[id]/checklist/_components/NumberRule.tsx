@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { BlockingSwitch } from "@/app/admin/jobs/[id]/checklist/_components/BlockingSwitch";
 import { Button } from "@/components/ui/Button";
+import { Slider } from "@/components/ui/Slider";
 import { Input } from "@/components/ui/Input";
 import styles from "./Rule.module.css";
 
@@ -17,6 +18,8 @@ interface NumberRuleProps {
   step: number;
   /** How many more students lower numbers would let in. */
   adds?: { value: number; adds: number }[];
+  /** Adds a slider from here to the largest number. */
+  slideFrom?: number;
   blocking?: boolean;
   onBlocking?: (blocking: boolean) => void;
   onChange: (value: number | null) => void;
@@ -26,7 +29,7 @@ const DECIMALS = 2;
 const format = (value: number | null, step: number) => (value === null ? "" : step < 1 && Number.isInteger(value) ? value.toFixed(1) : String(value));
 
 /** A number a student's fact must reach. An empty field means there is no such rule. */
-export function NumberRule({ label, hint, value, min = 0, max, step, adds = [], blocking, onBlocking, onChange }: NumberRuleProps) {
+export function NumberRule({ label, hint, value, min = 0, max, step, adds = [], slideFrom, blocking, onBlocking, onChange }: NumberRuleProps) {
   /** What is in the field while someone types, such as "7.". Null when they are done. */
   const [typed, setTyped] = useState<string | null>(null);
   const [isWrong, setIsWrong] = useState(false);
@@ -63,6 +66,17 @@ export function NumberRule({ label, hint, value, min = 0, max, step, adds = [], 
           onBlur={() => !isWrong && setTyped(null)}
         />
       </div>
+      {slideFrom !== undefined && (
+        <Slider
+          aria-label={`${label}, slider`}
+          aria-valuetext={value === null ? "No rule" : format(value, step)}
+          min={slideFrom}
+          max={max}
+          step={step}
+          value={Math.max(value ?? slideFrom, slideFrom)}
+          onChange={choose}
+        />
+      )}
       {adds.length > 0 && (
         <ul className={styles.adds}>
           {adds.map((option) => (

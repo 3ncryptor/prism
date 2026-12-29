@@ -9,11 +9,13 @@ import { callApi } from "@/lib/http/postJson";
 interface MatchButtonProps {
   jobId: string;
   look?: "main" | "plain" | "text";
+  /** The button is on another page, so the officer is taken to the matches. */
+  isElsewhere?: boolean;
   children: string;
 }
 
 /** Starts a run over every available student. */
-export function MatchButton({ jobId, look = "plain", children }: MatchButtonProps) {
+export function MatchButton({ jobId, look = "plain", isElsewhere = false, children }: MatchButtonProps) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [isStarting, startTransition] = useTransition();
@@ -22,7 +24,8 @@ export function MatchButton({ jobId, look = "plain", children }: MatchButtonProp
     startTransition(async () => {
       const result = await callApi("POST", `/api/admin/jobs/${jobId}/runs`);
       setError(result.ok ? null : result.error.message);
-      router.refresh();
+      if (result.ok && isElsewhere) router.push(`/admin/jobs/${jobId}/results`);
+      else router.refresh();
     });
 
   return (

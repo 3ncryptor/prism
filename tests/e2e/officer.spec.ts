@@ -68,7 +68,7 @@ test("an officer adds a company, uploads a JD, edits its checklist and approves 
     await expect(page.getByLabel("Job title")).toHaveAccessibleDescription(/Enter the job's title/);
     await uploadJd(page, SCRIPT);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${company} / ${SCRIPT}`);
-    await expect(page).toHaveTitle(/^Checklist/);
+    await expect(page).toHaveTitle(/^Criteria/);
   });
 
   await test.step("the draft appears by itself, with who can apply", async () => {
@@ -122,14 +122,14 @@ test("an officer adds a company, uploads a JD, edits its checklist and approves 
     await expect(row(page, "Kubernetes")).toBeVisible();
     await expect(page.getByRole("button", { name: "Git", exact: true })).toHaveCount(0);
     await expect(page.getByText("4 of 4 with a resume can apply")).toBeVisible();
-    await page.getByRole("button", { name: "Approve checklist" }).click();
+    await page.getByRole("button", { name: "Approve criteria" }).click();
     await expect(page.getByText("Version 1, approved")).toBeVisible();
     await expect(page.getByRole("button", { name: "Add requirement" })).toHaveCount(0);
     await expect(page.getByRole("textbox", { name: "CGPA at least" })).toBeDisabled();
   });
 
   await test.step("editing after approval starts draft 2", async () => {
-    await page.getByRole("button", { name: "Edit checklist" }).click();
+    await page.getByRole("button", { name: "Edit criteria" }).click();
     await page.getByLabel("How much it matters: Kubernetes").selectOption("NICE");
     await isSaved(page, 2);
     await page.getByRole("link", { name: company }).click();
@@ -151,8 +151,8 @@ test("the second of two officers chooses whose checklist to keep", async ({ page
   await page.getByLabel("How much it matters: SQL").selectOption("NICE");
   await isSaved(page);
   await other.getByLabel("How much it matters: Git").selectOption("NICE");
-  await expect(other.getByText("Another officer changed this checklist")).toBeVisible();
-  await expect(other.getByRole("button", { name: "Approve checklist" })).toBeDisabled();
+  await expect(other.getByText("Another officer changed these criteria")).toBeVisible();
+  await expect(other.getByRole("button", { name: "Approve criteria" })).toBeDisabled();
   await other.getByRole("button", { name: "Load their version" }).click();
   await expect(other.getByLabel("How much it matters: SQL")).toHaveValue("NICE");
   await expect(other.getByLabel("How much it matters: Git")).toHaveValue("MUST");
@@ -191,7 +191,7 @@ for (const look of LOOKS) {
     const company = page.url();
 
     await uploadJd(page, "Broken file", { name: "jd.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.7 nothing") });
-    await expect(page.getByText("You can also write the checklist yourself")).toBeVisible();
+    await expect(page.getByText("You can also write the criteria yourself")).toBeVisible();
     await expectAccessible(page, "a checklist without a draft");
 
     await page.goto(`${company}?upload=`);
@@ -199,7 +199,7 @@ for (const look of LOOKS) {
     await expect(page.getByText("2 with a resume can apply")).toBeVisible();
     await page.getByRole("button", { name: "Python or Java or Go any one of" }).click();
     await expectAccessible(page, "a checklist with an open requirement");
-    await page.getByRole("button", { name: "Approve checklist" }).click();
+    await page.getByRole("button", { name: "Approve criteria" }).click();
     await expect(page.getByText("Version 1, approved")).toBeVisible();
     await expectAccessible(page, "an approved checklist");
 

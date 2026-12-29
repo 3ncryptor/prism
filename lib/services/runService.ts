@@ -45,7 +45,7 @@ const runKey = (runId: string) => `run.match:${runId}`;
 /** Matches every available student. One run at a time for a job, also when two officers click together. */
 export async function startRun(jobId: string, officerId: string): Promise<RunView> {
   const { checklist } = await findRecords(jobId);
-  if (checklist.status !== "APPROVED") throw new ApiError("CONFLICT", "Approve the checklist first.");
+  if (checklist.status !== "APPROVED") throw new ApiError("CONFLICT", "Approve the criteria first.");
   const earlier = await runRepository.findActive(jobId);
   if (earlier) await closeIfStopped(earlier, await jobQueueRepository.findByKey(runKey(earlier._id)));
 
