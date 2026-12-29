@@ -1,5 +1,4 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
-import styles from "./Field.module.css";
 
 interface CheckboxProps extends Omit<ComponentProps<"input">, "type"> {
   label: string;
@@ -10,12 +9,14 @@ export function Checkbox({ label, hint, ...props }: CheckboxProps) {
   const id = useId();
 
   return (
-    <div className={styles.check}>
-      <input {...props} id={id} type="checkbox" aria-describedby={hint ? `${id}-hint` : undefined} />
+    <div className="mt-4 flex items-start gap-2">
+      <span className="flex h-5 items-center">
+        <input {...props} id={id} type="checkbox" className="size-4 flex-none accent-accent" aria-describedby={hint ? `${id}-hint` : undefined} />
+      </span>
       <div>
         <label htmlFor={id}>{label}</label>
         {hint && (
-          <p id={`${id}-hint`} className={styles.hint}>
+          <p id={`${id}-hint`} className="mt-1 text-small text-soft">
             {hint}
           </p>
         )}

@@ -38,7 +38,7 @@ export function DotField({ groups, current, onPick, isSmall = false }: DotFieldP
         className={
           isSmall
             ? "relative h-5"
-            : "@min-[600px]:relative @min-[600px]:h-16 @min-[760px]:h-12 @max-[600px]:grid @max-[600px]:grid-cols-3 @max-[600px]:gap-x-3 @max-[600px]:gap-y-2.5"
+            : "@min-[600px]:relative @min-[600px]:h-16 @min-[760px]:h-12 @max-[600px]:grid @max-[600px]:grid-cols-3 @max-[600px]:gap-x-4 @max-[600px]:gap-y-2"
         }
       >
         {groups.map(({ key, label }, index) => (
@@ -55,7 +55,7 @@ export function DotField({ groups, current, onPick, isSmall = false }: DotFieldP
         ))}
       </div>
       {isDrawn && (
-        <svg aria-hidden="true" viewBox={`0 0 ${field.width} ${height}`} className={cn("mt-1.5 w-full", !isSmall && "hidden @min-[600px]:block")}>
+        <svg aria-hidden="true" viewBox={`0 0 ${field.width} ${height}`} className={cn("mt-2 w-full", !isSmall && "hidden @min-[600px]:block")}>
           {dots.map(({ group, x, y }, index) => (
             <circle
               key={index}
@@ -70,7 +70,7 @@ export function DotField({ groups, current, onPick, isSmall = false }: DotFieldP
       {total > 0 && (
         <div
           aria-hidden="true"
-          className={cn("mt-3 flex h-2.5 gap-0.5 overflow-hidden rounded-full", isDrawn && (isSmall ? "hidden" : "@min-[600px]:hidden"))}
+          className={cn("mt-4 flex h-2.5 gap-1 overflow-hidden rounded-full", isDrawn && (isSmall ? "hidden" : "@min-[600px]:hidden"))}
         >
           {groups
             .filter(({ size }) => size > 0)

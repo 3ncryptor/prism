@@ -5,7 +5,7 @@ import { queueJobSchema, type NewQueueJob, type QueueJob } from "@/lib/schemas/q
 
 const RESTART_PAUSE_MS = 15_000;
 /** The stages of "resume.read" that follow once the resume is ready (ai/prism/jobs/read_resume.py). */
-const AFTER_READY = ["READING_WORK", "SUGGESTING", "MATCHING"];
+const AFTER_READY = ["READING_WORK", "SUGGESTING", "MATCHING", "REVIEWING"];
 
 /**
  * Adds jobs and asks for restarts. ai/prism/jobs/queue.py writes everything else.
@@ -62,7 +62,7 @@ export class JobQueueRepository {
   async countWaiting(limit: number, studentId?: string): Promise<number> {
     const collection = await this.getCollection();
     // A resume that is ready may wait a day for the AI limit. That must not stop the student's next upload.
-    const ofStudent = studentId && { studentId, stage: { $nin: AFTER_READY } };
+    const ofStudent = studentId && { studentId, type: { $ne: "resume.review" }, stage: { $nin: AFTER_READY } };
     return collection.countDocuments({ state: "WAITING", ...ofStudent }, { limit });
   }
 
@@ -101,11 +101,7 @@ export class JobQueueRepository {
   async retryFailed(key: string, session?: ClientSession): Promise<boolean> {
     const collection = await this.getCollection();
     const fresh = { state: "WAITING", attempts: 0, error: null, finishedAt: null, restartAskedAt: null };
-    const result = await collection.updateOne(
-      { key, state: "FAILED" },
-      [{ $set: { ...fresh, runAfter: "$$NOW", updatedAt: "$$NOW" } }],
-      { session },
-    );
+    const result = await collection.updateOne({ key, state: "FAILED" }, [{ $set: { ...fresh, runAfter: "$$NOW", updatedAt: "$$NOW" } }], { session });
     return result.modifiedCount === 1;
   }
 

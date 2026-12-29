@@ -9,8 +9,6 @@ export const metadata: Metadata = { title: "Account" };
 export default async function AccountLayout({ children }: LayoutProps<"/account">) {
   const { user } = await requireSignedIn();
 
-  const email = user.email ?? "Account";
-
-  if (user.role === "ADMIN") return <OfficerFrame email={email}>{children}</OfficerFrame>;
-  return <StudentFrame email={email}>{children}</StudentFrame>;
+  if (user.role === "ADMIN") return <OfficerFrame email={user.email ?? "Account"}>{children}</OfficerFrame>;
+  return <StudentFrame user={user}>{children}</StudentFrame>;
 }

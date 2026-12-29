@@ -28,7 +28,7 @@ export function PasswordForm() {
   return (
     <section>
       <h2>Change password</h2>
-      <p className="muted">You will be signed out on every device.</p>
+      <p className="mt-1 text-soft">You will be signed out on every device.</p>
       {error && !error.fields && <Message tone="bad">{error.message}</Message>}
       <form onSubmit={handleSubmit}>
         <PasswordInput

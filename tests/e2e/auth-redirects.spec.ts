@@ -12,7 +12,7 @@ test("unauthenticated visit to /student redirects to /sign-in", async ({ page })
 
 test("sign-in page renders the email/password form", async ({ page }) => {
   await page.goto("/sign-in");
-  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
   await expect(page.getByLabel("Email")).toBeVisible();
   await expect(page.getByLabel("Password")).toBeVisible();
 });

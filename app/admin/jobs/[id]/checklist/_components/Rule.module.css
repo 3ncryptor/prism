@@ -1,5 +1,5 @@
 .rule {
-  padding: 12px 0;
+  padding: 16px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -9,7 +9,7 @@
 }
 
 .rule > * + * {
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .label {
@@ -39,5 +39,5 @@
 .adds {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 20px;
+  gap: 4px 24px;
 }

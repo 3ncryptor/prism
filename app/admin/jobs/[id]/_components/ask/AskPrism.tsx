@@ -102,13 +102,13 @@ export function AskPrism({ jobId }: { jobId: string }) {
                 </div>
               )}
               {view && isEmpty && (
-                <ul className="grid gap-1.5">
+                <ul className="grid gap-2">
                   {view.starters.map((starter) => (
                     <li key={starter}>
                       <button
                         type="button"
                         onClick={() => send(starter)}
-                        className="min-h-11 w-full cursor-pointer rounded-xl bg-float px-3 py-2 text-left shadow-low transition-colors duration-150 wrap-anywhere hover:bg-hover"
+                        className="min-h-11 w-full cursor-pointer rounded-xl bg-float px-4 py-2 text-left shadow-low transition-colors duration-150 wrap-anywhere hover:bg-hover"
                       >
                         {starter}
                       </button>
@@ -126,8 +126,8 @@ export function AskPrism({ jobId }: { jobId: string }) {
             </p>
             <div ref={end} />
           </div>
-          <form onSubmit={handleSubmit} className="border-t border-line p-3">
-            <div className="flex items-end gap-2 rounded-xl border border-line-strong bg-float p-1.5 focus-within:border-accent">
+          <form onSubmit={handleSubmit} className="border-t border-line p-4">
+            <div className="flex items-end gap-2 rounded-xl border border-line-strong bg-float p-2 focus-within:border-accent">
               <textarea
                 ref={field}
                 aria-label="Question"
@@ -137,7 +137,7 @@ export function AskPrism({ jobId }: { jobId: string }) {
                 onChange={(event) => setText(event.target.value)}
                 onKeyDown={handleKey}
                 placeholder="Ask about these students"
-                className="field-sizing-content max-h-32 min-h-8 min-w-0 flex-1 resize-none border-0! bg-transparent! px-2 py-1.5 outline-none! placeholder:text-soft"
+                className="field-sizing-content max-h-32 min-h-8 min-w-0 flex-1 resize-none border-0! bg-transparent! px-2 py-2 outline-none! placeholder:text-soft"
               />
               {isBusy ? (
                 <Button aria-label="Stop" onClick={stop}>
@@ -150,7 +150,7 @@ export function AskPrism({ jobId }: { jobId: string }) {
               )}
             </div>
             {view && view.questionsLeft <= FEW_LEFT && (
-              <p className="mt-1.5 text-small text-soft">
+              <p className="mt-2 text-small text-soft">
                 {view.questionsLeft === 0 ? "No questions left" : `${view.questionsLeft} left`} for today. Google&apos;s free plan is shared by the
                 whole team.
               </p>
@@ -173,7 +173,7 @@ function Waiting({ asking: { question, steps, error }, onRetry }: { asking: Aski
           <Button onClick={onRetry}>Ask again</Button>
         </div>
       ) : (
-        <ul className="grid gap-1.5 text-soft">
+        <ul className="grid gap-2 text-soft">
           {(steps.length === 0 ? ["Reading the question"] : steps.map((step) => STEPS[step])).map((words, index, all) => (
             <li key={index} className="flex items-center gap-2">
               {index < all.length - 1 ? (

@@ -7,7 +7,8 @@ import { runRepository } from "@/lib/db/repositories/runRepository";
 import { ApiError } from "@/lib/http/errors";
 import { checkJob, enqueueJob } from "@/lib/jobs/enqueue";
 import type { QueueJob } from "@/lib/schemas/queueJob";
-import type { Run, RunWarning } from "@/lib/schemas/run";
+import type { PublishRunInput, Run, RunWarning } from "@/lib/schemas/run";
+import { announce } from "@/lib/services/announcementService";
 import { recordAudit } from "@/lib/services/auditService";
 import { findRecords } from "@/lib/services/jobService";
 import { findUnsettled } from "@/lib/services/settlementService";
@@ -66,15 +67,16 @@ export async function startRun(jobId: string, officerId: string): Promise<RunVie
 }
 
 /**
- * Lets students see their result of a finished run, or hides it again. Publishing one run hides the
+ * Lets students see their result of a finished run and tells them, or hides it again. Publishing one run hides the
  * job's earlier one in the same step.
  */
-export async function publishRun(id: string, isPublished: boolean, officerId: string): Promise<RunView> {
+export async function publishRun(id: string, { isPublished, showNames }: PublishRunInput, officerId: string): Promise<RunView> {
   const run = await runRepository.findById(id);
   if (!run) throw new ApiError("NOT_FOUND", "This run does not exist.");
   try {
     const isSaved = await inTransaction(async (session) => {
       const isChanged = await runRepository.setPublished(run, isPublished, session);
+      if (isChanged && isPublished) await announce(run, showNames, session);
       // Results of later resumes waited beside the published run. Now they may join it.
       if (isChanged && !isPublished) await updateMatches({ jobId: run.jobId }, session);
       return isChanged;

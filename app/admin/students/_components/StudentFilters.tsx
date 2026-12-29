@@ -57,7 +57,7 @@ export function StudentFilters({ filter, counts, hasShortlists, skills }: Studen
   }
 
   return (
-    <div className="mt-6 mb-3.5 flex flex-wrap items-center gap-x-4 gap-y-2.5" aria-busy={isLoading}>
+    <div className="mt-6 mb-4 flex flex-wrap items-center gap-x-4 gap-y-2" aria-busy={isLoading}>
       <SearchBox label="Search by name" value={search} onChange={handleSearch} />
       <ToggleGroup label="Show">
         {VIEWS.filter(([view]) => view !== "NOT_SHORTLISTED" || hasShortlists).map(([view, label]) => (
@@ -70,7 +70,7 @@ export function StudentFilters({ filter, counts, hasShortlists, skills }: Studen
         More filters{used > 0 && `, ${used} in use`}
       </Button>
       {isOpen && (
-        <div className="grid w-full grid-cols-2 gap-x-3.5 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
+        <div className="grid w-full grid-cols-2 gap-x-4 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
           <Select label="Role" value={role ?? ""} onChange={(event) => show({ role: event.target.value })}>
             <option value="">Any role</option>
             {Object.entries(RESUME_ROLES).map(([value, label]) => (

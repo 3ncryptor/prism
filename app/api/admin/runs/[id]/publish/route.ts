@@ -8,6 +8,6 @@ import { publishRun } from "@/lib/services/runService";
 export const maxDuration = 300;
 
 export const POST = officerRoute<{ id: string }>(async ({ request, params, user }) => {
-  const { isPublished } = await readJson(request, publishRunInputSchema);
-  return ok({ run: await publishRun(params.id, isPublished, user.id) });
+  const input = await readJson(request, publishRunInputSchema);
+  return ok({ run: await publishRun(params.id, input, user.id) });
 });

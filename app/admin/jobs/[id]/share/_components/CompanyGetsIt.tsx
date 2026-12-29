@@ -44,14 +44,14 @@ export function CompanyGetsIt({ jobId, company, students, sent }: CompanyGetsItP
 
   return (
     <section aria-labelledby="to-company">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <h2 id="to-company">{company} gets the list</h2>
         {sent && <Status tone="good">Marked as sent {sent}</Status>}
       </div>
-      <p className="mt-1.5 text-soft">One file with names, emails, groups, confidence and your notes. You send it, only to the company.</p>
-      <ul className="mt-3.5 divide-y divide-line border-y border-line">
+      <p className="mt-2 text-soft">One file with names, emails, groups, confidence and your notes. You send it, only to the company.</p>
+      <ul className="mt-4 divide-y divide-line border-y border-line">
         {students.slice(0, MAX_NAMES).map(({ id, name, isSent }) => (
-          <li key={id} className="flex justify-between gap-3 py-2">
+          <li key={id} className="flex justify-between gap-2 py-2">
             <span className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
             {sent && !isSent && <span className="flex-none text-small text-soft">Not sent yet</span>}
           </li>
@@ -65,13 +65,13 @@ export function CompanyGetsIt({ jobId, company, students, sent }: CompanyGetsItP
         )}
       </ul>
       {warned > 0 && (
-        <p className="mt-3">
+        <p className="mt-4">
           <Status tone="warning" icon="warning">
             {warned === 1 ? "One student may not want this job any more." : `${warned} students may not want this job any more.`}
           </Status>
         </p>
       )}
-      <div className="mt-4.5 flex flex-wrap items-center gap-3">
+      <div className="mt-4 flex flex-wrap items-center gap-2">
         <Button look={unsent.length > 0 ? "main" : "plain"} onClick={send} disabled={isBusy}>
           {isBusy ? "Exporting…" : unsent.length > 0 ? "Export and mark as sent" : "Export again"}
         </Button>

@@ -1,59 +1,99 @@
 import type { Metadata } from "next";
-import { RefreshWhileReading } from "@/components/shared/RefreshWhileReading";
-import { ResumeRow } from "@/app/student/_components/ResumeRow";
+import { AskedSkills } from "@/app/student/_components/AskedSkills";
+import { ProcessPath } from "@/app/student/_components/ProcessPath";
 import { ResumeUpload } from "@/app/student/_components/ResumeUpload";
-import { PageHeader } from "@/components/layout/PageHeader";
+import { sayWhereYouStand } from "@/app/student/_components/homeWords";
+import { CompanyMark } from "@/components/shared/CompanyMark";
+import { RefreshWhileReading } from "@/components/shared/RefreshWhileReading";
 import { ButtonLink } from "@/components/ui/Button";
-import { FormActions } from "@/components/ui/FormActions";
+import { Status } from "@/components/ui/Status";
 import { requireRole } from "@/lib/auth/guard";
-import { isBeingRead, resumeRoleSchema } from "@/lib/schemas/resume";
-import { listResumes } from "@/lib/services/resumeService";
-import styles from "./page.module.css";
+import { RESUME_ROLES } from "@/lib/config/resumeRoles";
+import { getStudentHome, type StudentHome } from "@/lib/services/studentHomeService";
 
-export const metadata: Metadata = { title: "My resumes" };
+export const metadata: Metadata = { title: "Home" };
 // A visit may restart the job runner, which works after the page is sent (lib/jobs/enqueue.ts).
 export const maxDuration = 300;
 
-function summarise(inUse: number): string {
-  if (inUse === 0) return "No resume is in use, so companies can't be shown you.";
-  if (inUse === 1) return "1 resume is in use. Prism checks it for every open job.";
-  return `${inUse} resumes are in use. Prism checks them for every open job.`;
-}
-
-/** S1. `?upload=` opens the form, and `?upload=SDE` opens it with that role chosen. */
-export default async function MyResumesPage({ searchParams }: PageProps<"/student">) {
+/** Where the student stands and what to do next. Spec: buildPlan.md section 8.8. */
+export default async function StudentHomePage() {
   const { user } = await requireRole("STUDENT");
-  const { upload } = await searchParams;
-  const resumes = await listResumes(user.id);
-  const rolesInUse = resumes.filter(({ isPublished }) => isPublished).map(({ role }) => role);
-
-  if (resumes.length === 0) {
-    return (
-      <>
-        <PageHeader title="My resumes" summary="You have no resume here yet. Upload one and Prism checks it for every open job." />
-        <ResumeUpload rolesInUse={[]} />
-      </>
-    );
-  }
+  const home = await getStudentHome(user.id);
+  const { resumes, isReading, inProcess, asked } = home;
+  const { title, summary } = sayWhereYouStand(home);
 
   return (
     <>
-      <PageHeader title="My resumes" summary={resumes.some(isBeingRead) && rolesInUse.length === 0 ? undefined : summarise(rolesInUse.length)} />
-      {resumes.some(isBeingRead) && <RefreshWhileReading />}
-      <ul className={styles.list}>
-        {resumes.map((resume) => (
-          <ResumeRow key={resume.id} resume={resume} />
+      <h1>{title}</h1>
+      {summary && <p className="mt-1 text-soft">{summary}</p>}
+      {isReading && <RefreshWhileReading />}
+      {inProcess.map(({ jobId, company, title: job, progress }) => (
+        <section key={jobId} className="mt-8">
+          <div className="flex items-center gap-2">
+            <CompanyMark name={company} />
+            <div className="min-w-0 flex-1">
+              <h2>{job}</h2>
+              <p className="text-soft">{company}</p>
+            </div>
+            <Status tone="good">In process</Status>
+          </div>
+          <ProcessPath progress={progress} />
+        </section>
+      ))}
+      {resumes.length === 0 ? <ResumeUpload rolesInUse={[]} /> : <NextSteps home={home} />}
+      <AskedSkills asked={asked} />
+    </>
+  );
+}
+
+function NextSteps({ home: { resumes, news, missingFacts } }: { home: StudentHome }) {
+  const inUse = resumes.filter(({ isPublished }) => isPublished);
+  const steps: { key: string; title: string; why: string; href: string; button: string }[] = [
+    ...news.map(({ jobId, company, title }) => ({
+      key: jobId,
+      title: `${company}'s results are out`,
+      why: title,
+      href: `/student/results/${jobId}`,
+      button: "Open",
+    })),
+    ...inUse
+      .filter(({ linesToFix }) => linesToFix)
+      .map(({ id, role, linesToFix }) => ({
+        key: id,
+        title: `Fix ${linesToFix} ${linesToFix === 1 ? "line" : "lines"} in your ${RESUME_ROLES[role]} resume`,
+        why: "The most useful comes first",
+        href: `/student/resumes/${id}`,
+        button: "Review",
+      })),
+    ...(missingFacts.length > 0
+      ? [
+          {
+            key: "facts",
+            title: `Add your ${new Intl.ListFormat("en").format(missingFacts)}`,
+            why: "Companies filter on it, and unknown means a person has to check",
+            href: "/student/profile",
+            button: "Add",
+          },
+        ]
+      : []),
+  ];
+  if (steps.length === 0) return null;
+  return (
+    <section className="mt-10">
+      <h2>What to do next</h2>
+      <ul className="mt-2">
+        {steps.map(({ key, title, why, href, button }, index) => (
+          <li key={key} className="flex items-center gap-4 border-b border-line py-4">
+            <div className="min-w-0 flex-1">
+              <h3>{title}</h3>
+              <p className="text-small text-soft">{why}</p>
+            </div>
+            <ButtonLink href={href} look={index === 0 ? "main" : "plain"}>
+              {button}
+            </ButtonLink>
+          </li>
         ))}
       </ul>
-      {upload === undefined ? (
-        <FormActions>
-          <ButtonLink look="main" href="/student?upload=">
-            Upload a resume
-          </ButtonLink>
-        </FormActions>
-      ) : (
-        <ResumeUpload replaces={resumeRoleSchema.safeParse(upload).data} rolesInUse={rolesInUse} />
-      )}
-    </>
+    </section>
   );
 }

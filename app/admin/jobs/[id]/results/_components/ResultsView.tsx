@@ -140,29 +140,29 @@ export function ResultsView({ jobId, results }: { jobId: string; results: ShownR
   return (
     <>
       {list.hasChanged && !isLoading && (
-        <p role="status" className="mt-3.5 animate-fade rounded-xl bg-selected px-3.5 py-2.5">
+        <p role="status" className="mt-4 animate-fade rounded-xl bg-selected px-4 py-2">
           The results changed.{" "}
           <Button look="text" onClick={list.refresh}>
             Refresh
           </Button>
         </p>
       )}
-      {!usesAi && <p className="mt-3.5">AI was not used in this run. Marks come from skill names alone, and the order is by how well those fit.</p>}
+      {!usesAi && <p className="mt-4">AI was not used in this run. Marks come from skill names alone, and the order is by how well those fit.</p>}
       {!student &&
         !isComparing &&
         shown.warnings.map((warning) => (
-          <p key={warning} className="mt-3.5">
+          <p key={warning} className="mt-4">
             <Status tone="warning" icon="warning">
               {WARNING_WORDS[warning]}
             </Status>
           </p>
         ))}
       {canTune && !isTuning && (
-        <Button id="open-tune" className="float-right mt-5 ml-4" onClick={() => setPanel(true)}>
+        <Button id="open-tune" className="float-right mt-6 ml-4" onClick={() => setPanel(true)}>
           <SlidersHorizontal /> Tune
         </Button>
       )}
-      <div className={cn(isPanelOpen && "mt-5 grid items-start gap-6 frame:grid-cols-[288px_minmax(0,1fr)]")}>
+      <div className={cn(isPanelOpen && "mt-6 grid items-start gap-6 frame:grid-cols-[288px_minmax(0,1fr)]")}>
         {isPanelOpen && (
           <TunePanel
             tune={tune}
@@ -188,7 +188,7 @@ export function ResultsView({ jobId, results }: { jobId: string; results: ShownR
             />
           ) : student ? (
             <div className="@container mt-6">
-              <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-line pb-3">
+              <div className="mb-6 flex flex-wrap items-center gap-2 border-b border-line pb-4">
                 <Button onClick={() => move(-1)} disabled={at <= 0}>
                   Previous
                 </Button>

@@ -51,13 +51,13 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
         {jobs.length > 0 && <JobDots summary={summary} />}
       </section>
       {jobs.length > 0 && !placement && (
-        <section className="mt-11">
+        <section className="mt-12">
           <h2>What would help</h2>
           <WhatHelps help={detail.help} note={detail.note} />
         </section>
       )}
       {jobs.length > 0 && (
-        <section className="mt-11">
+        <section className="mt-12">
           <h2 className="mb-2">Jobs</h2>
           <StudentJobs jobs={jobs} />
         </section>

@@ -27,7 +27,14 @@ export function MatchPrompt({ jobId, checklist: { status, version }, latest }: M
         Prism compares every available student&apos;s resumes with the approved criteria. You can leave while it works.
       </EmptyState>
     ) : (
-      <EmptyState title="The criteria come first" action={<ButtonLink look="main" href={checklistLink}>Open the criteria</ButtonLink>}>
+      <EmptyState
+        title="The criteria come first"
+        action={
+          <ButtonLink look="main" href={checklistLink}>
+            Open the criteria
+          </ButtonLink>
+        }
+      >
         Check what Prism took from the JD and approve it. Then you can match students.
       </EmptyState>
     );
@@ -35,16 +42,19 @@ export function MatchPrompt({ jobId, checklist: { status, version }, latest }: M
   // A failed run has its own Retry, which uses the newest checklist too.
   if (isWorking(latest) || latest.stage === "FAILED" || version <= latest.checklistVersion) return null;
   return (
-    <div className="mt-4 rounded-2xl bg-sunk p-5">
+    <div className="mt-4 rounded-2xl bg-sunk p-6">
       {status === "APPROVED" ? (
         <>
-          <p className="mb-2.5">The criteria changed since these results.</p>
+          <p className="mb-2">The criteria changed since these results.</p>
           <MatchButton jobId={jobId}>Match students</MatchButton>
         </>
       ) : (
         <p>
-          These results use version {latest.checklistVersion} of the criteria. <ButtonLink look="text" href={checklistLink}>Approve the new draft</ButtonLink> to
-          match again.
+          These results use version {latest.checklistVersion} of the criteria.{" "}
+          <ButtonLink look="text" href={checklistLink}>
+            Approve the new draft
+          </ButtonLink>{" "}
+          to match again.
         </p>
       )}
     </div>

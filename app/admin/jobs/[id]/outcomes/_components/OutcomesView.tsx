@@ -48,7 +48,15 @@ export function OutcomesView({ jobId, rows, stages }: OutcomesViewProps) {
         ? {
             tone: "bad",
             words: `${skipped.map(({ name }) => name).join(", ")} did not change: ${further.length > 0 ? "already further than this." : "the offer is already accepted."}`,
-            correct: further.length > 0 ? () => void record(further.map(({ studentId }) => studentId), event, true) : undefined,
+            correct:
+              further.length > 0
+                ? () =>
+                    void record(
+                      further.map(({ studentId }) => studentId),
+                      event,
+                      true,
+                    )
+                : undefined,
           }
         : { tone: "good", words: `${recorded.length === 1 ? recorded[0].name : `${recorded.length} students`}: ${eventWords(event)}` },
     );
@@ -60,7 +68,7 @@ export function OutcomesView({ jobId, rows, stages }: OutcomesViewProps) {
 
   return (
     <>
-      <ul aria-label="Stages" className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+      <ul aria-label="Stages" className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
         {stages.map((one) => (
           <li key={one.stage}>
             <button
@@ -76,14 +84,15 @@ export function OutcomesView({ jobId, rows, stages }: OutcomesViewProps) {
         ))}
       </ul>
       {open > 0 && (
-        <p className="mt-5">
+        <p className="mt-6">
           <Status tone="warning">
-            {open === 1 ? "1 student was" : `${open} students were`} most likely not chosen, because others went further. Pick a reason, so Prism can learn from it.
+            {open === 1 ? "1 student was" : `${open} students were`} most likely not chosen, because others went further. Pick a reason, so Prism can
+            learn from it.
           </Status>
         </p>
       )}
       {answer && (
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+        <div className="mt-4 flex flex-wrap items-center gap-2">
           <Message tone={answer.tone}>{answer.words}</Message>
           {answer.correct && <Button onClick={answer.correct}>Move back anyway</Button>}
         </div>
@@ -115,7 +124,7 @@ export function OutcomesView({ jobId, rows, stages }: OutcomesViewProps) {
       {ticked.size > 0 && (
         <section
           aria-label="Selected students"
-          className="sticky bottom-2 z-20 mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl bg-float px-4 py-2.5 shadow-float max-frame:bottom-[calc(var(--tabbar)+8px)]"
+          className="sticky bottom-2 z-20 mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-float px-4 py-2 shadow-float max-frame:bottom-[calc(var(--tabbar)+8px)]"
         >
           <p className="tabular-nums">{ticked.size} selected</p>
           <EventMenu label="Move to" events={["SENT", ...EVENT_STAGES]} onPick={(event) => void record([...ticked], event)} />
@@ -151,7 +160,7 @@ function Row({ jobId, row, isTicked, onTick, onRecord }: RowProps) {
           onChange={(event) => onTick(studentId, event.target.checked)}
         />
       </td>
-      <th scope="row" className="wrap-anywhere max-sm:pr-8.5!">
+      <th scope="row" className="wrap-anywhere max-sm:pr-8!">
         <Link href={`/admin/students/${studentId}`}>{name}</Link>
       </th>
       <td data-label="Group">{group ? GROUP_NAMES[group] : "No result"}</td>

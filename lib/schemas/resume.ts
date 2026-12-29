@@ -53,6 +53,29 @@ const proofItemSchema = z.object({
 export const proofItemsSchema = z.array(proofItemSchema);
 export type ProofItem = z.infer<typeof proofItemSchema>;
 
+const adviceFields = { entry: z.string(), quote: z.string() };
+/** What a student could fix, on the version it was written for. ai/prism/jobs/review_resume.py writes it. */
+export const resumeReviewSchema = z.discriminatedUnion("state", [
+  z.object({
+    state: z.literal("READY"),
+    messageToReader: z.boolean(),
+    points: z.array(
+      z.object({
+        ...adviceFields,
+        kind: z.enum(["UNCLEAR_WORK", "OWN_PART", "NO_RESULT", "EMPTY_WORDS", "LANGUAGE"]),
+        problem: z.string(),
+        fix: z.string(),
+        /** With [blanks] for what only the student knows. Empty when there is nothing to rewrite. */
+        example: z.string(),
+      }),
+    ),
+    strengths: z.array(z.object({ ...adviceFields, why: z.string() })),
+  }),
+  /** Personal details could not be removed, so the resume was not sent to AI. */
+  z.object({ state: z.literal("PRIVATE_DETAILS") }),
+]);
+export type ResumeReview = z.infer<typeof resumeReviewSchema>;
+
 export const publishInputSchema = z.object({ isPublished: z.boolean() });
 
 const MAX_REPORT = 1000;

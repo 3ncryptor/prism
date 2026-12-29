@@ -23,7 +23,7 @@ export function RequirementTable({ requirements }: { requirements: RequirementCo
           </th>
           {COLUMNS.map(({ name, answer }) => (
             <th key={name} scope="col" data-number>
-              <span className="inline-flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-2">
                 <ProofSquare answer={answer} className="size-3" />
                 {name}
               </span>
@@ -39,7 +39,7 @@ export function RequirementTable({ requirements }: { requirements: RequirementCo
               {level === "CORE" && <span className="block text-small font-normal text-soft">Core</span>}
             </th>
             <td aria-hidden="true" className="w-1/4 max-sm:hidden!">
-              <span className="flex h-2 gap-0.5 overflow-hidden rounded-full">
+              <span className="flex h-2 gap-1 overflow-hidden rounded-full">
                 {COLUMNS.map(({ name, color, count }) => (
                   <span key={name} style={{ flexGrow: count(answers), background: color }} />
                 ))}

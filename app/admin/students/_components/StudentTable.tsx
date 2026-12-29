@@ -88,7 +88,7 @@ export function StudentTable({ query, first, filter }: StudentTableProps) {
           ))}
         </tbody>
       </Table>
-      <div className="mt-2.5 flex items-center justify-between gap-4">
+      <div className="mt-2 flex items-center justify-between gap-4">
         <p role="status" className="text-small text-soft">
           {students.length} of {first.counts[filter.view]}
         </p>
@@ -127,7 +127,7 @@ function Row({ student, hasShortlists, isTicked, onTick }: RowProps) {
           onChange={(event) => onTick(id, event.target.checked)}
         />
       </td>
-      <th scope="row" className="wrap-anywhere max-sm:pr-8.5!">
+      <th scope="row" className="wrap-anywhere max-sm:pr-8!">
         <Link href={`/admin/students/${id}`}>{name}</Link>
       </th>
       <td className={cn(!branch && "max-sm:hidden!")}>{branch}</td>
@@ -174,7 +174,7 @@ function Selection({ chosen, onClear }: { chosen: StudentRow[]; onClear: () => v
   return (
     <section
       aria-label="Selected students"
-      className="sticky bottom-2 z-20 max-frame:bottom-[calc(var(--tabbar)+8px)] mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl bg-float px-4 py-2.5 shadow-float"
+      className="sticky bottom-2 z-20 max-frame:bottom-[calc(var(--tabbar)+8px)] mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-float px-4 py-2 shadow-float"
     >
       <p>{count} selected</p>
       <Button onClick={() => void copy()}>Copy emails</Button>

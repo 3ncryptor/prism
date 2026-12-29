@@ -9,7 +9,7 @@ import type { TodayKpis } from "@/lib/today/kpis";
 export function KpiRow({ kpis, goals }: { kpis: TodayKpis; goals: Goals }) {
   const { placed, neverShortlisted, daysToShortlist, offersPer10Sent } = kpis;
   return (
-    <dl className="mt-5 grid grid-cols-2 gap-x-8 gap-y-8 frame:grid-cols-4">
+    <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-8 frame:grid-cols-4">
       <Kpi
         label="Placed"
         link={{ href: "/admin/students?view=NOT_PLACED", words: "See who is left" }}
@@ -78,13 +78,18 @@ function Kpi({ label, link, progress, goal, change, children }: KpiProps) {
     <div className="flex flex-col">
       <dt className="text-soft">{label}</dt>
       <dd className="flex flex-1 flex-col items-start">
-        <span className="block h-10 text-figure leading-10 font-semibold tracking-tight tabular-nums">{children ?? <Of>Nothing to measure yet</Of>}</span>
+        <span className="block h-10 text-figure leading-10 font-semibold tracking-tight tabular-nums">
+          {children ?? <Of>Nothing to measure yet</Of>}
+        </span>
         {progress && (
           <>
-            <span aria-hidden="true" className="mt-1.5 block h-1.5 w-full overflow-hidden rounded-full bg-press">
-              <span className={cn("block h-full rounded-full", progress.isMet ? "bg-good" : "bg-data-2")} style={{ width: `${progress.part * 100}%` }} />
+            <span aria-hidden="true" className="mt-2 block h-1.5 w-full overflow-hidden rounded-full bg-press">
+              <span
+                className={cn("block h-full rounded-full", progress.isMet ? "bg-good" : "bg-data-2")}
+                style={{ width: `${progress.part * 100}%` }}
+              />
             </span>
-            <span className="mt-1.5 text-small">
+            <span className="mt-2 text-small">
               {goal(progress.goal)}
               {progress.isMet && <span className="font-medium text-good">, met</span>}
             </span>

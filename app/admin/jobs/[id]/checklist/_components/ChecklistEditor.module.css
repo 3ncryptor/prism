@@ -1,7 +1,7 @@
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  gap: var(--space-block) 42px;
+  gap: var(--space-block) 40px;
   margin-top: var(--space-block);
 }
 

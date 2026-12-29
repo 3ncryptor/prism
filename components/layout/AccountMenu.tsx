@@ -30,9 +30,12 @@ export function AccountMenu({ email }: { email: string }) {
         <button
           type="button"
           aria-label={`Account menu, ${email}`}
-          className="flex min-h-(--control) max-w-full items-center gap-2 rounded-lg p-1.5 text-left text-small text-soft transition-colors hover:bg-hover hover:text-ink data-[state=open]:bg-press max-frame:min-w-11 max-frame:justify-center"
+          className="flex min-h-(--control) max-w-full items-center gap-2 rounded-lg p-2 text-left text-small text-soft transition-colors hover:bg-hover hover:text-ink data-[state=open]:bg-press max-frame:min-w-11 max-frame:justify-center"
         >
-          <span aria-hidden="true" className="grid size-6 flex-none place-items-center rounded-full bg-selected text-[0.6875rem] font-semibold text-accent uppercase">
+          <span
+            aria-hidden="true"
+            className="grid size-6 flex-none place-items-center rounded-full bg-selected text-small font-semibold text-accent uppercase"
+          >
             {email.slice(0, 1)}
           </span>
           <span className="min-w-0 flex-1 truncate max-frame:hidden">{email}</span>
@@ -40,7 +43,7 @@ export function AccountMenu({ email }: { email: string }) {
         </button>
       }
     >
-      <p className="truncate px-2.5 pt-1.5 pb-1 text-small text-soft">{email}</p>
+      <p className="truncate px-2 pt-2 pb-1 text-small text-soft">{email}</p>
       <MenuItem asChild>
         <Link href="/account">
           <UserRound aria-hidden="true" /> Account

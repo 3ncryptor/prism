@@ -3,12 +3,14 @@ import { MongoServerError, type ClientSession, type Db } from "mongodb";
 import { getDb } from "@/lib/db/client";
 import {
   proofItemsSchema,
+  resumeReviewSchema,
   resumeSchema,
   UNFINISHED,
   type ProofItem,
   type ReportInput,
   type Resume,
   type ResumeError,
+  type ResumeReview,
   type ResumeRole,
 } from "@/lib/schemas/resume";
 
@@ -102,6 +104,16 @@ export class ResumeRepository {
     return proofItemsSchema.parse(items);
   }
 
+  async findReviews(versionIds: string[]): Promise<Map<string, ResumeReview>> {
+    const versions = await (
+      await this.getDatabase()
+    )
+      .collection<{ _id: string; review?: unknown }>("resumeVersions")
+      .find({ _id: { $in: versionIds }, review: { $exists: true } }, { projection: { review: 1 } })
+      .toArray();
+    return new Map(versions.map(({ _id, review }) => [_id, resumeReviewSchema.parse(review)]));
+  }
+
   /** Shows or hides a resume with its entries. Publishing hides the student's other resume for that role. */
   async setPublished(resume: Resume, isPublished: boolean, session: ClientSession): Promise<void> {
     const db = await this.getDatabase();
@@ -119,18 +131,14 @@ export class ResumeRepository {
       .toArray();
     await hide(others);
     await resumes.updateOne({ _id: id }, { $set: { isPublished: true, updatedAt: new Date() } }, { session });
-    await db
-      .collection("proofItems")
-      .updateMany({ resumeVersionId: resume.activeVersionId }, { $set: { isPublished: true } }, { session });
+    await db.collection("proofItems").updateMany({ resumeVersionId: resume.activeVersionId }, { $set: { isPublished: true } }, { session });
   }
 
   /** False if it had not failed. */
   async markWaiting(id: string, studentId: string, session: ClientSession): Promise<boolean> {
-    const result = await (await this.resumes()).updateOne(
-      { _id: id, studentId, status: "FAILED" },
-      { $set: { status: "UPLOADED", error: null, updatedAt: new Date() } },
-      { session },
-    );
+    const result = await (
+      await this.resumes()
+    ).updateOne({ _id: id, studentId, status: "FAILED" }, { $set: { status: "UPLOADED", error: null, updatedAt: new Date() } }, { session });
     return result.modifiedCount === 1;
   }
 
@@ -160,7 +168,9 @@ export class ResumeRepository {
 
   /** Resumes of every student, for the sweep. `jobKeyPrefix` and the resume ID make the job's key. */
   async findStuck(jobKeyPrefix: string): Promise<StuckResume[]> {
-    const found = await (await this.resumes())
+    const found = await (
+      await this.resumes()
+    )
       .aggregate<Resume & { jobs: { state: string; error: StuckResume["jobError"] }[] }>([
         { $match: { status: { $in: [...UNFINISHED] } } },
         { $sort: { updatedAt: 1 } },
@@ -175,7 +185,9 @@ export class ResumeRepository {
 
   /** Does nothing when the resume has changed since it was read. */
   async markFailed(resume: Resume, error: ResumeError): Promise<void> {
-    await (await this.resumes()).updateOne(
+    await (
+      await this.resumes()
+    ).updateOne(
       { _id: resume._id, status: resume.status, updatedAt: resume.updatedAt },
       { $set: { status: "FAILED", error, updatedAt: new Date() } },
     );

@@ -23,12 +23,12 @@ export function InstallApp() {
       <h2>Prism as an app</h2>
       {way === "button" && (
         <>
-          <p>It opens from your home screen, in its own window.</p>
+          <p className="mt-1 mb-4 text-soft">It opens from your home screen, in its own window.</p>
           <Button onClick={install}>Install Prism</Button>
         </>
       )}
-      {way === "share-menu" && <p>In Safari, tap Share, then Add to Home Screen.</p>}
-      {way === "browser-menu" && <p>Open your browser&apos;s menu and choose Install app or Add to home screen.</p>}
+      {way === "share-menu" && <p className="mt-1 text-soft">In Safari, tap Share, then Add to Home Screen.</p>}
+      {way === "browser-menu" && <p className="mt-1 text-soft">Open your browser&apos;s menu and choose Install app or Add to home screen.</p>}
     </section>
   );
 }

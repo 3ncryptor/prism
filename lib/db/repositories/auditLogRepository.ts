@@ -22,6 +22,7 @@ export type AuditAction =
   | "OFFICER_INVITED"
   | "RUN_PUBLISHED"
   | "RUN_HIDDEN"
+  | "ANNOUNCEMENT_CHANGED"
   | "RUN_TUNED"
   /** Later results joined a run. The target is the run. */
   | "RESULTS_ACCEPTED"

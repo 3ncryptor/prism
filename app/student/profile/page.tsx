@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { FactsForm } from "@/app/student/profile/_components/FactsForm";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { requireRole } from "@/lib/auth/guard";
 import { getProfile } from "@/lib/services/profileService";
 
-export const metadata: Metadata = { title: "My facts" };
+export const metadata: Metadata = { title: "Facts" };
 
 /** S2. Spec: buildPlan.md section 8.8. */
 export default async function MyFactsPage() {
@@ -12,7 +11,8 @@ export default async function MyFactsPage() {
 
   return (
     <>
-      <PageHeader title="My facts" summary="Companies ask for these. Prism uses them to check whether you can apply." />
+      <h1>Companies filter on these, so check them</h1>
+      <p className="mt-1 text-soft">Prism uses them to work out which jobs you can apply for.</p>
       <FactsForm profile={await getProfile(user.id)} />
     </>
   );

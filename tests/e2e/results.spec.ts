@@ -300,7 +300,11 @@ test("results that change do not move the list until the officer asks", async ({
   await page.getByRole("link", { name: "Share", exact: true }).click();
   await expect(page.getByText("They never see a score, a position")).toBeVisible();
   await page.getByRole("button", { name: "Publish to students" }).click();
-  await expect(page.getByText("Students can see their own result.")).toBeVisible();
+  await page.getByRole("button", { name: "Stop" }).click();
+  await expect(page.getByText("Students can't see these results.")).toBeVisible();
+  await page.getByRole("button", { name: "Publish to students" }).click();
+  for (let second = 0; second < 6; second += 1) await page.clock.runFor(1_000);
+  await expect(page.getByText("Students can see their own result")).toBeVisible();
   await page.getByRole("button", { name: "Hide from students" }).click();
   await expect(page.getByText("Students can't see these results.")).toBeVisible();
 });
@@ -441,10 +445,17 @@ for (const look of LOOKS) {
 test("a student's page says what would have opened a job, with a note to copy", async ({ page }) => {
   const ai = await startAi();
   try {
-    const { ids } = await addRun([{ name: "Bela Nair", group: "PARTIAL", result: { ...onlyListed("bela-page"), resumeId: "resume-bela-page" } }], { groups: {} });
+    const { ids } = await addRun([{ name: "Bela Nair", group: "PARTIAL", result: { ...onlyListed("bela-page"), resumeId: "resume-bela-page" } }], {
+      groups: {},
+    });
     await openAsOfficer(page);
     await page.goto(`/admin/students/${ids[0]}`);
-    await expect(page.getByRole("table", { name: "What would help" }).getByRole("row", { name: /Show work that uses/ }).first()).toContainText("Listed, but in no project");
+    await expect(
+      page
+        .getByRole("table", { name: "What would help" })
+        .getByRole("row", { name: /Show work that uses/ })
+        .first(),
+    ).toContainText("Listed, but in no project");
     await expect(page.getByRole("heading", { name: "A note to send" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Copy" })).toBeVisible();
     await expectAccessible(page, "student with help");
@@ -460,8 +471,18 @@ const addSent = (jobId: string, ids: string[]) =>
     const now = new Date();
     return db.collection<{ _id: string }>("shortlists").insertMany(
       ids.map((studentId) => ({
-        _id: randomUUID(), jobId, studentId, note: "", overrideReason: null, sentGroup: "GOOD", addedBy: "officer", createdAt: now, updatedAt: now,
-        stage: "SENT", stoppedBy: null, stageDates: { SENT: now },
+        _id: randomUUID(),
+        jobId,
+        studentId,
+        note: "",
+        overrideReason: null,
+        sentGroup: "GOOD",
+        addedBy: "officer",
+        createdAt: now,
+        updatedAt: now,
+        stage: "SENT",
+        stoppedBy: null,
+        stageDates: { SENT: now },
       })),
     );
   });
@@ -471,12 +492,23 @@ async function addOutcomes(jobId: string, ids: string[]): Promise<string> {
   return withDatabase(async (db) => {
     const now = new Date();
     const entry = (studentId: string, end: object) => ({
-      _id: randomUUID(), jobId, studentId, note: "", overrideReason: null, sentGroup: "GOOD", addedBy: "officer", createdAt: now, updatedAt: now, ...end,
+      _id: randomUUID(),
+      jobId,
+      studentId,
+      note: "",
+      overrideReason: null,
+      sentGroup: "GOOD",
+      addedBy: "officer",
+      createdAt: now,
+      updatedAt: now,
+      ...end,
     });
-    await db.collection<{ _id: string }>("shortlists").insertMany([
-      entry(ids[0], { stage: "ACCEPTED", stoppedBy: null, stageDates: { SENT: now, ACCEPTED: now } }),
-      entry(ids[1], { stage: "SENT", stoppedBy: "TEST", stageDates: { SENT: now } }),
-    ]);
+    await db
+      .collection<{ _id: string }>("shortlists")
+      .insertMany([
+        entry(ids[0], { stage: "ACCEPTED", stoppedBy: null, stageDates: { SENT: now, ACCEPTED: now } }),
+        entry(ids[1], { stage: "SENT", stoppedBy: "TEST", stageDates: { SENT: now } }),
+      ]);
     const job = await db.collection<{ _id: string; companyId: string }>("jobs").findOne({ _id: jobId });
     return job!.companyId;
   });
@@ -484,7 +516,10 @@ async function addOutcomes(jobId: string, ids: string[]): Promise<string> {
 
 for (const look of LOOKS) {
   test(`goals and a company with outcomes meet WCAG 2.2 AA and fit, ${look.colorScheme}, ${look.viewport.width} px`, async ({ browser, baseURL }) => {
-    const { jobId, ids } = await addRun([{ name: "Asha Rao", group: "GOOD" }, { name: "Dev Malhotra", group: "GOOD" }]);
+    const { jobId, ids } = await addRun([
+      { name: "Asha Rao", group: "GOOD" },
+      { name: "Dev Malhotra", group: "GOOD" },
+    ]);
     const companyId = await addOutcomes(jobId, ids);
     const context = await browser.newContext({ baseURL, ...look });
     const page = await context.newPage();
@@ -496,7 +531,12 @@ for (const look of LOOKS) {
     await page.getByRole("button", { name: "Save goals" }).click();
     await expect(page.getByLabel("Students placed")).toHaveAccessibleDescription("Enter a number.");
     await expectAccessible(page, "goals");
-    for (const [label, value] of [["Students placed", "75"], ["Never shortlisted", "50"], ["Days from JD", "2"], ["Offers per 10", "4"]]) {
+    for (const [label, value] of [
+      ["Students placed", "75"],
+      ["Never shortlisted", "50"],
+      ["Days from JD", "2"],
+      ["Offers per 10", "4"],
+    ]) {
       await page.getByLabel(label).fill(value);
     }
     await page.getByRole("button", { name: "Save goals" }).click();
@@ -583,16 +623,28 @@ test("Why accounts for every student, and Ask shows where an answer comes from",
   await expect(page.getByRole("link", { name: "Asha Rao" })).toBeVisible();
 
   const turn = {
-    id: "t1", runId: "r", askedAt: new Date(), outcome: "ANSWERED", question: "What did S1 build?", answer: "S1 built the order page [p1].",
+    id: "t1",
+    runId: "r",
+    askedAt: new Date(),
+    outcome: "ANSWERED",
+    question: "What did S1 build?",
+    answer: "S1 built the order page [p1].",
     students: [{ label: "S1", studentId: ids[0], name: "Asha Rao" }],
     proof: [{ label: "p1", studentId: ids[0], resumeId: "x", title: "Shop", quote: "Built the order page in React" }],
-    steps: ["searchProof"], table: null, changes: [], studentsSearched: 6,
+    steps: ["searchProof"],
+    table: null,
+    changes: [],
+    studentsSearched: 6,
   };
-  const events = [{ type: "step", tool: "searchProof" }, { type: "answer", threadId: "th", turn, questionsLeft: 19 }];
+  const events = [
+    { type: "step", tool: "searchProof" },
+    { type: "answer", threadId: "th", turn, questionsLeft: 19 },
+  ];
   let isDown = true;
   await page.route("**/assistant", (route) => {
     if (route.request().method() !== "POST") return route.continue();
-    if (isDown) return route.fulfill({ status: 503, json: { ok: false, error: { code: "UNAVAILABLE", message: "The assistant can't answer right now." } } });
+    if (isDown)
+      return route.fulfill({ status: 503, json: { ok: false, error: { code: "UNAVAILABLE", message: "The assistant can't answer right now." } } });
     return route.fulfill({ contentType: "application/jsonl", body: events.map((event) => `${JSON.stringify(event)}\n`).join("") });
   });
   await page.getByRole("button", { name: "Ask Prism" }).click();

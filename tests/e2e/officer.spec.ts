@@ -175,14 +175,20 @@ test("a change made just before leaving the page is kept", async ({ page }) => {
   await isSaved(page);
   const url = page.url();
   await page.getByLabel("How much it matters: SQL").selectOption("NICE");
-  await Promise.all([page.waitForResponse((response) => response.request().method() === "PUT"), page.getByRole("link", { name: "Students" }).click()]);
+  await Promise.all([
+    page.waitForResponse((response) => response.request().method() === "PUT"),
+    page.getByRole("link", { name: "Students" }).click(),
+  ]);
   await page.goto(url);
   await expect(page.getByLabel("How much it matters: SQL")).toHaveValue("NICE");
 });
 
 for (const look of LOOKS) {
   test(`officer pages meet WCAG 2.2 AA and fit, ${look.colorScheme}, ${look.viewport.width} px`, async ({ browser, baseURL }) => {
-    await addApplicants([{ cgpa: 8, branch: "CSE", batch: 2027 }, { cgpa: 9, branch: "ME", batch: 2028 }]);
+    await addApplicants([
+      { cgpa: 8, branch: "CSE", batch: 2027 },
+      { cgpa: 9, branch: "ME", batch: 2028 },
+    ]);
     const context = await browser.newContext({ baseURL, ...look });
     const page = await context.newPage();
     await openAsOfficer(page);
@@ -203,7 +209,15 @@ for (const look of LOOKS) {
     await expect(page.getByText("Version 1, approved")).toBeVisible();
     await expectAccessible(page, "an approved checklist");
 
-    for (const path of [company, `${company}?upload=`, "/admin/companies", "/admin/companies?add=", "/admin/companies/none", "/admin/jobs/none/checklist", "/account"]) {
+    for (const path of [
+      company,
+      `${company}?upload=`,
+      "/admin/companies",
+      "/admin/companies?add=",
+      "/admin/companies/none",
+      "/admin/jobs/none/checklist",
+      "/account",
+    ]) {
       await page.goto(path);
       await expectAccessible(page, path);
     }

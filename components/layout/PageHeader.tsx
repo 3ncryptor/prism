@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import styles from "./PageHeader.module.css";
 
 interface PageHeaderProps {
   title: ReactNode;
@@ -11,12 +10,12 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, summary, actions }: PageHeaderProps) {
   return (
-    <div className={styles.header}>
+    <div className="flex flex-wrap justify-between gap-x-6 gap-y-4">
       <div>
         <h1>{title}</h1>
-        {summary && <p className="muted">{summary}</p>}
+        {summary && <p className="mt-1 text-soft">{summary}</p>}
       </div>
-      {actions && <div className={styles.actions}>{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }

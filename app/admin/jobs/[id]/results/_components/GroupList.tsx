@@ -44,11 +44,11 @@ export function GroupList({ jobId, list, isListed, onOpen, onToggleListed, ticke
   const table = { rows: page?.rows ?? [], isListed, onOpen, onToggleListed };
   return (
     <>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <input
           id="search"
           type="search"
-          className="min-h-(--control) w-full max-w-75 rounded-[10px] border border-line-strong bg-float px-3"
+          className="min-h-(--control) w-full max-w-75 rounded-[10px] border border-line-strong bg-float px-4"
           aria-label={`Search names in ${name}`}
           placeholder={`Search names in ${name}`}
           maxLength={100}
@@ -74,9 +74,7 @@ export function GroupList({ jobId, list, isListed, onOpen, onToggleListed, ticke
         <>
           {group === "NOT_ELIGIBLE" ? <NotEligibleTable {...table} /> : <ResultsTable {...table} caption={name} ticked={ticked} onTick={onTick} />}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <p className="muted">
-              {page.nextCursor ? `${page.rows.length} of ${page.total} ${name} shown` : `${page.total} ${name} shown`}
-            </p>
+            <p className="muted">{page.nextCursor ? `${page.rows.length} of ${page.total} ${name} shown` : `${page.total} ${name} shown`}</p>
             {page.nextCursor ? (
               <Button onClick={loadMore}>Show more</Button>
             ) : (

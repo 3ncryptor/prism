@@ -85,6 +85,32 @@ describe("resume API with the real AI service and MongoDB", () => {
     expect(listed.length).toBeGreaterThan(0);
   });
 
+  it("shows the review of a resume to its student, and says why there is none", async () => {
+    const id = await addReady();
+    // No model answers in these tests, so reading ended without a review.
+    const missing = dataOf(await api.review(id)).review;
+    expect(missing?.review).toEqual({ state: "MISSING", error: null });
+    expect(missing?.toShow.length).toBeGreaterThan(0);
+
+    expect((await api.askForReview(id)).status).toBe(202);
+    expect(dataOf(await api.review(id)).review?.review).toEqual({ state: "WORKING" });
+    await callRunner();
+    expect(dataOf(await api.review(id)).review?.review).toEqual({ state: "MISSING", error: "Reviews are switched off right now." });
+
+    const point = { kind: "NO_RESULT", entry: "x", quote: "q", problem: "p", fix: "f", example: "" };
+    const saved = { state: "READY", prompt: "resume_review.v1", messageToReader: false, points: [point], strengths: [] };
+    await db.collection("resumeVersions").updateOne({ resumeId: id }, { $set: { review: saved } });
+    expect(dataOf(await api.review(id)).review?.review).toMatchObject({ state: "READY", points: [point] });
+    expect(dataOf(await api.list()).resumes).toMatchObject([{ linesToFix: 1 }]);
+
+    signIn(other);
+    expect(codeOf(await api.review(id))).toEqual([404, "NOT_FOUND"]);
+    expect(codeOf(await api.askForReview(id))).toEqual([404, "NOT_FOUND"]);
+    expect((await api.file(id)).status).toBe(404);
+    signIn(student);
+    expect(Buffer.from(await (await api.file(id)).arrayBuffer()).equals(SINGLE)).toBe(true);
+  });
+
   it("gives the same resume for the same file and role, also when sent twice at once", async () => {
     const answers = await Promise.all([api.upload(SINGLE), api.upload(SINGLE)]);
     const again = await api.upload(SINGLE);

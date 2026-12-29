@@ -1,9 +1,5 @@
 import { createHash } from "node:crypto";
-import {
-  checkSlidingWindowLog,
-  reserveSlidingWindowSlot,
-  type SlidingWindowRule,
-} from "@/lib/services/rateLimit/slidingWindowLog";
+import { checkSlidingWindowLog, reserveSlidingWindowSlot, type SlidingWindowRule } from "@/lib/services/rateLimit/slidingWindowLog";
 import { checkTokenBucket } from "@/lib/services/rateLimit/tokenBucket";
 
 import { rateLimitRepository } from "@/lib/db/repositories/rateLimitRepository";
@@ -23,12 +19,15 @@ const ROUTE_LIMIT = 60;
 const DAY = 24 * HOUR;
 const UPLOADS_PER_DAY = 9;
 const QUESTIONS_PER_DAY = 20;
+const REVIEWS_PER_DAY = 9;
 
 type EmailAction = "signup" | "forgot-password" | "resend-verification" | "invite-officer";
 
 /** Hashed so the collection holds no emails or addresses, and a very long input can't make a long key. */
 function limitKey(name: string, ...identity: string[]): string {
-  const hash = createHash("sha256").update(JSON.stringify(identity.map((part) => part.toLowerCase()))).digest("hex");
+  const hash = createHash("sha256")
+    .update(JSON.stringify(identity.map((part) => part.toLowerCase())))
+    .digest("hex");
   return `${name}:${hash}`;
 }
 
@@ -98,7 +97,16 @@ export function reserveUpload(studentId: string): Promise<() => Promise<void>> {
   return reserveSlidingWindowSlot({ key: limitKey("resume-upload", studentId), limit: UPLOADS_PER_DAY, windowSeconds: DAY });
 }
 
-const questionRule = (officerId: string): SlidingWindowRule => ({ key: limitKey("assistant", officerId), limit: QUESTIONS_PER_DAY, windowSeconds: DAY });
+/** Counts one request for a resume review, or throws. */
+export async function checkReviewLimit(studentId: string): Promise<void> {
+  await checkSlidingWindowLog({ key: limitKey("resume-review", studentId), limit: REVIEWS_PER_DAY, windowSeconds: DAY });
+}
+
+const questionRule = (officerId: string): SlidingWindowRule => ({
+  key: limitKey("assistant", officerId),
+  limit: QUESTIONS_PER_DAY,
+  windowSeconds: DAY,
+});
 
 /** Counts one question to the assistant, or throws. The returned function takes it back out when it got no answer. */
 export async function reserveQuestion(officerId: string): Promise<() => Promise<void>> {

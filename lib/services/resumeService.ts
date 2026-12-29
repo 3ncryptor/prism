@@ -10,9 +10,10 @@ import { ApiError } from "@/lib/http/errors";
 import { checkJob, enqueueJob } from "@/lib/jobs/enqueue";
 import { logger } from "@/lib/logger";
 import type { NewQueueJob } from "@/lib/schemas/queueJob";
-import { isBeingRead, type ProofItem, type ReportInput, type Resume, type ResumeRole } from "@/lib/schemas/resume";
+import { isBeingRead, type ProofItem, type ReportInput, type Resume, type ResumeReview, type ResumeRole } from "@/lib/schemas/resume";
+import { countAskedSkills } from "@/lib/services/skillDemand";
 import { updateMatches } from "@/lib/services/openJobService";
-import { reserveUpload } from "@/lib/services/rateLimitService";
+import { checkReviewLimit, reserveUpload } from "@/lib/services/rateLimitService";
 import { getSkills } from "@/lib/services/skillService";
 import { summariseSkills, type SkillSummary } from "@/lib/services/skillSummary";
 
@@ -42,6 +43,7 @@ function toView(resume: Resume): ResumeView {
   return { id, role, fileName, status, error, isPublished, needsCheck, hasHiddenText, suggestedRoles, createdAt, updatedAt };
 }
 
+const reviewKey = (resumeId: string) => `resume.review:${resumeId}`;
 const jobKey = (resumeId: string) => `${JOB_KEY_PREFIX}${resumeId}`;
 const readJob = (resumeId: string, studentId: string): NewQueueJob => ({
   key: jobKey(resumeId),
@@ -98,16 +100,27 @@ export async function uploadResume(input: {
   }
 }
 
-export async function listResumes(studentId: string): Promise<(ResumeView & { skillsWithoutProof: number })[]> {
+export interface ListedResume extends ResumeView {
+  skillsWithoutProof: number;
+  /** Lines the review would change. Null without a review. */
+  linesToFix: number | null;
+}
+
+export async function listResumes(studentId: string): Promise<ListedResume[]> {
   await sweepStuckResumes();
   const resumes = await resumeRepository.listOwn(studentId);
   await Promise.all(resumes.filter(isBeingRead).map((resume) => checkJob(jobKey(resume._id))));
 
   const versionIds = resumes.flatMap(({ activeVersionId }) => activeVersionId ?? []);
-  const [items, skills] = await Promise.all([resumeRepository.findItems(versionIds), getSkills()]);
+  const [items, skills, reviews] = await Promise.all([resumeRepository.findItems(versionIds), getSkills(), resumeRepository.findReviews(versionIds)]);
   return resumes.map((resume) => {
+    const review = reviews.get(resume.activeVersionId ?? "");
     const own = items.filter((item) => item.resumeVersionId === resume.activeVersionId);
-    return { ...toView(resume), skillsWithoutProof: summariseSkills(own, skills).listed.length };
+    return {
+      ...toView(resume),
+      skillsWithoutProof: summariseSkills(own, skills).listed.length,
+      linesToFix: review?.state === "READY" ? review.points.length : null,
+    };
   });
 }
 
@@ -127,6 +140,60 @@ export async function getResume(id: string, studentId: string): Promise<{ resume
 
 function withoutVersion({ itemKey, type, title, text, skills, months, hasOutcome }: ProofItem) {
   return { itemKey, type, title, text, skills, months, hasOutcome };
+}
+
+/** WORKING: it is on its way. TOMORROW: today's free AI limit is used. MISSING: nobody has asked for it, or it did not work. */
+export type ReviewView =
+  | (Extract<ResumeReview, { state: "READY" }> & { titles: Record<string, string> })
+  | { state: "PRIVATE_DETAILS" | "WORKING" | "TOMORROW" }
+  | { state: "MISSING"; error: string | null };
+
+export interface AskedSkill {
+  label: string;
+  /** Open jobs that ask for it. */
+  jobs: number;
+}
+
+/** Null before the resume was read. */
+export async function getReview(id: string, studentId: string): Promise<{ review: ReviewView; toShow: AskedSkill[] } | null> {
+  const { activeVersionId: versionId } = await findOwn(id, studentId);
+  if (!versionId) return null;
+  const [reviews, items, skills, asked] = await Promise.all([
+    resumeRepository.findReviews([versionId]),
+    resumeRepository.findItems([versionId]),
+    getSkills(),
+    countAskedSkills(),
+  ]);
+  const review = reviews.get(versionId);
+  return {
+    review:
+      review?.state === "READY"
+        ? { ...review, titles: Object.fromEntries(items.map(({ itemKey, title }) => [itemKey, title])) }
+        : (review ?? (await findReviewWork(id))),
+    toShow: summariseSkills(items, skills)
+      .listed.map(({ name, label }) => ({ label, jobs: asked.get(name) ?? 0 }))
+      .sort((a, b) => b.jobs - a.jobs || a.label.localeCompare(b.label)),
+  };
+}
+
+/** The reading of a resume ends with its review. A job of its own does it when the student asks. */
+async function findReviewWork(id: string): Promise<ReviewView> {
+  const jobs = await Promise.all([jobKey(id), reviewKey(id)].map(checkJob));
+  const working = jobs.find((job) => job?.state === "WAITING" || job?.state === "RUNNING");
+  if (working) return { state: working.waitReason === "QuotaReached" ? "TOMORROW" : "WORKING" };
+  return { state: "MISSING", error: jobs[1]?.state === "FAILED" ? (jobs[1].error?.message ?? null) : null };
+}
+
+/** Does nothing when the review is there or on its way. */
+export async function askForReview(id: string, studentId: string): Promise<void> {
+  const found = await getReview(id, studentId);
+  if (!found) throw new ApiError("CONFLICT", "This resume is not ready yet.");
+  if (found.review.state !== "MISSING") return;
+  await checkReviewLimit(studentId);
+  await inTransaction(async (session) => {
+    await jobQueueRepository.remove(reviewKey(id), session);
+    await enqueueJob({ key: reviewKey(id), type: "resume.review", payload: { resumeId: id }, studentId }, session);
+  });
 }
 
 export async function publishResume(id: string, studentId: string, isPublished: boolean): Promise<ResumeView> {
@@ -170,6 +237,7 @@ export async function deleteResume(id: string, studentId: string): Promise<void>
   await inTransaction(async (session) => {
     await resumeRepository.remove(id, studentId, session);
     await jobQueueRepository.remove(jobKey(id), session);
+    await jobQueueRepository.remove(reviewKey(id), session);
     await matchAgain(studentId, false, session);
     await assistantThreadRepository.removeOfResume(id, session);
   });

@@ -45,7 +45,7 @@ export function CompanyList({ companies, now }: { companies: CompanyRow[]; now: 
 
   return (
     <>
-      <div className="mt-5 mb-4 flex flex-wrap items-center gap-x-4 gap-y-2.5">
+      <div className="mt-6 mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <SearchBox label="Search companies" value={view.search} onChange={(search) => setView({ ...view, search })} />
         <ToggleGroup label="Show">
           {(Object.keys(FILTERS) as Filter[]).map((filter) => (
@@ -73,7 +73,7 @@ export function CompanyList({ companies, now }: { companies: CompanyRow[]; now: 
               return (
                 <tr key={company.id}>
                   <th scope="row">
-                    <span className="flex items-center gap-2.5">
+                    <span className="flex items-center gap-2">
                       <CompanyMark name={company.name} />
                       <span className="min-w-0 wrap-anywhere">
                         <Link href={`/admin/companies/${company.id}`}>{company.name}</Link>
@@ -92,7 +92,7 @@ export function CompanyList({ companies, now }: { companies: CompanyRow[]; now: 
           </tbody>
         </Table>
       )}
-      <p role="status" className={shown.length === companies.length ? "visually-hidden" : "mt-3 text-small text-soft"}>
+      <p role="status" className={shown.length === companies.length ? "visually-hidden" : "mt-4 text-small text-soft"}>
         {shown.length === 0 ? "No company matches." : `${shown.length} of ${companies.length} companies.`}
       </p>
     </>

@@ -69,12 +69,12 @@ export function PasteReply({ jobId, today }: { jobId: string; today: string }) {
           </p>
         ))}
         {notMatched.map(({ text, problem, students }) => (
-          <div key={text} className="mt-3 wrap-anywhere">
+          <div key={text} className="mt-4 wrap-anywhere">
             <p>
               <b className="font-medium">{text}</b> {problem === "SEVERAL" ? "could be more than one student." : "is not a name on this list."}
               {students.length > 0 && " Who is it?"}
             </p>
-            <div className="mt-1.5 flex flex-wrap gap-2">
+            <div className="mt-2 flex flex-wrap gap-2">
               {students.map(({ studentId, name, email }) => (
                 <Button key={studentId} onClick={() => void choose(text, studentId)}>
                   {name}, {email}
@@ -97,7 +97,14 @@ export function PasteReply({ jobId, today }: { jobId: string; today: string }) {
   const fields = error?.fields;
   return (
     <form onSubmit={handleSubmit} noValidate aria-label="Paste a reply" className={box}>
-      <TextArea label="Names or emails from the company" name="pasted" rows={6} autoFocus hint="One on each line, or with commas between them." error={fields?.pasted} />
+      <TextArea
+        label="Names or emails from the company"
+        name="pasted"
+        rows={6}
+        autoFocus
+        hint="One on each line, or with commas between them."
+        error={fields?.pasted}
+      />
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Select label="What happened to them" name="what" defaultValue="INTERVIEWED" error={fields?.stage ?? fields?.reason}>
           <optgroup label="They went on">

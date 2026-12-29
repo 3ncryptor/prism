@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/layout/EmptyState";
 import { ButtonLink } from "@/components/ui/Button";
 import { requireRole } from "@/lib/auth/guard";
 import { timeAgo } from "@/lib/format/timeAgo";
+import { getAnnouncement } from "@/lib/services/announcementService";
 import { getOutcomes } from "@/lib/services/outcomeService";
 import { getJobResults } from "@/lib/services/resultService";
 
@@ -17,17 +18,19 @@ export default async function SharePage({ params }: PageProps<"/admin/jobs/[id]/
   await requireRole("ADMIN");
   const { job, company } = await loadJob((await params).id);
   const [{ rows, sentAt }, { shown, isEarlierPublished }] = await Promise.all([getOutcomes(job.id), getJobResults(job.id)]);
+  const run = shown?.stage === "DONE" ? shown : null;
+  const told = run && (await getAnnouncement(run.id));
   const students = rows.map(({ studentId: id, name, stage, warning }) => ({ id, name, isSent: stage !== null, hasWarning: warning !== null }));
   const isAllSent = students.length > 0 && students.every(({ isSent }) => isSent);
 
   return (
     <>
       <JobHeader job={job} company={company} step="share" />
-      <div className="mt-7 grid items-start gap-x-14 gap-y-10 frame:grid-cols-2">
+      <div className="mt-8 grid items-start gap-x-16 gap-y-10 frame:grid-cols-2">
         {students.length > 0 ? (
           <CompanyGetsIt jobId={job.id} company={company.name} students={students} sent={sentAt && timeAgo(sentAt, new Date())} />
         ) : (
-          <div className="-mt-7">
+          <div className="-mt-8">
             <EmptyState
               title="No one is on the list yet"
               action={
@@ -40,7 +43,15 @@ export default async function SharePage({ params }: PageProps<"/admin/jobs/[id]/
             </EmptyState>
           </div>
         )}
-        <StudentsGetIt run={shown?.stage === "DONE" ? shown : null} isEarlierPublished={isEarlierPublished} isMain={isAllSent} />
+        <StudentsGetIt
+          key={run?.id}
+          company={company.name}
+          run={run}
+          told={told}
+          listed={students.length}
+          isEarlierPublished={isEarlierPublished}
+          isMain={isAllSent}
+        />
       </div>
     </>
   );

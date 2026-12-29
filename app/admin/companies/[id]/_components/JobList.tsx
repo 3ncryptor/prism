@@ -10,7 +10,7 @@ import type { JobView } from "@/lib/services/jobService";
 
 export function JobList({ jobs, now }: { jobs: CompanyDetail["jobs"]; now: Date }) {
   return (
-    <section className="mt-7 wrap-anywhere">
+    <section className="mt-8 wrap-anywhere">
       <h2 className="mb-1">Jobs</h2>
       <Table caption="Jobs" stacks>
         <thead>

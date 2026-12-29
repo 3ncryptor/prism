@@ -23,6 +23,7 @@ export interface UserDocument {
   phone?: string;
   facts?: StudentFacts;
   availableForPlacement?: boolean;
+  newsSeenAt?: Date;
   emailVerified?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -39,6 +40,7 @@ function toUser(doc: UserDocument): User {
     phone: doc.phone,
     facts: doc.facts,
     availableForPlacement: doc.availableForPlacement,
+    newsSeenAt: doc.newsSeenAt,
     emailVerified: doc.emailVerified,
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
@@ -46,9 +48,7 @@ function toUser(doc: UserDocument): User {
 }
 
 export class UserRepository {
-  constructor(
-    private readonly getCollection: () => Promise<Collection<UserDocument>>,
-  ) {}
+  constructor(private readonly getCollection: () => Promise<Collection<UserDocument>>) {}
 
   async findByEmail(email: string): Promise<User | null> {
     const collection = await this.getCollection();
@@ -76,13 +76,7 @@ export class UserRepository {
    * never went through self-serve signup, so there's nothing to verify.
    * Only `signupService` passes `emailVerified: null` explicitly.
    */
-  async create(input: {
-    email: string;
-    name: string;
-    passwordHash: string;
-    role: UserRole;
-    emailVerified?: Date | null;
-  }): Promise<User> {
+  async create(input: { email: string; name: string; passwordHash: string; role: UserRole; emailVerified?: Date | null }): Promise<User> {
     const collection = await this.getCollection();
     const now = new Date();
     const { emailVerified, ...rest } = input;
@@ -106,12 +100,7 @@ export class UserRepository {
 
   /** Used by scripts/seed.ts so re-running the seed is idempotent. Always
    * verified — seeded accounts never go through self-serve signup. */
-  async upsertByEmail(input: {
-    email: string;
-    name: string;
-    passwordHash: string;
-    role: UserRole;
-  }): Promise<User> {
+  async upsertByEmail(input: { email: string; name: string; passwordHash: string; role: UserRole }): Promise<User> {
     const collection = await this.getCollection();
     const now = new Date();
     const result = await collection.findOneAndUpdate(
@@ -138,10 +127,7 @@ export class UserRepository {
   /** marks a self-serve signup verified after the emailed link is clicked. */
   async markEmailVerified(userId: string): Promise<void> {
     const collection = await this.getCollection();
-    await collection.findOneAndUpdate(
-      { _id: new ObjectId(userId) },
-      { $set: { emailVerified: new Date(), updatedAt: new Date() } },
-    );
+    await collection.findOneAndUpdate({ _id: new ObjectId(userId) }, { $set: { emailVerified: new Date(), updatedAt: new Date() } });
   }
 
   async rename(userId: string, name: string): Promise<User | null> {
@@ -155,10 +141,7 @@ export class UserRepository {
   }
 
   /** For the student's own facts page. Replaces all of them. */
-  async replaceFacts(
-    userId: string,
-    input: { facts: StudentFacts; phone: string | null; availableForPlacement: boolean },
-  ): Promise<User | null> {
+  async replaceFacts(userId: string, input: { facts: StudentFacts; phone: string | null; availableForPlacement: boolean }): Promise<User | null> {
     const collection = await this.getCollection();
     const { phone, ...rest } = input;
     const doc = await collection.findOneAndUpdate(
@@ -169,13 +152,14 @@ export class UserRepository {
     return doc ? toUser(doc) : null;
   }
 
+  async markNewsSeen(userId: string): Promise<void> {
+    await (await this.getCollection()).updateOne({ _id: new ObjectId(userId) }, { $set: { newsSeenAt: new Date() } });
+  }
+
   /** Also raises the session version, so every open session ends (sessionCheck.ts). */
   async updatePassword(userId: string, passwordHash: string): Promise<void> {
     const collection = await this.getCollection();
-    await collection.findOneAndUpdate(
-      { _id: new ObjectId(userId) },
-      { $set: { passwordHash, updatedAt: new Date() }, $inc: { sessionVersion: 1 } },
-    );
+    await collection.findOneAndUpdate({ _id: new ObjectId(userId) }, { $set: { passwordHash, updatedAt: new Date() }, $inc: { sessionVersion: 1 } });
   }
 
   /** By name. */

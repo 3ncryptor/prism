@@ -9,7 +9,7 @@ const quoted = (texts: string[]) => texts.map((text) => `"${text}"`).join(", ");
 /** What the officer should know before trusting the draft. */
 export function DraftNotes({ checklist: { notes, hasOrder, jdText, notCheckable, unfair } }: { checklist: Notes }) {
   return (
-    <div className="mt-3.5 grid max-w-184 gap-3">
+    <div className="mt-4 grid max-w-184 gap-2">
       {hasOrder && (
         <p>
           <Status tone="warning" icon="warning">

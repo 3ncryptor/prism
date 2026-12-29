@@ -5,7 +5,7 @@ import { resumeFileUrl } from "@/components/shared/ProofQuote";
 import type { TurnView } from "@/lib/services/assistantService";
 
 export const Question = ({ children }: { children: ReactNode }) => (
-  <p className="ml-auto w-fit max-w-[85%] rounded-xl bg-selected px-3 py-2 wrap-anywhere">{children}</p>
+  <p className="ml-auto w-fit max-w-[85%] rounded-xl bg-selected px-4 py-2 wrap-anywhere">{children}</p>
 );
 
 /** One question with its answer, the lines it rests on, and where to go next. */
@@ -19,7 +19,7 @@ export function Answer({ turn, jobId }: { turn: TurnView; jobId: string }) {
           .map((part) => (part.kind === "TEXT" ? part.text : (nameOf(part.label) ?? part.label)))
           .join("")}
       </Question>
-      <div className="grid gap-3 wrap-anywhere">
+      <div className="grid gap-2 wrap-anywhere">
         <p className="whitespace-pre-line">
           <Words text={answer} turn={turn} />
         </p>
@@ -29,7 +29,7 @@ export function Answer({ turn, jobId }: { turn: TurnView; jobId: string }) {
               <thead>
                 <tr>
                   {table.columns.map((column) => (
-                    <th key={column} scope="col" className="border-b border-line py-1.5 pr-3 text-left font-medium">
+                    <th key={column} scope="col" className="border-b border-line py-2 pr-4 text-left font-medium">
                       {column}
                     </th>
                   ))}
@@ -39,7 +39,7 @@ export function Answer({ turn, jobId }: { turn: TurnView; jobId: string }) {
                 {table.rows.map((row, index) => (
                   <tr key={index}>
                     {row.map((cell, column) => (
-                      <td key={column} className="border-b border-line py-1.5 pr-3 align-top">
+                      <td key={column} className="border-b border-line py-2 pr-4 align-top">
                         <Words text={cell} turn={turn} />
                       </td>
                     ))}
@@ -52,12 +52,12 @@ export function Answer({ turn, jobId }: { turn: TurnView; jobId: string }) {
         {proof.length > 0 && (
           <ol aria-label="From the resumes" className="grid gap-2">
             {proof.map(({ label, studentId, resumeId, title, quote }) => (
-              <li key={label} className="rounded-lg bg-sunk px-3 py-2 text-small">
+              <li key={label} className="rounded-lg bg-sunk px-4 py-2 text-small">
                 <p>
-                  <b className="mr-1.5 font-medium">{label.slice(1)}</b>
+                  <b className="mr-2 font-medium">{label.slice(1)}</b>
                   {turn.students.find((student) => student.studentId === studentId)?.name}, {title}
                 </p>
-                <p className="mt-0.5">&quot;{quote}&quot;</p>
+                <p className="mt-1">&quot;{quote}&quot;</p>
                 <a href={resumeFileUrl(resumeId)} target="_blank" rel="noreferrer">
                   Open the PDF<span className="visually-hidden"> in a new tab</span>
                 </a>
@@ -86,7 +86,7 @@ function Words({ text, turn }: { text: string; turn: TurnView }) {
     if (part.kind === "TEXT") return part.text;
     if (part.kind === "PROOF") {
       return (
-        <span key={index} className="ml-0.5 text-small text-soft">
+        <span key={index} className="ml-1 text-small text-soft">
           [{part.label.slice(1)}]
         </span>
       );

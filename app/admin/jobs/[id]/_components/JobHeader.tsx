@@ -39,8 +39,8 @@ export function JobHeader({ job, company, step: current, status, action }: JobHe
         }
         actions={<AskPrism jobId={job.id} />}
       />
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2.5 border-b border-line py-2.5 frame:sticky frame:top-0 frame:z-10 frame:bg-panel">
-        <nav aria-label="Steps of this job" className="-ml-2 flex max-w-full gap-0.5 max-sm:w-full max-sm:justify-between max-sm:text-small">
+      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line py-2 frame:sticky frame:top-0 frame:z-10 frame:bg-panel">
+        <nav aria-label="Steps of this job" className="-ml-2 flex max-w-full gap-1 max-sm:w-full max-sm:justify-between max-sm:text-small">
           {STEPS.map(({ step, path, label }, index) => {
             const isDone = job.steps[step];
             const isCurrent = step === current;
@@ -49,12 +49,12 @@ export function JobHeader({ job, company, step: current, status, action }: JobHe
                 key={step}
                 href={`/admin/jobs/${job.id}/${path}`}
                 aria-current={isCurrent ? "step" : undefined}
-                className="flex min-h-(--control) items-center gap-1.5 rounded-lg px-2 text-soft hover:bg-hover hover:text-ink hover:no-underline aria-[current]:font-semibold aria-[current]:text-ink max-sm:px-1"
+                className="flex min-h-(--control) items-center gap-2 rounded-lg px-2 text-soft hover:bg-hover hover:text-ink hover:no-underline aria-[current]:font-semibold aria-[current]:text-ink max-sm:px-1"
               >
                 <i
                   aria-hidden="true"
                   className={cn(
-                    "grid size-5 flex-none place-items-center rounded-full text-[11px] font-semibold not-italic max-sm:hidden",
+                    "grid size-5 flex-none place-items-center rounded-full text-small font-semibold not-italic max-sm:hidden",
                     isCurrent ? "bg-solid text-on-solid" : isDone ? "bg-good-soft text-good" : "bg-press",
                   )}
                 >
@@ -67,7 +67,7 @@ export function JobHeader({ job, company, step: current, status, action }: JobHe
             );
           })}
         </nav>
-        <div className="ml-auto flex flex-wrap items-center gap-x-3.5 gap-y-2 max-sm:ml-0 max-sm:w-full">
+        <div className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-2 max-sm:ml-0 max-sm:w-full">
           {status && <div className="text-small text-soft">{status}</div>}
           {action}
         </div>

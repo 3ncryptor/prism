@@ -36,7 +36,7 @@ export function PlaceForm({ studentId, today }: PlaceFormProps) {
   const fields = error?.fields;
   return (
     <form onSubmit={handleSubmit} noValidate aria-label="Mark as placed" className="mt-6 max-w-160 rounded-xl bg-sunk p-4">
-      <p className="mb-3 text-soft">For a job found outside Prism. The student is then left out of every new match.</p>
+      <p className="mb-4 text-soft">For a job found outside Prism. The student is then left out of every new match.</p>
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Input label="Company" name="company" maxLength={100} autoComplete="off" autoFocus error={fields?.company} />
         <Input label="Role" name="role" maxLength={100} autoComplete="off" error={fields?.role} />

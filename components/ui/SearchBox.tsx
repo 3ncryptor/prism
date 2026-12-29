@@ -16,7 +16,7 @@ export function SearchBox({ label, value, onChange }: SearchBoxProps) {
       <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-soft" />
       <input
         type="search"
-        className="min-h-(--control) w-full rounded-lg border border-line-strong bg-float py-1 pr-2.5 pl-8.5 placeholder:text-soft"
+        className="min-h-(--control) w-full rounded-lg border border-line-strong bg-float py-1 pr-2 pl-8 placeholder:text-soft"
         aria-label={label}
         placeholder={label}
         maxLength={100}

@@ -40,16 +40,16 @@ export function RunProgress({ run, isEarlierShown }: RunProgressProps) {
 
   const at = STAGES.findIndex((stage) => stage === run.stage);
   return (
-    <section aria-labelledby="matching" className={isEarlierShown ? "mt-5 rounded-2xl bg-sunk p-5" : "mt-14 max-w-120"}>
+    <section aria-labelledby="matching" className={isEarlierShown ? "mt-6 rounded-2xl bg-sunk p-6" : "mt-16 max-w-120"}>
       <h2 id="matching" className={cn(!isEarlierShown && "text-large tracking-tight")}>
         Matching students
       </h2>
       <p role="status" className="visually-hidden">
         {progressWords(run)}
       </p>
-      <ol className="mt-4 grid gap-3">
+      <ol className="mt-4 grid gap-2">
         {STAGES.map((stage, index) => (
-          <li key={stage} className={cn("flex items-center gap-3", index > at && "text-soft")}>
+          <li key={stage} className={cn("flex items-center gap-2", index > at && "text-soft")}>
             <i
               aria-hidden="true"
               className={cn(

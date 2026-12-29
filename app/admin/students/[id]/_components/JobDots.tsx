@@ -11,7 +11,7 @@ export function JobDots({ summary }: Pick<StudentDetail, "summary">) {
   ].filter(({ count }) => count > 0);
 
   return (
-    <ul className="mt-4 flex flex-wrap gap-x-9 gap-y-4">
+    <ul className="mt-4 flex flex-wrap gap-x-10 gap-y-4">
       {parts.map(({ label, count, color }) => (
         <li key={label}>
           <span aria-hidden="true" className="flex max-w-60 flex-wrap gap-1">
@@ -19,7 +19,7 @@ export function JobDots({ summary }: Pick<StudentDetail, "summary">) {
               <i key={index} className={`size-3 rounded-full ${color}`} />
             ))}
           </span>
-          <span className="mt-1.5 block text-small">
+          <span className="mt-2 block text-small">
             <b className="font-semibold tabular-nums">{count}</b> <span className="text-soft">{label}</span>
           </span>
         </li>

@@ -30,6 +30,8 @@ export const userSchema = z.object({
   facts: nullish(studentFactsSchema),
   /** Missing counts as available: a student is left out only after turning it off. */
   availableForPlacement: nullish(z.boolean()),
+  /** When a student last opened their notifications. */
+  newsSeenAt: nullish(z.date()),
   // null until the emailed verification
   // link is clicked. Only the self-serve signup path (signupService)
   // creates a user with this null — every other creation path (seed,

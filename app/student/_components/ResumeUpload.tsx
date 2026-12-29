@@ -2,14 +2,13 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { FileDrop } from "@/app/student/_components/FileDrop";
+import { Button } from "@/components/ui/Button";
 import { FormActions } from "@/components/ui/FormActions";
-import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Message } from "@/components/ui/Status";
 import { RESUME_ROLES, type ResumeRole } from "@/lib/config/resumeRoles";
 import { callApi } from "@/lib/http/postJson";
-import styles from "./ResumeUpload.module.css";
 
 const MAX_MB = 4;
 
@@ -49,17 +48,10 @@ export function ResumeUpload({ replaces, rolesInUse }: ResumeUploadProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className={styles.form}>
-      <h2>Upload a resume</h2>
+    <form onSubmit={handleSubmit} noValidate className="mt-10">
+      <h2>{rolesInUse.length > 0 ? "Upload another, or a new version" : "Upload a resume"}</h2>
       {errors.form && <Message tone="bad">{errors.form}</Message>}
-      <Input
-        label="Resume"
-        name="file"
-        type="file"
-        accept="application/pdf,.pdf"
-        hint={`PDF with real text, up to ${MAX_MB} MB`}
-        error={errors.file}
-      />
+      <FileDrop label="Resume" name="file" hint={`PDF with real text, up to ${MAX_MB} MB`} error={errors.file} />
       <Select
         label="Role"
         name="role"
@@ -81,12 +73,6 @@ export function ResumeUpload({ replaces, rolesInUse }: ResumeUploadProps) {
         <Button type="submit" look="main" disabled={isSending}>
           {isSending ? "Uploading…" : "Upload"}
         </Button>
-        {/* Without a resume there is nothing else on the page to go back to. */}
-        {rolesInUse.length > 0 && (
-          <ButtonLink look="text" href="/student">
-            Cancel
-          </ButtonLink>
-        )}
       </FormActions>
     </form>
   );

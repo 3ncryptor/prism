@@ -37,7 +37,7 @@ export function SignUpForm() {
         <p>
           We sent a link to <strong>{typed.email}</strong>. Open it to finish.
         </p>
-        <p className="muted">Not there after a minute? Check spam, or send another.</p>
+        <p className="text-soft">Not there after a minute? Check spam, or send another.</p>
         <ResendLink email={typed.email} />
         <p>
           Wrong address?{" "}
@@ -52,22 +52,19 @@ export function SignUpForm() {
   return (
     <>
       <h1>Create your account</h1>
+      <p className="text-soft">For students. The placement team gets an invitation.</p>
       {error && <Message tone="bad">{error}</Message>}
       <form onSubmit={handleSubmit}>
         <Input label="Full name" autoComplete="name" required {...bind("name")} />
         <Input label="College email" type="email" autoComplete="email" required {...bind("email")} />
-        <PasswordInput
-          label="Password"
-          hint="At least 8 characters"
-          autoComplete="new-password"
-          required
-          minLength={8}
-          {...bind("password")}
-        />
+        <PasswordInput label="Password" hint="At least 8 characters" autoComplete="new-password" required minLength={8} {...bind("password")} />
         <Button type="submit" look="main" wide disabled={step === "sending"}>
           {step === "sending" ? "Creating account…" : "Create account"}
         </Button>
       </form>
+      <p className="text-small text-soft">
+        When a company&apos;s results are out, other students may see that you were shortlisted: your name and branch, never a score.
+      </p>
       <p>
         Have one? <Link href="/sign-in">Sign in</Link>
       </p>

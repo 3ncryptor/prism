@@ -1,6 +1,5 @@
 import { Status } from "@/components/ui/Status";
 import { Table } from "@/components/ui/Table";
-import styles from "./ProofExample.module.css";
 
 /** The product itself, on a made-up resume, in place of feature cards. */
 export function ProofExample() {
@@ -13,7 +12,7 @@ export function ProofExample() {
           <th scope="col">Prism&apos;s mark</th>
         </tr>
       </thead>
-      <tbody className={styles.rows}>
+      <tbody className="[&_mark]:rounded [&_mark]:bg-(--proof) [&_mark]:text-inherit">
         <tr>
           <th scope="row">Building REST APIs</th>
           <td>
@@ -34,7 +33,7 @@ export function ProofExample() {
         </tr>
         <tr>
           <th scope="row">Kubernetes</th>
-          <td className="muted">Nothing found</td>
+          <td className="text-soft">Nothing found</td>
           <td>
             <Status tone="quiet">Not shown</Status>
           </td>

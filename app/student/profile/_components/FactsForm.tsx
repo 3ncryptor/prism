@@ -12,9 +12,8 @@ import { branchLabel } from "@/lib/config/branches";
 import { callApi } from "@/lib/http/postJson";
 import type { Result } from "@/lib/http/result";
 import type { Profile } from "@/lib/services/profileService";
-import styles from "./FactsForm.module.css";
 
-const UNKNOWN = "Empty means unknown, and an officer checks it. It never counts as zero.";
+const UNKNOWN = "Leave it empty if you are not sure. Empty means unknown, never zero.";
 
 export function FactsForm({ profile }: { profile: Profile }) {
   const [isSaving, setIsSaving] = useState(false);
@@ -38,19 +37,19 @@ export function FactsForm({ profile }: { profile: Profile }) {
   return (
     <>
       {fixed.length > 0 && (
-        <section className={styles.fixed}>
-          <dl>
+        <section className="mt-6 max-w-90 rounded-xl bg-sunk px-4 py-4">
+          <dl className="grid gap-1">
             {fixed.map(({ label, value }) => (
-              <div key={label}>
-                <dt className="muted">{label}</dt>
-                <dd>{value}</dd>
+              <div key={label} className="flex justify-between gap-4">
+                <dt className="text-soft">{label}</dt>
+                <dd className="font-medium">{value}</dd>
               </div>
             ))}
           </dl>
-          <p className="muted small">From the placement cell. Ask them if something is wrong.</p>
+          <p className="mt-2 text-small text-soft">From the placement team. Ask them if something is wrong.</p>
         </section>
       )}
-      <form onSubmit={handleSubmit} noValidate className={styles.form}>
+      <form onSubmit={handleSubmit} noValidate className="mt-2 max-w-90">
         {branch?.source !== "OFFICER" && <BranchField saved={branch?.value ?? null} error={errors?.branch} />}
         {batch?.source !== "OFFICER" && (
           <Input

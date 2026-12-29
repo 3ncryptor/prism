@@ -15,11 +15,11 @@ export function Sidebar({ items, search, account }: SidebarProps) {
   return (
     <header
       className={
-        "flex print:hidden frame:sticky frame:top-0 frame:h-dvh frame:flex-col frame:gap-3 frame:overflow-y-auto frame:px-2.5 frame:py-4 " +
+        "flex print:hidden frame:sticky frame:top-0 frame:h-dvh frame:flex-col frame:gap-2 frame:overflow-y-auto frame:px-2 frame:py-4 " +
         "max-frame:h-14 max-frame:items-center max-frame:gap-1 max-frame:px-(--space-page)"
       }
     >
-      <div className="flex-1 frame:flex-none frame:px-2.5">
+      <div className="flex-1 frame:flex-none frame:px-2">
         <Brand />
       </div>
       {search}

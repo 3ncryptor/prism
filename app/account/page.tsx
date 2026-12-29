@@ -5,7 +5,6 @@ import { InstallApp } from "@/components/install/InstallApp";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { requireSignedIn } from "@/lib/auth/guard";
 import { getAccount } from "@/lib/services/accountService";
-import styles from "./page.module.css";
 
 /** A7. Spec: buildPlan.md section 8.4. */
 export default async function AccountPage() {
@@ -13,9 +12,11 @@ export default async function AccountPage() {
   const { name, email, role } = await getAccount(user.id);
 
   return (
-    <div className={styles.page}>
-      <PageHeader title="Account" summary={email} />
-      <NameForm name={name} isStudent={role === "STUDENT"} />
+    <div className="grid max-w-[440px] gap-10">
+      <div>
+        <PageHeader title="Account" summary={email} />
+        <NameForm name={name} isStudent={role === "STUDENT"} />
+      </div>
       <PasswordForm />
       <InstallApp />
       <DeleteAccount isStudent={role === "STUDENT"} />

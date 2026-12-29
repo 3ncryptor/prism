@@ -38,7 +38,7 @@ export function JoinForm({ token }: { token: string }) {
 
   return (
     <>
-      <h1>Join as a placement officer</h1>
+      <h1>Join the placement team</h1>
       {error && <Message tone="bad">{error}</Message>}
       <form onSubmit={handleSubmit}>
         <Input label="Full name" autoComplete="name" required maxLength={200} value={name} onChange={(event) => setName(event.target.value)} />

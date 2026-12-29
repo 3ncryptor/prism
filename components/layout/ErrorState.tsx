@@ -12,7 +12,7 @@ interface ErrorStateProps {
 export function ErrorState({ retry }: ErrorStateProps) {
   return (
     <div role="alert">
-      <EmptyState title="This page didn't load" action={<Button onClick={retry}>Try again</Button>}>
+      <EmptyState isPage title="This page didn't load" action={<Button onClick={retry}>Try again</Button>}>
         Something went wrong on our side. Try again in a moment.
       </EmptyState>
     </div>

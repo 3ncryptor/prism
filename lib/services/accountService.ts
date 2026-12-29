@@ -3,6 +3,7 @@ import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
 import { userRepository, type UserRepository } from "@/lib/db/repositories/userRepository";
 import { assistantThreadRepository } from "@/lib/db/repositories/assistantThreadRepository";
 import { jobQueueRepository } from "@/lib/db/repositories/jobQueueRepository";
+import { announcementRepository } from "@/lib/db/repositories/announcementRepository";
 import { placementRepository } from "@/lib/db/repositories/placementRepository";
 import { runRepository } from "@/lib/db/repositories/runRepository";
 import { savedViewRepository } from "@/lib/db/repositories/savedViewRepository";
@@ -63,6 +64,7 @@ const defaultDeps: Deps = {
     // After the results: without one, no officer can add the student again.
     await shortlistRepository.removeStudent(studentId);
     await placementRepository.remove(studentId);
+    await announcementRepository.removeStudent(studentId);
   },
   deleteViews: (officerId) => savedViewRepository.removeOfficer(officerId),
   deleteThreads: ({ _id, role }) =>

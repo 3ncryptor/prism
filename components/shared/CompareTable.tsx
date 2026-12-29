@@ -1,5 +1,4 @@
 import { Table } from "@/components/ui/Table";
-import styles from "./CompareTable.module.css";
 
 export interface CompareRow {
   name: string;
@@ -12,13 +11,13 @@ export interface CompareRow {
 /** Two or three students side by side. */
 export function CompareTable({ names, rows }: { names: string[]; rows: CompareRow[] }) {
   return (
-    <div className={styles.compare}>
+    <div className="[&_table]:table-fixed [&_td]:wrap-anywhere [&_th]:wrap-anywhere">
       <Table caption={`Compare ${names.join(", ")}`}>
         <thead>
           <tr>
             <td />
             {names.map((name, index) => (
-              <th key={index} scope="col">
+              <th key={index} scope="col" className="text-body! font-semibold! text-ink!">
                 {name}
               </th>
             ))}

@@ -18,13 +18,13 @@ const ICONS: Record<Todo["kind"], LucideIcon> = {
 /** Only what a person has to do. The longest waiting is on top. */
 export function TodoList({ todo, now }: { todo: Todo[]; now: Date }) {
   return (
-    <ul className="mt-5 divide-y divide-line border-y border-line">
+    <ul className="mt-6 divide-y divide-line border-y border-line">
       {todo.map((one) => {
         const { title, detail, action, href } = todoWords(one);
         const Icon = ICONS[one.kind];
         const place = one.kind === "NO_RESUME" ? null : `${one.company}, ${one.title}`;
         return (
-          <li key={`${one.kind}-${href}`} className="flex items-center gap-3.5 py-3">
+          <li key={`${one.kind}-${href}`} className="flex items-center gap-4 py-4">
             <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-[10px] bg-sunk text-soft max-sm:hidden">
               <Icon className="size-4.5" />
             </span>

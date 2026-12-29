@@ -26,8 +26,8 @@ export function DeleteAccount({ isStudent }: { isStudent: boolean }) {
   return (
     <section>
       <h2>Delete my account</h2>
-      <p className="muted">
-        {isStudent ? "Your resumes, facts and results are removed." : "Your jobs and shortlists stay with the placement cell."}
+      <p className="mt-1 text-soft">
+        {isStudent ? "Your resumes, facts and results are removed." : "Your jobs and shortlists stay with the placement team."}
       </p>
       {step === "start" ? (
         <FormActions>

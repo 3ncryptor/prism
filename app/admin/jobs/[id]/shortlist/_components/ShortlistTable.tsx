@@ -40,14 +40,15 @@ export function ShortlistTable({ jobId, rows }: { jobId: string; rows: Shortlist
         {rows.length} {rows.length === 1 ? "student" : "students"} on the list
       </h2>
       {warned > 0 && (
-        <p className="mt-3.5">
+        <p className="mt-4">
           <Status tone="warning" icon="warning">
-            {warned === 1 ? "One student may not want this job any more." : `${warned} students may not want this job any more.`} Check before you send the list.
+            {warned === 1 ? "One student may not want this job any more." : `${warned} students may not want this job any more.`} Check before you
+            send the list.
           </Status>
         </p>
       )}
       {message && <Message tone={message.tone}>{message.text}</Message>}
-      <div className="mt-3.5">
+      <div className="mt-4">
         <Table caption="Shortlist" stacks>
           <thead>
             <tr>

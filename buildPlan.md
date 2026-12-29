@@ -9,7 +9,7 @@
 | **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). 2.5 done; 2.3 and 2.6 done; 2.1 and 2.4 built with open points (§30). Phase 3 done. 4.1 to 4.5, 5.1 and 5.2 done. The new look is approved (D113) and drawn in `design/v2/`; the real screens (U1 to U8) are not built yet. New emails, logo and phone install are in the app (D119, D120). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
 | **Branch** | Work on `v1`, cut from `main`. `main` stays as v0.1 until Phase 7 |
 | **Last updated** | 2026-12-29 |
-| **Doc version** | 2.8: look approved; new emails, logo and install; AI instructions, goals, criteria by role, Share step, notifications and loading drawn (D119 to D125). 2.7: placement status for every student, resume review for students, shortlisted names after publishing, tuning per job, charts, "placement team" instead of "officer" (D114 to D118). 2.6: new look proposed with all screens to click (D113, §7.1). 2.5: AI reads a resume once, at upload, and a match takes seconds (D112). 2.4: final prompts written and tested, guardrails and AI-graded evals added (§15.1, §16.14, D76 to D79). 2.3: owner confirmed Pinecone as second search engine for the assistant, Phase 6 (D75). 2.2: AI reader attacked and hardened (§17.1 to §17.4), attack tests enlarged, live checks and real backups added (D71 to D75). 2.1: AI now reads every resume, using a free model made for decisions (D64 to D66); new resumes are sorted by role and matched to open JDs without officer work (D67); fit no longer decides who is read. 2.0: full review |
+| **Doc version** | 2.9: student side, notifications and landing built; 8-point grid and type scale on every page (D129, D130). 2.8: look approved; new emails, logo and install; AI instructions, goals, criteria by role, Share step, notifications and loading drawn (D119 to D125). 2.7: placement status for every student, resume review for students, shortlisted names after publishing, tuning per job, charts, "placement team" instead of "officer" (D114 to D118). 2.6: new look proposed with all screens to click (D113, §7.1). 2.5: AI reads a resume once, at upload, and a match takes seconds (D112). 2.4: final prompts written and tested, guardrails and AI-graded evals added (§15.1, §16.14, D76 to D79). 2.3: owner confirmed Pinecone as second search engine for the assistant, Phase 6 (D75). 2.2: AI reader attacked and hardened (§17.1 to §17.4), attack tests enlarged, live checks and real backups added (D71 to D75). 2.1: AI now reads every resume, using a free model made for decisions (D64 to D66); new resumes are sorted by role and matched to open JDs without officer work (D67); fit no longer decides who is read. 2.0: full review |
 
 ## Contents
 
@@ -218,6 +218,8 @@ Each is still easy to change before the phase shown.
 | D126 | 2026-12-29 | **Tuning ranks the same run again instead of making a second copy.** The run holds its numbers and the job keeps them for the next run | A copy of 500 results for each try fills the free 512 MB, and nothing is lost without it: the old numbers give back exactly the old result (tested) | Accepted. Changes one line of D117 |
 | D127 | 2026-12-29 | **A student is placed when they accepted an offer in a job here, or when the team recorded a job found elsewhere.** `placements` holds only the second kind. Undo deletes that record, and the audit log keeps who did what. Placed students are not matched again | One fact in one place: copying accepted offers into a second collection could make two screens disagree. Still open from D114: a package for offers accepted here (comes with Outcomes, U5), and a job that also takes placed students (nobody asked for one yet) | Active, built |
 | D128 | 2026-12-30 | **The package of an accepted offer is kept on the shortlist entry**, for one student at a time, and goes with the acceptance when that is corrected | `placements` holds only jobs found elsewhere (D127), so an offer made here had no place for its package |
+| D129 | 2026-12-30 | **Publishing a result writes one announcement**, with the shortlist as it stood then. The bell reads announcements, and `users.newsSeenAt` says which are new | One record for each result, not for each student, so nobody can be told twice and nothing has to be sent 500 times. The list students see stays as they were told: a later change to the shortlist reaches them only when the team says "Show the new list" |
+| D130 | 2026-12-30 | **Every page keeps an 8-point grid, one type scale and one clear order** (owner: "make sure for 8-point spaceing, typescale, and visual hirerchy on each page"). Space is 4 px or a multiple of 8. Text is 12, 14, 16, 24 or 32 px, and 48 only on the landing page. One main heading and at most one filled button | Tests check it, so it can't drift: `tests/unit/ui/scale.test.ts` reads every component, and `expectAccessible` measures every opened page |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -490,7 +492,7 @@ Linear's overall design and Apple's design sense, standard component libraries p
 | Part | Choice | Why |
 |---|---|---|
 | Frame | A tinted ground, a 228 px sidebar, and the work on one raised, rounded sheet | From Linear. The menu steps back and the work comes forward |
-| Type | Geist, 13.5 px body, numbers in equal width. Headings tighten as they grow | Next.js ships it, so nothing new to download. One family, fixed sizes |
+| Type | Geist. 12, 14, 16, 24 and 32 px, with line heights of 16, 20, 24, 32 and 40 (D130). Numbers in equal width. Headings tighten as they grow | Next.js ships it, so nothing new to download. One family, fixed sizes |
 | Colour | Black buttons. Cobalt only for selection, focus and links. One blue scale for the groups, darkest is strongest; amber waits for a person; grey is out | The data brings the colour, so the screen is not bland and a colour never has two meanings |
 | Depth | Panels, menus and the preview of a resume float with soft shadows. Glass only on what floats above moving content | From Apple. Depth says what is in front, it is not decoration |
 | Warmth | Companies have a coloured app icon, students a tinted circle | Lists are scanned by shape and colour before they are read |
@@ -553,7 +555,7 @@ shadcn, styled in CSS modules: no Tailwind, but each component is written by han
 | ~~U3~~ Done 2026-12-29. Outcomes, the fifth step, joins with U5 | The five steps (D122): criteria, the running screen, matches with tuning (4.14), one student with the resume beside, Needs a look, Compare, Share | The main flow test passes on the new screens; a run that ends early is shown at once |
 | ~~U4~~ Done 2026-12-29 | Today with the goals (4.18), Companies, Company, Students, Student, with the placement status (4.13) | Every number opens its students |
 | ~~U5~~ Done 2026-12-30. Ask is a button on every page of a job, because its tools know one job (6.3 makes it wider) | Shortlist, outcomes, Why, Ask | A pasted reply of 12 names is recorded in under 30 s |
-| U6 | Student side with the resume review (4.15), published names (4.16), notifications and the reveal (4.19), sign in, landing | A student uploads from a phone and sees what to fix |
+| ~~U6~~ Done 2026-12-30. No "Mark as fixed" on the review: a new upload gives a new review, which is the honest answer | Student side with the resume review (4.15), published names (4.16), notifications and the reveal (4.19), sign in, landing | A student uploads from a phone and sees what to fix |
 | U7 | Dashboard with charts, Quality, Settings with criteria by role (4.17) and AI instructions (4.20) | The same KPI is equal on every screen, and each chart has a table |
 | U8 | Remove the old styles, `design/index.html` and unused code | axe clean on all screens, light and dark, 390 and 1,280 px; browser tests pass |
 
@@ -1264,51 +1266,18 @@ Scoring is shown but read-only: settings change only through a tested release (�
 
 Students visit rarely, often on a phone. One column, plain words, no scores, no comparison with others.
 
-**S1 My resumes** and **S4 One resume.** *Is my resume in, and did Prism understand it?*
+Four pages in the menu, and a bell for published results (D129).
 
-```text
-+----------------------------------------------------------------------------------------------+
-| Prism        My resumes   My facts   My results            |  My resumes / SDE               |
-|                                                            |                                 |
-| 2 resumes. Companies can be shown both.                    |  This is what Prism read.       |
-|                                                            |                                 |
-| SDE                                        In use          |  Shown in your work             |
-| order_app.pdf, updated 3 weeks ago                         |  React, Node.js, SQL            |
-| 2 skills have no proof yet                    [Open]       |    Canteen app                  |
-| -----------------------------------------------------      |                                 |
-| AI                                   Reading, 20 s         |  Listed, but no proof           |
-| ai_resume.pdf, uploaded just now                           |  Docker, Kubernetes             |
-| -----------------------------------------------------      |  Add where you used them, or    |
-|                                                            |  companies may not count them.  |
-| [Upload a resume]                                          |                                 |
-| PDF with real text, up to 4 MB                             |  Read wrongly?  [Report it]     |
-|                                                            |  [Replace]  [Stop using]        |
-+----------------------------------------------------------------------------------------------+
-```
+| Page | Question | What it shows |
+|---|---|---|
+| **Home** `/student` | Where do I stand, and what do I do next? | One sentence with the status, the path of each process (shortlisted, interviewed, offer), what to do next with the first step as the main button, and the skills that open jobs ask for beside what the resume shows |
+| **Results** `/student/results` | Which results are out? | One row per published result, and one page for each: on the list or not, what the resume showed, the rule that stopped them, names and branches of the shortlisted if the team shows them (D116). For someone on the list, their dot steps out before the words. Everyone else is told at once |
+| **Resumes** `/student/resumes` | Is my resume in? | Each resume with what is left to fix, and the upload |
+| **One resume** | What do I fix, and did Prism understand it? | Two views. *What to fix*: each point with its quote, the problem, the fix and an example with blanks, beside the resume with that line marked. *What Prism read*: skills by proof, and every entry |
+| **Facts** `/student/profile` | Am I counted correctly? | CGPA, phone and availability. Empty means unknown, never zero |
 
-**Uploading:** choose the file, pick a role (Prism suggests one), done. Errors say what to do: "This PDF is a picture of a page. Export it again from Word or Google Docs."
-
-**S2 My facts** and **S3 My results.** *Am I counted correctly, and where do I stand?*
-
-```text
-+----------------------------------------------------------------------------------------------+
-| My facts                                                   |  My results                     |
-|                                                            |                                 |
-| Branch             CSE                                     |  Acme, AI Engineer Intern       |
-| Graduating         2028                                    |  Good match                     |
-| CGPA               [ 8.4 ]                                 |  Shown      Python, FastAPI     |
-| Phone              [__________]                            |  Not clear  Docker              |
-|                                                            |    You listed it. Add where     |
-| [x] I'm available for placement                            |    you used it.                 |
-|     Turn this off to be left out of new jobs.              |  ---------------------------    |
-|                                                            |  Helio, SDE 1                   |
-| Missing CGPA means "unknown", not zero.                    |  Not eligible                   |
-|                                        [Save facts]        |  Needs CGPA 8.5 or more         |
-+----------------------------------------------------------------------------------------------+
-```
-
-Results appear only after the placement team publishes them. Group and proof are shown, and who was shortlisted by name and branch (D116). A score, a position, or anything else about another student never is. **Empty:** "Nothing published yet. Your resumes are checked for every
-open job automatically."
+The words of a notification are the same for everyone ("Acme's results are out"), because others may see the screen. A score, a position, or anything about another student beyond
+name and branch is never shown. **Uploading:** errors say what to do: "This PDF is a picture of a page. Export it again from Word or Google Docs."
 
 ### 8.9 Small screens, and every screen's other states
 
@@ -2801,12 +2770,12 @@ documents that hold AI output. Types come from Zod for web data and Pydantic for
 | `users` | Kept. Adds `facts` (CGPA, branch, batch, each with source) and `availableForPlacement` | `email` unique; `{role, availableForPlacement}` for run start; `{role, facts.batch.value}` for one season |
 | `placements` | Only jobs found outside Prism (D127): student, company, role, package in lakh a year (or null), day, who set it. An accepted offer stays in `shortlists` | `{studentId}` unique |
 | `goals` | One record (`_id: "goals"`): the four goals, each a number or null, who set them and when (D124). Every change is in the audit log | None |
-| `resumeReviews` | **Planned (D115).** Points, good lines, listed skills, which points the student marked as fixed | `{resumeVersionId, promptVersion}` unique |
+| `announcements` | One per published result (`_id` is the run): job, the students on the shortlist when it was told, whether names are shown, when it was told first (D129) | `{studentIds}` for deleting an account |
 | `companies` | Name, notes | `nameKey` unique |
 | `jobs` | Company, title, file, status, open or closed, current checklist, published run | `{companyId, createdAt}` for company page |
 | `checklists` | Versioned items and rules | `{jobId, version}` unique |
 | `resumes` | Student, role, suggested roles with chances, file, hash, status, active version, flags | `{studentId, role}` unique where published |
-| `resumeVersions` | Layout confidence, hidden text, pipeline version, `aiReading` (§13.1), vectors of the whole text and of each line for matching (D101) | `{resumeId, contentHash, pipelineVersion}` unique |
+| `resumeVersions` | Layout confidence, hidden text, pipeline version, `review` for the student (D115), `aiReading` (§13.1), vectors of the whole text and of each line for matching (D101) | `{resumeId, contentHash, pipelineVersion}` unique |
 | `proofItems` | Type, text, skills, those that AI added (`aiSkills`), outcome flag, vector | `{resumeVersionId, itemKey}` unique; search and vector indexes |
 | `runs` | Frozen inputs, status, counts per group, published or not. The stage is on its queue job. Optional `warnings` (§17.4) | `jobId` unique where active; `{jobId, createdAt}`; one published run per `jobId` |
 | `runResults` | One per run and student: group, score, marks and proof, and the marks of each resume | `{runId, studentId}` unique; `{runId, group, score}` for O4 |
@@ -2890,7 +2859,7 @@ Input is validated with Zod in the web app and Pydantic in the AI service. Lists
 | `GET /api/admin/runs/:id/new-results` | O | none | results that came after publishing, with the group before | none |
 | `POST /api/admin/runs/:id/new-results` | O | students, each with the `updatedAt` the officer saw | accepted, left | `CONFLICT` if a result changed since |
 | `GET /api/admin/runs/:id/results/:studentId` | O | none | all marks and proof | none |
-| `POST /api/admin/runs/:id/publish` | O | on or off; planned: show names or not | run | run not finished |
+| `POST /api/admin/runs/:id/publish` | O | on or off, show names or not | run | run not finished |
 | `PUT, DELETE /api/admin/jobs/:id/shortlist/:studentId` | O | note, override reason | entry | reason needed outside Strong and Good |
 | `GET /api/admin/resumes/:id/file` | O | none | the PDF of a resume in use; logged | none |
 | `GET /api/admin/jobs/:id/export` | O | format | CSV or printable page | none |
@@ -2903,7 +2872,10 @@ Input is validated with Zod in the web app and Pydantic in the AI service. Lists
 | `PUT, DELETE /api/admin/students/:id/placement` | O | company, role, lakhs or null, day | status | `CONFLICT` already placed |
 | `PUT /api/admin/goals` | O | The four goals, each a number or null | the goals | `INVALID` |
 | `POST /api/admin/runs/:id/tune` | O | **Planned.** the five settings (§11.10), save or only look | who comes in, who leaves, past misses found | out of range; run published |
-| `GET /api/resumes/:id/review`, `PUT .../review/points/:n` | S | **Planned.** none; fixed or not | the review | not ready |
+| `PATCH /api/admin/runs/:id/announcement` | O | show names or not, `updateList` | what students were told | not published |
+| `GET, POST /api/resumes/:id/review` | S | none | the review, or why there is none; POST asks for it (202) | not ready; 9 a day |
+| `GET /api/resumes/:id/file` | S | none | the student's own PDF | none |
+| `GET, POST /api/news` | S | none | published results, new ones marked; POST marks them seen | none |
 | `GET /api/admin/today` | O | none | KPIs, things to do, open jobs | none |
 | `GET /api/admin/students/:id` | O | none | facts, every job result, what would have helped | none |
 | `GET /api/admin/jobs/:id/why` | O | none | losses by rule, effect of changes, requirement counts | no finished run |
@@ -2918,7 +2890,8 @@ Input is validated with Zod in the web app and Pydantic in the AI service. Lists
 | `POST /api/resumes/:id/retry` | S | none | resume | not failed |
 | `POST /api/resumes/:id/report` | S | item, message | saved | none |
 | `GET, PUT /api/profile` | S | facts, availability | profile | none |
-| `GET /api/results` | S | none | published group, proof, gaps; planned: names and branches of the shortlisted | none |
+| `GET /api/results` | S | none | published results: own group, proof and gaps, on the list or not | none |
+| `GET /api/results/:jobId` | S | none | one result, with names and branches of the shortlisted when they are shown | not published |
 | Auth, account, skills, roles, health | as now | kept | kept | kept |
 
 **Internal routes on the AI service.** Called only by the web app, never by a browser.
@@ -3228,18 +3201,18 @@ speed, package size for Vercel, exact comparison speed.
 | 4.5 | Shortlist and export (O5) | §8, §22 | **Done 2026-12-29.** ST2 and ST11 pass. CSV and a printed page show the same columns as the screen |
 | 4.6 | Student results (S3), settings (O8) | §8 | **Done 2026-12-29.** A test checks the raw answer for scores, positions and other students. Officers can add skills and invite officers |
 | 4.7 | Role suggestions, Students by role (O9), new resumes matched to open JDs | §11.6, §11.7 | **Done 2026-12-29** with AI off: new resumes join open jobs. Role suggestions have not run on the real model. Results that arrive after publishing can be listed and accepted (API only). Open: their screen, and the open/closed switch on the job page |
-| 4.8 | Landing page in the new design | §6.1, §7 | The owner approves it; it says what Prism does in one screen |
+| 4.8 | Landing page in the new design. **Built 2026-12-30** | §6.1, §7 | The owner approves it; it says what Prism does in one screen |
 | 4.9 | Outcomes after sending: stages, reasons, paste a result (O5) | §8, D90 | **Service and routes done 2026-12-29:** a pasted reply of 12 names is recorded in one call, under 2 s in a test; a late reply never moves anyone back; a sent student can't be taken off the list. The screen comes with the new UI, which must call this route to mark a list as sent, because exporting does not. Goal: a pasted reply of 12 names is recorded in under 30 s; unmatched names are shown |
 | 4.10 | Today (O0), one student (O10) and Why (O11) | §8 | **API done 2026-12-29:** losses add up to the total, and "what would change it" is a real recalculation; under 0.4 s with 500 students and 24 runs on a local database. Newly eligible students were never read, so their good matches are a range. Open: the three screens. Until then the first page shows the company list. Also open here: one resume with a missing record must not stop a whole run |
 | 4.11 | Insights: Season, Left behind, Skills, Outcomes, with "Explain" | §8.6 | **Services and routes done 2026-12-29,** checked against the totals and planted causes of the two made-up seasons; 80 to 270 ms with 500 students on a laptop, not yet measured on Atlas. Open: the screens, and "If 30 students added proof of Docker" (I3), which needs a real recalculation by the AI service. Goal: every number opens exactly the students it counts; statistics functions match worked examples |
 | 4.12 | Extra: Explore, saved views; then "ask in words" (needs Phase 6) | §8.6 | **Explore and saved views: services and routes done 2026-12-29.** Open: the screen, its CSV export, and "ask in words". Goal: any table equals a direct database count; only listed fields are accepted |
 | ~~4.13~~ Done 2026-12-29 | Placement status (D114, D127) | §21, §22 | Accepting an offer places the student everywhere; by hand works too, with undo; a placed student is not in the next run; the count is equal on every screen |
 | 4.14 | Tuning one job (D117). **Done 2026-12-29** | §11.10 | Same settings give the same result in the panel and in a new run; under 1 s with 500 students; no AI calls; a published run refuses |
-| 4.15 | Resume review for students (D115) | §13.4 | A review is there within a minute of upload, or the page says why not; every quote opens its line; 20 real resumes checked by a person |
-| 4.16 | Shortlisted names after publishing (D116) | §8.8, §25 | The raw answer holds only name and branch of others; the switch works; sign-up says that names can be shown |
+| 4.15 | **Built 2026-12-30.** Open: 20 real resumes checked by a person. Resume review for students (D115) | §13.4 | A review is there within a minute of upload, or the page says why not; every quote opens its line; 20 real resumes checked by a person |
+| ~~4.16~~ Done 2026-12-30 | Shortlisted names after publishing (D116) | §8.8, §25 | The raw answer holds only name and branch of others; the switch works; sign-up says that names can be shown |
 | 4.17 | Usual criteria for each role (D122) | §10 | A new job starts from the role's criteria; the JD wins where it differs, and the page says so; a change never touches an old job |
 | ~~4.18~~ Done 2026-12-29 on Today; the Dashboard shows them in U7 | Goals for the four main numbers (D124) | §8.6 | Today and the Dashboard show the same value; a change is in the audit log |
-| 4.19 | Notifications after publishing (D123) | §8.8, §25 | One message for each student and published result, never two; Stop sends none; the message never holds a student's result; push only after the student switches it on |
+| ~~4.19~~ Done 2026-12-30, in the app only. Push to the phone needs a library and keys: Q14 | Notifications after publishing (D123) | §8.8, §25 | One message for each student and published result, never two; Stop sends none; the message never holds a student's result; push only after the student switches it on |
 | 4.20 | AI instructions: read all, edit the guidance (D121) | §15.1, §17 | Guidance goes in as untrusted text and can't change the format, fairness or safety rules; a version that fails a check can't be used; each AI answer stores which version it used |
 
 **Phase done when** someone who hasn't seen Prism goes from JD to export without help, on 600 made-up students locally.

@@ -58,7 +58,7 @@ export function TunePanel({ tune, isPublished, onClose, onUsed }: TunePanelProps
       )}
       {!tuning || !preview ? (
         !error && (
-          <div className="mt-3 grid gap-3">
+          <div className="mt-4 grid gap-2">
             <p role="status" className="text-soft">
               Loading…
             </p>
@@ -68,7 +68,7 @@ export function TunePanel({ tune, isPublished, onClose, onUsed }: TunePanelProps
         )
       ) : (
         <>
-          <div className="mt-3">
+          <div className="mt-4">
             <ToggleGroup label="How strict">
               {presets(preview.usual).map((preset) => (
                 <Toggle key={preset.name} isOn={isSame(tuning, preset.tuning)} onClick={() => tune.change(preset.tuning)}>
@@ -79,10 +79,10 @@ export function TunePanel({ tune, isPublished, onClose, onUsed }: TunePanelProps
           </div>
           <ScoreChart scores={preview.scores} tuning={preview.tuning} />
           <Effect preview={preview} />
-          <div className="mt-3 grid gap-3 border-t border-line pt-3">
+          <div className="mt-4 grid gap-2 border-t border-line pt-4">
             {TUNERS.map(({ key, label, hint, step, show }) => (
               <div key={key}>
-                <div className="flex justify-between gap-3">
+                <div className="flex justify-between gap-2">
                   <label htmlFor={`${id}-${key}`} className="font-medium">
                     {label}
                   </label>
@@ -123,10 +123,15 @@ export function TunePanel({ tune, isPublished, onClose, onUsed }: TunePanelProps
 /** Both numbers together: a wider net always finds more, and sends more weak students too. */
 function Effect({ preview: { groups, comesIn, leaves, missedBefore } }: { preview: TunePreview }) {
   const good = (groups.STRONG ?? 0) + (groups.GOOD ?? 0);
-  const words = [comesIn.length > 0 && `${comesIn.length} come${comesIn.length === 1 ? "s" : ""} in`, leaves.length > 0 && `${leaves.length} leave${leaves.length === 1 ? "s" : ""}`].filter(Boolean).join(", ");
+  const words = [
+    comesIn.length > 0 && `${comesIn.length} come${comesIn.length === 1 ? "s" : ""} in`,
+    leaves.length > 0 && `${leaves.length} leave${leaves.length === 1 ? "s" : ""}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
   return (
-    <div className="mt-3">
-      <p role="status" className="flex items-center gap-3">
+    <div className="mt-4">
+      <p role="status" className="flex items-center gap-2">
         <b className="text-figure leading-9 font-semibold tracking-tight tabular-nums">{good}</b>
         <span className="leading-5">
           Good or Strong
@@ -154,7 +159,7 @@ function Names({ label, names }: { label: string; names: string[] }) {
   if (names.length === 0) return null;
   const more = names.length - MAX_NAMES;
   return (
-    <p className="mt-1.5 text-small [overflow-wrap:anywhere]">
+    <p className="mt-2 text-small [overflow-wrap:anywhere]">
       <span className="text-soft">{label}:</span> {names.slice(0, MAX_NAMES).join(", ")}
       {more > 0 && ` and ${more} more`}
     </p>

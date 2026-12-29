@@ -16,7 +16,7 @@ export function CompareView({ students, onClose, onRetry }: CompareViewProps) {
   const results = students.flatMap(({ detail }) => (detail && "result" in detail ? [detail.result] : []));
 
   return (
-    <section className="mt-7" aria-labelledby="compare">
+    <section className="mt-8" aria-labelledby="compare">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 id="compare" tabIndex={-1} className="outline-none">
           Compare {students.length} students

@@ -17,11 +17,11 @@
 }
 
 .none {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .group {
-  margin-top: 20px;
+  margin-top: 24px;
 }
 
 .group h3 {
@@ -31,7 +31,7 @@
 .add {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 14px;
+  gap: 8px 16px;
   align-items: center;
-  margin-top: 14px;
+  margin-top: 16px;
 }

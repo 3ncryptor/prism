@@ -202,6 +202,14 @@ class ResumeStore:
     def save_suggested_roles(self, job: JobRecord, resume_id: str, roles: Sequence[str]) -> None:
         self._update_resume(job, resume_id, {"suggestedRoles": list(roles)})
 
+    def save_review(self, job: JobRecord, resume_id: str, version_id: str, review: Record) -> None:
+        """Kept with the version, so it goes with the resume."""
+
+        def save(session: ClientSession, _resume: Record) -> None:
+            save_result(self._versions, {"_id": version_id}, {"review": review}, job, session)
+
+        self._update_resume(job, resume_id, {}, save)
+
     def _put_in_use(self, resume: Record, session: ClientSession) -> None:
         """Hides the earlier one first, because only one per student and role may be published."""
         same_role = {"studentId": resume["studentId"], "role": resume["role"], "isPublished": True}

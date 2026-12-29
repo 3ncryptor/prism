@@ -24,7 +24,7 @@ export function AddCompanyForm({ canCancel = false }: { canCancel?: boolean }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mt-5 max-w-88">
+    <form onSubmit={handleSubmit} noValidate className="mt-6 max-w-88">
       {/* The officer just asked for this form, so typing can start at once. */}
       <Input label="Company name" name="name" maxLength={100} autoComplete="off" autoFocus={canCancel} error={error} />
       <FormActions>

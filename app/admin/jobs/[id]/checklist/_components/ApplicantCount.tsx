@@ -28,7 +28,7 @@ export function ApplicantCount({ preview: { students, eligible, unknown }, isOld
         <DotField groups={groups} isSmall />
       </div>
       {unknown > 0 && (
-        <p className="mt-3">
+        <p className="mt-4">
           Unknown facts: {unknown} {unknown === 1 ? "student is" : "students are"} kept, and marked for a look.
         </p>
       )}
@@ -38,7 +38,7 @@ export function ApplicantCount({ preview: { students, eligible, unknown }, isOld
 
 function Label({ color, children }: { color: string; children: string }) {
   return (
-    <span className="flex items-center gap-1.5 text-small text-soft">
+    <span className="flex items-center gap-2 text-small text-soft">
       <i className="size-2 flex-none rounded-full" style={{ background: color }} />
       {children}
     </span>

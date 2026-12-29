@@ -55,9 +55,10 @@
 
   --text: 0.875rem;
 
+  /* Space is 4 px, or a multiple of 8 px. tests/unit/ui/scale.test.ts checks every screen. */
   --space-page: 32px;
   --space-block: 32px;
-  --space-row: 10px;
+  --space-row: 8px;
   --control: 32px;
   --radius: 8px;
   --sidebar: 224px;
@@ -82,14 +83,14 @@
 /* Phones get larger touch targets, less padding and a bar at the bottom. 16px text stops iOS zooming into fields. */
 @media (max-width: 880px) {
   :root {
-    --space-page: 18px;
-    --tabbar: calc(58px + env(safe-area-inset-bottom));
+    --space-page: 16px;
+    --tabbar: calc(56px + env(safe-area-inset-bottom));
   }
 }
 
 @media (max-width: 640px) {
   :root {
-    --control: 42px;
+    --control: 44px;
   }
 }
 
@@ -110,6 +111,7 @@
   --color-on-solid: var(--on-solid);
   --color-accent: var(--accent);
   --color-selected: var(--selected);
+  --color-shade: var(--shade);
   --color-data-1: var(--data-1);
   --color-data-2: var(--data-2);
   --color-data-3: var(--data-3);
@@ -131,11 +133,19 @@
 /* Static, because component styles in .module.css files read these too, where Tailwind doesn't look. */
 @theme static {
   --text-*: initial;
-  --text-small: 0.78125rem;
+  /* 12, 14, 16, 24 and 32 px, and 48 for the first line of the landing page. Nothing else. Each line height is a multiple of 4 px, so text sits on the spacing grid. */
+  --text-small: 0.75rem;
+  --text-small--line-height: 1rem;
   --text-body: 0.875rem;
-  --text-medium: 0.9375rem;
-  --text-large: 1.375rem;
-  --text-figure: 1.75rem;
+  --text-body--line-height: 1.25rem;
+  --text-medium: 1rem;
+  --text-medium--line-height: 1.5rem;
+  --text-large: 1.5rem;
+  --text-large--line-height: 2rem;
+  --text-figure: 2rem;
+  --text-figure--line-height: 2.5rem;
+  --text-display: 3rem;
+  --text-display--line-height: 3.5rem;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -177,7 +187,7 @@
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: var(--text);
-    line-height: 1.5;
+    line-height: var(--text-body--line-height);
     -webkit-font-smoothing: antialiased;
   }
 
@@ -185,7 +195,7 @@
     font-size: var(--text-large);
     font-weight: 600;
     letter-spacing: -0.022em;
-    line-height: 1.28;
+    line-height: var(--text-large--line-height);
     text-wrap: balance;
   }
 
@@ -193,7 +203,7 @@
     font-size: var(--text-medium);
     font-weight: 600;
     letter-spacing: -0.012em;
-    line-height: 1.45;
+    line-height: var(--text-medium--line-height);
     text-wrap: balance;
   }
 

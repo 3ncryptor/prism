@@ -5,7 +5,7 @@ import { DropdownMenu } from "radix-ui";
 import { cn } from "@/lib/cn";
 
 const ITEM =
-  "flex min-h-8 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-ink no-underline outline-none select-none " +
+  "flex min-h-8 cursor-pointer items-center gap-2 rounded-lg px-2 text-ink no-underline outline-none select-none " +
   "data-highlighted:bg-press data-highlighted:no-underline max-sm:min-h-11 [&_svg]:size-4 [&_svg]:flex-none [&_svg]:text-soft";
 
 interface MenuProps extends Pick<ComponentProps<typeof DropdownMenu.Content>, "side" | "align"> {
@@ -49,7 +49,7 @@ interface MenuChoiceProps {
 /** One of a few values, such as the theme. The menu stays open, so the change can be seen and changed back. */
 export function MenuChoice({ label, value, options, onChange }: MenuChoiceProps) {
   return (
-    <DropdownMenu.RadioGroup value={value} onValueChange={onChange} aria-label={label} className="flex gap-0.5 rounded-lg bg-sunk p-0.5">
+    <DropdownMenu.RadioGroup value={value} onValueChange={onChange} aria-label={label} className="flex gap-1 rounded-lg bg-sunk p-1">
       {options.map((option) => (
         <DropdownMenu.RadioItem
           key={option.value}

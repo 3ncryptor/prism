@@ -10,9 +10,7 @@ from prism.judge.resume_review import (
     Strength,
     checked,
     invents_nothing,
-    listed_only,
     review_resume,
-    skills_to_show,
 )
 from prism.models.proof import ProofItem
 from tests.build import entry
@@ -88,17 +86,6 @@ def test_a_strength_needs_a_real_quote() -> None:
         Strength(entry="e1", quote="cut costs in half", why="It has a result."),
     )
     assert len(checked(Review(strengths=strengths), {"e1": project()}).strengths) == 1
-
-
-def test_only_skills_that_no_work_shows_are_listed_only() -> None:
-    skills = entry("skills", "SKILL_LIST", {"node.js": "LISTED", "docker": "LISTED"})
-    assert listed_only([project(), skills]) == ["docker"]
-
-
-def test_listed_skills_that_jobs_ask_for_come_most_wanted_first() -> None:
-    skills = entry("skills", "SKILL_LIST", {"docker": "LISTED", "git": "LISTED", "aws": "LISTED"})
-    asked = {"aws": 14, "docker": 11, "sql": 17}
-    assert skills_to_show([project(), skills], asked) == (("aws", 14), ("docker", 11))
 
 
 def ask(resume: ResumeToRead, *replies: object) -> tuple[Review, FakeProvider]:

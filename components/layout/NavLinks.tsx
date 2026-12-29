@@ -2,7 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, ChartNoAxesColumn, CircleCheck, FileText, ListTodo, SlidersHorizontal, UserRound, UsersRound, type LucideIcon } from "lucide-react";
+import {
+  Building2,
+  ChartNoAxesColumn,
+  CircleCheck,
+  FileText,
+  ListTodo,
+  SlidersHorizontal,
+  UserRound,
+  UsersRound,
+  type LucideIcon,
+} from "lucide-react";
 
 /** Named here, because a server component can't pass a drawing function to the browser. */
 const ICONS = {
@@ -37,8 +47,8 @@ const PHONE_BAR =
 
 const LINK =
   "flex items-center rounded-lg text-soft no-underline transition-colors duration-150 hover:no-underline aria-[current]:text-ink " +
-  "frame:h-8 frame:gap-2.5 frame:px-2.5 frame:hover:bg-hover frame:hover:text-ink frame:aria-[current]:bg-press frame:aria-[current]:font-medium " +
-  "max-frame:flex-col max-frame:justify-center max-frame:gap-0.5 max-frame:text-[0.6875rem] max-frame:font-medium max-frame:aria-[current]:text-accent " +
+  "frame:h-8 frame:gap-2 frame:px-2 frame:hover:bg-hover frame:hover:text-ink frame:aria-[current]:bg-press frame:aria-[current]:font-medium " +
+  "max-frame:flex-col max-frame:justify-center max-frame:gap-1 max-frame:text-small max-frame:font-medium max-frame:aria-[current]:text-accent " +
   "max-frame:-outline-offset-2";
 
 /** The first item is the home page of its area, so it is current only on an exact match. */
@@ -48,12 +58,16 @@ export function NavLinks({ items, place }: NavLinksProps) {
     pathname === href || (index > 0 && pathname.startsWith(`${href}/`)) || (covers !== undefined && pathname.startsWith(`${covers}/`));
 
   return (
-    <nav aria-label="Main" className={`${PHONE_BAR} ${place === "side" ? "frame:grid frame:gap-0.5" : "frame:flex frame:gap-1"}`}>
+    <nav aria-label="Main" className={`${PHONE_BAR} ${place === "side" ? "frame:grid frame:gap-1" : "frame:flex frame:gap-1"}`}>
       {items.map((item, index) => {
         const Icon = ICONS[item.icon];
         return (
           <Link key={item.href} href={item.href} aria-current={isCurrent(item, index) ? "page" : undefined} className={LINK}>
-            <Icon aria-hidden="true" className={`flex-none max-frame:size-5 frame:size-4 ${place === "top" ? "frame:hidden" : ""}`} strokeWidth={1.75} />
+            <Icon
+              aria-hidden="true"
+              className={`flex-none max-frame:size-5 frame:size-4 ${place === "top" ? "frame:hidden" : ""}`}
+              strokeWidth={1.75}
+            />
             {item.label}
           </Link>
         );

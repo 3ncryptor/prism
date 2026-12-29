@@ -74,7 +74,7 @@ export function ChecklistEditor({ job, company, checklist, skills, now, children
         </>
       )}
       {theirs && <ConflictPanel mine={content} theirs={theirs} onLoadTheirs={draft.loadTheirs} onKeepMine={draft.keepMine} />}
-      <h2 className="mt-7 text-large tracking-tight">Is this what {company.name} wants?</h2>
+      <h2 className="mt-8 text-large tracking-tight">Is this what {company.name} wants?</h2>
       <p className="mt-1 max-w-160 text-soft">
         {isReopened
           ? "Your first change starts a new draft. The approved version stays as it is."

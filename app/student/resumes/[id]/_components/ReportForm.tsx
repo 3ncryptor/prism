@@ -29,10 +29,10 @@ export function ReportForm({ id, entries }: ReportFormProps) {
     setStep(result.ok ? "sent" : "open");
   }
 
-  if (step === "sent") return <Message tone="good">Thanks. Your placement officer will see this.</Message>;
+  if (step === "sent") return <Message tone="good">Thanks. Your placement team will see this.</Message>;
   if (step === "closed") {
     return (
-      <p>
+      <p className="mt-10">
         Read wrongly?{" "}
         <Button look="text" onClick={() => setStep("open")}>
           Report it
@@ -42,7 +42,7 @@ export function ReportForm({ id, entries }: ReportFormProps) {
   }
 
   return (
-    <section>
+    <section className="mt-10">
       <h2>What did Prism get wrong?</h2>
       <form onSubmit={handleSubmit}>
         <Select label="Which part" name="itemKey" defaultValue="">

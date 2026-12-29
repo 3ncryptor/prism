@@ -42,21 +42,21 @@ export default async function WhyPage({ params }: PageProps<"/admin/jobs/[id]/wh
   return (
     <>
       <JobHeader job={job} company={company} status={why.finishedAt && `From the match ${timeAgo(why.finishedAt, new Date())}`} />
-      <h2 className="mt-7 text-large text-balance">{headline(why)}</h2>
+      <h2 className="mt-8 text-large text-balance">{headline(why)}</h2>
       {why.isOutdated && (
         <p className="mt-2">
           <Status tone="warning">The criteria changed after this match, so these numbers are from the old ones.</Status>
         </p>
       )}
       <LossList why={why} />
-      <h2 className="mt-9">What would change it</h2>
+      <h2 className="mt-10">What would change it</h2>
       <Changes jobId={job.id} why={why} />
-      <h2 className="mt-9">What the resumes show</h2>
+      <h2 className="mt-10">What the resumes show</h2>
       <p className="text-soft">Of the {why.eligible} who may apply, for each requirement.</p>
       <RequirementTable requirements={why.requirements} />
-      <h2 className="mt-9">A note for {company.name}</h2>
+      <h2 className="mt-10">A note for {company.name}</h2>
       <p className="text-soft">Numbers only. No student is named.</p>
-      <blockquote className="mt-3 mb-2 max-w-160 rounded-xl bg-sunk px-4 py-3">
+      <blockquote className="mt-4 mb-2 max-w-160 rounded-xl bg-sunk px-4 py-4">
         {why.note.map((line) => (
           <p key={line}>{line}</p>
         ))}

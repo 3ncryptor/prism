@@ -63,7 +63,9 @@ export function ResultsTable({ caption, rows, isListed, onToggleListed, onOpen, 
                       <button type="button" className={styles.open} data-open onClick={() => onOpen(studentId)}>
                         {name}
                       </button>
-                      <span className="block text-small font-normal text-soft">{[factsOf(row), role && `${role} resume`].filter(Boolean).join(". ")}</span>
+                      <span className="block text-small font-normal text-soft">
+                        {[factsOf(row), role && `${role} resume`].filter(Boolean).join(". ")}
+                      </span>
                     </span>
                   </div>
                 </th>
@@ -129,7 +131,7 @@ interface NarrowListProps extends Pick<ListProps, "rows" | "isListed" | "onOpen"
 /** The same students beside the one that is open. */
 export function NarrowList({ rows, isListed, onOpen, current }: NarrowListProps) {
   return (
-    <ol className="grid gap-0.5">
+    <ol className="grid gap-1">
       {rows.map((row) => (
         <li key={row.studentId} data-student={row.studentId}>
           <button
@@ -137,7 +139,7 @@ export function NarrowList({ rows, isListed, onOpen, current }: NarrowListProps)
             data-open
             aria-current={row.studentId === current ? "true" : undefined}
             onClick={() => onOpen(row.studentId)}
-            className="grid w-full grid-cols-[1.4rem_minmax(0,1fr)] gap-1.5 rounded-lg px-2 py-1.5 text-left leading-5 -outline-offset-2 hover:bg-hover aria-[current]:bg-selected"
+            className="grid w-full grid-cols-[1.4rem_minmax(0,1fr)] gap-2 rounded-lg px-2 py-2 text-left leading-5 -outline-offset-2 hover:bg-hover aria-[current]:bg-selected"
           >
             <span className="text-soft tabular-nums">{row.position}</span>
             <span className="[overflow-wrap:anywhere]">

@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { inOrder, MarkList } from "@/app/admin/jobs/[id]/results/_components/MarkList";
 import type { LoadedDetail } from "@/app/admin/jobs/[id]/results/_components/useResultDetails";
+import { resumeFileUrl } from "@/components/shared/ProofQuote";
 import { ResumePanel } from "@/components/shared/ResumePanel";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Button } from "@/components/ui/Button";
@@ -49,7 +50,7 @@ export function StudentDetail({ name, detail, usesAi, shortlistControl, onRetry 
       )}
       <div className={cn("grid items-start gap-6", resumeId && "@min-[680px]:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]")}>
         <div className={cn("min-w-0", resumeId ? isResumeInFront && "@max-[680px]:hidden" : "max-w-170")}>
-          <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2.5">
+          <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
             <div className="min-w-0 [overflow-wrap:anywhere]">
               {/* The page moves focus here when a student opens. */}
               <h2 id="student" tabIndex={-1} className="text-large leading-7 tracking-tight outline-none">
@@ -60,7 +61,7 @@ export function StudentDetail({ name, detail, usesAi, shortlistControl, onRetry 
             <div>{shortlistControl}</div>
           </div>
           {!detail && (
-            <div className="mt-5 grid gap-3">
+            <div className="mt-6 grid gap-2">
               <p role="status" className="text-soft">
                 Loading…
               </p>
@@ -95,11 +96,11 @@ export function StudentDetail({ name, detail, usesAi, shortlistControl, onRetry 
         {resumeId && (
           <div
             className={cn(
-              "min-w-0 rounded-xl bg-sunk p-3 @min-[680px]:sticky @min-[680px]:top-4 @min-[680px]:max-h-[calc(100dvh-32px)] @min-[680px]:overflow-y-auto",
+              "min-w-0 rounded-xl bg-sunk p-4 @min-[680px]:sticky @min-[680px]:top-4 @min-[680px]:max-h-[calc(100dvh-32px)] @min-[680px]:overflow-y-auto",
               !isResumeInFront && "@max-[680px]:hidden",
             )}
           >
-            <ResumePanel resumeId={resumeId} name={name} line={shown?.proof ? { ...shown.proof, asked: chosen.asked } : null} />
+            <ResumePanel fileUrl={resumeFileUrl(resumeId)} name={name} line={shown?.proof ? { ...shown.proof, asked: chosen.asked } : null} />
           </div>
         )}
       </div>
@@ -108,7 +109,9 @@ export function StudentDetail({ name, detail, usesAi, shortlistControl, onRetry 
 }
 
 function Facts({ facts: { branch, cgpa, batch } }: Pick<ResultDetail, "facts">) {
-  return <p className="muted">{[branch ?? "Branch not known", cgpa === null ? "CGPA not known" : `CGPA ${cgpa}`, batch].filter(Boolean).join(", ")}</p>;
+  return (
+    <p className="muted">{[branch ?? "Branch not known", cgpa === null ? "CGPA not known" : `CGPA ${cgpa}`, batch].filter(Boolean).join(", ")}</p>
+  );
 }
 
 function Summary({ result }: { result: ResultDetail }) {
@@ -118,7 +121,7 @@ function Summary({ result }: { result: ResultDetail }) {
 
   return (
     <>
-      <p className="mt-3 text-medium leading-6">
+      <p className="mt-4 text-medium leading-6">
         <strong>{summary}</strong>
         {confidence && `, ${CONFIDENCE_NAMES[confidence].toLowerCase()} confidence`}
         {otherwise && otherwise !== group && `. The marks alone would say ${GROUP_NAMES[otherwise]}.`}
@@ -130,7 +133,7 @@ function Summary({ result }: { result: ResultDetail }) {
       )}
       {failed.length > 0 && <p>This job asks for {failed.join(" and ")}. Prism did not mark this resume.</p>}
       {reasons.length > 0 && (
-        <ul className="my-2.5 grid gap-1.5">
+        <ul className="my-2 grid gap-2">
           {reasons.map((reason) => (
             <li key={reason}>
               <Status tone="warning" icon="warning">
@@ -146,11 +149,12 @@ function Summary({ result }: { result: ResultDetail }) {
 }
 
 function ResumeLine({ resume: { role, isInUse }, otherRoles }: { resume: NonNullable<ResultDetail["resume"]>; otherRoles: string[] }) {
-  const compared = otherRoles.length > 0 && ` It fits this job better than their ${new Intl.ListFormat("en-GB").format(otherRoles)} resume${otherRoles.length > 1 ? "s" : ""}.`;
+  const compared =
+    otherRoles.length > 0 &&
+    ` It fits this job better than their ${new Intl.ListFormat("en-GB").format(otherRoles)} resume${otherRoles.length > 1 ? "s" : ""}.`;
   return (
     <p className="muted">
-      Used the {role ?? "only"} resume.{compared}{" "}
-      {!isInUse && "The student has replaced it since this run, so its PDF can't be opened."}
+      Used the {role ?? "only"} resume.{compared} {!isInUse && "The student has replaced it since this run, so its PDF can't be opened."}
     </p>
   );
 }
@@ -164,7 +168,7 @@ function Unclear({ confidence, unclear, question }: { confidence: "MEDIUM" | "LO
   const rest = unclear.length - named.length;
   const list = new Intl.ListFormat("en-GB").format(rest > 0 ? [...named, `${rest} more`] : named);
   return (
-    <div className="grid gap-1 border-t border-line pt-3.5">
+    <div className="grid gap-1 border-t border-line pt-4">
       <p>
         <strong>{CONFIDENCE_NAMES[confidence]} confidence:</strong> the resume does not settle {list}.
       </p>

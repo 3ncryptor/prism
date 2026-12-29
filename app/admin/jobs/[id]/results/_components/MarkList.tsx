@@ -25,7 +25,7 @@ export function MarkList({ marks, resumeId, usesAi, shownId, onShow }: MarkListP
   return (
     <ul className="mt-4">
       {inOrder(marks).map((mark) => (
-        <li key={mark.itemId} className="flex gap-3 border-t border-line py-2.5">
+        <li key={mark.itemId} className="flex gap-2 border-t border-line py-2">
           <ProofSquare answer={mark.answer} className="mt-1" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap justify-between gap-x-4">
@@ -37,9 +37,7 @@ export function MarkList({ marks, resumeId, usesAi, shownId, onShow }: MarkListP
                 {usesAi && mark.basis.startsWith("CODE") && <span className="text-small"> by code alone</span>}
               </span>
             </div>
-            {mark.proof && (
-              <ProofQuote proof={mark.proof} resumeId={resumeId} isShown={shownId === mark.itemId} onShow={() => onShow(mark.itemId)} />
-            )}
+            {mark.proof && <ProofQuote proof={mark.proof} resumeId={resumeId} isShown={shownId === mark.itemId} onShow={() => onShow(mark.itemId)} />}
           </div>
         </li>
       ))}

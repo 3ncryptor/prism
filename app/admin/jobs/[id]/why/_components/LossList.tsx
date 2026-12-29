@@ -31,12 +31,12 @@ export function LossList({ why: { losses, rules, names, total } }: { why: WhyVie
 
   return (
     <>
-      <div className="mt-5 max-sm:hidden" aria-hidden="true">
+      <div className="mt-6 max-sm:hidden" aria-hidden="true">
         <DotField
           groups={groups.map((group) => ({
             ...group,
             label: (
-              <span className="flex items-baseline gap-1.5">
+              <span className="flex items-baseline gap-2">
                 <b className="text-medium font-semibold tabular-nums">{group.size}</b>
                 <span className="text-small text-soft">{group.label}</span>
               </span>
@@ -44,11 +44,11 @@ export function LossList({ why: { losses, rules, names, total } }: { why: WhyVie
           }))}
         />
       </div>
-      <ul aria-label="Where the students are" className="mt-5 border-t border-line">
+      <ul aria-label="Where the students are" className="mt-6 border-t border-line">
         {lines.map(({ key, name, students, color }) => (
           <li key={key} className="border-b border-line">
             <details className="group">
-              <summary className="grid cursor-pointer list-none grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1.5 py-2.5 hover:bg-hover max-sm:min-h-11">
+              <summary className="grid cursor-pointer list-none grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 py-2 hover:bg-hover max-sm:min-h-11">
                 <ChevronRight aria-hidden="true" className="size-4 text-soft transition-transform duration-150 group-open:rotate-90" />
                 <span>{name}</span>
                 <b className="font-semibold tabular-nums">{students.length}</b>
@@ -56,7 +56,7 @@ export function LossList({ why: { losses, rules, names, total } }: { why: WhyVie
                   <span className="block h-full rounded-full" style={{ width: `${(100 * students.length) / total}%`, background: color }} />
                 </span>
               </summary>
-              <ul className="grid gap-x-6 gap-y-1 pt-1 pb-3 pl-6.5 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid gap-x-6 gap-y-1 pt-1 pb-4 pl-6 sm:grid-cols-2 lg:grid-cols-3">
                 {students.map((id) => (
                   <li key={id} className="wrap-anywhere">
                     <Link href={`/admin/students/${id}`}>{names[id] ?? "Student who left"}</Link>

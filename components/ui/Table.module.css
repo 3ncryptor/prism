@@ -8,7 +8,7 @@
 }
 
 .table :is(th, td) {
-  padding: var(--space-row) 14px var(--space-row) 0;
+  padding: var(--space-row) 16px var(--space-row) 0;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
@@ -52,8 +52,8 @@
   .stacks tr {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    column-gap: 14px;
-    padding: 11px 0;
+    column-gap: 16px;
+    padding: 8px 0;
     border-bottom: 1px solid var(--line);
   }
 

@@ -39,4 +39,6 @@ export const runSchema = z.object({
 });
 export type Run = z.infer<typeof runSchema>;
 
-export const publishRunInputSchema = z.object({ isPublished: z.boolean() });
+/** `showNames`: other students see who was shortlisted. It counts only when publishing. */
+export const publishRunInputSchema = z.object({ isPublished: z.boolean(), showNames: z.boolean().default(true) });
+export type PublishRunInput = z.infer<typeof publishRunInputSchema>;

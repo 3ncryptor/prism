@@ -45,7 +45,7 @@ export function GoalsForm({ goals }: { goals: Goals }) {
   const fields = error?.fields;
   return (
     <form onSubmit={handleSubmit} noValidate aria-label="Goals" className="mt-6 max-w-160 rounded-xl bg-sunk p-4">
-      <p className="mb-3 text-soft">Everyone in the placement team sees the same goals. Leave a field empty for no goal.</p>
+      <p className="mb-4 text-soft">Everyone in the placement team sees the same goals. Leave a field empty for no goal.</p>
       <div className="grid gap-x-4 sm:grid-cols-2">
         {FIELDS.map(({ name, label }, index) => (
           <Input

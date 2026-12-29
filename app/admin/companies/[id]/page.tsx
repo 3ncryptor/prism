@@ -68,7 +68,7 @@ export default async function CompanyPage({ params, searchParams }: PageProps<"/
       </p>
       {drafting > 0 && <RefreshWhileReading />}
       {jobs.length > 0 && <JobList jobs={jobs} now={new Date()} />}
-      <div className="mt-11 grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] gap-x-11 gap-y-11">
+      <div className="mt-12 grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] gap-x-12 gap-y-12">
         {habits && <CompanyHabits name={company.name} habits={habits} />}
         {stops.length > 0 && <CompanyStops stops={stops} />}
         <CompanyNotes companyId={company.id} notes={company.notes} />

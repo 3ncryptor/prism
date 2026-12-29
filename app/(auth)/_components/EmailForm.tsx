@@ -33,14 +33,7 @@ export function EmailForm({ sendTo, button }: EmailFormProps) {
     <>
       {answer && <Message tone="bad">{answer.text}</Message>}
       <form onSubmit={handleSubmit}>
-        <Input
-          label="Email"
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
+        <Input label="Email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
         <Button type="submit" look="main" wide disabled={isSending}>
           {isSending ? "Sending…" : button}
         </Button>

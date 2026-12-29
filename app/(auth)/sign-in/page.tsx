@@ -7,7 +7,8 @@ export const metadata: Metadata = { title: "Sign in" };
 export default function SignInPage() {
   return (
     <>
-      <h1>Sign in</h1>
+      <h1>Welcome back</h1>
+      <p className="text-soft">One sign-in for students and the placement team.</p>
       <SignInForm />
       <p>
         <Link href="/forgot-password">Forgot password?</Link>

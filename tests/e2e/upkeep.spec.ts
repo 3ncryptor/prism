@@ -138,7 +138,10 @@ test("an officer finds students, keeps the view in the address, copies emails an
 
 for (const look of LOOKS) {
   test(`the students page meets WCAG 2.2 AA and fits, ${look.colorScheme}, ${look.viewport.width} px`, async ({ browser, baseURL }) => {
-    const student = await addStudent({ name: "Venkatanarasimharajuvaripeta Subrahmanyam Lakshminarayanan", facts: { cgpa: { value: 8.25, source: "STUDENT" } } });
+    const student = await addStudent({
+      name: "Venkatanarasimharajuvaripeta Subrahmanyam Lakshminarayanan",
+      facts: { cgpa: { value: 8.25, source: "STUDENT" } },
+    });
     await addReadyResume(student.id);
     const context = await browser.newContext({ baseURL, ...look });
     const page = await context.newPage();
@@ -154,7 +157,6 @@ for (const look of LOOKS) {
     await expectAccessible(page, "with a selection");
     await context.close();
   });
-
 
   test(`settings meet WCAG 2.2 AA and fit, ${look.colorScheme}, ${look.viewport.width} px`, async ({ browser, baseURL }) => {
     const context = await browser.newContext({ baseURL, ...look });

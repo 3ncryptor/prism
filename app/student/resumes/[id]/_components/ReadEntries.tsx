@@ -1,5 +1,4 @@
 import type { ResumeReading } from "@/lib/services/resumeService";
-import styles from "./ReadEntries.module.css";
 
 const TYPES = {
   PROJECT: "Project",
@@ -14,17 +13,17 @@ const TYPES = {
 /** The text as Prism has it, so a student can see what went wrong before reporting it. */
 export function ReadEntries({ items }: { items: ResumeReading["items"] }) {
   return (
-    <section>
+    <section className="mt-10">
       <h2>Everything Prism read</h2>
-      <p className="muted">Prism takes out your name, contact details and college. If you still see one, report it below.</p>
-      <ul className={styles.entries}>
+      <p className="mt-1 text-soft">Prism takes out your name, contact details and college. If you still see one, report it below.</p>
+      <ul className="mt-2">
         {items.map(({ itemKey, type, title, text }) => (
-          <li key={itemKey}>
+          <li key={itemKey} className="border-b border-line">
             <details>
-              <summary>
-                {title || TYPES[type]} {title && title !== TYPES[type] && <span className="muted">{TYPES[type]}</span>}
+              <summary className="min-h-(--control) py-2">
+                {title || TYPES[type]} {title && title !== TYPES[type] && <span className="text-soft">{TYPES[type]}</span>}
               </summary>
-              <p>{text}</p>
+              <p className="pb-4 whitespace-pre-line text-soft">{text}</p>
             </details>
           </li>
         ))}

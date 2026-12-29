@@ -1,5 +1,9 @@
 import { useId, type ReactNode } from "react";
-import styles from "./Field.module.css";
+
+/** What every field looks like. 16 px text on a phone stops iOS from zooming in (app/globals.css). */
+const CONTROL =
+  "w-full min-h-(--control) rounded-lg border border-line-strong bg-float px-2 py-1 transition-colors duration-150 placeholder:text-soft " +
+  "disabled:bg-sunk disabled:text-soft aria-[invalid=true]:border-bad";
 
 export interface FieldText {
   label: string;
@@ -26,24 +30,24 @@ export function Field({ label, hint, error, action, children }: FieldProps) {
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ");
 
   return (
-    <div className={styles.field}>
-      <div className={styles.top}>
+    <div className="mt-4">
+      <div className="mb-2 flex justify-between gap-4 font-medium">
         <label htmlFor={id}>{label}</label>
         {action}
       </div>
       {children({
         id,
-        className: styles.control,
+        className: CONTROL,
         "aria-invalid": error ? true : undefined,
         "aria-describedby": describedBy || undefined,
       })}
       {hint && (
-        <p id={`${id}-hint`} className={styles.hint}>
+        <p id={`${id}-hint`} className="mt-1 text-small text-soft">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className={styles.error}>
+        <p id={`${id}-error`} className="mt-1 text-small text-bad">
           {error}
         </p>
       )}

@@ -33,7 +33,7 @@ export function ProofSquares({ marks }: { marks: MarkSummary[] }) {
   if (marks.length === 0) return null;
   const say = ({ text, answer }: MarkSummary) => `${text}: ${WORDS[answer]}`;
   return (
-    <span role="img" aria-label={marks.map(say).join(", ")} className="inline-flex max-w-40 flex-wrap gap-[3px] align-middle">
+    <span role="img" aria-label={marks.map(say).join(", ")} className="inline-flex max-w-40 flex-wrap gap-1 align-middle">
       {marks.map((mark, index) => (
         <span key={index} title={say(mark)} className="flex">
           <ProofSquare answer={mark.answer} />

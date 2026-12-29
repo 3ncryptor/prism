@@ -2,11 +2,11 @@
 
 The AI points at lines and says what is weak in them. Code keeps a point only if its quote is in
 the resume and its example adds no number, so a student is never told to claim something that
-nobody knows to be true. Skills that are listed but not shown need no AI: code knows them.
+nobody knows to be true. Skills that are listed but not shown need no AI: the web app counts them.
 """
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from typing import Annotated, Literal
 
 from pydantic import Field
@@ -76,20 +76,6 @@ def review_resume(gateway: Gateway, resume: ResumeToRead, role: str) -> Review:
     if review.message_to_reader:
         return Review(message_to_reader=True)
     return checked(review, entries)
-
-
-def skills_to_show(
-    entries: Sequence[ProofItem], asked_for: Mapping[str, int]
-) -> tuple[tuple[str, int], ...]:
-    """Listed skills that no work shows, with the number of jobs that ask for each."""
-    wanted = [(skill, asked_for[skill]) for skill in listed_only(entries) if asked_for.get(skill)]
-    return tuple(sorted(wanted, key=lambda item: (-item[1], item[0])))
-
-
-def listed_only(entries: Sequence[ProofItem]) -> list[str]:
-    named = {use.name for entry in entries for use in entry.skills if use.use == "LISTED"}
-    shown = {use.name for entry in entries for use in entry.skills if use.use == "USED"}
-    return sorted(named - shown)
 
 
 def checked(review: Review, entries: Mapping[str, ProofItem]) -> Review:

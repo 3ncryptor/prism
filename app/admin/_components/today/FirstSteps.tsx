@@ -25,7 +25,7 @@ export function FirstSteps({ setup: { hasCompany, hasJob, hasStudents } }: Pick<
   return (
     <ol className="mt-6 grid max-w-160 divide-y divide-line border-y border-line">
       {steps.map((step, index) => (
-        <li key={step.title} className="flex items-center gap-3.5 py-3.5">
+        <li key={step.title} className="flex items-center gap-4 py-4">
           <i
             aria-hidden="true"
             className={`grid size-6 flex-none place-items-center rounded-full text-small font-semibold not-italic ${step.isDone ? "bg-good-soft text-good" : "bg-press"}`}

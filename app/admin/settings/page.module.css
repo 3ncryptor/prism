@@ -1,29 +1,29 @@
 .lead {
   max-width: 60ch;
-  margin: 18px 0 12px;
+  margin: 16px 0 16px;
 }
 
 .columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: var(--space-block) 48px;
-  margin-top: 22px;
+  margin-top: 24px;
 }
 
 .columns h2 {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .note {
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .people > li {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 14px;
+  gap: 4px 16px;
   justify-content: space-between;
-  padding: 10px 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
 }

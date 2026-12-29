@@ -1,35 +1,39 @@
 "use client";
 
-import { resumeFileUrl } from "@/components/shared/ProofQuote";
 import { ResumePage } from "@/components/shared/ResumePage";
 import { useResumePdf } from "@/components/shared/useResumePdf";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 export interface ResumeLine {
   quote: string;
-  /** Null when the line was not found in the PDF. */
-  page: number | null;
+  /** Null when the line was not found in the PDF. Missing when nobody looked: then every page is searched. */
+  page?: number | null;
   /** Goes up each time someone asks to see it, so that the same line comes into view again. */
   asked: number;
 }
 
 interface ResumePanelProps {
-  resumeId: string;
+  /** Where the PDF is. */
+  fileUrl: string;
   /** Whose resume it is. */
   name: string;
   line: ResumeLine | null;
 }
 
 /** The resume as the student uploaded it, with the open line marked. */
-export function ResumePanel({ resumeId, name, line }: ResumePanelProps) {
-  const pdf = useResumePdf(resumeId);
+export function ResumePanel({ fileUrl, name, line }: ResumePanelProps) {
+  const pdf = useResumePdf(fileUrl);
   return (
-    <section aria-label={`Resume of ${name}`} className="grid gap-3">
+    <section aria-label={`Resume of ${name}`} className="grid gap-2">
       <p className="flex flex-wrap justify-between gap-x-4 text-small text-soft">
         <span role="status">
-          {pdf.state === "READY" && line && line.page === null ? "This line was not found in the PDF" : pdf.state === "LOADING" ? "Opening the resume" : "Resume"}
+          {pdf.state === "READY" && line && line.page === null
+            ? "This line was not found in the PDF"
+            : pdf.state === "LOADING"
+              ? "Opening the resume"
+              : "Resume"}
         </span>
-        <a href={resumeFileUrl(resumeId, line?.page)} target="_blank" rel="noreferrer">
+        <a href={line?.page ? `${fileUrl}#page=${line.page}` : fileUrl} target="_blank" rel="noreferrer">
           Open the PDF<span className="visually-hidden"> in a new tab</span>
         </a>
       </p>
@@ -38,10 +42,10 @@ export function ResumePanel({ resumeId, name, line }: ResumePanelProps) {
       {pdf.state === "READY" &&
         pdf.pages.map((page, index) => (
           <ResumePage
-            key={`${resumeId} ${index}`}
+            key={`${fileUrl} ${index}`}
             page={page}
             label={`Page ${index + 1} of ${pdf.pages.length}`}
-            quote={line?.page === index + 1 ? line.quote : null}
+            quote={line && (line.page === undefined || line.page === index + 1) ? line.quote : null}
             asked={line?.asked ?? 0}
           />
         ))}

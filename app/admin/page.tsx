@@ -30,9 +30,11 @@ export default async function TodayPage({ searchParams }: PageProps<"/admin">) {
 
   return (
     <>
-      <PageHeader title={todo.length === 0 ? "Nothing is waiting for you" : `${todo.length} ${todo.length === 1 ? "thing needs" : "things need"} you`} />
+      <PageHeader
+        title={todo.length === 0 ? "Nothing is waiting for you" : `${todo.length} ${todo.length === 1 ? "thing needs" : "things need"} you`}
+      />
       {todo.length > 0 && <TodoList todo={todo} now={now} />}
-      <section aria-labelledby="season" className="mt-11">
+      <section aria-labelledby="season" className="mt-12">
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
           <div>
             <h2 id="season">
@@ -50,7 +52,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/admin">) {
         <KpiRow kpis={kpis} goals={goals} />
       </section>
       {openJobs.length > 0 && (
-        <section className="mt-11">
+        <section className="mt-12">
           <h2 className="mb-2">Open jobs</h2>
           <OpenJobs jobs={openJobs} now={now} />
         </section>

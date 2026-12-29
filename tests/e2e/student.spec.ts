@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { signIn } from "./helpers";
-import { addPublishedResults, addReadyResume, addStudent, finishReading } from "./records";
+import { addPublishedResults, addReadyResume, addReview, addStudent, finishReading } from "./records";
 
 const PDF = "ai/tests/fixtures/resumes/single.pdf";
 
 test("a student uploads a resume, sees what was read, reports a mistake and stops using it", async ({ page }) => {
   const student = await addStudent();
   await signIn(page, student.email, student.password);
-  await expect(page.getByText("You have no resume here yet")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Start with your resume" })).toBeVisible();
 
   await test.step("a wrong file says what to do", async () => {
     await page.getByLabel("Role").selectOption("SDE");
@@ -27,10 +27,24 @@ test("a student uploads a resume, sees what was read, reports a mistake and stop
     await expect(page.getByText("Prism is reading this resume")).toBeVisible();
     await finishReading(page.url().split("/").at(-1)!);
     await expect(page.getByText("In use")).toBeVisible();
-    await expect(page.getByText("Node.js, React")).toBeVisible();
-    await expect(page.getByText("Listed, but no proof")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No review of this resume yet" })).toBeVisible();
+    await expect(page.getByText("Listed, but no work shows it")).toBeVisible();
+    await page.getByRole("link", { name: "What Prism read" }).click();
+    await expect(page.getByRole("heading", { name: "2 skills are shown in your work" })).toBeVisible();
     await page.getByText("Canteen Orders Project").click();
     await expect(page.getByText("400 students used it")).toBeVisible();
+  });
+
+  await test.step("the review says what to fix, and shows the line in the resume", async () => {
+    const id = page.url().split("/").at(-1)!.split("?")[0];
+    await addReview(id);
+    await page.getByRole("link", { name: "What to fix" }).click();
+    await expect(page.getByRole("heading", { name: "2 lines to fix" })).toBeVisible();
+    await expect(page.getByText("Built [what you made]")).toHaveCount(0);
+    await expect(page.locator("mark[data-line]").first()).toBeVisible();
+    const quote = page.getByRole("button", { name: /Python, FastAPI, PostgreSQL/ });
+    await quote.click();
+    await expect(quote).toHaveAttribute("aria-pressed", "true");
   });
 
   await test.step("report a mistake", async () => {
@@ -42,12 +56,14 @@ test("a student uploads a resume, sees what was read, reports a mistake and stop
   });
 
   await test.step("stop using it, then delete it", async () => {
-    await page.getByRole("button", { name: "Stop using" }).click();
+    await page.getByRole("button", { name: "More for this resume" }).click();
+    await page.getByRole("menuitem", { name: "Stop using" }).click();
     await expect(page.getByText("Not in use")).toBeVisible();
-    await page.getByRole("link", { name: "My resumes" }).first().click();
+    await page.getByRole("link", { name: "Resumes" }).first().click();
     await expect(page.getByText("No resume is in use")).toBeVisible();
-    await page.getByRole("link", { name: /^Open SDE/ }).click();
-    await page.getByRole("button", { name: "Delete" }).click();
+    await page.getByRole("link", { name: "SDE", exact: true }).click();
+    await page.getByRole("button", { name: "More for this resume" }).click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
     await page.getByRole("button", { name: "Yes, delete it" }).click();
     await expect(page.getByText("You have no resume here yet")).toBeVisible();
   });
@@ -56,7 +72,7 @@ test("a student uploads a resume, sees what was read, reports a mistake and stop
 test("a student keeps facts, and can't change those of the placement cell", async ({ page }) => {
   const student = await addStudent({ facts: { batch: { value: 2028, source: "OFFICER" } } });
   await signIn(page, student.email, student.password);
-  await page.getByRole("link", { name: "My facts" }).click();
+  await page.getByRole("link", { name: "Facts" }).click();
   await expect(page.getByRole("definition").filter({ hasText: "2028" })).toBeVisible();
   await expect(page.getByLabel("Graduating")).toHaveCount(0);
 
@@ -108,16 +124,33 @@ test("a student renames and deletes the account", async ({ page }) => {
   await expect(page.locator("#signin-error")).toHaveText("That email or password isn't right.");
 });
 
-test("a student reads published results, without a score", async ({ page }) => {
+test("a student hears that results are out, finds the answer inside and sees names only", async ({ page }) => {
   const student = await addStudent();
   await signIn(page, student.email, student.password);
-  await page.getByRole("link", { name: "My results" }).click();
+  await page.getByRole("link", { name: "Results" }).click();
   await expect(page.getByRole("heading", { name: "Nothing published yet" })).toBeVisible();
 
   await addPublishedResults(student.id);
   await page.reload();
-  await expect(page.getByText("Canteen Orders")).toHaveCount(2);
+  await page.getByRole("button", { name: "Notifications, 3 new" }).click();
+  const list = page.getByRole("dialog", { name: "Notifications" });
+  await expect(list).toContainText("Acme's results are out");
+  await expect(list).not.toContainText(/shortlisted|not on|match/i);
+  await list.getByRole("link", { name: /Backend intern/ }).click();
+  await expect(page.getByRole("heading", { name: "The placement team is still checking this one" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Notifications", exact: true })).toBeVisible();
+
+  await page.getByRole("link", { name: "Results" }).first().click();
+  await expect(page.getByText("You are on 1 shortlist.")).toBeVisible();
+  await page.getByRole("link", { name: /^Machine learning/ }).click();
+  await expect(page.getByRole("heading", { name: "You're on the list" })).toBeVisible();
+  await expect(page.getByText("Shown in Canteen Orders")).toBeVisible();
+  await page.getByText("2 students were shortlisted").click();
+  await expect(page.getByText("Meera Iyer")).toBeVisible();
+  await expect(page.locator("main")).not.toContainText(/score|64|position|confidence|@/i);
+
+  await page.goto("/student/results");
+  await page.getByRole("link", { name: "SDE intern" }).click();
   await expect(page.getByText("Needs CGPA 8.5 or more")).toBeVisible();
-  await expect(page.getByText("Your placement officer is checking this one")).toBeVisible();
-  await expect(page.locator("main")).not.toContainText(/score|64|position|confidence/i);
 });

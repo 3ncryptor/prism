@@ -1,12 +1,13 @@
 """The `resume.read` job: from an uploaded PDF to an active resume version.
 
-Spec: buildPlan.md section 9. Five kinds of step, each safe to run twice:
+Spec: buildPlan.md section 9. Six kinds of step, each safe to run twice:
 
 1. No stage yet: read the file, split it and save the entries.
 2. INDEXING: embed the next few entries until all have a vector, then the lines for matching.
 3. ACTIVATING: point the resume at the new version. The student sees it as ready from here on.
 4. READING_WORK: AI finds the skills that its work shows without naming them.
 5. SUGGESTING and MATCHING: the roles it suits, and its place in jobs that are open.
+6. REVIEWING: what the student could fix. Last, because everything else is needed sooner.
 
 The web app adds the job (lib/services/resumeService.ts) with the payload {"resumeId": ...}.
 """
@@ -28,6 +29,7 @@ from prism.documents.resume import (
 )
 from prism.jobs.queue import JobRecord
 from prism.jobs.read_work import read_new_resume
+from prism.jobs.review_resume import review_after_reading
 from prism.jobs.runner import JobError, Step
 from prism.jobs.suggest_roles import suggest_roles_for
 from prism.jobs.update_matches import update_matches
@@ -68,7 +70,11 @@ def read_resume_step(job: JobRecord) -> Step:
         if job.stage == "SUGGESTING":
             suggest_roles_for(store, job, resume, version_id)
             return Step.next("MATCHING", {"versionId": version_id})
-        return update_matches(job, student_id=resume["studentId"])
+        if job.stage == "REVIEWING":
+            review_after_reading(store, job, resume, version_id)
+            return Step.finish()
+        step = update_matches(job, student_id=resume["studentId"])
+        return Step.next("REVIEWING", {"versionId": version_id}) if step.is_done else step
     except ResumeGoneError:
         return Step.finish()
 

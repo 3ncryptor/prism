@@ -57,7 +57,7 @@ export default async function OutcomesPage({ params, searchParams }: PageProps<"
         }
       />
       {isPasting && <PasteReply jobId={job.id} today={campusDay(now)} />}
-      <h2 className="mt-7">
+      <h2 className="mt-8">
         {placed} of {sent.length} {sent.length === 1 ? "is" : "are"} placed at {company.name}
       </h2>
       <p className="text-soft">Accepting an offer marks a student as placed everywhere in Prism.</p>

@@ -35,7 +35,7 @@ export default async function StudentsPage({ searchParams }: PageProps<"/admin/s
         actions={<DownloadLink href={`/api/admin/students/export?${query}`}>Export CSV</DownloadLink>}
       />
       {list.counts.ALL > 0 && (
-        <div className="mt-5">
+        <div className="mt-6">
           <StudentDots filter={filter} counts={list.counts} />
         </div>
       )}
