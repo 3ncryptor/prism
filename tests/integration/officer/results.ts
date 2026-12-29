@@ -65,7 +65,7 @@ export async function addMadeUpRun(db: Db, students: MadeUpStudent[], fields: ob
     const resume = { resumeId: `resume-${studentId}`, versionId: `version-${studentId}`, role: "AI", hasHiddenText: false, canSendToAi: true };
     const marks = isOut ? [] : [mark("react", group === "STRONG" ? "a" : "b", studentId), mark("docker", "d", studentId)];
     if (!isOut) {
-      for (const [name, proof] of Object.entries(PROOF)) await insert("proofItems", { _id: `${name}-${studentId}`, resumeId: resume.resumeId, resumeVersionId: resume.versionId, itemKey: name, ...proof });
+      for (const [name, proof] of Object.entries(PROOF)) await insert("proofItems", { _id: `${name}-${studentId}`, resumeId: resume.resumeId, resumeVersionId: resume.versionId, itemKey: name, months: null, hasOutcome: false, ...proof });
       // Its file does not exist, so no quote has a page.
       await insert("resumes", {
         _id: resume.resumeId, studentId, role: "AI", fileId: new ObjectId().toHexString(), fileName: "resume.pdf", contentHash: studentId, status: "READY",

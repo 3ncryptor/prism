@@ -13,6 +13,12 @@ export class ShortlistRepository {
     return entries.map((entry) => shortlistEntrySchema.parse(entry));
   }
 
+  /** Every job one student was shortlisted for. */
+  async listOfStudent(studentId: string): Promise<ShortlistEntry[]> {
+    const entries = await (await this.getCollection()).find({ studentId }).toArray();
+    return entries.map((entry) => shortlistEntrySchema.parse(entry));
+  }
+
   async count(jobId: string): Promise<number> {
     return (await this.getCollection()).countDocuments({ jobId });
   }

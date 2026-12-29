@@ -46,6 +46,26 @@ export class RunRepository {
     return parse(await (await this.getRuns()).findOne(filter, { projection: HIDDEN, sort: { createdAt: -1 } }));
   }
 
+  /** The newest run of each job, or the newest with one of these statuses. */
+  async findNewest(jobIds: string[], statuses?: Run["status"][]): Promise<Run[]> {
+    if (jobIds.length === 0) return [];
+    const found = await (await this.getRuns())
+      .aggregate<Run>([
+        { $match: { jobId: { $in: jobIds }, ...(statuses && { status: { $in: statuses } }) } },
+        { $project: HIDDEN },
+        { $sort: { jobId: 1, createdAt: -1 } },
+        { $group: { _id: "$jobId", run: { $first: "$$ROOT" } } },
+        { $replaceRoot: { newRoot: "$run" } },
+      ])
+      .toArray();
+    return found.map((run) => runSchema.parse(run));
+  }
+
+  async findDone(ids: string[]): Promise<Run[]> {
+    const found = await (await this.getRuns()).find({ _id: { $in: ids }, status: "DONE" }, { projection: HIDDEN }).toArray();
+    return found.map((run) => runSchema.parse(run));
+  }
+
   /** The run whose results students can see. */
   async findPublishedId(jobId: string): Promise<string | null> {
     const run = await (await this.getRuns()).findOne({ jobId, isPublished: true }, { projection: { _id: 1 } });
@@ -56,6 +76,15 @@ export class RunRepository {
   async findSettings(id: string): Promise<ViewSettings | null> {
     const run = await (await this.getRuns()).findOne<{ settings?: unknown }>({ _id: id }, { projection: { settings: 1 } });
     return run?.settings ? viewSettingsSchema.parse(run.settings) : null;
+  }
+
+  /** The same for several runs, by run. */
+  async findManySettings(ids: string[]): Promise<Map<string, ViewSettings>> {
+    const found = await (await this.getRuns())
+      .find({ _id: { $in: ids } })
+      .project<{ _id: string; settings?: unknown }>({ settings: 1 })
+      .toArray();
+    return new Map(found.flatMap(({ _id, settings }) => (settings ? [[_id, viewSettingsSchema.parse(settings)] as const] : [])));
   }
 
   /** Shows or hides a finished run. Showing one hides the job's other one. False when it isn't finished. */

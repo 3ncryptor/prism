@@ -1,5 +1,6 @@
 import type { Db } from "mongodb";
 import { getDb } from "@/lib/db/client";
+import type { CountedResult } from "@/lib/results/losses";
 import type { Group } from "@/lib/schemas/run";
 import { proofEntrySchema, runResultSchema, type ProofEntry, type RunResult } from "@/lib/schemas/runResult";
 
@@ -32,6 +33,18 @@ export class RunResultRepository {
       .find({ runId, group }, { projection: { studentId: 1 }, sort: BEST_FIRST })
       .toArray();
     return found.map(({ studentId }) => studentId);
+  }
+
+  /** Everyone in the run, with only what counting takes. */
+  async listCounted(runId: string): Promise<CountedResult[]> {
+    const fields = { _id: 0, studentId: 1, group: 1, rules: 1, marks: 1 };
+    return (await this.results()).find({ runId }).project<CountedResult>(fields).toArray();
+  }
+
+  /** Every result of one student. */
+  async listOfStudent(studentId: string): Promise<RunResult[]> {
+    const found = await (await this.results()).find({ studentId }, { projection: HIDDEN }).toArray();
+    return found.map((result) => runResultSchema.parse(result));
   }
 
   /** Everyone in Needs a look, of several runs together. */
