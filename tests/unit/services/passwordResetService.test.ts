@@ -1,3 +1,4 @@
+import { buildPasswordResetEmailHtml, buildPasswordResetEmailText } from "@/lib/email/emailTemplates";
 import {
   requestPasswordReset,
   resetPassword,
@@ -82,6 +83,20 @@ describe("requestPasswordReset", () => {
     const [emailedTo, resetUrl] = deps.email.sendPasswordResetEmail.mock.calls[0];
     expect(emailedTo).toBe(user.email);
     expect(resetUrl.startsWith("https://prism.example.edu/reset-password?token=")).toBe(true);
+  });
+
+  it("makes a link that works for as long as the email says", async () => {
+    const user = makeUser();
+    const deps = makeDeps({ users: { findByEmail: jest.fn().mockResolvedValue(user), updatePassword: jest.fn() } });
+    const before = Date.now();
+
+    await requestPasswordReset(user.email, deps);
+
+    const minutes = (deps.tokens.create.mock.calls[0][0].expiresAt.getTime() - before) / 60_000;
+    expect(minutes).toBeGreaterThanOrEqual(30);
+    expect(minutes).toBeLessThan(31);
+    expect(buildPasswordResetEmailText("link")).toContain("within 30 minutes");
+    expect(buildPasswordResetEmailHtml("link")).toContain("expires in 30 minutes");
   });
 
   it("never persists the raw token — only its hash reaches the repository", async () => {
