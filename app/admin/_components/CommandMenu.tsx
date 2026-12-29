@@ -98,8 +98,7 @@ export function CommandMenu({ pages }: CommandMenuProps) {
               {students.length > 0 && (
                 <Command.Group heading="Students" className={GROUP}>
                   {students.slice(0, MAX_STUDENTS).map(({ id, name, branch }) => (
-                    // The page of one student comes with feature 4.10. Until then this opens the list with only that name.
-                    <Item key={id} value={`/admin/students?${new URLSearchParams({ q: name })}#${id}`} words={name} note={branch} onSelect={goTo} />
+                    <Item key={id} value={`/admin/students/${id}`} words={name} note={branch} onSelect={goTo} />
                   ))}
                 </Command.Group>
               )}

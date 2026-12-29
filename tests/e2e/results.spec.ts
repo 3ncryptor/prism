@@ -398,3 +398,48 @@ for (const { colorScheme, viewport } of LOOKS) {
     await context.close();
   });
 }
+
+for (const look of LOOKS) {
+  test(`a student's page meets WCAG 2.2 AA and fits, ${look.colorScheme}, ${look.viewport.width} px`, async ({ browser, baseURL }) => {
+    const { ids } = await addRun([
+      { name: LONG_NAME, group: "PARTIAL" },
+      { name: "Asha Rao", group: "STRONG" },
+    ]);
+    const newcomer = await addStudent({ name: "Ira Bose" });
+    const context = await browser.newContext({ baseURL, ...look });
+    const page = await context.newPage();
+    await openAsOfficer(page);
+
+    await page.goto(`/admin/students?q=${LONG_NAME.split(" ")[0]}`);
+    await page.getByRole("link", { name: LONG_NAME }).first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(LONG_NAME);
+    await page.goto(`/admin/students/${ids[0]}`);
+    await expect(page.getByRole("heading", { name: "On no shortlist in 1 job" })).toBeVisible();
+    await expect(page.getByRole("table", { name: "Jobs" }).getByRole("link", { name: "AI Engineer Intern" })).toBeVisible();
+    await expectAccessible(page, "student");
+
+    await page.goto(`/admin/students/${newcomer.id}`);
+    await expect(page.getByRole("heading", { name: "Not on any shortlist, and no resume to match" })).toBeVisible();
+    await expectAccessible(page, "student without a resume");
+    await page.goto("/admin/students/none");
+    await expect(page.getByRole("heading", { name: "This student does not exist" })).toBeVisible();
+    await context.close();
+  });
+}
+
+test("a student's page says what would have opened a job, with a note to copy", async ({ page }) => {
+  const ai = await startAi();
+  try {
+    const { ids } = await addRun([{ name: "Bela Nair", group: "PARTIAL", result: { ...onlyListed("bela-page"), resumeId: "resume-bela-page" } }], { groups: {} });
+    await openAsOfficer(page);
+    await page.goto(`/admin/students/${ids[0]}`);
+    await expect(page.getByRole("table", { name: "What would help" }).getByRole("row", { name: /Show work that uses/ }).first()).toContainText("Listed, but in no project");
+    await expect(page.getByRole("heading", { name: "A note to send" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Copy" })).toBeVisible();
+    await expectAccessible(page, "student with help");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expectAccessible(page, "student with help on a phone");
+  } finally {
+    await ai.stop();
+  }
+});

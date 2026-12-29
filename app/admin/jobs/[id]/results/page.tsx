@@ -41,16 +41,15 @@ export default async function ResultsPage({ params, searchParams }: PageProps<"/
         step="matches"
         status={
           <>
-            {summarise(results, now)} {canMatchAgain && <MatchButton jobId={job.id} look="text">Match again</MatchButton>}
+            {summarise(results, now)}{" "}
+            {canMatchAgain && (
+              <MatchButton jobId={job.id} look="text">
+                Match again
+              </MatchButton>
+            )}
           </>
         }
-        action={
-          job.shortlisted > 0 && (
-            <ButtonLink href={`/admin/jobs/${job.id}/shortlist`}>
-              Check the shortlist
-            </ButtonLink>
-          )
-        }
+        action={job.shortlisted > 0 && <ButtonLink href={`/admin/jobs/${job.id}/shortlist`}>Check the shortlist</ButtonLink>}
       />
       {latest && <RunProgress run={latest} isEarlierShown={hasResults && shown?.id !== latest.id} />}
       <MatchPrompt jobId={job.id} checklist={checklist} latest={latest} />

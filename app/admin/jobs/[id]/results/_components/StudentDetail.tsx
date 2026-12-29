@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { inOrder, MarkList } from "@/app/admin/jobs/[id]/results/_components/MarkList";
 import type { LoadedDetail } from "@/app/admin/jobs/[id]/results/_components/useResultDetails";
 import { ResumePanel } from "@/components/shared/ResumePanel";
+import { CopyButton } from "@/components/ui/CopyButton";
 import { Button } from "@/components/ui/Button";
 import { FormActions } from "@/components/ui/FormActions";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -173,19 +174,5 @@ function Unclear({ confidence, unclear, question }: { confidence: "MEDIUM" | "LO
         </p>
       )}
     </div>
-  );
-}
-
-function CopyButton({ text }: { text: string }) {
-  const [state, setState] = useState<"Copy" | "Copied" | "Could not copy">("Copy");
-  const copy = () =>
-    navigator.clipboard.writeText(text).then(
-      () => setState("Copied"),
-      () => setState("Could not copy"),
-    );
-  return (
-    <Button look="text" onClick={copy} aria-live="polite">
-      {state}
-    </Button>
   );
 }
