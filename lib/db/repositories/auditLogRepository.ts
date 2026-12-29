@@ -22,6 +22,10 @@ export type AuditAction =
   | "OFFICER_INVITED"
   | "RUN_PUBLISHED"
   | "RUN_HIDDEN"
+  /** Later results joined a run. The target is the run. */
+  | "RESULTS_ACCEPTED"
+  | "RESULT_SETTLED"
+  | "RESULT_UNSETTLED"
   | "RESUME_OPENED"
   | "SHORTLIST_ADDED"
   /** Added against Prism's group, with a reason. */

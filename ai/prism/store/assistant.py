@@ -83,11 +83,24 @@ def open_latest_run(
     make_engine: Callable[[Database[Fields]], EntrySearch] = ExactSearch,
 ) -> SavedRun | None:
     """The last finished run of this job, or None."""
+    return _open(database, {"jobId": job_id}, make_engine)
+
+
+def open_run(database: Database[Fields], run_id: str) -> SavedRun | None:
+    """One finished run, or None."""
+    return _open(database, {"_id": run_id}, ExactSearch)
+
+
+def _open(
+    database: Database[Fields],
+    chosen: Fields,
+    make_engine: Callable[[Database[Fields]], EntrySearch],
+) -> SavedRun | None:
     lists = dict.fromkeys(("applicants", "readQueue", "proofQueue"), 0)
-    done = {"jobId": job_id, "status": "DONE"}
+    done = {**chosen, "status": "DONE"}
     run = database["runs"].find_one(done, lists, sort=[("createdAt", -1)])
-    job = database["jobs"].find_one({"_id": job_id}, {"title": 1})
-    checklist = run and read_checklist(database, job_id, run["checklistVersion"])
+    job = run and database["jobs"].find_one({"_id": run["jobId"]}, {"title": 1})
+    checklist = run and read_checklist(database, run["jobId"], run["checklistVersion"])
     if not run or not job or not checklist:
         return None
     return SavedRun(database, run, job["title"], checklist, make_engine(database))

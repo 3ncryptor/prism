@@ -15,12 +15,12 @@ Whatever is missing by now (the resume, the student, the run) is left out, not a
 """
 
 import logging
+from collections.abc import Sequence
 from typing import Any
 
 from prism.engine.eligibility import StudentFacts, check_rules, eligibility
-from prism.engine.groups import Candidate, core_used, positions
 from prism.engine.match import Resume, measure, resume_fits
-from prism.engine.run_results import Entries, rank_records
+from prism.engine.run_results import Entries, place_records, rank_records
 from prism.gateway.errors import AiOff, SettingMissing
 from prism.jobs.match_run import (
     added_skills_of,
@@ -220,21 +220,8 @@ def _save(
 ) -> None:
     checklist, settings, order = checklist_of(run), settings_of(run), order_of(run["usesAi"])
 
-    def place(records: list[StudentRecord]) -> dict[str, int]:
-        candidates = [
-            Candidate(
-                id=r.student_id,
-                group=r.group,
-                score=r.score,
-                core_used=core_used(
-                    checklist.items, {mark.item_id: mark for mark in r.marks}, settings.groups
-                ),
-                fit=r.fit,
-            )
-            for r in records
-            if r.fit is not None
-        ]
-        return positions(candidates, order)
+    def place(records: Sequence[StudentRecord]) -> dict[str, int]:
+        return place_records(checklist, records, settings, order)
 
     versions = [resume.version_id for resume in applicant.resumes]
     if not store.save_later_student(job, record, versions, place):

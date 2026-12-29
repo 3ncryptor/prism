@@ -4,7 +4,7 @@ The web app creates a run with status WAITING and reads it. Everything after tha
 Progress is counted from the results, so a step that runs twice can't inflate it.
 """
 
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any
 
@@ -25,6 +25,9 @@ type Fields = dict[str, Any]
 
 class RunGoneError(Exception):
     """The run was deleted while it was at work."""
+
+
+type Place = Callable[[Sequence[StudentRecord]], dict[str, int]]  # everyone's position
 
 
 class RunStore:
@@ -135,7 +138,7 @@ class RunStore:
         job: JobRecord,
         record: StudentRecord,
         versions: Sequence[str],
-        place: Callable[[list[StudentRecord]], dict[str, int]],
+        place: Place,
     ) -> bool:
         """Adds one student to a finished run. False if one of the resumes is not in use any more.
 
@@ -169,7 +172,7 @@ class RunStore:
             if run.get("isPublished"):
                 self._keep_beside(job, record, session)
             else:
-                self._put_in(job, record, place, session)
+                self._put_in([record], place, session, job)
             waiting = self._updates.count_documents({"runId": record.run_id}, session=session)
             self._runs.update_one(
                 {"_id": record.run_id}, {"$set": {"newResults": waiting}}, session=session
@@ -187,25 +190,50 @@ class RunStore:
             return
         save_result(self._updates, *_to_saved(record), job, session)
 
+    def accept_updates(self, run_id: str, seen: Mapping[str, datetime], place: Place) -> int | None:
+        """Moves waiting results into the run, all or none. Returns how many still wait.
+
+        `seen` says when each result was saved, as the officer saw it. None if one of them has
+        changed or gone since. Updating the run first makes this wait for, or run again after,
+        anyone who adds a result to the run.
+        """
+
+        def write(session: ClientSession) -> int | None:
+            key = {"_id": run_id, "status": "DONE"}
+            now = {"$currentDate": {"updatedAt": True}}
+            if self._runs.update_one(key, now, session=session).matched_count == 0:
+                raise RunGoneError
+            chosen = {"runId": run_id, "studentId": {"$in": list(seen)}}
+            waiting = list(self._updates.find(chosen, session=session))
+            if {r["studentId"]: _in_utc(r["updatedAt"]) for r in waiting} != dict(seen):
+                return None
+            self._put_in([_to_student(record) for record in waiting], place, session)
+            left = self._updates.count_documents({"runId": run_id}, session=session)
+            self._runs.update_one({"_id": run_id}, {"$set": {"newResults": left}}, session=session)
+            return left
+
+        with self._database.client.start_session() as session:
+            return session.with_transaction(write)
+
     def _put_in(
         self,
-        job: JobRecord,
-        record: StudentRecord,
-        place: Callable[[list[StudentRecord]], dict[str, int]],
+        records: Sequence[StudentRecord],
+        place: Place,
         session: ClientSession,
+        job: JobRecord | None = None,
     ) -> None:
-        others = [
-            student
-            for student in self.students(record.run_id, session)
-            if student.student_id != record.student_id
-        ]
-        everyone = [*others, record]
+        """Adds or replaces these students. Everyone else keeps all but their position."""
+        run_id = records[0].run_id
+        ids = {record.student_id for record in records}
+        others = [s for s in self.students(run_id, session) if s.student_id not in ids]
+        everyone = [*others, *records]
         place_of = place(everyone)
-        placed = record.model_copy(update={"position": place_of.get(record.student_id)})
-        save_result(self._results, *_to_saved(placed), job, session)
+        for record in records:
+            placed = record.model_copy(update={"position": place_of.get(record.student_id)})
+            self._save_placed(placed, session, job)
         moved = [
             UpdateOne(
-                {"runId": student.run_id, "studentId": student.student_id},
+                {"runId": run_id, "studentId": student.student_id},
                 {"$set": {"position": place_of[student.student_id]}},
             )
             for student in others
@@ -213,15 +241,34 @@ class RunStore:
         ]
         if moved:
             self._results.bulk_write(moved, ordered=False, session=session)
-        self._updates.delete_one(
-            {"runId": record.run_id, "studentId": record.student_id}, session=session
-        )
+        gone = {"runId": run_id, "studentId": {"$in": list(ids)}}
+        self._updates.delete_many(gone, session=session)
         changes = {
             **count_results(everyone),
             "students": len(everyone),
             "resumes": sum(len(student.resumes) for student in everyone),
         }
-        self._runs.update_one({"_id": record.run_id}, {"$set": changes}, session=session)
+        self._runs.update_one({"_id": run_id}, {"$set": changes}, session=session)
+
+    def _save_placed(
+        self, placed: StudentRecord, session: ClientSession, job: JobRecord | None
+    ) -> None:
+        key, values = _to_saved(placed)
+        if job:
+            save_result(self._results, key, values, job, session)
+            return
+        # An officer's request, which no other claim can have overtaken.
+        change = {
+            "$set": values,
+            "$setOnInsert": {"createdAt": datetime.now(UTC)},
+            "$currentDate": {"updatedAt": True},
+        }
+        self._results.update_one(key, change, upsert=True, session=session)
+
+
+def _in_utc(time: datetime) -> datetime:
+    """MongoDB gives times without a zone. They are in UTC."""
+    return time.replace(tzinfo=UTC)
 
 
 def _to_saved(student: StudentRecord) -> tuple[Fields, Fields]:

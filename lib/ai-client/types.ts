@@ -58,6 +58,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/runs/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Results
+         * @description Puts results that came after publishing into the run, with everyone's position made again.
+         */
+        post: operations["accept_results_internal_runs_accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/scoring": {
         parameters: {
             query?: never;
@@ -99,6 +119,20 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AcceptRequest */
+        AcceptRequest: {
+            /** Runid */
+            runId: string;
+            /** Results */
+            results: components["schemas"]["SeenResult"][];
+        };
+        /** Accepted */
+        Accepted: {
+            /** Accepted */
+            accepted: number;
+            /** Left */
+            left: number;
+        };
         /** AnswerEvent */
         AnswerEvent: {
             /**
@@ -484,6 +518,16 @@ export interface components {
             score: components["schemas"]["ScoreSettings"];
             groups: components["schemas"]["GroupSettings"];
         };
+        /** SeenResult */
+        SeenResult: {
+            /** Studentid */
+            studentId: string;
+            /**
+             * Updatedat
+             * Format: date-time
+             */
+            updatedAt: string;
+        };
         /** StepEvent */
         StepEvent: {
             /**
@@ -600,6 +644,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChecklistPreview"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    accept_results_internal_runs_accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
                 };
             };
             /** @description Default Response */

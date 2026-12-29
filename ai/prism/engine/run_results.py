@@ -5,7 +5,7 @@ from collections.abc import Mapping, Sequence
 import numpy as np
 
 from prism.engine.eligibility import StudentFacts
-from prism.engine.groups import Order
+from prism.engine.groups import Candidate, Order, core_used, positions
 from prism.engine.match import Marks, Placed, Resume, Student, StudentResult, rank_students
 from prism.models.checklist import Checklist
 from prism.models.proof import ProofItem
@@ -36,6 +36,26 @@ def rank_records(
     by_id = {record.student_id: record for record in records}
     ranked = rank_students(checklist, placed, marks, settings, order)
     return [_filled(by_id[result.student_id], result, is_final) for result in ranked]
+
+
+def place_records(
+    checklist: Checklist, records: Sequence[StudentRecord], settings: Settings, order: Order
+) -> dict[str, int]:
+    """The position of everyone who is in the order, from results that are already ranked."""
+    candidates = [
+        Candidate(
+            id=r.student_id,
+            group=r.group,
+            score=r.score,
+            core_used=core_used(
+                checklist.items, {mark.item_id: mark for mark in r.marks}, settings.groups
+            ),
+            fit=r.fit,
+        )
+        for r in records
+        if r.fit is not None
+    ]
+    return positions(candidates, order)
 
 
 def _to_placed(record: StudentRecord, entries: Entries, is_final: bool) -> Placed:

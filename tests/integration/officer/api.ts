@@ -9,6 +9,7 @@ import * as preview from "@/app/api/admin/jobs/[id]/checklist/preview/route";
 import * as runs from "@/app/api/admin/jobs/[id]/runs/route";
 import * as run from "@/app/api/admin/runs/[id]/route";
 import * as publish from "@/app/api/admin/runs/[id]/publish/route";
+import * as newResults from "@/app/api/admin/runs/[id]/new-results/route";
 import * as results from "@/app/api/admin/runs/[id]/results/route";
 import * as result from "@/app/api/admin/runs/[id]/results/[studentId]/route";
 import * as resumeFile from "@/app/api/admin/resumes/[id]/file/route";
@@ -17,6 +18,7 @@ import * as exported from "@/app/api/admin/jobs/[id]/export/route";
 import type { ChecklistPreview } from "@/lib/services/checklistService";
 import type { CompanyRow, CompanyView, getCompany } from "@/lib/services/companyService";
 import type { ChecklistView, getJob, JobView } from "@/lib/services/jobService";
+import type { NewResultRow } from "@/lib/services/newResultService";
 import type { ResultDetail, ResultPage } from "@/lib/services/resultService";
 import type { RunView } from "@/lib/services/runService";
 import type { ShortlistEntryView } from "@/lib/services/shortlistService";
@@ -79,6 +81,11 @@ export const officerApi = {
     read<ResultPage>(await results.GET(request(`/api/admin/runs/${id}/results?${new URLSearchParams(query)}`), at(id))),
   result: async (id: string, studentId: string) =>
     read<{ result: ResultDetail }>(await result.GET(request(`/api/admin/runs/${id}/results/${studentId}`), of(id, studentId))),
+  newResults: async (id: string) => read<{ results: NewResultRow[] }>(await newResults.GET(request(`/api/admin/runs/${id}/new-results`), at(id))),
+  accept: async (id: string, wanted: unknown) =>
+    read<{ accepted: number; left: number }>(
+      await newResults.POST(request(`/api/admin/runs/${id}/new-results`, json("POST", { results: wanted })), at(id)),
+    ),
   publish: async (id: string, isPublished: unknown) =>
     read<{ run: RunView }>(await publish.POST(request(`/api/admin/runs/${id}/publish`, json("POST", { isPublished })), at(id))),
   openResume: async (id: string) => readDownload(await resumeFile.GET(request(`/api/admin/resumes/${id}/file`), at(id))),

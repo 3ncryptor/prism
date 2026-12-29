@@ -32,6 +32,8 @@ export type RunView = Pick<Run, "jobId" | "checklistVersion" | "isPublished" | "
   /** Resumes AI has to read in this run. `notRead` could not be read and need a look. */
   reading: { total: number; read: number; notRead: number };
   groups: Run["groups"];
+  /** Results of later resumes. They wait until an officer accepts them, because this run is published. */
+  newResults: number;
   pause: RunPause | null;
   error: string | null;
   warnings: RunWarning[];
@@ -133,6 +135,7 @@ export function toRunView(run: Run, queueJob: QueueJob | null, counts: Record<st
     withoutResume: run.withoutResume ?? null,
     reading: { total: read + notRead + waiting, read, notRead },
     groups: run.groups,
+    newResults: run.newResults ?? 0,
     pause: isOver(run) ? null : pauseOf(queueJob),
     error: run.status === "FAILED" ? (run.error?.message ?? "Something went wrong. Start the run again.") : null,
     warnings: run.warnings ?? [],
