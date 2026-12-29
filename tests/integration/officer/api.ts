@@ -9,6 +9,8 @@ import * as preview from "@/app/api/admin/jobs/[id]/checklist/preview/route";
 import * as runs from "@/app/api/admin/jobs/[id]/runs/route";
 import * as run from "@/app/api/admin/runs/[id]/route";
 import * as publish from "@/app/api/admin/runs/[id]/publish/route";
+import * as tune from "@/app/api/admin/runs/[id]/tune/route";
+import * as tunePreview from "@/app/api/admin/runs/[id]/tune/preview/route";
 import * as newResults from "@/app/api/admin/runs/[id]/new-results/route";
 import * as results from "@/app/api/admin/runs/[id]/results/route";
 import * as result from "@/app/api/admin/runs/[id]/results/[studentId]/route";
@@ -33,6 +35,7 @@ import type { StudentDetail } from "@/lib/services/studentDetailService";
 import type { AssistantEvent, ThreadView } from "@/lib/services/assistantService";
 import type { QualityView } from "@/lib/services/qualityService";
 import type { TodayView } from "@/lib/services/todayService";
+import type { TunePreview } from "@/lib/services/tuneService";
 import type { WhyView } from "@/lib/services/whyService";
 import type { SettlementView } from "@/lib/services/settlementService";
 import type { ShortlistEntryView } from "@/lib/services/shortlistService";
@@ -120,6 +123,10 @@ export const officerApi = {
     read<{ accepted: number; left: number }>(
       await newResults.POST(request(`/api/admin/runs/${id}/new-results`, json("POST", { results: wanted })), at(id)),
     ),
+  previewTuning: async (id: string, tuning?: unknown) =>
+    read<{ preview: TunePreview }>(await tunePreview.POST(request(`/api/admin/runs/${id}/tune/preview`, json("POST", { tuning })), at(id))),
+  tune: async (id: string, tuning: unknown) =>
+    read<{ groups: TunePreview["groups"] }>(await tune.PUT(request(`/api/admin/runs/${id}/tune`, json("PUT", { tuning })), at(id))),
   publish: async (id: string, isPublished: unknown) =>
     read<{ run: RunView }>(await publish.POST(request(`/api/admin/runs/${id}/publish`, json("POST", { isPublished })), at(id))),
   openResume: async (id: string) => readDownload(await resumeFile.GET(request(`/api/admin/resumes/${id}/file`), at(id))),

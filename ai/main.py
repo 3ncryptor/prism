@@ -4,7 +4,18 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from prism.api import assistant, checklists, health, jobs, probe, runs, settings, usage, what_if
+from prism.api import (
+    assistant,
+    checklists,
+    health,
+    jobs,
+    probe,
+    runs,
+    settings,
+    tune,
+    usage,
+    what_if,
+)
 from prism.api.errors import ErrorBody, add_error_handlers
 from prism.api.security import read_secrets
 
@@ -34,6 +45,7 @@ def create_app(with_probe: bool = False) -> FastAPI:
     app.include_router(settings.router)
     app.include_router(usage.router)
     app.include_router(what_if.router)
+    app.include_router(tune.router)
     app.include_router(assistant.router)
     if with_probe:
         app.include_router(probe.router)

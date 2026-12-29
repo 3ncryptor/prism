@@ -17,7 +17,7 @@ from prism.models.run_record import Applicant, ResumeInRun, ResumeResult, Studen
 from prism.models.settings import Settings
 
 GOOD_GROUPS: frozenset[Group] = frozenset({"STRONG", "GOOD"})
-_LOW_GROUPS: frozenset[Group] = frozenset({"PARTIAL", "FEW"})
+LOW_GROUPS: frozenset[Group] = frozenset({"PARTIAL", "FEW"})
 
 
 class RuleChange(Record):
@@ -152,7 +152,7 @@ def items_that_help(
 
     One at a time. Empty for someone whom a rule shut out, or who is a good match already.
     """
-    if record.group not in _LOW_GROUPS:
+    if record.group not in LOW_GROUPS:
         return []
     marks: Mapping[str, ItemMark] = {mark.item_id: mark for mark in record.marks}
     missing = [

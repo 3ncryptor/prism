@@ -155,6 +155,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/runs/tune-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Tuning
+         * @description Nothing is saved.
+         */
+        post: operations["preview_tuning_internal_runs_tune_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/runs/tune": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Use Tuning
+         * @description Ranks the run again with these numbers and keeps them for the job's next runs.
+         */
+        post: operations["use_tuning_internal_runs_tune_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/assistant": {
         parameters: {
             query?: never;
@@ -431,6 +471,8 @@ export interface components {
              */
             blocking: boolean;
         };
+        /** @enum {string} */
+        Group: "STRONG" | "GOOD" | "PARTIAL" | "FEW" | "NEEDS_LOOK" | "NOT_ELIGIBLE";
         /** GroupSettings */
         GroupSettings: {
             /**
@@ -571,6 +613,14 @@ export interface components {
         };
         /** @enum {string} */
         Outcome: "ANSWERED" | "NO_PROOF" | "TABLE" | "STOPPED";
+        /**
+         * PastCase
+         * @description A student whom a company took, or whom an officer added by hand.
+         */
+        PastCase: {
+            runId: components["schemas"]["Id"];
+            studentId: components["schemas"]["Id"];
+        };
         /** PreviewRequest */
         PreviewRequest: {
             /** Rules */
@@ -707,6 +757,65 @@ export interface components {
         };
         /** @enum {string} */
         ToolName: "searchProof" | "getResult" | "compareStudents" | "previewChange";
+        /**
+         * TunePreview
+         * @description `comes_in` and `leaves` are about Strong and Good together, against the saved result.
+         */
+        TunePreview: {
+            tuning: components["schemas"]["Tuning"];
+            usual: components["schemas"]["Tuning"];
+            /** Groups */
+            groups: {
+                [key: string]: number;
+            };
+            /** Scores */
+            scores: {
+                [key: string]: number;
+            }[];
+            /** Comesin */
+            comesIn: string[];
+            /** Leaves */
+            leaves: string[];
+            /** Cases */
+            cases: number;
+            /** Found */
+            found: number;
+        };
+        /** TunePreviewRequest */
+        TunePreviewRequest: {
+            runId: components["schemas"]["Id"];
+            tuning?: components["schemas"]["Tuning"] | null;
+            /**
+             * Cases
+             * @default []
+             */
+            cases: components["schemas"]["PastCase"][];
+        };
+        /** TuneRequest */
+        TuneRequest: {
+            runId: components["schemas"]["Id"];
+            tuning: components["schemas"]["Tuning"];
+        };
+        /** Tuned */
+        Tuned: {
+            /** Groups */
+            groups: {
+                [key: string]: number;
+            };
+        };
+        /** Tuning */
+        Tuning: {
+            /** Good */
+            good: number;
+            /** Strong */
+            strong: number;
+            /** Goodcoremisses */
+            goodCoreMisses: number;
+            /** Listed */
+            listed: number;
+            /** Nice */
+            nice: number;
+        };
         /** WhatIf */
         WhatIf: {
             /** Rules */
@@ -962,6 +1071,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Help"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    preview_tuning_internal_runs_tune_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TunePreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TunePreview"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    use_tuning_internal_runs_tune_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TuneRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tuned"];
                 };
             };
             /** @description Default Response */

@@ -1,6 +1,6 @@
-"""One student's results in several runs, each with what it was measured by."""
+"""Results of a few students in several runs, each with what it was measured by."""
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -25,13 +25,13 @@ class PastResult:
 
 
 def read_past_results(
-    database: Database[Fields], student_id: str, run_ids: Sequence[str]
+    database: Database[Fields], student_ids: Collection[str], run_ids: Collection[str]
 ) -> list[PastResult]:
     """A run that is not finished, or whose checklist is gone, is left out."""
     fields = {"jobId": 1, "checklistVersion": 1, "settings": 1, "addedSkills": 1}
     done = {"_id": {"$in": list(run_ids)}, "status": "DONE"}
     runs = {run["_id"]: run for run in database["runs"].find(done, fields)}
-    chosen = {"studentId": student_id, "runId": {"$in": list(runs)}}
+    chosen = {"studentId": {"$in": list(student_ids)}, "runId": {"$in": list(runs)}}
     names = {field.alias or name: 1 for name, field in StudentRecord.model_fields.items()}
     records = [
         StudentRecord.model_validate(found)

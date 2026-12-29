@@ -26,6 +26,7 @@ from prism.engine.groups import Order
 from prism.engine.match import Resume, Student, code_marks, place_by_fit
 from prism.engine.reading_watch import reading_stats, reading_warnings
 from prism.engine.run_results import Entries, rank_records
+from prism.engine.tune import with_tuning
 from prism.jobs.queue import MAX_ATTEMPTS, JobRecord, LeaseLostError
 from prism.jobs.runner import JobError, Step
 from prism.judge.unnamed_skills import PROMPT as WORK_PROMPT
@@ -41,6 +42,7 @@ from prism.models.run_record import (
     count_results,
 )
 from prism.models.settings import Settings
+from prism.models.tuning import Tuning
 from prism.retrieval.embed import VECTOR_SIZE, Vectors
 from prism.retrieval.match_vectors import embed_job
 from prism.store.database import get_database
@@ -96,7 +98,7 @@ def _start(store: RunStore, job: JobRecord, run: Fields) -> Step:
         "status": "RUNNING",
         "startedAt": datetime.now(UTC),
         "applicants": [applicant.model_dump(by_alias=True) for applicant in applicants],
-        "settings": read_settings(database).model_dump(by_alias=True),
+        "settings": _settings_for(run["jobId"]).model_dump(by_alias=True),
         "addedSkills": read_added_skills(database).model_dump(by_alias=True),
         "students": len(applicants),
         "resumes": sum(len(applicant.resumes) for applicant in applicants),
@@ -107,6 +109,14 @@ def _start(store: RunStore, job: JobRecord, run: Fields) -> Step:
     }
     store.update(job, run["_id"], changes)
     return Step.next("PLACING", {})
+
+
+def _settings_for(job_id: str) -> Settings:
+    """The usual numbers, with those the team chose for this job (section 11.10)."""
+    settings = read_settings(get_database())
+    job = get_database()["jobs"].find_one({"_id": job_id}, {"tuning": 1})
+    tuning = job and job.get("tuning")
+    return with_tuning(settings, Tuning.model_validate(tuning)) if tuning else settings
 
 
 def _is_mostly_read(applicants: Sequence[Applicant]) -> bool:

@@ -28,6 +28,16 @@ export class ShortlistRepository {
     return (await this.getCollection()).find().project<CountedEntry>(fields).toArray();
   }
 
+  /** The newest students whom a company took, or whom an officer added against Prism's group. */
+  async listTaken(limit: number): Promise<Pick<ShortlistEntry, "jobId" | "studentId">[]> {
+    return (await this.getCollection())
+      .find({ $or: [{ stage: { $in: ["OFFER", "ACCEPTED"] } }, { overrideReason: { $type: "string" } }] })
+      .project<Pick<ShortlistEntry, "jobId" | "studentId">>({ _id: 0, jobId: 1, studentId: 1 })
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .toArray();
+  }
+
   async count(jobId: string): Promise<number> {
     return (await this.getCollection()).countDocuments({ jobId });
   }

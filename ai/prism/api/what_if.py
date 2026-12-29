@@ -122,7 +122,7 @@ def what_would_help(request: HelpRequest, actor: Annotated[Actor, Depends(curren
     """One student's own past results, each with one more requirement proven. Not a prediction."""
     if actor.role != "ADMIN":
         raise ApiError(403, "FORBIDDEN", "Only an officer can see this")
-    past = read_past_results(get_database(), request.student_id, request.run_ids)
+    past = read_past_results(get_database(), [request.student_id], request.run_ids)
     return Help(
         openings=tuple(
             Opening(run_id=result.record.run_id, item_id=item.id)

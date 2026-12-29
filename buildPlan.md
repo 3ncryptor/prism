@@ -215,6 +215,7 @@ Each is still easy to change before the phase shown.
 | D123 | 2026-12-29 | **Publishing tells every student, with the same words for all** ("Acme's results are out"). The answer is inside the app. A 6 second wait with a Stop button comes before sending. Being shortlisted gets a short reveal; not being on the list is told at once, with what to fix | Owner: "all the students should get the notification, and the notification shsould be interesting". A phone message can't be taken back, and a lock screen is not private | Drawn, not built. Phone push needs the `web-push` library and a key pair, so the owner's yes. iPhones get push only after installing the app |
 | D124 | 2026-12-29 | **Four main numbers with goals, the same on Today and the Dashboard:** placed; eligible but never shortlisted; days to shortlist; offers per 10 sent. Each has a goal the team sets, the change, and one link to act | Owner: "clear KPIs for Dashboard and Analytics pages" | Drawn, not built. The goals shown (75%, 50, 2, 4) are examples |
 | D125 | 2026-12-29 | **Loading shows the shape of the page, real steps, and never invented progress.** After 10 s Prism says that you can leave and will be told. **On phones nothing scrolls sideways:** table rows become blocks, tabs become a list, students get a bar at the bottom | Owner: "the user does not feel lonly", "no unnecessary horizontal scrolls" | Drawn. Checked on all 48 screens at 320, 390, 600, 768 and 960 px |
+| D126 | 2026-12-29 | **Tuning ranks the same run again instead of making a second copy.** The run holds its numbers and the job keeps them for the next run | A copy of 500 results for each try fills the free 512 MB, and nothing is lost without it: the old numbers give back exactly the old result (tested) | Accepted. Changes one line of D117 |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -1866,7 +1867,9 @@ who gets read: with a short reading list, R could have been left out.
 - The marks from the saved readings are scored again. No resume is read again and no AI is called. The scoring code in `ai/` does it, never a copy in the browser; the preview has a copy only because it has no server.
 - The panel shows how many come in and leave, and **how many good students missed before would now be found:** students a company took, or the team added by hand, from below Good.
 - **Read that number with care.** A wide net always finds more, and sends more weak students too. With few past cases it can flatter a setting that only fits those cases. So the panel always shows both numbers, says how many cases there are, and shows nothing below 5 cases.
-- A published run can't be tuned. Tuning again makes a new version of the result, and the old one stays.
+- **Using new numbers ranks the same run again, in one transaction (D126).** The job keeps them, so its next run starts from them. The earlier numbers give back exactly the earlier result, because marks are made from the saved chances. A result that was being matched with the old numbers is refused and made again.
+- A published run can't be tuned. Hide it first.
+- Built: `ai/prism/engine/tune.py`, `ai/prism/api/tune.py`, `lib/services/tuneService.ts`. `POST /api/admin/runs/[id]/tune/preview` saves nothing; `PUT /api/admin/runs/[id]/tune` uses the numbers.
 - Policy settings (§16.6) can't be tuned here: experience, blocking rules, and the order used > related > listed.
 
 ## 12. Retrieval
@@ -3227,7 +3230,7 @@ speed, package size for Vercel, exact comparison speed.
 | 4.11 | Insights: Season, Left behind, Skills, Outcomes, with "Explain" | §8.6 | **Services and routes done 2026-12-29,** checked against the totals and planted causes of the two made-up seasons; 80 to 270 ms with 500 students on a laptop, not yet measured on Atlas. Open: the screens, and "If 30 students added proof of Docker" (I3), which needs a real recalculation by the AI service. Goal: every number opens exactly the students it counts; statistics functions match worked examples |
 | 4.12 | Extra: Explore, saved views; then "ask in words" (needs Phase 6) | §8.6 | **Explore and saved views: services and routes done 2026-12-29.** Open: the screen, its CSV export, and "ask in words". Goal: any table equals a direct database count; only listed fields are accepted |
 | 4.13 | Placement status (D114) | §21, §22 | Accepting an offer places the student everywhere; by hand works too, with undo; a placed student is not in the next run; the count is equal on every screen |
-| 4.14 | Tuning one job (D117) | §11.10 | Same settings give the same result in the panel and in a new run; under 1 s with 500 students; no AI calls; a published run refuses |
+| 4.14 | Tuning one job (D117). **Backend done 2026-12-29** | §11.10 | Same settings give the same result in the panel and in a new run; under 1 s with 500 students; no AI calls; a published run refuses |
 | 4.15 | Resume review for students (D115) | §13.4 | A review is there within a minute of upload, or the page says why not; every quote opens its line; 20 real resumes checked by a person |
 | 4.16 | Shortlisted names after publishing (D116) | §8.8, §25 | The raw answer holds only name and branch of others; the switch works; sign-up says that names can be shown |
 | 4.17 | Usual criteria for each role (D122) | §10 | A new job starts from the role's criteria; the JD wins where it differs, and the page says so; a change never touches an old job |

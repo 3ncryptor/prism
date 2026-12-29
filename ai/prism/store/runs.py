@@ -14,7 +14,10 @@ from pymongo.database import Database
 
 from prism.jobs.queue import JobRecord, LeaseLostError
 from prism.jobs.results import not_newer_than, save_result, save_results, written_by
+from prism.models.run import Group
 from prism.models.run_record import ReadState, StudentRecord, count_results
+from prism.models.settings import Settings
+from prism.models.tuning import Tuning
 
 SCHEMA_VERSION = 1
 # Large lists that only one stage needs
@@ -27,6 +30,15 @@ class RunGoneError(Exception):
     """The run was deleted while it was at work."""
 
 
+class RunPublishedError(Exception):
+    """Students see the run, so it must stay as it is."""
+
+
+class RunBusyError(Exception):
+    """Someone else changed the run in the meantime."""
+
+
+type Rank = Callable[[Sequence[StudentRecord]], list[StudentRecord]]
 type Place = Callable[[Sequence[StudentRecord]], dict[str, int]]  # everyone's position
 
 
@@ -127,12 +139,15 @@ class RunStore:
         record: StudentRecord,
         versions: Sequence[str],
         place: Place,
+        settings: Fields,
     ) -> bool:
         """Adds one student to a finished run. False if one of the resumes is not in use any more.
 
-        `place` gives everyone's position. Students see a published run, so its results stay as
-        they are and this one is kept beside them. Updating the run and the resumes first makes
-        this wait for, or run again after, anyone who publishes the run or deletes a resume.
+        `place` gives everyone's position. `settings` are the run's numbers that `record` was made
+        with: if the team has tuned the run since, it has to be made again. Students see a published
+        run, so its results stay as they are and this one is kept beside them. Updating the run and
+        the resumes first makes this wait for, or run again after, anyone who publishes the run or
+        deletes a resume.
         """
 
         def write(session: ClientSession) -> bool:
@@ -140,12 +155,14 @@ class RunStore:
             run = self._runs.find_one_and_update(
                 {"_id": record.run_id, "status": "DONE"},
                 now,
-                {"isPublished": 1},
+                {"isPublished": 1, "settings": 1},
                 return_document=ReturnDocument.AFTER,
                 session=session,
             )
             if run is None:
                 raise RunGoneError
+            if run["settings"] != settings:
+                raise RunBusyError
             in_use = {
                 "studentId": record.student_id,
                 "isPublished": True,
@@ -199,6 +216,51 @@ class RunStore:
             left = self._updates.count_documents({"runId": run_id}, session=session)
             self._runs.update_one({"_id": run_id}, {"$set": {"newResults": left}}, session=session)
             return left
+
+        with self._database.client.start_session() as session:
+            return session.with_transaction(write)
+
+    def tune(
+        self, run_id: str, settings: Settings, tuning: Tuning | None, rank: Rank
+    ) -> dict[Group, int]:
+        """Ranks every student again with these settings, all or none, and returns the groups.
+
+        The job keeps `tuning` for its next runs. None: it goes back to the usual numbers. Nothing
+        is lost: the marks come from the saved chances, so the earlier numbers give back exactly
+        the earlier result. Updating the run first makes this wait for, or run again after, anyone
+        who publishes the run or adds a student.
+        """
+
+        def write(session: ClientSession) -> dict[Group, int]:
+            change = {
+                "$set": {"settings": settings.model_dump(by_alias=True)},
+                "$currentDate": {"updatedAt": True},
+            }
+            key = {"_id": run_id, "status": "DONE"}
+            run = self._runs.find_one_and_update(
+                key, change, {"isPublished": 1, "jobId": 1}, session=session
+            )
+            if run is None:
+                raise RunGoneError
+            if run.get("isPublished"):
+                raise RunPublishedError
+            if self._updates.find_one({"runId": run_id}, {"_id": 1}, session=session):
+                raise RunBusyError  # results that waited while it was published are on their way in
+            ranked = rank(self.students(run_id, session))
+            saved = [_to_saved(student) for student in ranked]
+            now = {"$currentDate": {"updatedAt": True}}
+            self._results.bulk_write(
+                [UpdateOne(one, {"$set": values, **now}) for one, values in saved],
+                ordered=False,
+                session=session,
+            )
+            counts = count_results(ranked)
+            self._runs.update_one(key, {"$set": counts}, session=session)
+            kept = tuning and {"$set": {"tuning": tuning.model_dump(by_alias=True)}}
+            self._database["jobs"].update_one(
+                {"_id": run["jobId"]}, kept or {"$unset": {"tuning": ""}}, session=session
+            )
+            return counts["groups"]
 
         with self._database.client.start_session() as session:
             return session.with_transaction(write)

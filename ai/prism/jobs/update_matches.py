@@ -48,7 +48,7 @@ from prism.models.settings import Settings
 from prism.retrieval.match_vectors import embed_job
 from prism.store.database import get_database
 from prism.store.run_inputs import read_applicants_for_run, read_match_vectors
-from prism.store.runs import RunGoneError, RunStore
+from prism.store.runs import RunBusyError, RunGoneError, RunStore
 
 STAGE = "MATCHING"
 CATCHING_UP = "CATCHING_UP"
@@ -258,5 +258,8 @@ def _save(
         return place_records(checklist, records, settings, order)
 
     versions = [resume.version_id for resume in applicant.resumes]
-    if not store.save_later_student(job, record, versions, place):
-        logger.info("Run %s: a resume changed while it was matched", run["_id"])
+    try:
+        if not store.save_later_student(job, record, versions, place, run["settings"]):
+            logger.info("Run %s: a resume changed while it was matched", run["_id"])
+    except RunBusyError:
+        raise JobError("RUN_CHANGED", "The run was tuned while a resume was matched") from None
