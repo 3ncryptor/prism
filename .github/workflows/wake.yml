@@ -1,0 +1,19 @@
+# Atlas pauses a free database that nobody uses for 30 days. This asks for it twice a week.
+# GitHub runs schedules from the default branch only, and stops them after 60 days without a commit.
+name: Keep the demo awake
+
+on:
+  schedule:
+    - cron: "17 3 * * 1,4"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  wake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Ask for the site's health
+        # The first call after a quiet spell also starts the AI service, so it may report that as down.
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 15 --retry-all-errors https://prism-nu-rosy.vercel.app/api/health

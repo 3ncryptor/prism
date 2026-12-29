@@ -2907,12 +2907,12 @@ against the real AI service. CI runs both sides at the same time.
 
 | What | How | Kept |
 |---|---|---|
-| Whole database, files included | `uv run prism backup` on the Mac: `mongodump`, encrypted, daily when the app is in real use, and before each release | Last 7 daily, last 4 weekly |
+| Whole database, files included | `npm run backup` on the Mac (`scripts/backup.ts`): `mongodump`, encrypted with `BACKUP_KEY`, daily when the app is in real use, and before each release | Last 7 daily, last 4 weekly |
 | Demo data | Snapshot in the repo, made-up people only | In git |
 | Skill list, questions, settings, E-sets | In git | Always |
 | Vectors | Not backed up. Rebuilt from text, about 4 minutes for 1,200 resumes on the Mac [M] | n/a |
 
-- **A backup counts only after a restore.** Phase 7 restores one into an empty database and compares counts and one run's results.
+- **A backup counts only after a restore.** `npm run backup -- restore <file>` fills an empty database, then compares every count and the last run's results with what was saved. Tested 2026-12-29 on a copy of the live database: 2,137 records, the same results. A changed or cut-off file, a wrong key and a database that is not empty are refused.
 - Backups never go to the public repo or GitHub Actions files. The encryption key is stored apart from them.
 - When a student deletes their data, old copies are gone within 4 weeks. The consent text says so.
 - Loss in the worst case: one day of work.
@@ -3036,7 +3036,7 @@ speed, package size for Vercel, exact comparison speed.
 
 | # | Feature | Spec | Done when |
 |---|---|---|---|
-| 7.1 | Health, weekly wake-up, backup and restore; extra: quality page (O7) | §28, §28.1 | A restored copy matches the original |
+| 7.1 | Health, weekly wake-up, backup and restore; extra: quality page (O7) | §28, §28.1 | A restored copy matches the original. **Done 2026-12-29:** backup and restore, and the wake-up (`.github/workflows/wake.yml`, starts once it is on `main`). Left: the quality page |
 | 7.2 | Scale and failure tests | §19.5 | Results written down |
 | 7.3 | Every limit set to zero, one by one | §19.6 | The app pauses politely each time |
 | 7.4 | **Owner:** Atlas account. Repeat the 0.5 and 0.6 checks on Vercel and Atlas, then **owner approves** deploy and merge to `main` | §26 | All gates in §16.4 pass or have their planned answer; all security tests pass; works with the Mac off; rebuild from snapshot works. **Partly done 2026-12-29:** live in Mumbai with `AI_MODE=off` and made-up data, on free plans. The main flow works on the live link: JD, checklist, 60 students matched in 12 s, proof, shortlist, publish, a student's upload read in 6 s. Found there and fixed: the PDF child process could not find its packages. Left: the gates, the 0.5 and 0.6 checks, scale, backup |

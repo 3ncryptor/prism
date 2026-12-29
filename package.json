@@ -21,6 +21,7 @@
     "test:e2e": "playwright test",
     "seed": "tsx scripts/seed.ts",
     "seed:demo": "tsx scripts/seed-demo.ts",
+    "backup": "tsx scripts/backup.ts",
     "create-officer": "tsx scripts/create-officer.ts",
     "graph": "bash scripts/graphify.sh",
     "types:ai": "uv run --directory ai python -m prism.cli openapi | openapi-typescript --output lib/ai-client/types.ts"
