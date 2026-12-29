@@ -18,6 +18,8 @@ export function buildPageCsp(nonce: string, { isDev }: { isDev: boolean }): stri
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
+    // The service worker, public/sw.js. Without this line the browser would judge it by script-src.
+    "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

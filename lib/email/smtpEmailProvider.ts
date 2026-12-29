@@ -1,12 +1,10 @@
 import nodemailer, { type Transporter } from "nodemailer";
 import { getSmtpConfig, type SmtpConfig } from "@/lib/config/env";
 import {
-  buildOfficerInviteEmailHtml,
-  buildOfficerInviteEmailText,
-  buildPasswordResetEmailHtml,
-  buildPasswordResetEmailText,
-  buildVerificationEmailHtml,
-  buildVerificationEmailText,
+  buildPasswordResetEmail,
+  buildTeamInviteEmail,
+  buildVerificationEmail,
+  type Email,
 } from "@/lib/email/emailTemplates";
 import type { EmailProvider } from "@/lib/email/emailProvider";
 
@@ -26,33 +24,19 @@ export class SmtpEmailProvider implements EmailProvider {
   }
 
   async sendPasswordResetEmail(to: string, resetUrl: string): Promise<void> {
-    await this.transporter.sendMail({
-      from: this.from,
-      to,
-      subject: "Reset your Prism password",
-      html: buildPasswordResetEmailHtml(resetUrl),
-      text: buildPasswordResetEmailText(resetUrl),
-    });
+    await this.send(to, buildPasswordResetEmail(resetUrl));
   }
 
   async sendVerificationEmail(to: string, verifyUrl: string): Promise<void> {
-    await this.transporter.sendMail({
-      from: this.from,
-      to,
-      subject: "Verify your Prism email",
-      html: buildVerificationEmailHtml(verifyUrl),
-      text: buildVerificationEmailText(verifyUrl),
-    });
+    await this.send(to, buildVerificationEmail(verifyUrl));
   }
 
   async sendOfficerInviteEmail(to: string, joinUrl: string): Promise<void> {
-    await this.transporter.sendMail({
-      from: this.from,
-      to,
-      subject: "You are invited to run placements in Prism",
-      html: buildOfficerInviteEmailHtml(joinUrl),
-      text: buildOfficerInviteEmailText(joinUrl),
-    });
+    await this.send(to, buildTeamInviteEmail(joinUrl));
+  }
+
+  private async send(to: string, email: Email): Promise<void> {
+    await this.transporter.sendMail({ from: this.from, to, ...email });
   }
 }
 

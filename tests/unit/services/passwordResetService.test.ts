@@ -1,4 +1,4 @@
-import { buildPasswordResetEmailHtml, buildPasswordResetEmailText } from "@/lib/email/emailTemplates";
+import { buildPasswordResetEmail } from "@/lib/email/emailTemplates";
 import {
   requestPasswordReset,
   resetPassword,
@@ -95,8 +95,9 @@ describe("requestPasswordReset", () => {
     const minutes = (deps.tokens.create.mock.calls[0][0].expiresAt.getTime() - before) / 60_000;
     expect(minutes).toBeGreaterThanOrEqual(30);
     expect(minutes).toBeLessThan(31);
-    expect(buildPasswordResetEmailText("link")).toContain("within 30 minutes");
-    expect(buildPasswordResetEmailHtml("link")).toContain("expires in 30 minutes");
+    const email = buildPasswordResetEmail("https://prism.example.edu/reset-password?token=x");
+    expect(email.text).toContain("works for 30 minutes");
+    expect(email.html).toContain("works for 30 minutes");
   });
 
   it("never persists the raw token — only its hash reaches the repository", async () => {

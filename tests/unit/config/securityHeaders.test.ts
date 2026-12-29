@@ -11,7 +11,7 @@ describe("buildPageCsp", () => {
   });
 
   it("denies frames, plugins, a changed base address and forms to other sites", () => {
-    for (const rule of ["frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'"]) {
+    for (const rule of ["frame-ancestors 'none'", "worker-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'"]) {
       expect(live).toContain(rule);
     }
   });

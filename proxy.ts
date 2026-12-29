@@ -32,6 +32,6 @@ export default function proxy(request: NextRequest, event: NextFetchEvent) {
 }
 
 export const config = {
-  // Every page. API answers get their own policy in next.config.ts.
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  // Every page. API answers get their own policy in next.config.ts. The files in public/ are the same for everyone.
+  matcher: ["/((?!api|_next/static|_next/image|icons/|email/|sw.js|offline.html|manifest.webmanifest).*)"],
 };

@@ -1,6 +1,7 @@
 import { DeleteAccount } from "@/app/account/_components/DeleteAccount";
 import { NameForm } from "@/app/account/_components/NameForm";
 import { PasswordForm } from "@/app/account/_components/PasswordForm";
+import { InstallApp } from "@/components/install/InstallApp";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { requireSignedIn } from "@/lib/auth/guard";
 import { getAccount } from "@/lib/services/accountService";
@@ -16,6 +17,7 @@ export default async function AccountPage() {
       <PageHeader title="Account" summary={email} />
       <NameForm name={name} isStudent={role === "STUDENT"} />
       <PasswordForm />
+      <InstallApp />
       <DeleteAccount isStudent={role === "STUDENT"} />
     </div>
   );
