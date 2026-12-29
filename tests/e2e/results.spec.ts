@@ -455,6 +455,17 @@ test("a student's page says what would have opened a job, with a note to copy", 
   }
 });
 
+const addSent = (jobId: string, ids: string[]) =>
+  withDatabase((db) => {
+    const now = new Date();
+    return db.collection<{ _id: string }>("shortlists").insertMany(
+      ids.map((studentId) => ({
+        _id: randomUUID(), jobId, studentId, note: "", overrideReason: null, sentGroup: "GOOD", addedBy: "officer", createdAt: now, updatedAt: now,
+        stage: "SENT", stoppedBy: null, stageDates: { SENT: now },
+      })),
+    );
+  });
+
 /** Two students sent a list to a company: one accepted, one stopped after the test. */
 async function addOutcomes(jobId: string, ids: string[]): Promise<string> {
   return withDatabase(async (db) => {
@@ -506,3 +517,56 @@ for (const look of LOOKS) {
     await context.close();
   });
 }
+
+test("a pasted reply of 12 names is recorded in one go, and outcomes can be corrected", async ({ page }) => {
+  const names = Array.from({ length: 13 }, (_, index) => `Reply${String.fromCharCode(65 + index)} Sharma`);
+  const { jobId, ids } = await addRun(names.map((name) => ({ name, group: "GOOD" as const })));
+  await openAsOfficer(page);
+  await page.goto(`/admin/jobs/${jobId}/outcomes`);
+  await expect(page.getByRole("heading", { name: "Acme does not have the list yet" })).toBeVisible();
+  await expectAccessible(page, "outcomes before sending");
+  await addSent(jobId, ids);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "0 of 13 are placed at Acme" })).toBeVisible();
+
+  await test.step("paste", async () => {
+    const started = Date.now();
+    await page.getByRole("link", { name: "Paste a reply" }).click();
+    await page.getByLabel("Names or emails").fill([...names.slice(0, 12), "Zoya Khan"].join("\n"));
+    await page.getByRole("button", { name: "Record", exact: true }).click();
+    await expect(page.getByText("12 students recorded: Interviewed")).toBeVisible();
+    expect(Date.now() - started).toBeLessThan(30_000);
+    await expect(page.getByText("is not a name on this list")).toBeVisible();
+    await expectAccessible(page, "a pasted reply");
+    await page.getByRole("link", { name: "Done", exact: true }).click();
+    await expect(page.getByRole("button", { name: "12 Interviewed" })).toBeVisible();
+  });
+
+  await test.step("a reason for the one left behind", async () => {
+    await page.getByRole("button", { name: "Pick a reason: ReplyM Sharma" }).click();
+    await page.getByRole("menuitem", { name: "After the test" }).click();
+    await expect(page.getByRole("row", { name: "ReplyM Sharma" })).toContainText("After the test");
+  });
+
+  await test.step("accept, with the package", async () => {
+    await page.getByLabel("Select ReplyA Sharma").check();
+    await expectAccessible(page, "outcomes with a selection");
+    await page.getByRole("button", { name: "Move to" }).click();
+    await page.getByRole("menuitem", { name: "Accepted" }).click();
+    await expect(page.getByRole("heading", { name: "1 of 13 are placed at Acme" })).toBeVisible();
+    await page.getByLabel("Package of ReplyA Sharma").fill("12.5");
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  });
+
+  await test.step("a wrong move back asks first", async () => {
+    await page.getByLabel("Select ReplyA Sharma").check();
+    await page.getByRole("button", { name: "Move to" }).click();
+    await page.getByRole("menuitem", { name: "Interviewed" }).click();
+    await expect(page.getByText("ReplyA Sharma did not change: already further than this.")).toBeVisible();
+    await page.getByRole("button", { name: "Move back anyway" }).click();
+    await expect(page.getByRole("heading", { name: "0 of 13 are placed at Acme" })).toBeVisible();
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectAccessible(page, "outcomes on a phone");
+});

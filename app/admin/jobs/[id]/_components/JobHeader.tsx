@@ -6,12 +6,13 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { cn } from "@/lib/cn";
 import type { JobSteps } from "@/lib/services/jobService";
 
-/** In the order the work is done. Outcomes joins here when step U5 builds it. */
+/** In the order the work is done. */
 const STEPS = [
   { step: "criteria", path: "checklist", label: "Criteria" },
   { step: "matches", path: "results", label: "Matches" },
   { step: "shortlist", path: "shortlist", label: "Shortlist" },
   { step: "share", path: "share", label: "Share" },
+  { step: "outcomes", path: "outcomes", label: "Outcomes" },
 ] as const;
 
 interface JobHeaderProps {
@@ -36,7 +37,7 @@ export function JobHeader({ job, company, step: current, status, action }: JobHe
         }
       />
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2.5 border-b border-line py-2.5 frame:sticky frame:top-0 frame:z-10 frame:bg-panel">
-        <nav aria-label="Steps of this job" className="-ml-2 flex max-w-full gap-0.5 max-sm:w-full max-sm:justify-between">
+        <nav aria-label="Steps of this job" className="-ml-2 flex max-w-full gap-0.5 max-sm:w-full max-sm:justify-between max-sm:text-small">
           {STEPS.map(({ step, path, label }, index) => {
             const isDone = job.steps[step];
             const isCurrent = step === current;

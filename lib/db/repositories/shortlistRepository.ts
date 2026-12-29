@@ -5,7 +5,7 @@ import type { CountedEntry } from "@/lib/today/kpis";
 import { shortlistEntrySchema, type ShortlistEntry } from "@/lib/schemas/shortlist";
 
 /** What happened to one student after sending. */
-export type OutcomeFields = Pick<ShortlistEntry, "stage" | "stoppedBy" | "stageDates" | "sentGroup">;
+export type OutcomeFields = Pick<ShortlistEntry, "stage" | "stoppedBy" | "stageDates" | "sentGroup" | "lakhs">;
 type Changes = Partial<Pick<ShortlistEntry, "note" | "overrideReason">>;
 
 export class ShortlistRepository {

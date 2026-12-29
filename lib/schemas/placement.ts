@@ -25,10 +25,13 @@ export type Placement = z.infer<typeof placementSchema>;
 const MAX_LAKHS = 1000;
 const name = (missing: string) => z.string(missing).trim().min(1, missing).max(100, "Use at most 100 characters.");
 
+/** In lakh a year. */
+export const packageSchema = z.number("Enter a number, such as 8.5.").positive("Enter a number above 0.").max(MAX_LAKHS, `Enter ${MAX_LAKHS} or less, in lakh a year.`).nullable();
+
 export const placementInputSchema = z.object({
   company: name("Enter the company."),
   role: name("Enter the role."),
-  lakhs: z.number("Enter a number, such as 8.5.").positive("Enter a number above 0.").max(MAX_LAKHS, `Enter ${MAX_LAKHS} or less, in lakh a year.`).nullable().default(null),
+  lakhs: packageSchema.default(null),
   on: z.iso.date("Choose the day."),
 });
 export type PlacementInput = z.infer<typeof placementInputSchema>;

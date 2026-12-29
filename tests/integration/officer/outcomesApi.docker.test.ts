@@ -68,6 +68,23 @@ describe("outcomes after sending", () => {
     });
   });
 
+  it("keeps the package of an accepted offer, for one student at a time", async () => {
+    const { jobId, ids } = await addList(["Asha Rao", "Bela Iyer"]);
+    dataOf(await api.recordOutcomes(jobId, { studentIds: ids, stage: "ACCEPTED" }));
+    dataOf(await api.recordOutcomes(jobId, { studentIds: [ids[0]], stage: "ACCEPTED", lakhs: 12.5 }));
+    // Recorded again without a package: the known one stays.
+    dataOf(await api.recordOutcomes(jobId, { studentIds: ids, stage: "ACCEPTED" }));
+    expect((await entry(ids[0]))?.lakhs).toBe(12.5);
+    expect((await entry(ids[1]))?.lakhs).toBeNull();
+    expect(dataOf(await api.student(ids[0])).placement).toMatchObject({ lakhs: 12.5, isByHand: false });
+
+    for (const wrong of [{ studentIds: ids, stage: "ACCEPTED", lakhs: 5 }, { studentIds: [ids[0]], stage: "OFFER", lakhs: 5 }, { studentIds: [ids[0]], stage: "ACCEPTED", lakhs: -1 }]) {
+      expect(codeOf(await api.recordOutcomes(jobId, wrong))).toEqual([400, "INVALID"]);
+    }
+    dataOf(await api.recordOutcomes(jobId, { studentIds: [ids[0]], stage: "OFFER", isCorrection: true }));
+    expect((await entry(ids[0]))?.lakhs).toBeNull();
+  });
+
   it("does not let a late reply undo an offer, but lets an officer correct a mistake", async () => {
     const { jobId, ids } = await addList(["Asha Rao", "Bela Iyer"]);
     dataOf(await api.recordOutcomes(jobId, { studentIds: [ids[0]], stage: "OFFER" }));

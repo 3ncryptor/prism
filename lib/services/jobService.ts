@@ -44,6 +44,8 @@ export interface JobSteps {
   shortlist: boolean;
   /** The company has everyone on it, and students can see their result. */
   share: boolean;
+  /** Everyone who was sent accepted, or has a reason why not. */
+  outcomes: boolean;
 }
 
 /** Everything about one job, read together. */
@@ -151,6 +153,7 @@ export async function getJob(
     matches: entries.length > 0,
     shortlist: sent > 0,
     share: sent > 0 && sent === entries.length && publishedId !== null,
+    outcomes: sent > 0 && entries.every(({ stage, stoppedBy }) => stage === null || stage === "ACCEPTED" || stoppedBy !== null),
   };
   const matchedVersion = latest && latest.status !== "FAILED" ? latest.checklistVersion : null;
   return {

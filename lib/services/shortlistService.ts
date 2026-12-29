@@ -15,7 +15,7 @@ import { findSettled } from "@/lib/services/settlementService";
 export type ShortlistEntryView = Pick<ShortlistEntry, "studentId" | "note" | "overrideReason">;
 
 export interface ShortlistRow
-  extends ShortlistEntryView, Pick<ShortlistEntry, "stage" | "stoppedBy" | "stageDates">, Pick<ResultRow, "name" | "core" | "confidence"> {
+  extends ShortlistEntryView, Pick<ShortlistEntry, "stage" | "stoppedBy" | "stageDates" | "lakhs">, Pick<ResultRow, "name" | "core" | "confidence"> {
   email: string;
   /** Null when the newest run has no result for this student. */
   group: Group | null;
@@ -93,8 +93,8 @@ export async function getShortlist(jobId: string): Promise<{ rows: ShortlistRow[
     const { name, email, availableForPlacement } = user;
     const warning = availableForPlacement === false ? "WITHDREW" : elsewhere.has(entry.studentId) ? "PLACED" : null;
     const { group = null, core = null, confidence = null } = result ?? {};
-    const { stage, stoppedBy, stageDates } = entry;
-    return [{ ...toView(entry), stage, stoppedBy, stageDates, name, email, group, core, confidence, warning } satisfies ShortlistRow];
+    const { stage, stoppedBy, stageDates, lakhs } = entry;
+    return [{ ...toView(entry), stage, stoppedBy, stageDates, lakhs, name, email, group, core, confidence, warning } satisfies ShortlistRow];
   });
   return { rows: inOrder(rows, resultOf), strong: counts.STRONG ?? 0 };
 }

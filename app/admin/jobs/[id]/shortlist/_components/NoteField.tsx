@@ -1,5 +1,4 @@
 import { useState } from "react";
-import styles from "./NoteField.module.css";
 
 const MAX_NOTE = 300;
 
@@ -29,7 +28,7 @@ export function NoteField({ name, saved, onSave }: NoteFieldProps) {
     <>
       <input
         type="text"
-        className={styles.note}
+        className="min-h-(--control) w-full rounded-lg border border-line-strong bg-float px-2 placeholder:text-soft"
         aria-label={`Note about ${name}`}
         placeholder="Add a note"
         maxLength={MAX_NOTE}
@@ -38,7 +37,7 @@ export function NoteField({ name, saved, onSave }: NoteFieldProps) {
         onBlur={save}
         onKeyDown={(event) => event.key === "Enter" && save()}
       />
-      <span role="status" className="muted small">
+      <span role="status" className="text-small text-soft">
         {state}
       </span>
     </>

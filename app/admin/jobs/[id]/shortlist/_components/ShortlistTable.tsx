@@ -1,16 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { NoteField } from "@/app/admin/jobs/[id]/shortlist/_components/NoteField";
 import { ConfidenceChip } from "@/components/shared/ConfidenceChip";
 import { Button } from "@/components/ui/Button";
 import { Message, Status } from "@/components/ui/Status";
 import { Table } from "@/components/ui/Table";
+import { cn } from "@/lib/cn";
 import { toCells } from "@/lib/export/shortlistCsv";
 import { callApi } from "@/lib/http/postJson";
 import type { ShortlistRow } from "@/lib/services/shortlistService";
-import styles from "./ShortlistTable.module.css";
 
 const WARNINGS = {
   WITHDREW: "Not available for placement any more",
@@ -39,14 +40,14 @@ export function ShortlistTable({ jobId, rows }: { jobId: string; rows: Shortlist
         {rows.length} {rows.length === 1 ? "student" : "students"} on the list
       </h2>
       {warned > 0 && (
-        <p className={styles.warning}>
+        <p className="mt-3.5">
           <Status tone="warning" icon="warning">
             {warned === 1 ? "One student may not want this job any more." : `${warned} students may not want this job any more.`} Check before you send the list.
           </Status>
         </p>
       )}
       {message && <Message tone={message.tone}>{message.text}</Message>}
-      <div className={styles.table}>
+      <div className="mt-3.5">
         <Table caption="Shortlist" stacks>
           <thead>
             <tr>
@@ -66,9 +67,9 @@ export function ShortlistTable({ jobId, rows }: { jobId: string; rows: Shortlist
               const cells = toCells(row);
               return (
                 <tr key={row.studentId}>
-                  <th scope="row" className={styles.student}>
-                    {cells.student}
-                    <span className="muted small">{cells.email}</span>
+                  <th scope="row" className="wrap-anywhere sm:max-w-70">
+                    <Link href={`/admin/students/${row.studentId}`}>{cells.student}</Link>
+                    <span className="block text-small font-normal text-soft">{cells.email}</span>
                     {row.warning && (
                       <Status tone="warning" icon="warning">
                         {WARNINGS[row.warning]}
@@ -78,13 +79,13 @@ export function ShortlistTable({ jobId, rows }: { jobId: string; rows: Shortlist
                   <td data-label="Group">{cells.group}</td>
                   <td data-label="Core">{cells.core}</td>
                   <td data-label="Confidence">{row.confidence && <ConfidenceChip level={row.confidence} />}</td>
-                  <td className={styles.note}>
+                  <td className="min-w-44">
                     <NoteField name={cells.student} saved={row.note} onSave={(note) => saveNote(row.studentId, note)} />
                   </td>
-                  <td className={styles.reason}>
+                  <td className={cn("wrap-anywhere sm:max-w-52", !cells.reason && "max-sm:hidden!")}>
                     {cells.reason && (
                       <>
-                        <span className={`muted small ${styles.phoneLabel}`}>Why added: </span>
+                        <span className="text-small text-soft sm:hidden">Why added: </span>
                         {cells.reason}
                       </>
                     )}

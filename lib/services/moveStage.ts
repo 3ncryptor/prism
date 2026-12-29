@@ -5,7 +5,7 @@ import { STAGES, stageRank, type OutcomeInput, type ShortlistEntry } from "@/lib
 export type MoveProblem = "FURTHER" | "NOT_SENT" | "ACCEPTED";
 
 type Move = Pick<OutcomeInput, "stage" | "reason" | "isCorrection"> & { date: Date; isDateGiven: boolean };
-type Moved = Omit<OutcomeFields, "sentGroup">;
+type Moved = Omit<OutcomeFields, "sentGroup" | "lakhs">;
 
 /**
  * What an answer of the company changes. A late reply never moves anyone back. Another stage takes the

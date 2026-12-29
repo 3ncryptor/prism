@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { packageSchema } from "@/lib/schemas/placement";
 import { GROUPS } from "@/lib/schemas/run";
 
 const MAX_NOTE = 300;
@@ -30,6 +31,8 @@ export const shortlistEntrySchema = z.object({
   stageDates: z.partialRecord(stageSchema, z.date()),
   /** Prism's group when the list was sent. A later run must not change what we learn from the outcome. */
   sentGroup: z.enum(GROUPS).nullish().transform((group) => group ?? null),
+  /** The package of an accepted offer, in lakh a year. */
+  lakhs: z.number().nullish().transform((lakhs) => lakhs ?? null),
   addedBy: z.string(),
   createdAt: z.date(),
   updatedAt: z.date(),
@@ -66,6 +69,7 @@ export const outcomeInputSchema = z
     reason: z.enum(STOP_REASONS, "Choose a reason from the list.").nullable().optional(),
     /** The day it happened. Today when it is missing. */
     on: z.iso.date("Write the day as 2026-12-29.").optional(),
+    lakhs: packageSchema.optional(),
     /** Only a correction moves someone back to an earlier stage. */
     isCorrection: z.boolean().default(false),
   })
@@ -78,5 +82,9 @@ export const outcomeInputSchema = z
   .refine(({ stage, reason }) => !(reason && (stage === "ACCEPTED" || stage === null)), {
     path: ["reason"],
     message: "Someone who accepted, or was never sent, was not stopped.",
+  })
+  .refine(({ lakhs, stage, studentIds }) => lakhs === undefined || (stage === "ACCEPTED" && studentIds?.length === 1), {
+    path: ["lakhs"],
+    message: "A package belongs to one student who accepted.",
   });
 export type OutcomeInput = z.infer<typeof outcomeInputSchema>;

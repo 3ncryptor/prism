@@ -4,7 +4,7 @@ import type { ShortlistRow } from "@/lib/services/shortlistService";
 
 const row = (fields: Partial<ShortlistRow> = {}): ShortlistRow => ({
   studentId: "s", name: "Asha Verma", email: "asha@college.example", group: "STRONG", core: { used: 2, total: 2, unchecked: 0 },
-  confidence: "HIGH", note: "", overrideReason: null, warning: null, stage: null, stoppedBy: null, stageDates: {}, ...fields,
+  confidence: "HIGH", note: "", overrideReason: null, warning: null, stage: null, stoppedBy: null, stageDates: {}, lakhs: null, ...fields,
 });
 
 it("has a heading and one line per student, in the words of the screen", () => {

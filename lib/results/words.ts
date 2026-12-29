@@ -1,4 +1,5 @@
 import type { Rule } from "@/lib/schemas/checklist";
+import type { Stage, StopReason } from "@/lib/schemas/shortlist";
 import type { PlacementStatus } from "@/lib/schemas/placement";
 import type { Group } from "@/lib/schemas/run";
 import type { MarkAnswer } from "@/lib/results/marks";
@@ -18,6 +19,17 @@ export const GROUP_NAMES: Record<Group, string> = {
 export const PLACEMENT_NAMES: Record<PlacementStatus, string> = { PLACED: "Placed", IN_PROCESS: "In process", NOT_PLACED: "Not placed" };
 
 export type Confidence = "HIGH" | "MEDIUM" | "LOW";
+export const STAGE_NAMES: Record<Stage, string> = { SENT: "Sent", INTERVIEWED: "Interviewed", OFFER: "Offer", ACCEPTED: "Accepted" };
+
+export const REASON_NAMES: Record<StopReason, string> = {
+  TEST: "After the test",
+  INTERVIEW_DEPTH: "Interview, not enough depth",
+  COMMUNICATION: "Interview, communication",
+  WITHDREW: "Student withdrew",
+  ROLE_FILLED: "Role already filled",
+  OTHER: "Another reason",
+};
+
 export const CONFIDENCE_NAMES: Record<Confidence, string> = { HIGH: "High", MEDIUM: "Medium", LOW: "Low" };
 
 /** Core requirements with proof of use. */

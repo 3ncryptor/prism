@@ -2,10 +2,8 @@ import Link from "next/link";
 import { shortOf } from "@/app/admin/students/[id]/_components/studentWords";
 import { Status } from "@/components/ui/Status";
 import { Table } from "@/components/ui/Table";
-import { GROUP_NAMES } from "@/lib/results/words";
+import { GROUP_NAMES, STAGE_NAMES } from "@/lib/results/words";
 import type { StudentJob } from "@/lib/services/studentDetailService";
-
-const STAGE_WORDS = { SENT: "Sent", INTERVIEWED: "Interviewed", OFFER: "Offer", ACCEPTED: "Accepted" } as const;
 
 export function StudentJobs({ jobs }: { jobs: StudentJob[] }) {
   return (
@@ -44,7 +42,7 @@ export function StudentJobs({ jobs }: { jobs: StudentJob[] }) {
 
 function ShortlistState({ shortlist }: Pick<StudentJob, "shortlist">) {
   if (!shortlist) return <span className="text-soft">Not on it</span>;
-  const words = shortlist.stage ? STAGE_WORDS[shortlist.stage] : "On it, not sent";
+  const words = shortlist.stage ? STAGE_NAMES[shortlist.stage] : "On it, not sent";
   if (shortlist.stoppedBy) return <Status tone="quiet">{words}, then stopped</Status>;
   return <Status tone="good">{words}</Status>;
 }

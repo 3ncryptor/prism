@@ -50,7 +50,7 @@ export async function recordOutcomes(jobId: string, input: OutcomeInput, officer
       return entry ? [{ person, entry, moved: moveStage(entry, { ...input, date, isDateGiven: input.on !== undefined }) }] : [];
     });
     const good = moves.flatMap(({ person, entry, moved }) => (typeof moved === "string" ? [] : [{ person, entry, moved }]));
-    const changes = good.map(({ entry, moved }) => ({ id: entry._id, fields: { ...moved, sentGroup: sentGroupOf(entry, moved.stage, groups) } }));
+    const changes = good.map(({ entry, moved }) => ({ id: entry._id, fields: { ...moved, lakhs: packageOf(entry, moved.stage, input.lakhs), sentGroup: sentGroupOf(entry, moved.stage, groups) } }));
     await shortlistRepository.saveOutcomes(changes, session);
     return {
       recorded: good.map(({ person }) => person),
@@ -109,6 +109,12 @@ function pick(studentIds: string[], people: Person[]): PastedMatch {
 async function groupsOf(jobId: string): Promise<Map<string, Group>> {
   const run = await runRepository.findShown(jobId);
   return run ? runResultRepository.listGroups(run._id) : new Map();
+}
+
+/** Kept until someone changes it, and gone with a correction that takes the acceptance back. */
+function packageOf(entry: ShortlistEntry, stage: Stage | null, given: number | null | undefined): number | null {
+  if (stage !== "ACCEPTED") return null;
+  return given === undefined ? entry.lakhs : given;
 }
 
 /** Fixed when the list is sent. */

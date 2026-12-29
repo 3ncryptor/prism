@@ -135,7 +135,7 @@ export async function getStudentDetail(studentId: string, officerId: string): Pr
     const accepted = entries.find(({ stage }) => stage === "ACCEPTED");
     const job = accepted && jobOf.get(accepted.jobId);
     if (job) {
-      return { company: companyOf.get(job.companyId) ?? "", role: job.title, lakhs: null, placedOn: accepted.stageDates.ACCEPTED ?? null, isByHand: false };
+      return { company: companyOf.get(job.companyId) ?? "", role: job.title, lakhs: accepted.lakhs, placedOn: accepted.stageDates.ACCEPTED ?? null, isByHand: false };
     }
     return byHand ? { company: byHand.company, role: byHand.role, lakhs: byHand.lakhs, placedOn: byHand.placedOn, isByHand: true } : null;
   };
