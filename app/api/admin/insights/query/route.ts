@@ -1,3 +1,7 @@
-// Not built yet. Feature 4.12: POST a table from allowed fields
-// Spec: buildPlan.md section 22.
-export {};
+import { officerRoute } from "@/lib/http/apiRoute";
+import { readJson } from "@/lib/http/errors";
+import { ok } from "@/lib/http/result";
+import { exploreInputSchema } from "@/lib/schemas/insights";
+import { explore } from "@/lib/services/exploreService";
+
+export const POST = officerRoute(async ({ request }) => ok(await explore(await readJson(request, exploreInputSchema))));

@@ -6,3 +6,6 @@ export function nullish<T extends z.ZodTypeAny>(schema: T) {
     .nullish()
     .transform((value) => value ?? undefined) as unknown as z.ZodOptional<T>;
 }
+
+/** In an address everything is text, and an empty field means "not used". */
+export const optional = <T extends z.ZodType>(schema: T) => z.preprocess((value) => (value === "" ? undefined : value), schema.optional());

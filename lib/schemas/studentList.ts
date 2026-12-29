@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { BRANCHES } from "@/lib/config/branches";
 import { resumeRoleSchema } from "@/lib/schemas/resume";
+import { optional } from "@/lib/schemas/zodHelpers";
 
 /** The ready-made filters of O9. "Placed" comes with the outcomes of feature 4.9. */
 export const STUDENT_VIEWS = ["ALL", "NOT_SHORTLISTED", "NO_RESUME"] as const;
@@ -9,8 +10,6 @@ export type StudentView = (typeof STUDENT_VIEWS)[number];
 export const OTHER_BRANCH = "OTHER";
 const MAX_CGPA = 10;
 
-/** In an address everything is text, and an empty field means "not used". */
-const optional = <T extends z.ZodType>(schema: T) => z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
 const cgpa = optional(z.coerce.number("Enter a number.").min(0, "Enter 0 or more.").max(MAX_CGPA, `Enter ${MAX_CGPA} or less.`));
 
 export const studentFilterSchema = z.object({

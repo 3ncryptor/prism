@@ -14,6 +14,8 @@ import * as result from "@/app/api/admin/runs/[id]/results/[studentId]/route";
 import * as resumeFile from "@/app/api/admin/resumes/[id]/file/route";
 import * as shortlist from "@/app/api/admin/jobs/[id]/shortlist/[studentId]/route";
 import * as exported from "@/app/api/admin/jobs/[id]/export/route";
+import * as outcomes from "@/app/api/admin/jobs/[id]/outcomes/route";
+import type { JobOutcomes, OutcomeAnswer } from "@/lib/services/outcomeService";
 import type { ChecklistPreview } from "@/lib/services/checklistService";
 import type { CompanyRow, CompanyView, getCompany } from "@/lib/services/companyService";
 import type { ChecklistView, getJob, JobView } from "@/lib/services/jobService";
@@ -90,6 +92,9 @@ export const officerApi = {
     read<{ studentId: string }>(
       await shortlist.DELETE(request(`/api/admin/jobs/${id}/shortlist/${studentId}`, { method: "DELETE" }), of(id, studentId)),
     ),
+  outcomes: async (id: string) => read<JobOutcomes>(await outcomes.GET(request(`/api/admin/jobs/${id}/outcomes`), at(id))),
+  recordOutcomes: async (id: string, input: unknown) =>
+    read<OutcomeAnswer>(await outcomes.POST(request(`/api/admin/jobs/${id}/outcomes`, json("POST", input)), at(id))),
   exportList: async (id: string, format = "csv") =>
     readDownload(await exported.GET(request(`/api/admin/jobs/${id}/export?format=${format}`), at(id))),
 };

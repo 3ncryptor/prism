@@ -12,7 +12,8 @@ import { findContext, toRows, type ResultRow } from "@/lib/services/resultServic
 
 export type ShortlistEntryView = Pick<ShortlistEntry, "studentId" | "note" | "overrideReason">;
 
-export interface ShortlistRow extends ShortlistEntryView, Pick<ResultRow, "name" | "core" | "confidence"> {
+export interface ShortlistRow
+  extends ShortlistEntryView, Pick<ShortlistEntry, "stage" | "stoppedBy" | "stageDates">, Pick<ResultRow, "name" | "core" | "confidence"> {
   email: string;
   /** Null when the newest run has no result for this student. */
   group: Group | null;
@@ -48,10 +49,13 @@ export async function saveEntry(jobId: string, studentId: string, input: Shortli
   return toView(entry);
 }
 
-/** Removing someone who isn't there is fine: two officers may do it together. */
+/** Removing someone who isn't there is fine: two officers may do it together. What was sent stays on record. */
 export async function removeEntry(jobId: string, studentId: string, officerId: string): Promise<void> {
   if (!(await jobRepository.findById(jobId))) throw new JobNotFoundError();
-  const removed = await shortlistRepository.remove(jobId, studentId);
+  const removed = await shortlistRepository.removeUnsent(jobId, studentId);
+  if (!removed && (await shortlistRepository.find(jobId, studentId))) {
+    throw new ApiError("CONFLICT", "This student was already sent. Correct the stage first if that is wrong.");
+  }
   if (removed) await recordAudit({ action: "SHORTLIST_REMOVED", actorId: officerId, targetId: removed });
 }
 
@@ -81,7 +85,8 @@ export async function getShortlist(jobId: string): Promise<{ rows: ShortlistRow[
     const { name, email, availableForPlacement } = user;
     const warning = availableForPlacement === false ? "WITHDREW" : placed.has(entry.studentId) ? "PLACED" : null;
     const { group = null, core = null, confidence = null } = result ?? {};
-    return [{ ...toView(entry), name, email, group, core, confidence, warning } satisfies ShortlistRow];
+    const { stage, stoppedBy, stageDates } = entry;
+    return [{ ...toView(entry), stage, stoppedBy, stageDates, name, email, group, core, confidence, warning } satisfies ShortlistRow];
   });
   return { rows: inOrder(rows, resultOf), strong: counts.STRONG ?? 0 };
 }

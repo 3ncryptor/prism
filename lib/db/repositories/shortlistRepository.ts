@@ -1,15 +1,17 @@
 import { randomUUID } from "node:crypto";
-import type { Collection } from "mongodb";
+import type { ClientSession, Collection } from "mongodb";
 import { getDb } from "@/lib/db/client";
 import { shortlistEntrySchema, type ShortlistEntry } from "@/lib/schemas/shortlist";
 
+/** What happened to one student after sending. */
+export type OutcomeFields = Pick<ShortlistEntry, "stage" | "stoppedBy" | "stageDates" | "sentGroup">;
 type Changes = Partial<Pick<ShortlistEntry, "note" | "overrideReason">>;
 
 export class ShortlistRepository {
   constructor(private readonly getCollection: () => Promise<Collection<ShortlistEntry>>) {}
 
-  async list(jobId: string): Promise<ShortlistEntry[]> {
-    const entries = await (await this.getCollection()).find({ jobId }).sort({ createdAt: 1 }).toArray();
+  async list(jobId: string, session?: ClientSession): Promise<ShortlistEntry[]> {
+    const entries = await (await this.getCollection()).find({ jobId }, { session }).sort({ createdAt: 1 }).toArray();
     return entries.map((entry) => shortlistEntrySchema.parse(entry));
   }
 
@@ -26,7 +28,7 @@ export class ShortlistRepository {
   async save(key: Pick<ShortlistEntry, "jobId" | "studentId">, changes: Changes, officerId: string): Promise<ShortlistEntry> {
     const now = new Date();
     const first = {
-      _id: randomUUID(), note: "", overrideReason: null, stage: null, stoppedBy: null, stageDates: {}, addedBy: officerId, createdAt: now,
+      _id: randomUUID(), note: "", overrideReason: null, stage: null, stoppedBy: null, stageDates: {}, sentGroup: null, addedBy: officerId, createdAt: now,
     };
     // MongoDB refuses a field that is both set and given a first value.
     const others = Object.fromEntries(Object.entries(first).filter(([name]) => !(name in changes)));
@@ -38,9 +40,17 @@ export class ShortlistRepository {
     return shortlistEntrySchema.parse(saved);
   }
 
-  /** The removed entry's ID, or null when there was none. */
-  async remove(jobId: string, studentId: string): Promise<string | null> {
-    const removed = await (await this.getCollection()).findOneAndDelete({ jobId, studentId });
+  /** All in one call. Read the entries in the same session, so two officers can't undo each other unseen. */
+  async saveOutcomes(changes: { id: string; fields: OutcomeFields }[], session: ClientSession): Promise<void> {
+    if (changes.length === 0) return;
+    const updatedAt = new Date();
+    const updates = changes.map(({ id, fields }) => ({ updateOne: { filter: { _id: id }, update: { $set: { ...fields, updatedAt } } } }));
+    await (await this.getCollection()).bulkWrite(updates, { session });
+  }
+
+  /** The removed entry's ID. Null when there was none, or when it was already sent. */
+  async removeUnsent(jobId: string, studentId: string): Promise<string | null> {
+    const removed = await (await this.getCollection()).findOneAndDelete({ jobId, studentId, stage: null });
     return removed?._id ?? null;
   }
 
