@@ -80,9 +80,10 @@ def _to_placed(record: StudentRecord, entries: Entries, is_final: bool) -> Place
 
 
 def _needs_look(result: ResumeResult, is_final: bool) -> bool:
-    """Marks from code miss much, so an unread resume must not be judged by them (section 11.5)."""
+    """Marks from code miss much, so an unread resume must not be judged by them. One that tells its
+    reader how to judge it is for a person (section 11.5)."""
     unread = result.state == "NOT_READ" or (is_final and result.state == "WAITING")
-    return result.resume.has_hidden_text or unread
+    return result.resume.has_hidden_text or result.resume.has_message or unread
 
 
 def _filled(record: StudentRecord, result: StudentResult, is_final: bool) -> StudentRecord:

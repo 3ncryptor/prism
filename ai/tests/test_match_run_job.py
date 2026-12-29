@@ -250,7 +250,10 @@ def test_flags_and_resumes_that_must_not_be_sent(db: Database, reader: WordReade
     assert work(db) == 1
 
     found = results(db, run_id)
-    assert found["Trick"]["notes"] == ["MESSAGE_TO_READER"]
+    assert (found["Trick"]["group"], found["Trick"]["notes"]) == (
+        "NEEDS_LOOK",
+        ["MESSAGE_TO_READER"],
+    )
     assert all(mark["mark"] == 0 for mark in found["Trick"]["marks"]), "its claims don't count"
     assert (found["Private"]["group"], found["Private"]["notes"]) == (
         "NEEDS_LOOK",

@@ -52,7 +52,8 @@ export class QualityRepository {
       .aggregate<{ count: number }>([
         { $match: { isPublished: true, activeVersionId: { $ne: null } } },
         { $lookup: { from: "resumeVersions", localField: "activeVersionId", foreignField: "_id", pipeline: [{ $project: { aiReading: 1 } }], as: "version" } },
-        { $match: { "version.0": { $exists: true }, "version.0.aiReading": null } },
+        { $unwind: "$version" },
+        { $match: { "version.aiReading": null } },
         { $count: "count" },
       ])
       .toArray();

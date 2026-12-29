@@ -179,7 +179,7 @@ def first_result(
         notes.append("HIDDEN_TEXT")
     if any(names_many_tools(entry, checklist.items) for entry in resume.entries):
         notes.append("MANY_TOOLS")
-    if uses_ai and in_run.has_message:
+    if in_run.has_message:
         notes.append("MESSAGE_TO_READER")
     if problem:
         notes.append(problem)
