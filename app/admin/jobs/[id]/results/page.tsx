@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { JobHeader } from "@/app/admin/jobs/[id]/_components/JobHeader";
 import { loadJob } from "@/app/admin/jobs/[id]/_components/loadJob";
@@ -41,7 +42,7 @@ export default async function ResultsPage({ params, searchParams }: PageProps<"/
         step="matches"
         status={
           <>
-            {summarise(results, now)}{" "}
+            {summarise(results, now)} {hasResults && <Link href={`/admin/jobs/${job.id}/why`}>Why these numbers</Link>}{" "}
             {canMatchAgain && (
               <MatchButton jobId={job.id} look="text">
                 Match again

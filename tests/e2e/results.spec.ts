@@ -539,6 +539,8 @@ test("a pasted reply of 12 names is recorded in one go, and outcomes can be corr
     await expect(page.getByText("is not a name on this list")).toBeVisible();
     await expectAccessible(page, "a pasted reply");
     await page.getByRole("link", { name: "Done", exact: true }).click();
+    // The page goes back to its top once it is there.
+    await expect(page.getByRole("region", { name: "What was recorded" })).toBeHidden();
     await expect(page.getByRole("button", { name: "12 Interviewed" })).toBeVisible();
   });
 
@@ -569,4 +571,45 @@ test("a pasted reply of 12 names is recorded in one go, and outcomes can be corr
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await expectAccessible(page, "outcomes on a phone");
+});
+
+test("Why accounts for every student, and Ask shows where an answer comes from", async ({ page }) => {
+  const { jobId, ids } = await addRun();
+  await openAsOfficer(page);
+  await page.goto(`/admin/jobs/${jobId}/why`);
+  await expect(page.getByRole("heading", { name: /^3 good matches from \d+ students\./ })).toBeVisible();
+  await expectAccessible(page, "why");
+  await page.getByText("Good or strong match").click();
+  await expect(page.getByRole("link", { name: "Asha Rao" })).toBeVisible();
+
+  const turn = {
+    id: "t1", runId: "r", askedAt: new Date(), outcome: "ANSWERED", question: "What did S1 build?", answer: "S1 built the order page [p1].",
+    students: [{ label: "S1", studentId: ids[0], name: "Asha Rao" }],
+    proof: [{ label: "p1", studentId: ids[0], resumeId: "x", title: "Shop", quote: "Built the order page in React" }],
+    steps: ["searchProof"], table: null, changes: [], studentsSearched: 6,
+  };
+  const events = [{ type: "step", tool: "searchProof" }, { type: "answer", threadId: "th", turn, questionsLeft: 19 }];
+  let isDown = true;
+  await page.route("**/assistant", (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    if (isDown) return route.fulfill({ status: 503, json: { ok: false, error: { code: "UNAVAILABLE", message: "The assistant can't answer right now." } } });
+    return route.fulfill({ contentType: "application/jsonl", body: events.map((event) => `${JSON.stringify(event)}\n`).join("") });
+  });
+  await page.getByRole("button", { name: "Ask Prism" }).click();
+  const panel = page.getByRole("dialog", { name: "Ask Prism" });
+  await expect(panel.getByLabel("Question")).toBeFocused();
+  await panel.getByRole("button", { name: "Who used React in real work?" }).click();
+  await expect(panel.getByText("can't answer right now")).toBeVisible();
+  isDown = false;
+  await panel.getByRole("button", { name: "Ask again" }).click();
+  await expect(panel.getByText("Asha Rao built the order page")).toBeVisible();
+  await expect(panel.getByText("What did Asha Rao build?")).toBeVisible();
+  await expect(panel.getByText('"Built the order page in React"')).toBeVisible();
+  await expectAccessible(page, "ask");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectAccessible(page, "ask on a phone");
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(page.getByRole("button", { name: "Ask Prism" })).toBeFocused();
+  await expectAccessible(page, "why on a phone");
 });

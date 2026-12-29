@@ -26,7 +26,7 @@ export function Menu({ trigger, side = "bottom", align = "end", children }: Menu
           align={align}
           sideOffset={6}
           collisionPadding={8}
-          className="z-50 min-w-52 origin-(--radix-dropdown-menu-content-transform-origin) animate-pop rounded-xl bg-float p-1 shadow-float"
+          className="z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-52 overflow-y-auto origin-(--radix-dropdown-menu-content-transform-origin) animate-pop rounded-xl bg-float p-1 shadow-float"
         >
           {children}
         </DropdownMenu.Content>

@@ -36,6 +36,8 @@ export function useKeys(actions: Record<string, () => void>) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      // A menu or panel above the page used it already.
+      if (event.defaultPrevented) return;
       const isTyping = event.target instanceof Element && event.target.closest("input:not([type=checkbox]), textarea, select");
       if (event.ctrlKey || event.metaKey || event.altKey || isTyping || (!isOn && event.key !== "Escape")) return;
       const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;

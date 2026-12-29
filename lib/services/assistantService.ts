@@ -2,13 +2,17 @@ import { randomUUID } from "node:crypto";
 import { AiServiceError } from "@/lib/ai-client/client";
 import { streamAi } from "@/lib/ai-client/stream";
 import { assistantThreadRepository } from "@/lib/db/repositories/assistantThreadRepository";
+import { checklistRepository } from "@/lib/db/repositories/checklistRepository";
 import { jobRepository } from "@/lib/db/repositories/jobRepository";
 import { runResultRepository } from "@/lib/db/repositories/runResultRepository";
 import { userRepository } from "@/lib/db/repositories/userRepository";
+import { levelOf, type Level } from "@/lib/results/marks";
 import { ApiError } from "@/lib/http/errors";
 import type { ErrorCode } from "@/lib/http/result";
 import { logger } from "@/lib/logger";
 import { aiEventSchema, type AiEvent, type AnsweredTurn, type AskInput, type SavedTurn, type ToolName } from "@/lib/schemas/assistant";
+import type { ChecklistItem } from "@/lib/schemas/checklist";
+import type { Job } from "@/lib/schemas/job";
 import { JobNotFoundError } from "@/lib/services/jobService";
 import { countQuestionsLeft, reserveQuestion } from "@/lib/services/rateLimitService";
 
@@ -28,6 +32,8 @@ export interface ThreadView {
   thread: { id: string; turns: TurnView[] } | null;
   /** Of the officer's questions of the last 24 hours. */
   questionsLeft: number;
+  /** Questions about this job that the assistant can answer, to start with. */
+  starters: string[];
 }
 
 /** One line of the answer. Steps come first, then one `answer` or one `error`. */
@@ -38,17 +44,22 @@ export type AssistantEvent =
 
 /** The officer's last conversation about this job. */
 export async function getThread(jobId: string, officerId: string): Promise<ThreadView> {
-  await checkJob(jobId);
-  const [thread, questionsLeft] = await Promise.all([
+  const job = await findJob(jobId);
+  const [thread, questionsLeft, checklist] = await Promise.all([
     assistantThreadRepository.findLatest({ jobId, officerId }, TURNS_SHOWN),
     countQuestionsLeft(officerId),
+    checklistRepository.find(jobId, job.checklistVersion),
   ]);
-  return { thread: thread && { id: thread._id, turns: (await toViews(thread.turns)).flatMap((turn) => turn ?? []) }, questionsLeft };
+  return {
+    starters: startersFor(checklist?.items ?? []),
+    thread: thread && { id: thread._id, turns: (await toViews(thread.turns)).flatMap((turn) => turn ?? []) },
+    questionsLeft,
+  };
 }
 
 /** Throws what can be refused before the answer starts. A question without an answer is not counted. */
 export async function askAssistant(jobId: string, input: AskInput, officerId: string, signal: AbortSignal): Promise<AsyncGenerator<AssistantEvent>> {
-  await checkJob(jobId);
+  await findJob(jobId);
   const giveBack = await reserveQuestion(officerId);
   try {
     const events = await streamAi("/internal/assistant", {
@@ -95,7 +106,12 @@ async function* follow(events: AsyncGenerator<AiEvent>, asked: Asked): AsyncGene
   }
 }
 
-const toErrorEvent = ({ code, message, retryAt }: Extract<AiEvent, { type: "error" }>): AssistantEvent => ({ type: "error", code, message, retryAt: retryAt ?? null });
+const toErrorEvent = ({ code, message, retryAt }: Extract<AiEvent, { type: "error" }>): AssistantEvent => ({
+  type: "error",
+  code,
+  message,
+  retryAt: retryAt ?? null,
+});
 
 /** Saved before it is shown, so what the officer reads is also there after a reload. */
 async function saveAnswer(answered: AnsweredTurn, { jobId, officerId, threadId }: Asked): Promise<AssistantEvent> {
@@ -133,9 +149,24 @@ async function toViews(turns: SavedTurn[]): Promise<(TurnView | null)[]> {
 
 const shorten = (text: string) => (text.length > MAX_QUOTE ? `${text.slice(0, MAX_QUOTE).replace(/\s+\S*$/, "")}…` : text);
 
-async function checkJob(jobId: string): Promise<void> {
-  if (!(await jobRepository.findById(jobId))) throw new JobNotFoundError();
+async function findJob(jobId: string): Promise<Job> {
+  const job = await jobRepository.findById(jobId);
+  if (!job) throw new JobNotFoundError();
+  return job;
 }
+
+/** One for each thing the assistant can do with a requirement: search the proof, and preview a change. */
+function startersFor(items: ChecklistItem[]): string[] {
+  const [most, next] = [...items].sort((a, b) => RANK[levelOf(a)] - RANK[levelOf(b)]);
+  const must = items.find((item) => levelOf(item) !== "NICE");
+  return [
+    ...(most ? [`Who used ${most.text} in real work?`] : []),
+    ...(next ? [`Who used ${next.text} in a project but is not a good match?`] : []),
+    ...(must ? [`What if ${must.text} becomes good to have?`] : []),
+  ];
+}
+
+const RANK: Record<Level, number> = { CORE: 0, MUST: 1, NICE: 2 };
 
 /** The AI service words these for the officer. Anything else is a fault of ours. */
 const REFUSALS: Record<string, ErrorCode> = {

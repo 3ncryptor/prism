@@ -50,7 +50,7 @@ describe("the assistant", () => {
 
   it("shows the steps, then the answer with names and proof, and keeps the conversation", async () => {
     const { jobId, ids } = await addClass();
-    expect(dataOf(await api.thread(jobId))).toEqual({ thread: null, questionsLeft: 20 });
+    expect(dataOf(await api.thread(jobId))).toMatchObject({ thread: null, questionsLeft: 20, starters: ["Who used React in real work?", expect.any(String), "What if React becomes good to have?"] });
 
     const events = dataOf(await api.ask(jobId, question));
 
@@ -107,7 +107,7 @@ describe("the assistant", () => {
     expect(JSON.stringify(refused.body)).toMatch(/You have asked 20 questions in 24 hours/);
     expect(await left(jobId)).toBe(0);
     signedIn.user = { id: new ObjectId().toString(), role: "ADMIN" };
-    expect(dataOf(await api.thread(jobId))).toEqual({ thread: null, questionsLeft: 20 });
+    expect(dataOf(await api.thread(jobId))).toMatchObject({ thread: null, questionsLeft: 20, starters: ["Who used React in real work?", expect.any(String), "What if React becomes good to have?"] });
   });
 
   it("forgets an answer when its resume, its student or its officer goes", async () => {

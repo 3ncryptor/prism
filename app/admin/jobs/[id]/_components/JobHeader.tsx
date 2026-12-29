@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { AskPrism } from "@/app/admin/jobs/[id]/_components/ask/AskPrism";
 import { Crumb } from "@/components/layout/Crumb";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { cn } from "@/lib/cn";
@@ -18,7 +19,8 @@ const STEPS = [
 interface JobHeaderProps {
   job: { id: string; title: string; shortlisted: number; steps: JobSteps };
   company: { id: string; name: string };
-  step: keyof JobSteps;
+  /** Missing on a page beside the steps, such as Why. */
+  step?: keyof JobSteps;
   /** One short line at the right of the steps. */
   status?: ReactNode;
   /** The one button that leads to the next step. */
@@ -35,6 +37,7 @@ export function JobHeader({ job, company, step: current, status, action }: JobHe
             {job.title}
           </Crumb>
         }
+        actions={<AskPrism jobId={job.id} />}
       />
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2.5 border-b border-line py-2.5 frame:sticky frame:top-0 frame:z-10 frame:bg-panel">
         <nav aria-label="Steps of this job" className="-ml-2 flex max-w-full gap-0.5 max-sm:w-full max-sm:justify-between max-sm:text-small">

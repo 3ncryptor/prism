@@ -2,6 +2,7 @@ import type { z } from "zod";
 import { AiServiceError, signedRequest, toError } from "@/lib/ai-client/client";
 import type { Actor } from "@/lib/ai-client/sign";
 import { getAiServiceUrl } from "@/lib/config/env";
+import { readLines } from "@/lib/http/readLines";
 
 interface StreamOptions<T> {
   actor: Actor;
@@ -28,24 +29,11 @@ export async function streamAi<T>(path: string, { actor, body, schema, timeoutMs
   });
   if (!response.ok) throw toError(response.status, await response.json().catch(() => null));
   if (!response.body) throw new AiServiceError("The AI service sent an empty answer");
-  return readLines(response.body, schema);
+  return checkLines(response.body, schema);
 }
 
-async function* readLines<T>(body: ReadableStream<Uint8Array>, schema: z.ZodType<T>): AsyncGenerator<T> {
-  const reader = body.getReader();
-  const decoder = new TextDecoder();
-  let rest = "";
-  try {
-    for (let part = await reader.read(); !part.done; part = await reader.read()) {
-      const lines = (rest + decoder.decode(part.value, { stream: true })).split("\n");
-      rest = lines.pop() ?? "";
-      for (const line of lines) if (line.trim()) yield readLine(line, schema);
-    }
-  } finally {
-    // Does nothing after the last line. Before it, this ends the call.
-    await reader.cancel().catch(() => undefined);
-  }
-  if (rest.trim()) yield readLine(rest, schema);
+async function* checkLines<T>(body: ReadableStream<Uint8Array>, schema: z.ZodType<T>): AsyncGenerator<T> {
+  for await (const line of readLines(body)) yield readLine(line, schema);
 }
 
 function readLine<T>(line: string, schema: z.ZodType<T>): T {
