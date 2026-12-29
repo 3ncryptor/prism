@@ -1,15 +1,33 @@
 import { ObjectId, type Db, type Document } from "mongodb";
 import { getDb } from "@/lib/db/client";
 import { BRANCHES } from "@/lib/config/branches";
-import { listedStudentSchema, OTHER_BRANCH, type ListedStudent, type StudentFilter, type StudentView } from "@/lib/schemas/studentList";
+import { listedStudentSchema, OTHER_BRANCH, STUDENT_VIEWS, type ListedStudent, type StudentFilter, type StudentView } from "@/lib/schemas/studentList";
 
 /** Sorts "asha" beside "Asha". */
 const COLLATION = { locale: "en", strength: 2 } as const;
 
 const IN_VIEW: Record<StudentView, Document> = {
   ALL: {},
-  NOT_SHORTLISTED: { shortlisted: 0 },
+  PLACED: { status: "PLACED" },
+  IN_PROCESS: { status: "IN_PROCESS" },
+  // Someone placed elsewhere needs no shortlist.
+  NOT_SHORTLISTED: { shortlisted: 0, status: { $ne: "PLACED" } },
   NO_RESUME: { resumes: [] },
+};
+
+/** An entry that was sent, has no accepted offer and was not stopped. */
+const IS_IN_PROCESS = {
+  $and: [{ $in: ["$$entry.stage", ["SENT", "INTERVIEWED", "OFFER"]] }, { $eq: [{ $ifNull: ["$$entry.stoppedBy", null] }, null] }],
+};
+/** The same answer as `statusOf` in lib/services/placementService.ts. */
+const STATUS = {
+  $switch: {
+    branches: [
+      { case: { $or: [{ $ne: ["$placements", []] }, { $in: ["ACCEPTED", "$entries.stage"] }] }, then: "PLACED" },
+      { case: { $anyElementTrue: [{ $map: { input: "$entries", as: "entry", in: IS_IN_PROCESS } }] }, then: "IN_PROCESS" },
+    ],
+    default: "NOT_PLACED",
+  },
 };
 
 export interface StudentPage {
@@ -52,7 +70,7 @@ export class StudentListRepository {
     const count = (view: StudentView): number => found[view][0]?.count ?? 0;
     return {
       students: found.students.map((student: unknown) => listedStudentSchema.parse(student)),
-      counts: { ALL: count("ALL"), NOT_SHORTLISTED: count("NOT_SHORTLISTED"), NO_RESUME: count("NO_RESUME") },
+      counts: Object.fromEntries(STUDENT_VIEWS.map((view) => [view, count(view)])) as Record<StudentView, number>,
     };
   }
 
@@ -85,8 +103,10 @@ export class StudentListRepository {
         },
       },
       ...(role ? [{ $match: { $or: [{ "resumes.role": role }, { "resumes.suggestedRoles": role }] } }] : []),
-      { $lookup: { from: "shortlists", localField: "id", foreignField: "studentId", as: "shortlisted" } },
-      { $set: { shortlisted: { $size: "$shortlisted" } } },
+      { $lookup: { from: "shortlists", localField: "id", foreignField: "studentId", as: "entries" } },
+      { $lookup: { from: "placements", localField: "id", foreignField: "studentId", as: "placements" } },
+      { $set: { shortlisted: { $size: "$entries" }, status: STATUS } },
+      { $unset: ["entries", "placements"] },
     ];
   }
 }

@@ -81,6 +81,8 @@ export async function ensureIndexes(db: Db): Promise<void> {
   // Everything about one student, also for deleting an account.
   await shortlists.createIndex({ studentId: 1 });
 
+  await db.collection("placements").createIndex({ studentId: 1 }, { unique: true });
+
   // An officer has one view of each name.
   await db.collection("savedViews").createIndex({ officerId: 1, name: 1 }, { unique: true });
 }

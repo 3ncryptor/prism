@@ -1,5 +1,5 @@
 import { sortBranches } from "@/lib/insights/bands";
-import { countedStudents, UNKNOWN, type SeasonEntry, type SeasonRecords } from "@/lib/insights/records";
+import { countedStudents, UNKNOWN, type SeasonRecords } from "@/lib/insights/records";
 import { peopleIn, type People } from "@/lib/insights/share";
 import { campusDay } from "@/lib/format/campusTime";
 import { hasReached } from "@/lib/schemas/shortlist";
@@ -30,9 +30,9 @@ export function furthestSteps(records: SeasonRecords): Map<string, Step> {
   const eligible = new Set(records.results.filter(({ group }) => group !== "NOT_ELIGIBLE").map(({ studentId }) => studentId));
   const entriesOf = Map.groupBy(records.entries, ({ studentId }) => studentId);
   return new Map(
-    countedStudents(records).map(({ id, roles }) => {
+    countedStudents(records).map(({ id, roles, placedByHandOn }) => {
       const entries = entriesOf.get(id) ?? [];
-      const step = entries.some((entry) => hasReached(entry, "ACCEPTED")) ? "PLACED"
+      const step = placedByHandOn || entries.some((entry) => hasReached(entry, "ACCEPTED")) ? "PLACED"
         : entries.some((entry) => hasReached(entry, "INTERVIEWED")) ? "INTERVIEWED"
         : entries.length > 0 ? "SHORTLISTED"
         : eligible.has(id) ? "ELIGIBLE"
@@ -80,13 +80,14 @@ export interface TrendDay extends People {
   soFar: number;
 }
 
-/** The first day each student accepted an offer. */
-export function firstAcceptances(entries: readonly SeasonEntry[]): Map<string, string> {
+/** The first day each student was placed. */
+export function firstAcceptances({ entries, students }: Pick<SeasonRecords, "entries" | "students">): Map<string, string> {
   const accepted = entries.flatMap(({ studentId, stage, stageDates }) =>
     stage === "ACCEPTED" && stageDates.ACCEPTED ? [[studentId, campusDay(stageDates.ACCEPTED)] as const] : [],
   );
+  const byHand = countedStudents({ students }).flatMap(({ id, placedByHandOn }) => (placedByHandOn ? [[id, campusDay(placedByHandOn)] as const] : []));
   // The earliest is written last, so it stays.
-  return new Map(accepted.toSorted((a, b) => b[1].localeCompare(a[1])));
+  return new Map([...accepted, ...byHand].toSorted((a, b) => b[1].localeCompare(a[1])));
 }
 
 /** Only days on which something happened. `yearsLater` puts an earlier season beside this one. */

@@ -6,7 +6,7 @@ import type { TodayKpis } from "@/lib/today/kpis";
 export function KpiRow({ kpis: { placed, neverShortlisted, daysToShortlist, offersPer10Sent } }: { kpis: TodayKpis }) {
   return (
     <dl className="mt-4 grid grid-cols-2 gap-x-8 gap-y-6 frame:grid-cols-4">
-      <Kpi label="Placed" change={since(placed.value, placed.previous)}>
+      <Kpi label="Placed" href="/admin/students?view=PLACED" change={since(placed.value, placed.previous)}>
         {placed.value} <Of>of {placed.of}</Of>
       </Kpi>
       <Kpi

@@ -1,4 +1,5 @@
 import type { Rule } from "@/lib/schemas/checklist";
+import type { PlacementStatus } from "@/lib/schemas/placement";
 import type { Group } from "@/lib/schemas/run";
 import type { MarkAnswer } from "@/lib/results/marks";
 import type { ItemMark, ResultNote } from "@/lib/schemas/runResult";
@@ -13,6 +14,8 @@ export const GROUP_NAMES: Record<Group, string> = {
   NEEDS_LOOK: "Needs a look",
   NOT_ELIGIBLE: "Not eligible",
 };
+
+export const PLACEMENT_NAMES: Record<PlacementStatus, string> = { PLACED: "Placed", IN_PROCESS: "In process", NOT_PLACED: "Not placed" };
 
 export type Confidence = "HIGH" | "MEDIUM" | "LOW";
 export const CONFIDENCE_NAMES: Record<Confidence, string> = { HIGH: "High", MEDIUM: "Medium", LOW: "Low" };

@@ -9,9 +9,11 @@ type Stage = (typeof STAGES)[number];
 export type CountedEntry = Pick<ShortlistEntry, "studentId" | "jobId" | "stage" | "stoppedBy" | "stageDates" | "createdAt" | "updatedAt">;
 
 export interface KpiFacts {
-  /** Students available for placement now. Nobody records who was available earlier. */
+  /** Students available for placement now, without those already placed. Nobody records who was available earlier. */
   available: { id: string; createdAt: Date }[];
   entries: CountedEntry[];
+  /** Jobs found outside Prism. */
+  placedByHand: { studentId: string; placedOn: Date }[];
   /** When each JD came. */
   jobs: { id: string; createdAt: Date }[];
   /** Students whom the rules of at least one job let in. */
@@ -54,8 +56,10 @@ function compare(measure: (until: Date) => number | null, now: Date, monthStart:
 
 const isBy = (moment: Date | null, until: Date) => moment !== null && moment <= until;
 
-const findPlaced = ({ entries }: KpiFacts, until: Date): Set<string> =>
-  new Set(entries.filter((entry) => isBy(reachedAt(entry, "ACCEPTED"), until)).map(({ studentId }) => studentId));
+const findPlaced = ({ entries, placedByHand }: KpiFacts, until: Date): Set<string> => {
+  const accepted = entries.filter((entry) => isBy(reachedAt(entry, "ACCEPTED"), until));
+  return new Set([...accepted, ...placedByHand.filter(({ placedOn }) => placedOn <= until)].map(({ studentId }) => studentId));
+};
 
 const countPlaced = (facts: KpiFacts, until: Date): number => findPlaced(facts, until).size;
 

@@ -44,7 +44,7 @@ export function compareSeasons(records: SeasonRecords, earlier: SeasonRecords, t
 }
 
 function placedByBranch(records: SeasonRecords, lastDay: string) {
-  const accepted = firstAcceptances(records.entries);
+  const accepted = firstAcceptances(records);
   const byBranch = Map.groupBy(countedStudents(records), ({ branch }) => branch ?? UNKNOWN);
   return [...byBranch].map(([name, students]) => ({
     name,

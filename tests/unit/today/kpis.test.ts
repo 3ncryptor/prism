@@ -7,7 +7,7 @@ const day = (text: string) => new Date(`${text}T06:00:00Z`);
 const entry = (studentId: string, stage: CountedEntry["stage"], stageDates: CountedEntry["stageDates"], createdAt = day("2026-12-01"), jobId = "job"): CountedEntry => ({
   studentId, jobId, stage, stageDates, createdAt, updatedAt: createdAt, stoppedBy: null,
 });
-const EMPTY: KpiFacts = { available: [], entries: [], jobs: [], everEligible: new Set() };
+const EMPTY: KpiFacts = { available: [], entries: [], placedByHand: [], jobs: [], everEligible: new Set() };
 const students = (...ids: string[]) => ids.map((id) => ({ id, createdAt: day("2026-11-01") }));
 
 it("starts a month at midnight at the college", () => {
@@ -32,6 +32,10 @@ it("compares each number with the start of the month", () => {
       // Placed and no longer looking. This student still counts.
       entry("gone", "ACCEPTED", { ACCEPTED: day("2026-12-12") }),
     ],
+    placedByHand: [
+      { studentId: "asha", placedOn: day("2026-12-20") },
+      { studentId: "elsewhere", placedOn: day("2027-01-10") },
+    ],
     jobs: [
       { id: "job", createdAt: day("2026-11-28") },
       { id: "later", createdAt: day("2027-01-01") },
@@ -40,7 +44,7 @@ it("compares each number with the start of the month", () => {
     everEligible: new Set(["asha"]),
   };
   expect(findKpis(facts, NOW, MONTH)).toEqual({
-    placed: { value: 2, of: 5, previous: 2 },
+    placed: { value: 3, of: 6, previous: 2 },
     neverShortlisted: { value: 0, eligible: 0, previous: 2 },
     daysToShortlist: { value: 3, previous: 4 },
     offersPer10Sent: { value: 7.5, previous: 6.7 },

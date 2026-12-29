@@ -112,8 +112,8 @@ async function seasonView({ records, filter, seasons }: Context): Promise<Omit<S
     byBranch: countByBranch(records, steps),
     change: earlier && compareSeasons(records, earlier, today),
     accepted: {
-      thisSeason: trendOf(firstAcceptances(records.entries)),
-      lastSeason: earlier ? trendOf(firstAcceptances(earlier.entries), 1).map(({ day, count, soFar }) => ({ day, count, soFar })) : [],
+      thisSeason: trendOf(firstAcceptances(records)),
+      lastSeason: earlier ? trendOf(firstAcceptances(earlier), 1).map(({ day, count, soFar }) => ({ day, count, soFar })) : [],
     },
     people: peopleOf(records, (id) => steps.has(id)),
   };

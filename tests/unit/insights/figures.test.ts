@@ -80,7 +80,7 @@ test("the change between the seasons is exactly mix plus rate, and finds both pl
   expect(change.parts.find(({ branch }) => branch === "ECE")!.rate).toBeLessThan(0);
   // Early in both seasons, only the offers up to that day count.
   const early = compareSeasons(recordsOf(MADE[2028]), recordsOf(MADE[2027]), "2026-09-20")!;
-  expect(early.before.count).toBe(trendOf(firstAcceptances(recordsOf(MADE[2027]).entries), 1).findLast(({ day }) => day <= "2026-09-20")!.soFar);
+  expect(early.before.count).toBe(trendOf(firstAcceptances(recordsOf(MADE[2027])), 1).findLast(({ day }) => day <= "2026-09-20")!.soFar);
   expect(compareSeasons(recordsOf(MADE[2028]), { ...NOBODY, season: 2027 }, "2026-12-01")).toBeNull();
 });
 
@@ -96,6 +96,13 @@ test("an empty season has figures, not errors", () => {
 test("a later step counts as every earlier one, also when the resume is gone", () => {
   const records = { ...NOBODY, students: [student("a", { roles: [] }), student("b", { isCounted: false })], entries: [entry("a", { stage: "ACCEPTED" })] };
   expect(countFunnel(furthestSteps(records)).map(({ count }) => count)).toEqual([1, 1, 1, 1, 1, 1]);
+});
+
+test("a job found outside Prism counts as placed, and not as never shortlisted", () => {
+  const records = { ...NOBODY, students: [student("a", { placedByHandOn: new Date("2027-01-05T06:00:00Z") }), student("b")], entries: [entry("b")] };
+  expect(seasonKpis(records)).toMatchObject({ placed: { count: 1, studentIds: ["a"] }, neverShortlisted: { count: 0 } });
+  expect(countFunnel(furthestSteps(records)).at(-1)).toMatchObject({ step: "PLACED", studentIds: ["a"] });
+  expect([...firstAcceptances(records)]).toEqual([["a", "2027-01-05"]]);
 });
 
 test("the sentence names the largest loss", () => {

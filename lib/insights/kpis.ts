@@ -4,7 +4,7 @@ import { hasReached } from "@/lib/schemas/shortlist";
 
 /** The season's KPIs, defined once for every screen (buildPlan.md section 8.3). */
 export interface SeasonKpis {
-  /** Students with an accepted offer, of the students counted. */
+  /** Students with an accepted offer, or a job found outside Prism, of the students counted. */
   placed: Share & Pick<People, "studentIds">;
   /** Students on no shortlist of the season. */
   neverShortlisted: Share & Pick<People, "studentIds">;
@@ -24,7 +24,9 @@ export interface Per10 {
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function seasonKpis(records: SeasonRecords): SeasonKpis {
-  const students = countedStudents(records).map(({ id }) => id);
+  const counted = countedStudents(records);
+  const students = counted.map(({ id }) => id);
+  const byHand = new Set(counted.filter(({ placedByHandOn }) => placedByHandOn).map(({ id }) => id));
   const withEntry = new Set(records.entries.map(({ studentId }) => studentId));
   const accepted = new Set(records.entries.filter((entry) => hasReached(entry, "ACCEPTED")).map(({ studentId }) => studentId));
   const shareWith = (matches: (id: string) => boolean) => {
@@ -32,8 +34,8 @@ export function seasonKpis(records: SeasonRecords): SeasonKpis {
     return { ...shareOf(people.count, students.length), studentIds: people.studentIds };
   };
   return {
-    placed: shareWith((id) => accepted.has(id)),
-    neverShortlisted: shareWith((id) => !withEntry.has(id)),
+    placed: shareWith((id) => accepted.has(id) || byHand.has(id)),
+    neverShortlisted: shareWith((id) => !withEntry.has(id) && !byHand.has(id)),
     daysToShortlist: daysToShortlist(records),
     offersPer10: per10(records.entries),
   };

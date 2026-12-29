@@ -21,6 +21,7 @@ from prism.models.run_record import Applicant, ResumeInRun
 from prism.models.settings import Settings
 from prism.retrieval.embed import Vectors
 from prism.store.resumes import unpack_vectors
+from prism.store.students import find_placed
 
 type Fields = dict[str, Any]
 
@@ -51,14 +52,19 @@ def read_settings(database: Database[Fields]) -> Settings:
 def read_applicants_for_run(
     database: Database[Fields], student_id: str | None = None
 ) -> tuple[list[Applicant], int]:
-    """Students who are available and have a resume in use, and how many have none in use.
+    """Available students with a resume in use, and how many have none. Not those already placed.
 
     Everyone, or only one student.
     """
     resumes = _resumes_in_use(database, {"studentId": student_id} if student_id else {})
-    available: Fields = {"role": "STUDENT", "availableForPlacement": {"$ne": False}}
+    wanted: Fields = {"$nin": find_placed(database)}
     if student_id:
-        available = {**available, "_id": ObjectId(student_id)}
+        wanted = {**wanted, "$eq": ObjectId(student_id)}
+    available: Fields = {
+        "role": "STUDENT",
+        "availableForPlacement": {"$ne": False},
+        "_id": wanted,
+    }
     applicants, without = [], 0
     for user in database["users"].find(available, {"facts": 1}).sort("_id"):
         own = resumes.get(str(user["_id"]))

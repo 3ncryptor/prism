@@ -14,7 +14,7 @@ import type { SkillName } from "@/lib/skills";
 import styles from "./Students.module.css";
 
 const TYPING_PAUSE_MS = 300;
-const VIEWS: [StudentView, string][] = [["ALL", "All"], ["NOT_SHORTLISTED", "Never shortlisted"], ["NO_RESUME", "No resume"]];
+const VIEWS: [StudentView, string][] = [["ALL", "All"], ["PLACED", "Placed"], ["IN_PROCESS", "In process"], ["NOT_SHORTLISTED", "Never shortlisted"], ["NO_RESUME", "No resume"]];
 const CGPA_STEPS = ["9", "8.5", "8", "7.5", "7", "6.5", "6"];
 
 interface StudentFiltersProps {

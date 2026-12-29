@@ -1,4 +1,4 @@
-import type { Db } from "mongodb";
+import { ObjectId, type Db } from "mongodb";
 import { getDb } from "@/lib/db/client";
 
 export interface AvailableStudent {
@@ -16,7 +16,7 @@ interface UserFields {
   facts?: { branch?: { value: string } | null } | null;
 }
 
-/** The students who look for a placement now: the "students available" of every KPI (section 8.3). */
+/** The students who look for a placement now, without those already placed (section 8.3). */
 export class StudentStandingRepository {
   constructor(private readonly getDatabase: () => Promise<Db>) {}
 
@@ -27,10 +27,11 @@ export class StudentStandingRepository {
   /** By name. The same filters as ai/prism/store/run_inputs.py, which chooses the students of a run. */
   async listAvailable(): Promise<AvailableStudent[]> {
     const db = await this.getDatabase();
+    const placed = await this.listPlaced(db);
     const [users, withResume] = await Promise.all([
       db
-        .collection<UserFields>("users")
-        .find({ role: "STUDENT", availableForPlacement: { $ne: false } })
+        .collection<UserFields & { _id: ObjectId; role: string; availableForPlacement?: boolean }>("users")
+        .find({ role: "STUDENT", availableForPlacement: { $ne: false }, _id: { $nin: placed.map((id) => new ObjectId(id)) } })
         .project<UserFields & { _id: unknown }>({ name: 1, createdAt: 1, "facts.branch": 1 })
         .sort({ name: 1, _id: 1 })
         .toArray(),
@@ -41,6 +42,14 @@ export class StudentStandingRepository {
       const id = String(_id);
       return { id, name, createdAt, branch: facts?.branch?.value ?? null, hasResume: hasResume.has(id) };
     });
+  }
+
+  private async listPlaced(db: Db): Promise<string[]> {
+    const [accepted, byHand] = await Promise.all([
+      db.collection("shortlists").distinct("studentId", { stage: "ACCEPTED" }),
+      db.collection("placements").distinct("studentId"),
+    ]);
+    return [...new Set<string>([...accepted, ...byHand])];
   }
 }
 

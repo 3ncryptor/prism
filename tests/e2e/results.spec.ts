@@ -420,7 +420,18 @@ for (const look of LOOKS) {
 
     await page.goto(`/admin/students/${newcomer.id}`);
     await expect(page.getByRole("heading", { name: "Not on any shortlist, and no resume to match" })).toBeVisible();
-    await expectAccessible(page, "student without a resume");
+    await page.getByRole("link", { name: "Mark as placed" }).click();
+    await page.getByLabel("Company").fill("Globex");
+    await page.getByRole("button", { name: "Mark as placed" }).click();
+    await expect(page.getByLabel("Role")).toHaveAccessibleDescription("Enter the role.");
+    await expectAccessible(page, "mark as placed");
+    await page.getByLabel("Role").fill("Data Analyst");
+    await page.getByLabel("Package").fill("8.5");
+    await page.getByRole("button", { name: "Mark as placed" }).click();
+    await expect(page.getByRole("heading", { name: "Placed at Globex as Data Analyst" })).toBeVisible();
+    await expectAccessible(page, "student placed");
+    await page.getByRole("button", { name: "Undo placement" }).click();
+    await expect(page.getByRole("link", { name: "Mark as placed" })).toBeVisible();
     await page.goto("/admin/students/none");
     await expect(page.getByRole("heading", { name: "This student does not exist" })).toBeVisible();
     await context.close();

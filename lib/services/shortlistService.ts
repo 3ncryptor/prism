@@ -1,4 +1,5 @@
 import { jobRepository } from "@/lib/db/repositories/jobRepository";
+import { placementRepository } from "@/lib/db/repositories/placementRepository";
 import { runRepository } from "@/lib/db/repositories/runRepository";
 import { runResultRepository } from "@/lib/db/repositories/runResultRepository";
 import { shortlistRepository } from "@/lib/db/repositories/shortlistRepository";
@@ -74,12 +75,14 @@ export async function getShortlist(jobId: string): Promise<{ rows: ShortlistRow[
   const [entries, run] = await Promise.all([shortlistRepository.list(jobId), runRepository.findShown(jobId)]);
   const ids = entries.map(({ studentId }) => studentId);
   const context = run && (await findContext(run));
-  const [users, placed, results, counts] = await Promise.all([
+  const [users, placed, placedByHand, results, counts] = await Promise.all([
     userRepository.findByIds(ids),
     shortlistRepository.findPlacedElsewhere(jobId, ids),
+    placementRepository.list(ids),
     context ? runResultRepository.findMany(context.run._id, ids).then((found) => toRows(found, context)) : [],
     run ? runResultRepository.countGroups(run._id) : { STRONG: 0 },
   ]);
+  const elsewhere = new Set([...placed, ...placedByHand.map(({ studentId }) => studentId)]);
   const userOf = new Map(users.map((user) => [user._id, user]));
   const resultOf = new Map(results.map((row) => [row.studentId, row]));
 
@@ -88,7 +91,7 @@ export async function getShortlist(jobId: string): Promise<{ rows: ShortlistRow[
     const result = resultOf.get(entry.studentId);
     if (!user) return [];
     const { name, email, availableForPlacement } = user;
-    const warning = availableForPlacement === false ? "WITHDREW" : placed.has(entry.studentId) ? "PLACED" : null;
+    const warning = availableForPlacement === false ? "WITHDREW" : elsewhere.has(entry.studentId) ? "PLACED" : null;
     const { group = null, core = null, confidence = null } = result ?? {};
     const { stage, stoppedBy, stageDates } = entry;
     return [{ ...toView(entry), stage, stoppedBy, stageDates, name, email, group, core, confidence, warning } satisfies ShortlistRow];

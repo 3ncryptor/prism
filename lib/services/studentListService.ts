@@ -3,6 +3,8 @@ import { RESUME_ROLES } from "@/lib/config/resumeRoles";
 import { resumeRepository } from "@/lib/db/repositories/resumeRepository";
 import { studentListRepository } from "@/lib/db/repositories/studentListRepository";
 import { ApiError } from "@/lib/http/errors";
+import { PLACEMENT_NAMES } from "@/lib/results/words";
+import type { PlacementStatus } from "@/lib/schemas/placement";
 import type { ProofItem, ResumeRole } from "@/lib/schemas/resume";
 import type { ListedStudent, StudentFilter, StudentView } from "@/lib/schemas/studentList";
 import { recordAudit } from "@/lib/services/auditService";
@@ -29,6 +31,7 @@ export interface StudentRow {
   /** What Prism suggests on top of them. */
   suggestedRoles: ResumeRole[];
   shortlisted: number;
+  status: PlacementStatus;
   resume: ResumeState;
 }
 
@@ -63,9 +66,9 @@ export async function exportStudents(filter: StudentFilter, officerId: string): 
   const batchOf = new Map(page.students.map(({ id, batch }) => [id, batch ?? null]));
   const words = (roles: ResumeRole[]) => roles.map((role) => RESUME_ROLES[role]).join(", ");
   return [
-    ["Name", "Email", "Branch", "CGPA", "Graduating", "Roles", "Suggested roles", "Shortlisted", "Resume"],
-    ...rows.map(({ id, name, email, branch, cgpa, roles, suggestedRoles, shortlisted, resume }) => [
-      name, email, branch && branchLabel(branch), cgpa, batchOf.get(id) ?? null, words(roles), words(suggestedRoles), shortlisted, STATE_WORDS[resume],
+    ["Name", "Email", "Branch", "CGPA", "Graduating", "Roles", "Suggested roles", "Shortlisted", "Placement", "Resume"],
+    ...rows.map(({ id, name, email, branch, cgpa, roles, suggestedRoles, shortlisted, status, resume }) => [
+      name, email, branch && branchLabel(branch), cgpa, batchOf.get(id) ?? null, words(roles), words(suggestedRoles), shortlisted, PLACEMENT_NAMES[status], STATE_WORDS[resume],
     ]),
   ];
 }
@@ -74,7 +77,7 @@ async function toRows(students: ListedStudent[]): Promise<StudentRow[]> {
   const versions = students.flatMap(({ resumes }) => resumes.map(({ activeVersionId }) => activeVersionId));
   const [items, skills] = await Promise.all([resumeRepository.findItems(versions), getSkills()]);
   const itemsOf = Map.groupBy(items, ({ resumeVersionId }) => resumeVersionId);
-  return students.map(({ id, name, email, cgpa, branch, resumes, shortlisted }) => {
+  return students.map(({ id, name, email, cgpa, branch, resumes, shortlisted, status }) => {
     const roles = [...new Set(resumes.map(({ role }) => role))];
     const suggested = new Set(resumes.flatMap(({ suggestedRoles }) => suggestedRoles));
     const own = resumes.flatMap(({ activeVersionId }) => itemsOf.get(activeVersionId) ?? []);
@@ -82,6 +85,7 @@ async function toRows(students: ListedStudent[]): Promise<StudentRow[]> {
       id, name, email, cgpa: cgpa ?? null, branch: branch ?? null, roles,
       suggestedRoles: [...suggested].filter((role) => !roles.includes(role)),
       shortlisted,
+      status,
       resume: stateOf(resumes, own, skills),
     };
   });

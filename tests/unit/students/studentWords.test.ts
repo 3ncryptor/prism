@@ -1,5 +1,5 @@
-import { headline, reasonWords, shortOf } from "@/app/admin/students/[id]/_components/studentWords";
-import type { StudentDetail, StudentJob } from "@/lib/services/studentDetailService";
+import { headline, placementWords, reasonWords, shortOf } from "@/app/admin/students/[id]/_components/studentWords";
+import type { StudentDetail } from "@/lib/services/studentDetailService";
 
 const summary: StudentDetail["summary"] = {
   jobs: 3, shortlisted: 0, blocked: { total: 2, byRule: [{ rule: "MIN_CGPA", jobs: 2 }] }, tooLow: 1, close: 0, needsLook: 0, good: 0,
@@ -7,13 +7,14 @@ const summary: StudentDetail["summary"] = {
 const missing = (text: string, answer: "LISTED" | "NOT_SHOWN", level: "CORE" | "NICE" = "CORE") => ({ itemId: text, text, answer, level });
 
 test("a placed student's headline names the job", () => {
-  const job = { company: "Acme", title: "Intern", shortlist: { stage: "ACCEPTED", stoppedBy: null } } as unknown as StudentJob;
-  expect(headline({ mainReason: "PLACED", summary, jobs: [job] })).toBe("Placed at Acme as Intern");
-  expect(headline({ mainReason: "PLACED", summary, jobs: [] })).toBe("Placed");
+  const placement = { company: "Acme", role: "Intern", lakhs: 8.5, placedOn: new Date("2027-01-05T06:00:00Z"), isByHand: true };
+  expect(headline({ mainReason: "PLACED", summary, placement })).toBe("Placed at Acme as Intern");
+  expect(headline({ mainReason: "PLACED", summary, placement: null })).toBe("Placed");
+  expect(placementWords(placement)).toMatch(/^Since .*2027, 8.5 lakh a year. Recorded by hand.$/);
 });
 
 test("counts the jobs, and says which rule stopped the most", () => {
-  expect(headline({ mainReason: "BLOCKED_BY_RULES", summary, jobs: [] })).toBe("On no shortlist in 3 jobs");
+  expect(headline({ mainReason: "BLOCKED_BY_RULES", summary, placement: null })).toBe("On no shortlist in 3 jobs");
   expect(reasonWords({ mainReason: "BLOCKED_BY_RULES", summary })).toBe("Mostly stopped by a rule: CGPA in 2.");
   expect(reasonWords({ mainReason: "SHORTLISTED", summary })).toBeNull();
 });

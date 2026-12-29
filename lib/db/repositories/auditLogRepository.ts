@@ -34,7 +34,10 @@ export type AuditAction =
   | "SHORTLIST_EDITED"
   | "SHORTLIST_REMOVED"
   | "SHORTLIST_EXPORTED"
-  | "OUTCOMES_RECORDED";
+  | "OUTCOMES_RECORDED"
+  /** By hand, for a job found outside Prism. The target is the student. */
+  | "STUDENT_PLACED"
+  | "STUDENT_PLACEMENT_UNDONE";
 
 /** IDs only. Never put an email, name, token or request body in an entry (buildPlan.md section 24.5). */
 export interface AuditEntry {

@@ -1,4 +1,5 @@
 import { companyRepository } from "@/lib/db/repositories/companyRepository";
+import { placementRepository } from "@/lib/db/repositories/placementRepository";
 import { runRepository } from "@/lib/db/repositories/runRepository";
 import { runResultRepository } from "@/lib/db/repositories/runResultRepository";
 import { runUpdateRepository } from "@/lib/db/repositories/runUpdateRepository";
@@ -26,12 +27,13 @@ export interface TodayView {
 
 /** What needs the officer now, and how the placements go. */
 export async function getToday(now = new Date()): Promise<TodayView> {
-  const [records, companies, hasStudents, available, entries] = await Promise.all([
+  const [records, companies, hasStudents, available, entries, placedByHand] = await Promise.all([
     listJobs(),
     companyRepository.list(),
     studentStandingRepository.hasStudents(),
     studentStandingRepository.listAvailable(),
     shortlistRepository.listCounted(),
+    placementRepository.list(),
   ]);
   const runs = await findRuns(records);
   const companyOf = new Map(companies.map(({ _id, name }) => [_id, name]));
@@ -47,7 +49,7 @@ export async function getToday(now = new Date()): Promise<TodayView> {
     setup,
     students: available.length,
     jobs: records.length,
-    kpis: isSetUp ? findKpis({ available, entries, jobs, everEligible: new Set(everEligible) }, now, campusMonthStart(now)) : null,
+    kpis: isSetUp ? findKpis({ available, entries, placedByHand, jobs, everEligible: new Set(everEligible) }, now, campusMonthStart(now)) : null,
     todo: findTodos(facts, available.filter(({ hasResume }) => !hasResume), now),
     openJobs: facts
       .filter(({ records: { job } }) => job.isOpen)

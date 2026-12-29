@@ -82,10 +82,10 @@ describe("students and open jobs, for officers", () => {
 
     expect(rows.map(({ name }) => name)).toEqual(["Asha Rao", "bilal (Ahmed)", "Charu Goel"]);
     expect(rows[0]).toEqual({
-      id: asha, name: "Asha Rao", email: `${asha}@college.example`, cgpa: 9.1, branch: "CSE", roles: ["SDE"], suggestedRoles: ["AI"], shortlisted: 0, resume: "GOOD",
+      id: asha, name: "Asha Rao", email: `${asha}@college.example`, cgpa: 9.1, branch: "CSE", roles: ["SDE"], suggestedRoles: ["AI"], shortlisted: 0, status: "NOT_PLACED", resume: "GOOD",
     });
     expect(rows[2]).toMatchObject({ cgpa: null, roles: [], resume: "MISSING" });
-    expect({ counts, cursor, hasShortlists }).toEqual({ counts: { ALL: 3, NOT_SHORTLISTED: 3, NO_RESUME: 1 }, cursor: null, hasShortlists: false });
+    expect({ counts, cursor, hasShortlists }).toEqual({ counts: { ALL: 3, PLACED: 0, IN_PROCESS: 0, NOT_SHORTLISTED: 3, NO_RESUME: 1 }, cursor: null, hasShortlists: false });
     expect(JSON.stringify(answer.body)).not.toMatch(/secret-hash|private_name/);
   });
 
@@ -135,8 +135,8 @@ describe("students and open jobs, for officers", () => {
     // Not text(), which would drop the mark that tells Excel the file is UTF-8.
     const lines = Buffer.from(await response.arrayBuffer()).toString("utf8").split("\r\n");
     expect(lines).toHaveLength(3);
-    expect(lines[0]).toBe("\uFEFFName,Email,Branch,CGPA,Graduating,Roles,Suggested roles,Shortlisted,Resume");
-    expect(lines[1]).toMatch(/^'=1\+1,.*@college\.example,Computer Science \(CSE\),8,,AI,,0,Good$/);
+    expect(lines[0]).toBe("\uFEFFName,Email,Branch,CGPA,Graduating,Roles,Suggested roles,Shortlisted,Placement,Resume");
+    expect(lines[1]).toMatch(/^'=1\+1,.*@college\.example,Computer Science \(CSE\),8,,AI,,0,Not placed,Good$/);
     const audit = await db.collection("auditLogs").find().toArray();
     expect(audit).toMatchObject([{ action: "STUDENTS_EXPORTED", actorId: officer, targetId: null }]);
   });

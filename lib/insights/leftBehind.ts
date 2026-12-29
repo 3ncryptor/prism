@@ -33,7 +33,7 @@ export function findLeftBehind(records: SeasonRecords): LeftBehind[] {
   const resultsOf = Map.groupBy(records.results, ({ studentId }) => studentId);
   const lastPlaces = lastPlaceOf(records);
   return countedStudents(records)
-    .filter(({ id }) => !listed.has(id))
+    .filter(({ id, placedByHandOn }) => !listed.has(id) && !placedByHandOn)
     .map(({ id: studentId, roles }) => {
       const all = resultsOf.get(studentId) ?? [];
       const found = (stop: LeftBehind["stop"], best: SeasonResult | null = null) => ({ studentId, stop, best, placesBehind: null });

@@ -4,6 +4,8 @@ import { OTHER_BRANCH, type StudentFilter } from "@/lib/schemas/studentList";
 /** The filters in use in words, or an empty text when there are none. */
 export function describeFilter({ q, view, role, skill, branch, minCgpa, maxCgpa }: StudentFilter): string {
   return [
+    view === "PLACED" && "placed",
+    view === "IN_PROCESS" && "in process with a company",
     view === "NO_RESUME" && "no resume",
     view === "NOT_SHORTLISTED" && "never shortlisted",
     q && `the name "${q}"`,

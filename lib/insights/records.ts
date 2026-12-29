@@ -26,6 +26,8 @@ export interface SeasonStudent {
    * must not fall out of the share of placed students.
    */
   isCounted: boolean;
+  /** When they were placed in a job found outside Prism. Left out when a filter asks for certain jobs. */
+  placedByHandOn?: Date;
 }
 
 export interface SeasonJob {

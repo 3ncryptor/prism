@@ -218,6 +218,11 @@ def test_closed_jobs_and_unavailable_students_are_left_alone(db: Database) -> No
     update_all(db, run_id)
     assert "Bela" not in results(db, run_id)
 
+    db["users"].update_one({"name": "Bela"}, {"$set": {"availableForPlacement": True}})
+    db["placements"].insert_one({"studentId": id_of(db, "Bela")})
+    update_all(db, run_id)
+    assert "Bela" not in results(db, run_id)
+
 
 def delete_resume(db: Database, run_id: str) -> None:  # noqa: ARG001
     db["resumes"].delete_many({"studentId": id_of(db, "Bela")})

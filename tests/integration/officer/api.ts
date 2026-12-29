@@ -24,6 +24,7 @@ import * as assistant from "@/app/api/admin/jobs/[id]/assistant/route";
 import * as quality from "@/app/api/admin/quality/route";
 import * as today from "@/app/api/admin/today/route";
 import * as student from "@/app/api/admin/students/[id]/route";
+import * as placement from "@/app/api/admin/students/[id]/placement/route";
 import * as why from "@/app/api/admin/jobs/[id]/why/route";
 import type { ChecklistPreview } from "@/lib/services/checklistService";
 import type { CompanyRow, CompanyView, getCompany } from "@/lib/services/companyService";
@@ -117,6 +118,10 @@ export const officerApi = {
   quality: async () => read<QualityView>(await quality.GET(request("/api/admin/quality"), none)),
   today: async () => read<TodayView>(await today.GET(request("/api/admin/today"), none)),
   why: async (id: string) => read<{ why: WhyView }>(await why.GET(request(`/api/admin/jobs/${id}/why`), at(id))),
+  place: async (id: string, input: unknown) =>
+    read<{ placement: { company: string } }>(await placement.PUT(request(`/api/admin/students/${id}/placement`, json("PUT", input)), at(id))),
+  unplace: async (id: string) =>
+    read<{ studentId: string }>(await placement.DELETE(request(`/api/admin/students/${id}/placement`, { method: "DELETE" }), at(id))),
   student: async (id: string) => read<StudentDetail>(await student.GET(request(`/api/admin/students/${id}`), at(id))),
   newResults: async (id: string) => read<{ results: NewResultRow[] }>(await newResults.GET(request(`/api/admin/runs/${id}/new-results`), at(id))),
   accept: async (id: string, wanted: unknown) =>

@@ -111,7 +111,7 @@ def ask(client: TestClient, body: object, role: str = "ADMIN") -> Any:
     return client.post(PATH, content=sent, headers=headers)
 
 
-def add_student(database: Database, facts: dict[str, Any] | None, **fields: Any) -> None:
+def add_student(database: Database, facts: dict[str, Any] | None, **fields: Any) -> str:
     student = ObjectId()
     wrapped = {name: {"value": value, "source": "STUDENT"} for name, value in (facts or {}).items()}
     has_resume = fields.pop("has_resume", True)
@@ -120,6 +120,7 @@ def add_student(database: Database, facts: dict[str, Any] | None, **fields: Any)
     database["resumes"].insert_many(
         [{"studentId": str(student), "isPublished": has_resume, "role": role} for role in "ab"]
     )
+    return str(student)
 
 
 @pytest.fixture
@@ -137,6 +138,10 @@ def test_the_route_counts_available_students_with_a_resume(
     add_student(database, good, availableForPlacement=True)
     add_student(database, good, availableForPlacement=False)
     add_student(database, good, has_resume=False)
+    # Placed by hand, and placed through a job here.
+    for name, extra in (("placements", {}), ("shortlists", {"stage": "ACCEPTED"})):
+        placed = add_student(database, good)
+        database[name].insert_one({"studentId": placed, **extra})
     # The old fields are not the student's facts.
     add_student(database, None, branch="ME", batchYear=2020)
 

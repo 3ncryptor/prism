@@ -1,6 +1,7 @@
 import { checklistRepository } from "@/lib/db/repositories/checklistRepository";
 import { companyRepository } from "@/lib/db/repositories/companyRepository";
 import { jobRepository } from "@/lib/db/repositories/jobRepository";
+import { placementRepository } from "@/lib/db/repositories/placementRepository";
 import { resumeRepository } from "@/lib/db/repositories/resumeRepository";
 import { runRepository } from "@/lib/db/repositories/runRepository";
 import { runResultRepository } from "@/lib/db/repositories/runResultRepository";
@@ -10,10 +11,12 @@ import { ApiError } from "@/lib/http/errors";
 import { findCutoffs, findMainReason, standingIn, type JobStanding, type MainReason } from "@/lib/results/standing";
 import { failedRules } from "@/lib/results/reasons";
 import type { Checklist, ChecklistItem, RuleType } from "@/lib/schemas/checklist";
+import type { PlacementStatus } from "@/lib/schemas/placement";
 import type { Resume } from "@/lib/schemas/resume";
 import type { Group, Run } from "@/lib/schemas/run";
 import type { RunResult } from "@/lib/schemas/runResult";
 import { getSkills } from "@/lib/services/skillService";
+import { statusOf } from "@/lib/services/placementService";
 import { stateOf, type ResumeState } from "@/lib/services/studentListService";
 import { findOpenings, type Opening } from "@/lib/services/whatIfService";
 import { labelIn, type Skill } from "@/lib/skills";
@@ -49,7 +52,10 @@ export interface StudentDetail {
     facts: { branch: string | null; cgpa: number | null; batch: number | null };
     isAvailable: boolean;
     resumeState: ResumeState;
+    status: PlacementStatus;
   };
+  /** Null unless placed. By hand: found outside Prism, and only that can be undone here. */
+  placement: { company: string; role: string; lakhs: number | null; placedOn: Date | null; isByHand: boolean } | null;
   resumes: (Pick<Resume, "role" | "status" | "isPublished" | "createdAt"> & { id: string })[];
   summary: {
     /** `blocked`, `tooLow`, `close`, `needsLook` and `good` add up to it. */
@@ -88,13 +94,14 @@ export async function getStudentDetail(studentId: string, officerId: string): Pr
   const [user] = USER_ID.test(studentId) ? await userRepository.findByIds([studentId]) : [];
   if (user?.role !== "STUDENT") throw new ApiError("NOT_FOUND", "This student does not exist.");
 
-  const [past, resumes, entries, jobs, companies, skills] = await Promise.all([
+  const [past, resumes, entries, jobs, companies, skills, [byHand]] = await Promise.all([
     findPastResults(studentId),
     resumeRepository.listOwn(studentId),
     shortlistRepository.listOfStudent(studentId),
     jobRepository.list(),
     companyRepository.list(),
     getSkills(),
+    placementRepository.list([studentId]),
   ]);
   const inUse = resumes.filter(({ isPublished, activeVersionId }) => isPublished && activeVersionId);
   const [items, openings, settings] = await Promise.all([
@@ -124,6 +131,14 @@ export async function getStudentDetail(studentId: string, officerId: string): Pr
       matchedAt: run.finishedAt ?? run.createdAt,
     }];
   });
+  const findPlacement = (): StudentDetail["placement"] => {
+    const accepted = entries.find(({ stage }) => stage === "ACCEPTED");
+    const job = accepted && jobOf.get(accepted.jobId);
+    if (job) {
+      return { company: companyOf.get(job.companyId) ?? "", role: job.title, lakhs: null, placedOn: accepted.stageDates.ACCEPTED ?? null, isByHand: false };
+    }
+    return byHand ? { company: byHand.company, role: byHand.role, lakhs: byHand.lakhs, placedOn: byHand.placedOn, isByHand: true } : null;
+  };
   const proofs = openings && toProofs(openings, past, rows, skills);
   const { cgpa, branch, batch } = user.facts ?? {};
   return {
@@ -134,11 +149,13 @@ export async function getStudentDetail(studentId: string, officerId: string): Pr
       facts: { branch: branch?.value ?? null, cgpa: cgpa?.value ?? null, batch: batch?.value ?? null },
       isAvailable: user.availableForPlacement !== false,
       resumeState: stateOf(inUse, items, skills),
+      status: statusOf(entries, byHand !== undefined),
     },
+    placement: findPlacement(),
     resumes: resumes.map(({ _id: id, role, status, isPublished, createdAt }) => ({ id, role, status, isPublished, createdAt })),
     summary: summarise(rows, entries.length),
     // A shortlist counts also when the job has no result of the student any more.
-    mainReason: findMainReason([...rows, ...entries.filter(({ jobId }) => !rows.some((row) => row.jobId === jobId)).map(onlyShortlisted)], inUse.length > 0),
+    mainReason: byHand ? "PLACED" : findMainReason([...rows, ...entries.filter(({ jobId }) => !rows.some((row) => row.jobId === jobId)).map(onlyShortlisted)], inUse.length > 0),
     help: { proofs, cutoffs: findCutoffs(cutoffsOf(past)) },
     jobs: rows.sort((a, b) => b.matchedAt.getTime() - a.matchedAt.getTime()),
     note: proofs && writeStudentNote(proofs),

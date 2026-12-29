@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { describeFilter } from "@/app/admin/students/_components/describeFilter";
+import { PlacementChip } from "@/components/shared/PlacementChip";
 import { EmptyState } from "@/components/layout/EmptyState";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Message, Status } from "@/components/ui/Status";
@@ -77,6 +78,7 @@ export function StudentTable({ query, first, filter }: StudentTableProps) {
                 Shortlisted
               </th>
             )}
+            <th scope="col">Placement</th>
             <th scope="col">Resume</th>
           </tr>
         </thead>
@@ -110,7 +112,7 @@ interface RowProps {
 }
 
 function Row({ student, hasShortlists, isTicked, onTick }: RowProps) {
-  const { id, name, branch, cgpa, roles, suggestedRoles, shortlisted, resume } = student;
+  const { id, name, branch, cgpa, roles, suggestedRoles, shortlisted, status, resume } = student;
   const labels = (list: StudentRow["roles"]) => list.map((role) => RESUME_ROLES[role]).join(", ");
   const { tone, words } = RESUME[resume];
 
@@ -141,6 +143,9 @@ function Row({ student, hasShortlists, isTicked, onTick }: RowProps) {
         </td>
       )}
       <td>
+        <PlacementChip status={status} />
+      </td>
+      <td data-label="Resume">
         <Status tone={tone}>{words}</Status>
       </td>
     </tr>

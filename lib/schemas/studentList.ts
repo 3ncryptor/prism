@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { BRANCHES } from "@/lib/config/branches";
+import { PLACEMENT_STATUSES } from "@/lib/schemas/placement";
 import { resumeRoleSchema } from "@/lib/schemas/resume";
 import { optional } from "@/lib/schemas/zodHelpers";
 
-/** The ready-made filters of O9. "Placed" comes with the outcomes of feature 4.9. */
-export const STUDENT_VIEWS = ["ALL", "NOT_SHORTLISTED", "NO_RESUME"] as const;
+/** The ready-made filters of O9. */
+export const STUDENT_VIEWS = ["ALL", "PLACED", "IN_PROCESS", "NOT_SHORTLISTED", "NO_RESUME"] as const;
 export type StudentView = (typeof STUDENT_VIEWS)[number];
 
 export const OTHER_BRANCH = "OTHER";
@@ -45,5 +46,6 @@ export const listedStudentSchema = z.object({
   batch: z.number().nullish(),
   resumes: z.array(resumeInUse),
   shortlisted: z.number(),
+  status: z.enum(PLACEMENT_STATUSES),
 });
 export type ListedStudent = z.infer<typeof listedStudentSchema>;

@@ -1,14 +1,14 @@
 import type { StudentDetail, StudentJob } from "@/lib/services/studentDetailService";
+import { campusDate } from "@/lib/format/campusTime";
 import { FACT_NAMES } from "@/lib/results/words";
 
 const jobs = (count: number): string => `${count} ${count === 1 ? "job" : "jobs"}`;
 
 /** Where the student stands, in one sentence. */
-export function headline({ mainReason, summary, jobs: rows }: Pick<StudentDetail, "mainReason" | "summary" | "jobs">): string {
-  const placed = rows.find(({ shortlist }) => shortlist?.stage === "ACCEPTED");
+export function headline({ mainReason, summary, placement }: Pick<StudentDetail, "mainReason" | "summary" | "placement">): string {
   switch (mainReason) {
     case "PLACED":
-      return placed ? `Placed at ${placed.company} as ${placed.title}` : "Placed";
+      return placement ? `Placed at ${placement.company} as ${placement.role}` : "Placed";
     case "SHORTLISTED":
       return `On the shortlist of ${jobs(summary.shortlisted)}`;
     case "NO_RESUME":
@@ -18,6 +18,12 @@ export function headline({ mainReason, summary, jobs: rows }: Pick<StudentDetail
     default:
       return `On no shortlist in ${jobs(summary.jobs)}`;
   }
+}
+
+/** When, for how much, and where that was recorded. */
+export function placementWords({ placedOn, lakhs, isByHand }: NonNullable<StudentDetail["placement"]>): string {
+  const about = [placedOn && `Since ${campusDate(placedOn)}`, lakhs !== null && `${lakhs} lakh a year`].filter(Boolean).join(", ");
+  return `${about ? `${about}. ` : ""}${isByHand ? "Recorded by hand." : "Recorded in the outcomes of the job."}`;
 }
 
 /** The reason that explains the most jobs. Null when the headline already says it. */
