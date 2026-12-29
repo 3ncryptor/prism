@@ -183,9 +183,14 @@ def _part(limit: int, part: float) -> int:
     return math.floor(round(limit * part, 6))
 
 
-def _day_caps(limits: ModelLimits, part: float) -> DayCaps:
-    requests = _part(limits.requests_per_day, OUR_PART)
+def usable_per_day(limits: ModelLimits) -> tuple[int, int | None]:
+    """Requests and tokens of a day that Prism lets itself use."""
     tokens = None if limits.tokens_per_day is None else _part(limits.tokens_per_day, OUR_PART)
+    return _part(limits.requests_per_day, OUR_PART), tokens
+
+
+def _day_caps(limits: ModelLimits, part: float) -> DayCaps:
+    requests, tokens = usable_per_day(limits)
     return DayCaps(
         requests=requests,
         tokens=tokens,

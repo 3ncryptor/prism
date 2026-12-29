@@ -376,6 +376,16 @@ describe("companies, JDs and checklists with the real AI service and MongoDB, AI
       () => api.shortlist(id, "student"),
       () => api.unlist(id, "student"),
       () => api.exportList(id),
+      () => api.settle(id, "student", {}),
+      () => api.unsettle(id, "student"),
+      () => api.newResults(id),
+      () => api.accept(id, []),
+      () => api.why(id),
+      () => api.student(id),
+      () => api.today(),
+      () => api.thread(id),
+      () => api.ask(id, {}),
+      () => api.quality(),
     ];
     expect(calls).toHaveLength(Object.keys(api).length);
 
