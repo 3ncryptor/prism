@@ -19,14 +19,18 @@
 }
 
 .table th {
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .table thead th {
-  border-bottom-width: 2px;
   color: var(--ink-soft);
   font-size: var(--text-small);
   vertical-align: bottom;
+}
+
+/* The name of a row is its link. A whole column in the link colour would shout. */
+.table tbody th a {
+  color: var(--ink);
 }
 
 /* Numbers line up on the right in digits of equal width. */
@@ -71,7 +75,7 @@
   }
 
   .stacks tbody th {
-    font-weight: 700;
+    font-weight: 600;
   }
 
   /* The heading row is hidden here, so a cell can carry its own heading in data-label. */

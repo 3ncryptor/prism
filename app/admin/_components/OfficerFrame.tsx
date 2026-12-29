@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { CommandMenu } from "@/app/admin/_components/CommandMenu";
+import { AccountMenu } from "@/components/layout/AccountMenu";
 import { AppShell } from "@/components/layout/AppShell";
 import type { NavItem } from "@/components/layout/NavLinks";
-import { SignOutButton } from "@/components/layout/SignOutButton";
 
 /** Each Phase 4 feature adds its screen here when the screen works. */
 const LINKS: NavItem[] = [
-  { href: "/admin/companies", label: "Companies", covers: "/admin/jobs" },
-  { href: "/admin/students", label: "Students" },
-  { href: "/admin/settings", label: "Settings" },
+  { href: "/admin/companies", label: "Companies", icon: "companies", covers: "/admin/jobs" },
+  { href: "/admin/students", label: "Students", icon: "students" },
+  { href: "/admin/settings", label: "Settings", icon: "settings" },
 ];
 
 interface OfficerFrameProps {
@@ -16,20 +16,10 @@ interface OfficerFrameProps {
   children: ReactNode;
 }
 
-/** Around every officer page, and the account page when an officer opens it. */
+/** Around every page of the placement team, and the account page when one of them opens it. */
 export function OfficerFrame({ email, children }: OfficerFrameProps) {
   return (
-    <AppShell
-      items={LINKS}
-      footer={
-        <>
-          <p>
-            <Link href="/account">{email}</Link>
-          </p>
-          <SignOutButton />
-        </>
-      }
-    >
+    <AppShell items={LINKS} search={<CommandMenu pages={LINKS} />} account={<AccountMenu email={email} />}>
       {children}
     </AppShell>
   );

@@ -1,48 +1,30 @@
-"use client";
-
-import { useEffect, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 import { Brand } from "@/components/layout/Brand";
 import { NavLinks, type NavItem } from "@/components/layout/NavLinks";
-import { Button } from "@/components/ui/Button";
-import styles from "./Sidebar.module.css";
 
 interface SidebarProps {
   items: NavItem[];
-  /** Sits at the bottom: who is signed in, and signing out. */
-  footer: ReactNode;
+  /** Finds any page, company or student. */
+  search: ReactNode;
+  /** Who is signed in. */
+  account: ReactNode;
 }
 
-/** Always open on a computer. On a phone it is a bar with a Menu button. */
-export function Sidebar({ items, footer }: SidebarProps) {
-  const pathname = usePathname();
-  const [openOn, setOpenOn] = useState<string | null>(null);
-  // Remembering the page it was opened on closes the menu as soon as the page changes.
-  const isOpen = openOn === pathname;
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenOn(null);
-    };
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [isOpen]);
-
+/** A column on a computer. On a phone it is a bar at the top, and the links sit at the bottom of the screen. */
+export function Sidebar({ items, search, account }: SidebarProps) {
   return (
-    <header className={styles.sidebar}>
-      <div className={styles.bar}>
+    <header
+      className={
+        "flex print:hidden frame:sticky frame:top-0 frame:h-dvh frame:flex-col frame:gap-3 frame:overflow-y-auto frame:px-2.5 frame:py-4 " +
+        "max-frame:h-14 max-frame:items-center max-frame:gap-1 max-frame:px-(--space-page)"
+      }
+    >
+      <div className="flex-1 frame:flex-none frame:px-2.5">
         <Brand />
-        <div className={styles.toggle}>
-          <Button aria-expanded={isOpen} aria-controls="sidebar-menu" onClick={() => setOpenOn(isOpen ? null : pathname)}>
-            Menu
-          </Button>
-        </div>
       </div>
-      <div id="sidebar-menu" className={styles.menu} data-open={isOpen}>
-        <NavLinks items={items} className={styles.links} />
-        <div className={styles.footer}>{footer}</div>
-      </div>
+      {search}
+      <NavLinks items={items} place="side" />
+      <div className="min-w-0 frame:mt-auto">{account}</div>
     </header>
   );
 }

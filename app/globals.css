@@ -1,193 +1,273 @@
+@import "tailwindcss";
+
 /*
- * "Register", the look the owner chose on 2026-12-29 (buildPlan.md section 7):
- * a college register. One serif family, ruled lines instead of boxes, one blue for actions.
+ * The look the owner approved on 2026-12-29 (buildPlan.md section 7.1, D113). design/v2 shows every screen.
  *
- * Every colour and size in the app comes from here. Component styles live beside
- * the component in a .module.css file.
+ * Every colour comes from here, as light-dark(light, dark). The page follows the computer's setting,
+ * unless the person chose a theme: then <html> has data-theme. Tailwind reads the same variables,
+ * so `bg-panel` and `var(--panel)` are one colour.
  */
 :root {
   color-scheme: light dark;
 
-  /* Fonts already on the computer, so nothing is downloaded: Mac, Windows, Android, then any serif. */
-  --font: Charter, "Bitstream Charter", "Iowan Old Style", Cambria, "Noto Serif", Georgia, serif;
-  --text-small: 0.84375rem;
-  --text: 0.96875rem;
-  --text-medium: 1.125rem;
-  --text-large: 1.4375rem;
-  --text-figure: 1.625rem;
+  /* From the back to the front: the ground, the panel on it, and what floats. Sunk is a quiet fill. */
+  --ground: light-dark(#eceef1, #08090b);
+  --panel: light-dark(#ffffff, #111215);
+  --float: light-dark(#ffffff, #1a1c20);
+  --sunk: light-dark(#f5f6f8, #18191d);
+  --hover: light-dark(rgb(20 24 34 / 0.045), rgb(255 255 255 / 0.05));
+  --press: light-dark(rgb(20 24 34 / 0.08), rgb(255 255 255 / 0.09));
 
-  --space-page: 32px;
-  --space-block: 30px;
-  --space-row: 7px;
-  --control: 32px;
-  --radius: 2px;
-  --sidebar: 184px;
-
-  /* Text and lines */
-  --bg: #f9fbfc;
-  --raised: #edf3f7;
-  --ink: #17212b;
-  --ink-soft: #4d5b68;
-  --line: #cbd9e4;
-  --line-strong: #6f8597;
+  --ink: light-dark(#14161b, #f1f2f5);
+  --ink-soft: light-dark(#545a66, #a8adb8);
+  --line: light-dark(rgb(20 24 34 / 0.085), rgb(255 255 255 / 0.08));
+  --line-strong: light-dark(rgb(20 24 34 / 0.2), rgb(255 255 255 / 0.2));
 
   /* Actions and selection only, never data */
-  --accent: #1b4f9c;
-  --on-accent: #ffffff;
-  --selected: #e3ecf8;
+  --solid: light-dark(#17191f, #eceef2);
+  --on-solid: light-dark(#ffffff, #111215);
+  --accent: light-dark(#1b47d6, #a3b8ff);
+  --selected: light-dark(#ebeffd, #20263c);
 
-  /* Data, strongest first */
-  --data-1: #0e4f47;
-  --data-2: #2a7f72;
-  --data-3: #55a596;
-  --data-4: #7fb9ae;
-  --data-none: #d5e0e6;
-  --proof: #cfe6df;
+  /* Data, strongest first. Amber waits for a person. */
+  --data-1: light-dark(#1a3bc4, #a9c4ff);
+  --data-2: light-dark(#3f7cf6, #5f92ff);
+  --data-3: light-dark(#86b6fb, #3864c4);
+  --data-4: light-dark(#bcd3ee, #2b437a);
+  --data-wait: light-dark(#e29a1f, #e8a736);
+  --data-none: light-dark(#cfd3da, #33363e);
+  --proof: light-dark(#e2eafd, #22305a);
 
   /* Status. Always shown with an icon and a word. */
-  --good: #1c6b3c;
-  --warning: #8a5200;
-  --bad: #b0232a;
+  --good: light-dark(#13794a, #5fcf95);
+  --good-soft: light-dark(#e3f4ea, #12291e);
+  --warning: light-dark(#8f5a00, #f0bc5c);
+  --warning-soft: light-dark(#fdf1d9, #2c2210);
+  --bad: light-dark(#bd2c2c, #ff8d8d);
+  --bad-soft: light-dark(#fdeaea, #331819);
 
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --wash-1: light-dark(#d3dffa, #131c38);
+  --wash-2: light-dark(#dcd9f6, #1c1734);
+  --glass: light-dark(rgb(255 255 255 / 0.82), rgb(26 28 32 / 0.82));
+  --shade: light-dark(rgb(20 24 34 / 0.16), rgb(0 0 0 / 0.7));
+  --edge-low: 0 0 0 1px var(--line), 0 1px 2px light-dark(rgb(20 24 34 / 0.05), rgb(0 0 0 / 0.4));
+  --edge-float: 0 0 0 1px var(--line), 0 14px 32px -8px var(--shade);
+
+  --text: 0.875rem;
+
+  --space-page: 32px;
+  --space-block: 32px;
+  --space-row: 10px;
+  --control: 32px;
+  --radius: 8px;
+  --sidebar: 224px;
+  --tabbar: 0px;
 }
 
-@media (prefers-color-scheme: dark) {
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Names that old component styles still use. Each goes away with the last screen that needs it (U8). */
+:root {
+  --bg: var(--panel);
+  --raised: var(--sunk);
+  --on-accent: var(--on-solid);
+}
+
+/* Phones get larger touch targets, less padding and a bar at the bottom. 16px text stops iOS zooming into fields. */
+@media (max-width: 880px) {
   :root {
-    --bg: #10171d;
-    --raised: #17212a;
-    --ink: #e4ebf0;
-    --ink-soft: #9fb0bd;
-    --line: #2a3944;
-    --line-strong: #6e8494;
-    --accent: #8db6f2;
-    --on-accent: #0c1420;
-    --selected: #1c2f4a;
-    --data-1: #a9e3d7;
-    --data-2: #6bbcad;
-    --data-3: #418f82;
-    --data-4: #2d665c;
-    --data-none: #26343d;
-    --proof: #1f4a43;
-    --good: #7fd09c;
-    --warning: #e8b565;
-    --bad: #f59a94;
+    --space-page: 18px;
+    --tabbar: calc(58px + env(safe-area-inset-bottom));
   }
 }
 
-/* Phones get larger touch targets and less padding. 16px text stops iOS zooming into fields. */
 @media (max-width: 640px) {
   :root {
-    --text: 1rem;
-    --control: 44px;
-    --space-page: 16px;
+    --control: 42px;
   }
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+@theme inline {
+  --color-*: initial;
+  --color-black: #000;
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-float: var(--float);
+  --color-sunk: var(--sunk);
+  --color-hover: var(--hover);
+  --color-press: var(--press);
+  --color-ink: var(--ink);
+  --color-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-solid: var(--solid);
+  --color-on-solid: var(--on-solid);
+  --color-accent: var(--accent);
+  --color-selected: var(--selected);
+  --color-data-1: var(--data-1);
+  --color-data-2: var(--data-2);
+  --color-data-3: var(--data-3);
+  --color-data-4: var(--data-4);
+  --color-data-wait: var(--data-wait);
+  --color-data-none: var(--data-none);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --font-sans: var(--font-geist), -apple-system, "Segoe UI", sans-serif;
+  --shadow-low: var(--edge-low);
+  --shadow-float: var(--edge-float);
+  --breakpoint-frame: 881px;
 }
 
-body,
-h1,
-h2,
-h3,
-p,
-ul,
-ol,
-dl,
-dd,
-figure,
-blockquote {
-  margin: 0;
-  padding: 0;
+/* Static, because component styles in .module.css files read these too, where Tailwind doesn't look. */
+@theme static {
+  --text-*: initial;
+  --text-small: 0.78125rem;
+  --text-body: 0.875rem;
+  --text-medium: 0.9375rem;
+  --text-large: 1.375rem;
+  --text-figure: 1.75rem;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --animate-pop: pop 160ms var(--ease-out);
+  --animate-fade: fade 160ms ease;
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
-html {
-  -webkit-text-size-adjust: 100%;
-}
+@layer base {
+  html {
+    background: var(--panel);
+    -webkit-text-size-adjust: 100%;
+  }
 
-body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font);
-  font-size: var(--text);
-  line-height: 1.45;
-}
+  body {
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
 
-h1 {
-  font-size: var(--text-large);
-  font-weight: 400;
-  line-height: 1.25;
-  text-wrap: balance;
-}
+  h1 {
+    font-size: var(--text-large);
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    line-height: 1.28;
+    text-wrap: balance;
+  }
 
-h2 {
-  font-size: var(--text-medium);
-  line-height: 1.3;
-  text-wrap: balance;
-}
+  h2 {
+    font-size: var(--text-medium);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
 
-h3 {
-  font-size: var(--text);
-}
+  h3 {
+    font-size: var(--text);
+    font-weight: 600;
+  }
 
-ul,
-ol {
-  list-style: none;
-}
+  ul,
+  ol {
+    list-style: none;
+  }
 
-button,
-input,
-select,
-textarea {
-  color: inherit;
-  font: inherit;
-}
+  button,
+  input,
+  select,
+  textarea {
+    color: inherit;
+    font: inherit;
+  }
 
-a {
-  color: var(--accent);
-  text-decoration: none;
-}
+  a {
+    color: var(--accent);
+    text-decoration: none;
+  }
 
-/* Inside a sentence, colour alone doesn't show what is a link. */
-p :is(a, button) {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  a:hover {
+  /* Inside a sentence, colour alone doesn't show what is a link. */
+  p :is(a, button) {
     text-decoration: underline;
+    text-decoration-thickness: 1px;
     text-underline-offset: 3px;
   }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  @media (max-width: 640px) {
+    input,
+    select,
+    textarea {
+      font-size: 1rem;
+    }
+  }
 }
 
-/* The few classes any screen may use. Everything else belongs to a component. */
-.muted {
-  color: var(--ink-soft);
-}
+@layer components {
+  /* The few classes any screen may use. Everything else belongs to a component. */
+  .wash {
+    background:
+      radial-gradient(60vw 50vh at 0% 0%, var(--wash-1), transparent 70%) fixed,
+      radial-gradient(50vw 60vh at 100% 100%, var(--wash-2), transparent 70%) fixed,
+      var(--ground);
+  }
 
-.small {
-  font-size: var(--text-small);
-}
+  .muted {
+    color: var(--ink-soft);
+  }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  .small {
+    font-size: var(--text-small);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

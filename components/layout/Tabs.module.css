@@ -1,20 +1,30 @@
 .tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 22px;
-  margin-top: 16px;
-  border-bottom: 1px solid var(--line);
+  gap: 2px;
+  margin-top: 14px;
 }
 
 .tabs a {
-  padding: 6px 0 8px;
-  margin-bottom: -1px;
-  border-bottom: 1px solid transparent;
+  padding: 5px 12px;
+  border-radius: 999px;
   color: var(--ink-soft);
+  font-weight: 500;
+  transition: background-color 150ms ease;
+}
+
+.tabs a:hover {
+  background: var(--hover);
+  text-decoration: none;
 }
 
 .tabs a[aria-current] {
-  border-color: var(--accent);
+  background: var(--press);
   color: var(--ink);
-  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .tabs a {
+    padding-block: 10px;
+  }
 }

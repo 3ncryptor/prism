@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import styles from "./Crumb.module.css";
 
 interface CrumbProps {
   /** The page above this one. */
@@ -13,7 +12,7 @@ interface CrumbProps {
 export function Crumb({ href, label, children }: CrumbProps) {
   return (
     <>
-      <Link href={href} className={styles.link}>
+      <Link href={href} className="font-medium text-soft hover:text-ink">
         {label}
       </Link>{" "}
       <span className="muted">/</span> {children}

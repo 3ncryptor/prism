@@ -30,6 +30,7 @@
 .message {
   display: flex;
   margin-top: 16px;
-  padding: 9px 0;
-  border-block: 1px solid var(--line);
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--sunk);
 }

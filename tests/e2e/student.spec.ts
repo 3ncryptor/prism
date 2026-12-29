@@ -90,7 +90,8 @@ test("another student's resume looks removed", async ({ page }) => {
 test("a student renames and deletes the account", async ({ page }) => {
   const student = await addStudent();
   await signIn(page, student.email, student.password);
-  await page.getByRole("link", { name: "Account" }).click();
+  await page.getByRole("button", { name: /^Account menu/ }).click();
+  await page.getByRole("menuitem", { name: "Account" }).click();
   await page.getByLabel("Name").fill("Asha V");
   await page.getByRole("button", { name: "Save name" }).click();
   await expect(page.getByText("Name saved.")).toBeVisible();

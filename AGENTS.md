@@ -337,9 +337,11 @@ PASS. No agent, including Backend or Frontend under time pressure, may skip this
   `graphify explain <name>` lists what uses a function and what it uses, and `graphify path <A> <B>`
   shows how two are linked. `graphify query` can miss callers, and links marked INFERRED are guesses:
   check with a search before you change or delete code because of them. Build it again after changes.
-- **Design:** Register (`buildPlan.md` §7 and D96). Colours and sizes come from the variables in
-  `app/globals.css`; component styles sit beside the component in a `.module.css` file.
-  `design/index.html` shows every screen. Add each new screen to `tests/e2e/accessibility.spec.ts`.
+- **Design:** the look in `design/v2/index.html`, approved by the owner (`buildPlan.md` §7.1, D113). Colours, type
+  sizes and shadows come from `app/globals.css`, which Tailwind also reads (`bg-panel`, `text-soft`, `text-small`). New
+  components use Tailwind classes with `cn`, and Radix for anything that opens or moves the focus. Older ones keep a
+  `.module.css` file until their screen is rebuilt. Add each new screen to a test that calls `expectAccessible`; with
+  `E2E_PICTURES=<folder>` that test also saves a picture of it.
 
 ---
 
