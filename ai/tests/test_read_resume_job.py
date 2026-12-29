@@ -10,6 +10,7 @@ from pymongo.database import Database
 
 import prism.jobs.match_run as match_run
 import prism.jobs.read_resume as reader
+import prism.jobs.read_work as read_work
 import prism.jobs.suggest_roles as suggest_roles
 import prism.jobs.update_matches as update_matches
 import prism.retrieval.match_vectors as match_vectors
@@ -139,6 +140,7 @@ def test_every_kill_point_gives_the_same_single_version(db: Database) -> None:
         "None",
         "INDEXING",
         "ACTIVATING",
+        "READING_WORK",
         "SUGGESTING",
         "MATCHING",
     }
@@ -387,11 +389,10 @@ def test_a_ready_resume_gets_roles_and_joins_open_jobs(
 ) -> None:
     rig = make_rig(provider=WordReader())
     embed = match_vectors.embed_job
-    for module in (match_run, suggest_roles):
+    for module in (read_work, suggest_roles):
         monkeypatch.setattr(module, "get_gateway", lambda: rig.gateway)
     for module in (match_run, update_matches):
         monkeypatch.setattr(module, "embed_job", lambda checklist: embed(checklist, fake_embed))
-    monkeypatch.setattr(match_run, "known_resumes", tuple)  # tested in test_match_run_job.py
     create_run_indexes(db)
     job_id = add_checklist(db, [build.item("react", "MUST", "react")])
     db["jobs"].insert_one({"_id": job_id, "isOpen": True})
@@ -407,6 +408,8 @@ def test_a_ready_resume_gets_roles_and_joins_open_jobs(
     assert resume
     assert (resume["status"], resume["suggestedRoles"]) == ("READY", ["SDE", "AI"])
     assert db["runResults"].count_documents({"runId": run_id, "studentId": student}) == 1
+    version = db["resumeVersions"].find_one({"_id": resume["activeVersionId"]})
+    assert version and version["aiReading"]["state"] == "READ"
 
 
 @pytest.mark.parametrize("can_send", [True, False])
@@ -416,7 +419,8 @@ def test_a_problem_with_suggestions_leaves_the_resume_ready(
     reader_model = WordReader()
     reader_model.problems = [HttpError(500)] * 50
     rig = make_rig(provider=reader_model)
-    monkeypatch.setattr(suggest_roles, "get_gateway", lambda: rig.gateway)
+    for module in (read_work, suggest_roles):
+        monkeypatch.setattr(module, "get_gateway", lambda: rig.gateway)
     if not can_send:
         details = lambda _text, _name: frozenset({"PHONE"})  # noqa: E731
         monkeypatch.setattr("prism.documents.resume.details_left", details)

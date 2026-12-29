@@ -1,185 +1,105 @@
-"""Three ways to use AI in matching, compared on E2. Spec: buildPlan.md decision D110.
+"""Does one reading of each resume, after its upload, find what a reading per job finds?
 
-A: the AI reads each resume for each job, after the click.
-B: the AI reads each resume once, when it is uploaded: what does it show about each skill the
-   code found in its work? A run then only looks the answers up.
-C: B, and then A's reading for the students B can't settle.
+Spec: buildPlan.md decision D112. The AI finds the skills that the work shows without naming them,
+and a run then needs no AI. Its answers are compared with the right ones, and with those of code
+alone. A small sample is enough to see a change, and it costs about 2,000 tokens per resume.
 
-    uv run python -m evals.upload_reading --ask B     asks for B's answers, once
-    uv run python -m evals.upload_reading --ask A     asks for the rest of A's answers
-    uv run python -m evals.upload_reading             compares, from the saved answers
+    uv run python -m evals.upload_reading --ask     asks for the answers that are not saved yet
+    uv run python -m evals.upload_reading           scores the saved ones for free
 """
 
 import argparse
 import json
-from collections.abc import Collection, Mapping, Sequence
-from typing import Any
+from collections import Counter
+from collections.abc import Mapping
 
-from evals.ai_matching import COMPARED, AiRun, Marks, measure_ai, rank, read_e2
-from evals.ai_reading import Read, Task, read_all
+from evals.ai_matching import is_right, top_answer
+from evals.ai_reading import Task, read_all, to_read
 from evals.attacks import save_result
-from evals.datasets import Dataset, Part
+from evals.datasets import MADE, Dataset, Part
 from evals.datasets_e2 import load_e2
 from evals.made.campus import make_campus
 from evals.make_data import SEED
 from evals.recordings import recorded_gateway
 from prism.documents.skills import default_skills
-from prism.engine.code_marks import code_mark
+from prism.engine.code_marks import code_mark, marks_after_reading
 from prism.gateway.service import Gateway
-from prism.models.checklist import ChecklistItem
-from prism.models.proof import ProofItem
+from prism.judge.unnamed_skills import UnnamedSkills, find_unnamed_skills, with_unnamed
 from prism.models.run import ItemMark
 from prism.models.settings import Settings
 
 SETTINGS = Settings()
+USED = "RU"  # with a result, and used
 
 
-def skill_items(entries: Sequence[ProofItem]) -> tuple[ChecklistItem, ...]:
-    """One question for each skill in the student's work. The code already knows the rest: a
-    skill that is only in a list is listed, and one that is nowhere is not shown."""
-    in_work = {
-        use.name for entry in entries if entry.is_work for use in entry.skills if use.use == "USED"
-    }
-    label = default_skills().label
-    return tuple(
-        ChecklistItem(id=s, kind="MUST", text=label(s), skills=(s,), check="NAMED_SKILL")
-        for s in sorted(in_work)
-    )
+def sample_of(data: Dataset, count: int) -> dict[str, Part]:
+    """The first ones. The made-up students are in no order."""
+    readable = [(resume_id, part) for resume_id, part in data.parts.items() if part.entries]
+    return dict(readable[:count])
 
 
-def read_once(gateway: Gateway, data: Dataset) -> dict[str, Read]:
+def read_once(gateway: Gateway, parts: Mapping[str, Part]) -> dict[str, UnnamedSkills]:
     names = {made.id: made.resume.name for made in make_campus(SEED)}
-    tasks = [
-        Task(resume_id, part, names[resume_id], skill_items(part.entries))
-        for resume_id, part in data.parts.items()
-    ]
-    return read_all(gateway, [task for task in tasks if task.items])
+    tasks = [Task(resume_id, part, names[resume_id], ()) for resume_id, part in parts.items()]
+
+    def read(gateway: Gateway, task: Task, _settings: Settings) -> UnnamedSkills:
+        return find_unnamed_skills(gateway, to_read(task), default_skills())
+
+    return read_all(gateway, tasks, SETTINGS, read)
 
 
-def marks_from_upload(
-    items: Sequence[ChecklistItem], part: Part, known: Mapping[str, ItemMark]
-) -> dict[str, ItemMark]:
-    return {item.id: _mark(item, part.entries, known) for item in items}
-
-
-def _mark(
-    item: ChecklistItem, entries: Sequence[ProofItem], known: Mapping[str, ItemMark]
-) -> ItemMark:
-    """Any one of several skills: the best answer. One skill: its answer. Else what code says."""
-    accepted = (*item.skills, *item.accept_equivalents)
-    answers = [known[skill] for skill in accepted if skill in known]
-    needs_every_skill = len(item.skills) > 1 and not item.any_of
-    if not answers or needs_every_skill:
-        return code_mark(item, entries, SETTINGS)
-    best = max(answers, key=lambda mark: mark.mark)
-    return best.model_copy(update={"item_id": item.id})
-
-
-def runs_from_upload(
-    data: Dataset, runs: Mapping[str, AiRun], reads: Mapping[str, Read]
-) -> dict[str, AiRun]:
-    return {
-        job_id: AiRun(run.checklist, run.placed, _upload_marks(data, run, reads))
-        for job_id, run in runs.items()
-    }
-
-
-def _upload_marks(data: Dataset, run: AiRun, reads: Mapping[str, Read]) -> Marks:
-    return {
-        resume_id: marks_from_upload(
-            run.checklist.items,
-            data.parts[resume_id],
-            reads[resume_id].marks if resume_id in reads else {},
-        )
-        for resume_id in run.marks
-    }
-
-
-def with_second_reading(upload: AiRun, full: AiRun, students: Collection[str]) -> AiRun:
-    """C: these students get A's marks."""
-    resumes = {i for place in upload.placed if place.student.id in students for i in place.fits}
-    marks = {i: full.marks[i] if i in resumes else marks for i, marks in upload.marks.items()}
-    return AiRun(upload.checklist, upload.placed, marks)
-
-
-def unsettled(run: AiRun) -> set[str]:
-    """Students with a must-have that has no clear answer."""
-    must = [item.id for item in run.checklist.items if item.kind == "MUST"]
-    return {
-        result.student_id
-        for result in rank(run)
-        if result.marks and not all(result.marks[item_id].clear for item_id in must)
-    }
-
-
-def best_students(run: AiRun, share: float) -> set[str]:
-    listed = [result.student_id for result in rank(run) if result.position]
-    return set(listed[: round(share * len(run.placed))])
-
-
-def compare_designs(
-    data: Dataset, full: Mapping[str, AiRun], reads: Mapping[str, Read]
-) -> dict[str, Any]:
-    upload = runs_from_upload(data, full, reads)
-    second = {
-        "C, best 12%": {job: best_students(run, 0.12) for job, run in upload.items()},
-        "C, best 24%": {job: best_students(run, 0.24) for job, run in upload.items()},
-        "C, unsettled": {job: unsettled(run) for job, run in upload.items()},
-    }
-    designs = {"A": dict(full), "B": upload}
-    for name, chosen in second.items():
-        designs[name] = {
-            job: with_second_reading(upload[job], full[job], students)
-            for job, students in chosen.items()
-        }
-    asked = {name: _count_resumes(full, chosen) for name, chosen in second.items()}
-    everyone = {job: {place.student.id for place in run.placed} for job, run in full.items()}
+def score(data: Dataset, found: Mapping[str, UnnamedSkills]) -> dict[str, dict[str, float]]:
+    """How often the marks agree with the right answers, for all jobs together."""
+    right = json.loads((MADE / "e2" / "answers.json").read_text())["jobs"]
+    counts = {"code alone": Counter[str](), "after one reading": Counter[str]()}
+    for job_id, checklist in data.checklists.items():
+        for resume_id, unnamed in found.items():
+            entries = data.parts[resume_id].entries
+            related = right[job_id]["related"].get(resume_id, {})
+            read = marks_after_reading(
+                checklist.items, with_unnamed(entries, unnamed.by_entry), SETTINGS
+            )
+            letters = right[job_id]["answers"][resume_id]
+            for item, letter in zip(checklist.items, letters, strict=True):
+                has_related = item.id in related
+                by_code = code_mark(item, entries, SETTINGS)
+                counts["code alone"] += _judge(by_code, letter, has_related)
+                counts["after one reading"] += _judge(read[item.id], letter, has_related)
     return {
         name: {
-            "resumesReadAfterClick": asked.get(name, 0),
-            **_summary(data, runs),
+            "right": round(count["right"] / count["all"], 3),
+            "missedUsed": count["missed"],
+            "used": count["used"],
+            "falselyUsed": count["false"],
+            "notUsed": count["all"] - count["used"],
         }
-        for name, runs in designs.items()
-    } | {"resumesReadAfterClickInA": _count_resumes(full, everyone)}
-
-
-def _count_resumes(runs: Mapping[str, AiRun], chosen: Mapping[str, Collection[str]]) -> int:
-    return sum(
-        len(place.fits)
-        for job, run in runs.items()
-        for place in run.placed
-        if place.student.id in chosen[job]
-    )
-
-
-def _summary(data: Dataset, runs: Mapping[str, AiRun]) -> dict[str, Any]:
-    report, gates = measure_ai(data, runs)
-    return {
-        **{name: round(report.metrics[name].range.mean, 3) for name in COMPARED},
-        "MAP per job": report.metrics["MAP"].per_job,
-        "good students found": gates["G3"]["share"],
-        "found per job": gates["G3"]["perJob"],
-        "answers right": gates["G4"]["agreement"],
-        "missed used": gates["G4"]["missedUsed"],
-        "falsely used": gates["G4"]["falselyUsed"],
-        "gap to no AI": gates["G5"]["MAP"]["gap"],
+        for name, count in counts.items()
     }
+
+
+def _judge(mark: ItemMark, letter: str, has_related: bool) -> Counter[str]:
+    said = top_answer(mark.chances) if mark.chances else "not shown"
+    is_used = letter in USED
+    return Counter(
+        all=1,
+        right=is_right(said, letter, has_related=has_related),
+        used=is_used,
+        missed=is_used and said != "used",
+        false=not is_used and said == "used",
+    )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--ask", choices=("A", "B"))
+    parser.add_argument("--ask", action="store_true")
+    parser.add_argument("--count", type=int, default=50, help="how many resumes")
     options = parser.parse_args()
     data = load_e2()
-    gateway = recorded_gateway("main", may_ask=options.ask is not None)
-    if options.ask == "B":
-        read_once(gateway, data)
-    elif options.ask == "A":
-        read_e2(gateway, data)
-    else:
-        result = compare_designs(data, read_e2(gateway, data), read_once(gateway, data))
-        save_result(result, "E2-designs")
-        print(json.dumps(result, indent=1))
+    gateway = recorded_gateway("main", may_ask=options.ask)
+    found = read_once(gateway, sample_of(data, options.count))
+    result = {"resumes": len(found), **score(data, found)}
+    save_result(result, "E2-one-reading")
+    print(json.dumps(result, indent=1))
 
 
 if __name__ == "__main__":

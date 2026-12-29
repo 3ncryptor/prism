@@ -1,0 +1,17 @@
+{
+  "resumes": 49,
+  "code alone": {
+    "right": 0.76,
+    "missedUsed": 363,
+    "used": 730,
+    "falselyUsed": 0,
+    "notUsed": 1377
+  },
+  "after one reading": {
+    "right": 0.958,
+    "missedUsed": 18,
+    "used": 730,
+    "falselyUsed": 33,
+    "notUsed": 1377
+  }
+}

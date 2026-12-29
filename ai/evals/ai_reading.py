@@ -34,7 +34,7 @@ class Read:
     marks: dict[str, ItemMark]
 
 
-type ReadOne = Callable[[Gateway, Task, Settings], Read]
+type ReadOne[T] = Callable[[Gateway, Task, Settings], T]
 
 
 def read_like_a_run(gateway: Gateway, task: Task, settings: Settings) -> Read:
@@ -46,16 +46,16 @@ def to_read(task: Task) -> ResumeToRead:
     return ResumeToRead(task.id, task.name, task.part.entries, can_send_to_ai=True)
 
 
-def read_all(
+def read_all[T](
     gateway: Gateway,
     tasks: Sequence[Task],
     settings: Settings | None = None,
-    read: ReadOne = read_like_a_run,
-) -> dict[str, Read]:
+    read: ReadOne[T] = read_like_a_run,
+) -> dict[str, T]:
     """Stops with a message when the day's limit is reached. What was read is saved, so the same
     command goes on from there."""
     chosen = settings or Settings()
-    found: dict[str, Read] = {}
+    found: dict[str, T] = {}
     started = time.monotonic()
     readable = [task for task in tasks if task.part.entries]
     with ThreadPoolExecutor(WORKERS) as pool:
@@ -73,7 +73,7 @@ def read_all(
     return found
 
 
-def _patiently(gateway: Gateway, task: Task, settings: Settings, read: ReadOne) -> Read | None:
+def _patiently[T](gateway: Gateway, task: Task, settings: Settings, read: ReadOne[T]) -> T | None:
     failures = 0
     while failures < TRIES:
         try:

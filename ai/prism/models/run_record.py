@@ -19,6 +19,10 @@ type Note = Literal[
 ]
 
 
+# How the one reading of a resume by AI ended (section 13.1). REFUSED: it was not sent.
+type WorkReadingState = Literal["READ", "FAILED", "REFUSED"]
+
+
 class ResumeInRun(Record):
     """The version in use when the run started. A later upload doesn't change this run."""
 
@@ -27,6 +31,8 @@ class ResumeInRun(Record):
     role: str | None = None
     has_hidden_text: bool = False
     can_send_to_ai: bool = False
+    ai_reading: WorkReadingState | None = None  # None: AI has not read it yet
+    has_message: bool = False  # it tells its reader how to judge it
 
 
 class Applicant(Record):

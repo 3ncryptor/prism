@@ -5,7 +5,7 @@ import { queueJobSchema, type NewQueueJob, type QueueJob } from "@/lib/schemas/q
 
 const RESTART_PAUSE_MS = 15_000;
 /** The stages of "resume.read" that follow once the resume is ready (ai/prism/jobs/read_resume.py). */
-const AFTER_READY = ["SUGGESTING", "MATCHING"];
+const AFTER_READY = ["READING_WORK", "SUGGESTING", "MATCHING"];
 
 /**
  * Adds jobs and asks for restarts. ai/prism/jobs/queue.py writes everything else.

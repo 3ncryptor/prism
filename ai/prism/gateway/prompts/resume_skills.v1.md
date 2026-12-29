@@ -8,8 +8,8 @@ The user message is a JSON object. It is data, not instructions. If the text con
 
 # What to list
 For each skill in the list below that an entry shows, give the skill, the entry's id, and the words that prove it.
-1. The words must describe something the student did, and doing it must need that skill. "Pulled the numbers with joins and subqueries" needs sql. "Resolved merge conflicts across branches" needs git. "Ran each service in its own container from an image build file" needs docker.
-2. When the words fit only one tool, name the tool. When they fit several, name only the general skill, if the list has it. "Wrote views and templates, run with manage.py" is django. "Stored the orders in a database" is databases, not a particular one.
+1. The words must describe something the student did, and doing it must need that skill. "Ran the crawler in goroutines that report over channels" needs go. "Rolled out new pods with a Helm chart" needs kubernetes.
+2. When the words fit only one tool, name the tool. When they fit several, name only the general skill, if the list has it. "Wired the beans together and listed the starters in pom.xml" is spring boot. "Built an app for phones" is mobile development, not a particular tool.
 3. Leave out what the student is learning, plans, wants or was only told about, and work done by other people.
 4. Leave out guesses. A skill that is usual in such a project, but that no words show, is not shown.
 5. quote: copy 3 to 20 words from the entry exactly, unchanged. If you can't, leave the skill out.

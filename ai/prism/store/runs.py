@@ -14,11 +14,11 @@ from pymongo.database import Database
 
 from prism.jobs.queue import JobRecord, LeaseLostError
 from prism.jobs.results import not_newer_than, save_result, save_results, written_by
-from prism.models.run_record import StudentRecord, count_results
+from prism.models.run_record import ReadState, StudentRecord, count_results
 
 SCHEMA_VERSION = 1
 # Large lists that only one stage needs
-_LISTS = ("applicants", "readQueue", "proofQueue")
+_LISTS = ("applicants",)
 
 type Fields = dict[str, Any]
 
@@ -41,12 +41,6 @@ class RunStore:
     def read_list(self, run_id: str, name: str) -> list[Any]:
         run = self._runs.find_one({"_id": run_id}, {name: 1})
         return run.get(name, []) if run else []
-
-    def queued(self, run_id: str, name: str, place: int) -> str | None:
-        """One entry of a queue, or None after its end."""
-        run = self._runs.find_one({"_id": run_id}, {name: {"$slice": [place, 1]}})
-        found = run.get(name) if run else None
-        return found[0] if found else None
 
     def earlier_readings(self, run_id: str) -> list[Fields]:
         """How the AI's answers looked in the last finished runs, newest first."""
@@ -91,15 +85,6 @@ class RunStore:
         found = self._results.find({"runId": run_id}, session=session)
         return [_to_student(record) for record in found]
 
-    def student(self, run_id: str, student_id: str) -> StudentRecord | None:
-        record = self._results.find_one({"runId": run_id, "studentId": student_id})
-        return _to_student(record) if record else None
-
-    def student_with_resume(self, run_id: str, resume_id: str) -> StudentRecord | None:
-        key = {"runId": run_id, "resumes.resume.resumeId": resume_id}
-        record = self._results.find_one(key)
-        return _to_student(record) if record else None
-
     def latest_of_open_jobs(self, job_id: str | None = None) -> list[Fields]:
         """The newest finished run of each open job, or of one job if it is open."""
         chosen = {"isOpen": True, **({"_id": job_id} if job_id else {})}
@@ -112,13 +97,16 @@ class RunStore:
         )
         return [run for run in runs if run]
 
-    def known_versions(self, run: Fields, student_id: str | None) -> dict[str, set[str]]:
-        """The resume versions each student was measured by. Empty for one shut out by a rule."""
+    def known_versions(
+        self, run: Fields, student_id: str | None
+    ) -> dict[str, dict[str, ReadState]]:
+        """The resume versions each student was measured by, and whether AI had read them. Empty
+        for one shut out by a rule."""
         key = {"runId": run["_id"], **({"studentId": student_id} if student_id else {})}
-        fields = {"studentId": 1, "resumes.resume.versionId": 1}
+        fields = {"studentId": 1, "resumes.resume.versionId": 1, "resumes.state": 1}
         collections = [self._results, *([self._updates] if run.get("isPublished") else [])]
         return {
-            record["studentId"]: {r["resume"]["versionId"] for r in record["resumes"]}
+            record["studentId"]: {r["resume"]["versionId"]: r["state"] for r in record["resumes"]}
             for collection in collections
             for record in collection.find(key, fields)
         }

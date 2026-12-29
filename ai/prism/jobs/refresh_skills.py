@@ -9,7 +9,6 @@ The web app adds the job with the key "skills:<version>".
 
 from pymongo import UpdateOne
 
-from prism.documents.added_skills import with_skills_of
 from prism.jobs.queue import JobRecord
 from prism.jobs.runner import Step
 from prism.store.database import get_database
@@ -24,7 +23,7 @@ def refresh_skills_step(job: JobRecord) -> Step:
     added = read_added_skills(database)
     if job.payload["version"] < added.version:
         return Step.finish()  # the list changed again, and that change has its own job
-    entries = read_entries_after(database, job.progress.get("after", ""), ENTRIES_PER_STEP)
+    entries = read_entries_after(database, job.progress.get("after", ""), ENTRIES_PER_STEP, added)
     if not entries:
         return Step.finish()
     older = {"$not": {"$gte": added.version}}  # also matches an entry without a version
@@ -39,7 +38,7 @@ def refresh_skills_step(job: JobRecord) -> Step:
                 }
             },
         )
-        for entry in (with_skills_of(entry, added) for entry in entries)
+        for entry in entries
     ]
     database["proofItems"].bulk_write(writes, ordered=False)
     return Step.next("REFRESHING", {"after": entries[-1].id})

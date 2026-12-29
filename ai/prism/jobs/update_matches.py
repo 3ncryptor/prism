@@ -2,49 +2,57 @@
 
 Spec: buildPlan.md section 11.6.
 Each step takes one student of one job who has a resume in use that the job's latest finished run
-does not know. It applies that run's own checklist, settings and skill list to that student alone.
-Nothing about the other students changes except the numbers of their places.
+does not know, or that AI has read since. It applies that run's own checklist, settings and skill
+list to that student alone. Nothing about the other students changes except the numbers of their
+places.
 
     matches.update {"studentId"}   a student put another resume in use
     matches.update {"jobId"}       an officer opened a job
     resume.read, last stage        a resume was read
-    run.match, last stage          resumes that came while the run was at work
+    run.match, last stages         resumes that came while the run was at work, and those that AI
+                                   has read since
 
 A published result never changes by itself. The new one waits in `runUpdates` for the officer.
 Whatever is missing by now (the resume, the student, the run) is left out, not an error.
 """
 
 import logging
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from prism.engine.eligibility import StudentFacts, check_rules, eligibility
 from prism.engine.groups import Candidate, core_used, positions
 from prism.engine.match import Resume, measure, resume_fits
-from prism.engine.run_results import Entries, rank_records
-from prism.gateway.errors import AiOff, SettingMissing
+from prism.engine.run_results import rank_records
 from prism.jobs.match_run import (
-    added_skills_of,
     checklist_of,
+    entries_of,
     first_result,
     match_run_step,
     order_of,
-    read_one,
     settings_of,
     to_student,
-    with_proof,
 )
 from prism.jobs.queue import JobRecord
+from prism.jobs.read_work import read_missed_resumes
 from prism.jobs.runner import JobError, Step
 from prism.models.checklist import Checklist
-from prism.models.run_record import Applicant, ResumeInRun, ResumeResult, StudentRecord
+from prism.models.run_record import (
+    Applicant,
+    ReadState,
+    ResumeInRun,
+    ResumeResult,
+    StudentRecord,
+)
 from prism.models.settings import Settings
 from prism.retrieval.match_vectors import embed_job
 from prism.store.database import get_database
-from prism.store.run_inputs import read_applicants_for_run, read_entries, read_match_vectors
+from prism.store.run_inputs import read_applicants_for_run, read_match_vectors
 from prism.store.runs import RunGoneError, RunStore
 
 STAGE = "MATCHING"
-PROVED_GROUPS = ("STRONG", "GOOD", "NEEDS_LOOK")  # the ones an officer opens first
+CATCHING_UP = "CATCHING_UP"
+MAX_AGE = timedelta(days=3)  # a run that waits for the daily limit goes on the next day
 
 type Fields = dict[str, Any]
 
@@ -58,12 +66,38 @@ def update_matches_step(job: JobRecord) -> Step:
 
 
 def match_run_and_later_resumes(job: JobRecord) -> Step:
-    """`run.match`. A resume that came while the run was at work is not in it yet."""
-    if job.stage != STAGE:
+    """`run.match`. The results are ready after the first stages. What follows only adds to them:
+    resumes that came while the run was at work, then those that AI had not read yet."""
+    if job.stage not in (STAGE, CATCHING_UP):
         step = match_run_step(job)
-        return Step.next(STAGE, {}) if step.is_done else step
+        return Step.next(STAGE, {"thenRead": True}) if step.is_done else step
     run = RunStore(get_database()).find(job.payload["runId"])
-    return update_matches(job, job_id=run["jobId"]) if run else Step.finish()
+    if run is None or run["status"] != "DONE":
+        return Step.finish()
+    if job.stage == CATCHING_UP:
+        return _catch_up(job, run)
+    step = update_matches(job, job_id=run["jobId"])
+    if step.is_done and job.progress.get("thenRead"):
+        return Step.next(CATCHING_UP, {"read": 0})
+    return step
+
+
+def _catch_up(job: JobRecord, run: Fields) -> Step:
+    """A few resumes per step. Their results follow when none is left, or before a wait."""
+    batch, wait = read_missed_resumes()
+    is_new = batch == "SOME" or job.progress["read"] > 0
+    if batch != "SOME" or _is_too_old(run):
+        return Step.next(STAGE, {"thenRead": False}) if is_new else Step.finish()
+    if wait is None:
+        return Step.next(CATCHING_UP, {"read": job.progress["read"] + 1})
+    if job.progress["read"] > 0:
+        return Step.next(STAGE, {"thenRead": True})
+    raise wait
+
+
+def _is_too_old(run: Fields) -> bool:
+    # MongoDB gives times without a zone. They are in UTC.
+    return datetime.now(UTC) - run["startedAt"].replace(tzinfo=UTC) > MAX_AGE
 
 
 def update_matches(
@@ -75,14 +109,9 @@ def update_matches(
     if found is None:
         return Step.finish()
     run, applicant = found
-    # `failed` is what read_one looks at to see whether the model is down.
-    job = job.model_copy(update={"progress": {"failed": 0, **job.progress}})
-    failed = 0
     try:
-        record = _match(store, job, run, applicant)
+        record = _match(store, run, applicant)
         _save(store, job, run, applicant, record)
-        if any("READING_FAILED" in result.notes for result in record.resumes):
-            failed = job.progress["failed"] + 1
     except RunGoneError:
         logger.info("Run %s was deleted before a new resume was added", run["_id"])
     except JobError as error:
@@ -90,7 +119,7 @@ def update_matches(
             raise
         logger.warning("Run %s: a new resume was not added: %s", run["_id"], error.code)
     after = [run["jobId"], applicant.student_id]
-    return Step.next(STAGE, {**job.progress, "after": after, "failed": failed})
+    return Step.next(STAGE, {**job.progress, "after": after})
 
 
 def _next_student(
@@ -102,13 +131,23 @@ def _next_student(
         waiting = [a for a in applicants if (run["jobId"], a.student_id) > after]
         known = store.known_versions(run, student_id) if waiting else {}
         for applicant in waiting:
-            in_use = {resume.version_id for resume in applicant.resumes}
-            if not in_use <= known.get(applicant.student_id, set()):
+            if _has_news(applicant, known.get(applicant.student_id)):
                 return run, applicant
     return None
 
 
-def _match(store: RunStore, job: JobRecord, run: Fields, applicant: Applicant) -> StudentRecord:
+def _has_news(applicant: Applicant, known: dict[str, ReadState] | None) -> bool:
+    """`known` has the resumes the run measured. None for one it never saw or that a rule shut
+    out: then the rules are checked again."""
+    states = known or {}
+    return any(
+        resume.version_id not in states
+        or (states[resume.version_id] == "WAITING" and resume.ai_reading is not None)
+        for resume in applicant.resumes
+    )
+
+
+def _match(store: RunStore, run: Fields, applicant: Applicant) -> StudentRecord:
     checklist, settings = checklist_of(run), settings_of(run)
     facts = StudentFacts(cgpa=applicant.cgpa, branch=applicant.branch, batch=applicant.batch)
     rules = check_rules(checklist.rules, facts)
@@ -122,57 +161,70 @@ def _match(store: RunStore, job: JobRecord, run: Fields, applicant: Applicant) -
     )
     if record.eligible == "NOT_ELIGIBLE":
         return record
-    versions = [resume.version_id for resume in applicant.resumes]
-    entries = read_entries(get_database(), versions, added_skills_of(run))
-    results = _first_results(store, run, applicant, checklist, settings)
+    results = _results(store, run, applicant, checklist, settings)
     record = record.model_copy(update={"resumes": results})
-    if run["usesAi"]:
-        read = tuple(
-            _read(job, run, record, result, entries, checklist, settings) for result in results
-        )
-        record = record.model_copy(update={"resumes": read})
+    entries = entries_of(run, [resume.version_id for resume in applicant.resumes])
     order = order_of(run["usesAi"])
     (ranked,) = rank_records(checklist, [record], entries, settings, order, is_final=True)
-    is_proved = run["usesAi"] and ranked.group in PROVED_GROUPS
-    return with_proof(run, ranked) if is_proved else ranked
+    return ranked
 
 
-def _first_results(
+def _results(
     store: RunStore, run: Fields, applicant: Applicant, checklist: Checklist, settings: Settings
 ) -> tuple[ResumeResult, ...]:
-    """Fit and the marks from code. A resume that the run knows keeps what it has.
+    """Fit and marks. A resume that the run knows keeps its fit, and its marks unless AI has read
+    it since."""
+    before = store.current(run, applicant.student_id)
+    known = {r.resume.version_id: r for r in before.resumes} if before else {}
+    if all(resume.version_id in known for resume in applicant.resumes):
+        own = _own_resumes(run, applicant)
+        fits = {result.resume.resume_id: result.fit for result in known.values()}
+    else:
+        own, fits = _measure_again(store, run, applicant, checklist, settings)
+    return tuple(
+        _result(
+            known.get(in_run.version_id),
+            in_run,
+            own[in_run.resume_id],
+            fits,
+            checklist,
+            settings,
+            run["usesAi"],
+        )
+        for in_run in applicant.resumes
+    )
+
+
+def _own_resumes(run: Fields, applicant: Applicant) -> dict[str, Resume]:
+    versions = [resume.version_id for resume in applicant.resumes]
+    vectors = read_match_vectors(get_database(), versions)
+    student = to_student(applicant, entries_of(run, versions), vectors)
+    return {resume.id: resume for resume in student.resumes}
+
+
+def _measure_again(
+    store: RunStore, run: Fields, applicant: Applicant, checklist: Checklist, settings: Settings
+) -> tuple[dict[str, Resume], dict[str, float]]:
+    """The student's resumes, and the fit of every resume.
 
     Fit says how a resume compares with the others in its run, so one resume alone has none. The
     run's resumes are measured again together with the new one, and only the new one's fit is
     used: exactly what a run with this resume in it would give. The others keep their fits, which
     were compared with an average without it. One resume moves that average very little.
     """
-    records = store.students(run["_id"])
-    before = store.current(run, applicant.student_id)
-    known = {r.resume.version_id: r for r in before.resumes} if before else {}
     others = [
         Applicant(student_id=r.student_id, resumes=tuple(result.resume for result in r.resumes))
-        for r in records
+        for r in store.students(run["_id"])
         if r.student_id != applicant.student_id and r.resumes
     ]
     everyone = [applicant, *others]
     versions = [resume.version_id for one in everyone for resume in one.resumes]
-    entries = read_entries(get_database(), versions, added_skills_of(run))
-    vectors = read_match_vectors(get_database(), versions)
+    entries, vectors = entries_of(run, versions), read_match_vectors(get_database(), versions)
+    students = [to_student(one, entries, vectors) for one in everyone]
     # A resume deleted since the run has no text left to compare with.
-    resumes = [
-        resume
-        for one in everyone
-        for resume in to_student(one, entries, vectors).resumes
-        if resume.entries
-    ]
-    fits = _fits(checklist, resumes, settings)
-    own = {resume.id: resume for resume in to_student(applicant, entries, vectors).resumes}
-    return tuple(
-        known.get(in_run.version_id)
-        or _first_result(in_run, own[in_run.resume_id], fits, checklist, settings, run["usesAi"])
-        for in_run in applicant.resumes
-    )
+    resumes = [resume for student in students for resume in student.resumes if resume.entries]
+    own = {resume.id: resume for resume in students[0].resumes}
+    return own, _fits(checklist, resumes, settings)
 
 
 def _fits(checklist: Checklist, resumes: list[Resume], settings: Settings) -> dict[str, float]:
@@ -181,7 +233,8 @@ def _fits(checklist: Checklist, resumes: list[Resume], settings: Settings) -> di
     return dict(zip((resume.id for resume in resumes), fits.tolist(), strict=True))
 
 
-def _first_result(
+def _result(
+    before: ResumeResult | None,
     in_run: ResumeInRun,
     resume: Resume,
     fits: dict[str, float],
@@ -189,30 +242,11 @@ def _first_result(
     settings: Settings,
     uses_ai: bool,
 ) -> ResumeResult:
-    # Deleted a moment ago: _save finds that out and saves nothing.
-    known = {resume.id: fits.get(resume.id, 0.0)}
-    return first_result(in_run, resume, known, checklist, settings, uses_ai)
-
-
-def _read(
-    job: JobRecord,
-    run: Fields,
-    record: StudentRecord,
-    result: ResumeResult,
-    entries: Entries,
-    checklist: Checklist,
-    settings: Settings,
-) -> ResumeResult:
-    """Every new resume of the student in one step. A repeated step reuses the saved answers."""
-    if result.state != "WAITING":
-        return result
-    own = entries.get(result.resume.version_id, ())
-    try:
-        return read_one(job, run, record, result, own, checklist, settings)
-    except (AiOff, SettingMissing) as error:
-        # The others were read by AI, so marks from code alone would not be fair to compare.
-        logger.warning("Run %s: AI is not available: %s", run["_id"], error)
-        return result.model_copy(update={"state": "NOT_READ"})
+    if before and (before.state != "WAITING" or in_run.ai_reading is None):
+        return before
+    # Without a fit it was deleted a moment ago: _save finds that out and saves nothing.
+    fit = before.fit if before else fits.get(resume.id, 0.0)
+    return first_result(in_run, resume, {resume.id: fit}, checklist, settings, uses_ai)
 
 
 def _save(

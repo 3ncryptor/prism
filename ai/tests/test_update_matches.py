@@ -7,6 +7,7 @@ import pytest
 from pymongo.database import Database
 
 import prism.jobs.match_run as match_run
+import prism.jobs.read_work as read_work
 import prism.jobs.suggest_roles as suggest_roles
 import prism.jobs.update_matches as update_matches
 import prism.retrieval.match_vectors as match_vectors
@@ -22,6 +23,7 @@ from tests.match_run import (
     add_ready_resume,
     add_run,
     create_run_indexes,
+    read_everything,
     results,
     work,
 )
@@ -29,8 +31,11 @@ from tests.resumes import count_words, fake_embed
 
 pytestmark = pytest.mark.integration
 
-ITEMS = (item("react", "MUST", "react", core=True), item("teamwork", "MUST"))
-BOTH = {"react": "USED", "teamwork": "USED"}
+ITEMS = (
+    item("react", "MUST", "react", core=True),
+    item("django", "MUST", "django", check="NEEDS_READING"),
+)
+BOTH = {"react": "USED", "manage.py": "USED"}
 ONE = {"react": "USED"}
 NEITHER = {"cooking": "USED"}
 
@@ -41,7 +46,6 @@ def db(jobs_database: Database, monkeypatch: pytest.MonkeyPatch) -> Database:
     for module in (match_run, update_matches):
         monkeypatch.setattr(module, "embed_job", lambda checklist: embed(checklist, fake_embed))
     monkeypatch.setattr(match_vectors, "count_tokens", count_words)
-    monkeypatch.setattr(match_run, "known_resumes", tuple)  # tested in test_match_run_job.py
     create_run_indexes(jobs_database)
     return jobs_database
 
@@ -50,7 +54,7 @@ def db(jobs_database: Database, monkeypatch: pytest.MonkeyPatch) -> Database:
 def reader(db: Database, monkeypatch: pytest.MonkeyPatch) -> WordReader:  # noqa: ARG001
     reader = WordReader()
     rig = make_rig(provider=reader)
-    for module in (match_run, suggest_roles):
+    for module in (read_work, suggest_roles):
         monkeypatch.setattr(module, "get_gateway", lambda: rig.gateway)
     return reader
 
@@ -60,7 +64,7 @@ def without_ai(db: Database, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: 
     def refuse() -> None:
         raise AiOff
 
-    for module in (match_run, suggest_roles):
+    for module in (read_work, suggest_roles):
         monkeypatch.setattr(module, "get_gateway", refuse)
 
 
@@ -70,12 +74,14 @@ def finished_run(db: Database, *rules: CgpaRule, is_open: bool = True) -> str:
     db["jobs"].insert_one({"_id": job_id, "isOpen": is_open})
     add_applicant(db, "Asha", BOTH, facts={"cgpa": 9})
     add_applicant(db, "Chad", NEITHER, facts={"cgpa": 9})
+    read_everything()
     run_id = add_run(db, job_id)
     assert work(db) == 1
     return run_id
 
 
 def update_all(db: Database, run_id: str) -> None:
+    read_everything()
     run = db["runs"].find_one({"_id": run_id})
     assert run
     add_job(db, "matches.update", jobId=run["jobId"])
@@ -102,6 +108,7 @@ def test_a_new_resume_joins_the_finished_run(db: Database, reader: WordReader) -
     run_id = finished_run(db)
     before, asked = results(db, run_id), len(reader.asked)
     add_applicant(db, "Bela", ONE)
+    read_everything()
     add_job(db, "matches.update", studentId=id_of(db, "Bela"))
 
     assert work(db) == 1
@@ -234,14 +241,14 @@ def test_nothing_is_saved_for_what_was_deleted_meanwhile(
     add_applicant(db, "Bela", BOTH)
     bela = id_of(db, "Bela")
     job_id = find_run(db, run_id)["jobId"]
-    read = match_run.read_one
+    match = update_matches._match  # noqa: SLF001
 
-    def delete_then_read(*arguments: Any) -> Any:  # noqa: ANN401
-        answer = read(*arguments)
+    def match_then_delete(*arguments: Any) -> Any:  # noqa: ANN401
+        answer = match(*arguments)
         delete(db, run_id)
         return answer
 
-    monkeypatch.setattr(update_matches, "read_one", delete_then_read)
+    monkeypatch.setattr(update_matches, "_match", match_then_delete)
     add_job(db, "matches.update", jobId=job_id)
 
     assert work(db) == 1
@@ -256,13 +263,13 @@ def test_publishing_during_the_work_keeps_the_published_result(
 ) -> None:
     run_id = finished_run(db)
     add_applicant(db, "Bela", BOTH)
-    read = match_run.read_one
+    match = update_matches._match  # noqa: SLF001
 
-    def publish_then_read(*arguments: Any) -> Any:  # noqa: ANN401
+    def publish_then_match(*arguments: Any) -> Any:  # noqa: ANN401
         db["runs"].update_one({"_id": run_id}, {"$set": {"isPublished": True}})
-        return read(*arguments)
+        return match(*arguments)
 
-    monkeypatch.setattr(update_matches, "read_one", publish_then_read)
+    monkeypatch.setattr(update_matches, "_match", publish_then_match)
     update_all(db, run_id)
 
     assert "Bela" not in results(db, run_id)
@@ -276,21 +283,21 @@ def test_a_resume_that_came_during_the_run_is_added_at_its_end(
     job_id = add_checklist(db, ITEMS)
     db["jobs"].insert_one({"_id": job_id, "isOpen": True})
     add_applicant(db, "Asha", BOTH)
-    read = match_run.read_one
-    came = []
+    read_everything()
+    place = match_run._place  # noqa: SLF001
 
-    def read_while_one_comes(*arguments: Any) -> Any:  # noqa: ANN401
-        if not came:
-            came.append(add_applicant(db, "Bela", ONE))
-        return read(*arguments)
+    def place_while_one_comes(*arguments: Any) -> Any:  # noqa: ANN401
+        add_applicant(db, "Bela", ONE)
+        return place(*arguments)
 
-    monkeypatch.setattr(match_run, "read_one", read_while_one_comes)
+    monkeypatch.setattr(match_run, "_place", place_while_one_comes)
     run_id = add_run(db, job_id)
 
     assert work(db) == 1
 
     found = results(db, run_id)
     assert {name: record["position"] for name, record in found.items()} == {"Asha": 1, "Bela": 2}
+    assert found["Bela"]["resumes"][0]["state"] == "READ"
 
 
 @pytest.mark.usefixtures("reader")
@@ -303,8 +310,8 @@ def test_an_unread_resume_needs_a_look_when_ai_is_gone(
     def refuse() -> None:
         raise AiOff
 
-    monkeypatch.setattr(match_run, "get_gateway", refuse)
+    monkeypatch.setattr(read_work, "get_gateway", refuse)
     update_all(db, run_id)
 
     bela = results(db, run_id)["Bela"]
-    assert (bela["group"], bela["resumes"][0]["state"]) == ("NEEDS_LOOK", "NOT_READ")
+    assert (bela["group"], bela["resumes"][0]["state"]) == ("NEEDS_LOOK", "WAITING")

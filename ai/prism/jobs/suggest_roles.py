@@ -8,8 +8,8 @@ from typing import Any
 
 from prism.gateway.errors import GatewayError, ModelFailed, TryLater
 from prism.gateway.service import get_gateway
-from prism.jobs.match_run import wait_for
 from prism.jobs.queue import MAX_ATTEMPTS, JobRecord
+from prism.jobs.read_work import wait_for
 from prism.jobs.runner import JobError
 from prism.judge.read import ResumeToRead
 from prism.judge.roles import suggest_roles

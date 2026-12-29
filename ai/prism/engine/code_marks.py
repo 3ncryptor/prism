@@ -31,6 +31,23 @@ def code_mark(item: ChecklistItem, entries: Sequence[ProofItem], settings: Setti
     )
 
 
+def marks_after_reading(
+    items: Sequence[ChecklistItem], entries: Sequence[ProofItem], settings: Settings
+) -> dict[str, ItemMark]:
+    """For entries that also hold the skills which AI found described and not named. Nothing is
+    missing from them any more, so code can answer every item that has a skill."""
+    return {item.id: _mark_after_reading(item, entries, settings) for item in items}
+
+
+def _mark_after_reading(
+    item: ChecklistItem, entries: Sequence[ProofItem], settings: Settings
+) -> ItemMark:
+    if not item.skills:
+        return code_mark(item, entries, settings)
+    named = item.model_copy(update={"check": "NAMED_SKILL"})
+    return code_mark(named, entries, settings).model_copy(update={"basis": "AI"})
+
+
 def _find(skill: str, entries: Sequence[ProofItem]) -> tuple[Chances, str | None]:
     """The strongest answer for one skill, and the entry that shows it."""
     listed: str | None = None

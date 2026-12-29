@@ -1,11 +1,12 @@
 """The `resume.read` job: from an uploaded PDF to an active resume version.
 
-Spec: buildPlan.md section 9. Four kinds of step, each safe to run twice:
+Spec: buildPlan.md section 9. Five kinds of step, each safe to run twice:
 
 1. No stage yet: read the file, split it and save the entries.
 2. INDEXING: embed the next few entries until all have a vector, then the lines for matching.
 3. ACTIVATING: point the resume at the new version. The student sees it as ready from here on.
-4. SUGGESTING and MATCHING: the roles it suits, and its place in jobs that are open.
+4. READING_WORK: AI finds the skills that its work shows without naming them.
+5. SUGGESTING and MATCHING: the roles it suits, and its place in jobs that are open.
 
 The web app adds the job (lib/services/resumeService.ts) with the payload {"resumeId": ...}.
 """
@@ -26,6 +27,7 @@ from prism.documents.resume import (
     redact_lines,
 )
 from prism.jobs.queue import JobRecord
+from prism.jobs.read_work import read_new_resume
 from prism.jobs.runner import JobError, Step
 from prism.jobs.suggest_roles import suggest_roles_for
 from prism.jobs.update_matches import update_matches
@@ -59,6 +61,9 @@ def read_resume_step(job: JobRecord) -> Step:
             return _embed(store, job, resume, version_id)
         if job.stage == "ACTIVATING":
             store.activate(job, resume_id, version_id)
+            return Step.next("READING_WORK", {"versionId": version_id})
+        if job.stage == "READING_WORK":
+            read_new_resume(job, version_id)
             return Step.next("SUGGESTING", {"versionId": version_id})
         if job.stage == "SUGGESTING":
             suggest_roles_for(store, job, resume, version_id)
@@ -125,6 +130,7 @@ def _version_record(
         # The kinds only. Whoever sends a resume to AI must check `canSendToAi` first.
         "detailsLeft": sorted(reading.details_left),
         "canSendToAi": not reading.details_left,
+        "aiReading": None,  # the entries are saved again without what AI found
     }
 
 

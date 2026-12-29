@@ -37,17 +37,15 @@ class WorkReading(Record):
 
 class UnnamedSkills(Record):
     by_entry: dict[str, tuple[SkillUse, ...]]  # by entry ID
-    has_order: bool
+    has_message: bool  # it tells its reader how to judge it. Nothing it says is then believed
 
 
-def find_unnamed_skills(
-    gateway: Gateway, resume: ResumeToRead, skills: SkillList
-) -> UnnamedSkills:
+def find_unnamed_skills(gateway: Gateway, resume: ResumeToRead, skills: SkillList) -> UnnamedSkills:
     """One request. None for a resume without work. Raises one of gateway/errors.py."""
     check_can_send(resume)
     work = {f"e{n}": entry for n, entry in enumerate(_work(resume.entries), start=1)}
     if not work:
-        return UnnamedSkills(by_entry={}, has_order=False)
+        return UnnamedSkills(by_entry={}, has_message=False)
     known = {use.name for entry in work.values() for use in entry.skills if use.use == "USED"}
     reading = gateway.extract(
         prompt_with(skills),
@@ -59,9 +57,9 @@ def find_unnamed_skills(
         names=[resume.student_name],
         links=Links(resume_id=resume.id),
     ).value
-    return UnnamedSkills(
-        by_entry=checked(reading, work, skills), has_order=reading.message_to_reader
-    )
+    if reading.message_to_reader:
+        return UnnamedSkills(by_entry={}, has_message=True)
+    return UnnamedSkills(by_entry=checked(reading, work, skills), has_message=False)
 
 
 def prompt_with(skills: SkillList) -> Prompt:
@@ -81,6 +79,8 @@ def checked(
             continue
         # "LEARNING" in the text is what the student said, so the AI can't turn it into used.
         said = {use.name: use.use for use in entry.skills}
+        if said.get(name) == "LEARNING":
+            continue
         for each in skills.with_implied([name]):
             if said.get(each) in (None, "LISTED"):
                 use = SkillUse(name=each, use="USED", quote=item.quote)
@@ -92,10 +92,10 @@ def with_unnamed(
     entries: Sequence[ProofItem], found: Mapping[str, Sequence[SkillUse]]
 ) -> tuple[ProofItem, ...]:
     """The entries with both kinds of skills."""
-    return tuple(_with(entry, found.get(entry.id, ())) for entry in entries)
+    return tuple(with_found(entry, found.get(entry.id, ())) for entry in entries)
 
 
-def _with(entry: ProofItem, found: Sequence[SkillUse]) -> ProofItem:
+def with_found(entry: ProofItem, found: Sequence[SkillUse]) -> ProofItem:
     new = {use.name for use in found}
     kept = [use for use in entry.skills if use.name not in new]
     return entry.model_copy(update={"skills": (*kept, *found)}) if found else entry

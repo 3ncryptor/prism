@@ -7,19 +7,21 @@ import pytest
 from pymongo.database import Database
 
 import prism.jobs.match_run as match_run
-import prism.judge.known_answers as known_answers
+import prism.jobs.read_work as read_work
 import prism.retrieval.match_vectors as match_vectors
 from prism.gateway.errors import AiOff, SettingMissing
 from prism.models.checklist import CgpaRule
 from tests.build import item
 from tests.gateway.fakes import HttpError, Rig, make_rig
 from tests.match_run import (
+    MESSAGE,
     WordReader,
     add_applicant,
     add_checklist,
     add_ready_resume,
     add_run,
     create_run_indexes,
+    read_everything,
     results,
     wake,
     work,
@@ -28,8 +30,12 @@ from tests.resumes import count_words, fake_embed
 
 pytestmark = pytest.mark.integration
 
-ITEMS = (item("react", "MUST", "react", core=True), item("teamwork", "MUST"))
-USED = {"react": "USED", "teamwork": "USED"}
+# Django is asked for, and the work shows it without its name. Only AI finds that.
+ITEMS = (
+    item("react", "MUST", "react", core=True),
+    item("django", "MUST", "django", check="NEEDS_READING"),
+)
+USED = {"react": "USED", "manage.py": "USED"}
 
 
 @pytest.fixture
@@ -37,7 +43,6 @@ def db(jobs_database: Database, monkeypatch: pytest.MonkeyPatch) -> Database:
     embed = match_vectors.embed_job
     monkeypatch.setattr(match_run, "embed_job", lambda checklist: embed(checklist, fake_embed))
     monkeypatch.setattr(match_vectors, "count_tokens", count_words)
-    monkeypatch.setattr(match_run, "known_resumes", tuple)  # has its own tests below
     create_run_indexes(jobs_database)
     return jobs_database
 
@@ -50,7 +55,7 @@ def reader() -> WordReader:
 @pytest.fixture
 def rig(db: Database, reader: WordReader, monkeypatch: pytest.MonkeyPatch) -> Rig:  # noqa: ARG001
     rig = make_rig(provider=reader)
-    monkeypatch.setattr(match_run, "get_gateway", lambda: rig.gateway)
+    monkeypatch.setattr(read_work, "get_gateway", lambda: rig.gateway)
     return rig
 
 
@@ -68,19 +73,22 @@ def find_run(db: Database, run_id: str) -> dict:
 
 
 @pytest.mark.usefixtures("rig")
-def test_everyone_is_read_grouped_and_counted(db: Database, reader: WordReader) -> None:
+def test_a_run_uses_saved_readings_and_never_asks_the_ai(db: Database, reader: WordReader) -> None:
     job_id = add_checklist(db, ITEMS, [CgpaRule(value=7)])
     add_applicant(db, "Asha", USED, {"java": "USED"}, facts={"cgpa": 8})
     add_applicant(db, "Bela", {"cooking": "USED"}, facts={"cgpa": 9})
     add_applicant(db, "Chad", USED, facts={"cgpa": 6})
     add_applicant(db, "Dev", USED)
     add_applicant(db, "Esha")  # no resume
+    read_everything()
+    assert len(reader.asked) == 5, "each resume is read once"
     run_id = add_run(db, job_id)
 
     assert work(db) == 1
 
+    assert len(reader.asked) == 5
     run, found = find_run(db, run_id), results(db, run_id)
-    assert run["status"] == "DONE"
+    assert (run["status"], run["usesAi"]) == ("DONE", True)
     assert (run["students"], run["withoutResume"], len(found)) == (4, 1, 4)
     assert (run["resumesRead"], run["resumesNotRead"]) == (4, 0)
     assert run["groups"] == {"STRONG": 1, "FEW": 1, "NOT_ELIGIBLE": 1, "NEEDS_LOOK": 1}
@@ -99,16 +107,54 @@ def test_everyone_is_read_grouped_and_counted(db: Database, reader: WordReader) 
         r["resume"]["resumeId"] for r in asha["resumes"] if r["marks"] == asha["marks"]
     )
     proof = {mark["proofItemId"] for mark in asha["marks"]}
-    assert proof == {f"{asha['versionId']}:project-1"}, "also for an item that needs reading"
-    assert found["Chad"]["resumes"] == [], "a student shut out by a rule is not read"
+    assert proof == {f"{asha['versionId']}:project-1"}, "also for a skill without its name"
+    assert found["Chad"]["resumes"] == [], "a student shut out by a rule is not measured"
     assert not any(name in text for text in reader.asked for name in ("Asha", "Bela", "Dev"))
+
+
+@pytest.mark.usefixtures("rig")
+def test_the_first_run_after_ai_is_turned_on_does_not_wait_for_it(
+    db: Database, reader: WordReader
+) -> None:
+    for number in range(6):  # more than one batch
+        add_applicant(db, f"Student {number}", {**USED, f"tool{number}": "USED"})
+    job_id = add_checklist(db, ITEMS)
+    db["jobs"].insert_one({"_id": job_id, "isOpen": True})
+    first = add_run(db, job_id)
+
+    assert work(db) == 1
+
+    assert (find_run(db, first)["status"], find_run(db, first)["usesAi"]) == ("DONE", False)
+    assert len(reader.asked) == 6, "read afterwards, for the next run"
+
+    second = add_run(db, job_id)
+    assert work(db) == 1
+    assert (find_run(db, second)["usesAi"], find_run(db, second)["resumesRead"]) == (True, 6)
+    assert len(reader.asked) == 6, "nothing is paid for twice"
+
+
+@pytest.mark.usefixtures("rig")
+def test_a_resume_read_after_the_run_improves_its_result(db: Database) -> None:
+    job_id = add_checklist(db, ITEMS)
+    db["jobs"].insert_one({"_id": job_id, "isOpen": True})
+    add_applicant(db, "Asha", USED)
+    add_applicant(db, "Bela", USED)
+    read_everything()
+    add_applicant(db, "Chad", USED)
+    run_id = add_run(db, job_id)
+
+    assert work(db) == 1
+
+    run, chad = find_run(db, run_id), results(db, run_id)["Chad"]
+    assert (chad["group"], chad["resumes"][0]["state"]) == ("STRONG", "READ")
+    assert (run["resumesRead"], run["resumesNotRead"]) == (3, 0)
 
 
 @pytest.mark.parametrize("error", [AiOff(), SettingMissing("GEMINI_API_KEY is missing")])
 def test_without_ai_the_run_still_finishes(
     db: Database, monkeypatch: pytest.MonkeyPatch, error: Exception
 ) -> None:
-    monkeypatch.setattr(match_run, "get_gateway", raises(error))
+    monkeypatch.setattr(read_work, "get_gateway", raises(error))
     job_id = add_checklist(db, ITEMS)
     add_applicant(db, "Asha", USED)
     add_applicant(db, "Bela", {"cooking": "USED"})
@@ -128,7 +174,7 @@ def test_a_model_without_limits_means_a_run_without_ai(
     db: Database, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     rig = make_rig(provider=WordReader(), limits={})
-    monkeypatch.setattr(match_run, "get_gateway", lambda: rig.gateway)
+    monkeypatch.setattr(read_work, "get_gateway", lambda: rig.gateway)
     add_applicant(db, "Asha", USED)
     run_id = add_run(db, add_checklist(db, ITEMS))
     assert work(db) == 1
@@ -137,129 +183,80 @@ def test_a_model_without_limits_means_a_run_without_ai(
 
 
 @pytest.mark.usefixtures("rig")
-def test_a_run_waits_for_the_daily_limit_and_goes_on(db: Database, reader: WordReader) -> None:
-    for name in ("Asha", "Bela", "Chad"):
-        add_applicant(db, name, USED)
+def test_results_are_ready_while_reading_waits_for_the_daily_limit(
+    db: Database, reader: WordReader
+) -> None:
+    add_applicant(db, "Asha", USED)
     run_id = add_run(db, add_checklist(db, ITEMS))
-    reader.problems = [HttpError(429, "PerDay")]
+    reader.problems = [HttpError(429, "PerDay")] * 2  # also of the model that steps in
 
     assert work(db) == 0
 
     waiting = db["jobQueue"].find_one({"payload.runId": run_id})
     assert waiting and waiting["state"] == "WAITING" and waiting["waitReason"]
-    assert find_run(db, run_id)["status"] == "RUNNING"
-    early = results(db, run_id)
-    assert len(early) == 3, "first results from code can be seen while waiting"
-    assert all(record["position"] is None for record in early.values())
-
-
-def test_a_paused_run_finishes_the_next_day(
-    db: Database, monkeypatch: pytest.MonkeyPatch, reader: WordReader
-) -> None:
-    today, tomorrow = make_rig(provider=reader), make_rig(provider=reader)
-    monkeypatch.setattr(match_run, "get_gateway", lambda: today.gateway)
-    for name in ("Asha", "Bela", "Chad"):
-        add_applicant(db, name, USED)
-    run_id = add_run(db, add_checklist(db, ITEMS))
-    reader.problems = [HttpError(429, "PerDay")]
-    work(db)
-
-    monkeypatch.setattr(match_run, "get_gateway", lambda: tomorrow.gateway)
-    wake(db)
-
-    assert work(db) == 1
-    run = find_run(db, run_id)
-    assert (run["status"], run["resumesRead"]) == ("DONE", 3)
+    assert find_run(db, run_id)["status"] == "DONE"
+    assert results(db, run_id)["Asha"]["position"] == 1
 
 
 @pytest.mark.usefixtures("rig")
-def test_an_unreadable_resume_needs_a_look_and_the_run_goes_on(
+def test_an_unreadable_resume_needs_a_look_and_is_not_asked_about_again(
     db: Database, reader: WordReader
 ) -> None:
     add_applicant(db, "Asha", USED)
     add_applicant(db, "Bela", USED)
+    reader.problems = [HttpError(400)]  # one resume
+    read_everything()
     run_id = add_run(db, add_checklist(db, ITEMS))
-    reader.problems = [HttpError(400)] * 3  # one resume, three tries
 
-    finished = 0
-    for _ in range(4):
-        finished += work(db)
-        wake(db)
+    assert work(db) == 1
 
-    assert finished == 1
     run, found = find_run(db, run_id), results(db, run_id)
     assert (run["resumesRead"], run["resumesNotRead"]) == (1, 1)
     assert run["groups"] == {"STRONG": 1, "NEEDS_LOOK": 1}
     unread = next(r for r in found.values() if r["group"] == "NEEDS_LOOK")
     assert unread["notes"] == ["READING_FAILED"]
     assert unread["otherwise"] == "STRONG"
+    assert len(reader.asked) == 2
 
 
 @pytest.mark.usefixtures("rig")
-def test_when_the_model_is_down_the_run_waits_and_spares_the_rest(
-    db: Database, reader: WordReader
-) -> None:
+def test_when_the_model_is_down_no_resume_is_given_up(db: Database, reader: WordReader) -> None:
     for number in range(5):
-        add_applicant(db, f"Student {number}", USED)
+        add_applicant(db, f"Student {number}", {**USED, f"tool{number}": "USED"})
     run_id = add_run(db, add_checklist(db, ITEMS))
-    reader.problems = [HttpError(400)] * 100
+    reader.problems = [HttpError(400)] * 4
 
-    for _ in range(12):
-        work(db)
-        if (job := db["jobQueue"].find_one({"payload.runId": run_id})) and job[
-            "waitReason"
-        ] == "AI_DOWN":
-            break
-        wake(db)
+    assert work(db) == 0
 
-    states = [r["resumes"][0]["state"] for r in results(db, run_id).values()]
-    assert sorted(states) == ["NOT_READ", "NOT_READ", "WAITING", "WAITING", "WAITING"]
-    reader.problems = []
+    waiting = db["jobQueue"].find_one({"payload.runId": run_id})
+    assert waiting and waiting["waitReason"] == "AI_DOWN"
+    assert db["resumeVersions"].count_documents({"aiReading": {"$type": "object"}}) == 0
     wake(db)
     assert work(db) == 1
-    assert find_run(db, run_id)["resumesRead"] == 3
+    assert db["resumeVersions"].count_documents({"aiReading.state": "READ"}) == 5
 
 
 @pytest.mark.usefixtures("rig")
 def test_flags_and_resumes_that_must_not_be_sent(db: Database, reader: WordReader) -> None:
-    trick = add_applicant(db, "Trick")
-    add_ready_resume(db, trick, {"full marks": "USED"})
+    add_applicant(db, "Trick", {MESSAGE: "USED", "manage.py": "USED"})
     private = add_applicant(db, "Private")
-    add_ready_resume(db, private, USED, canSendToAi=False)
+    add_ready_resume(db, private, {"react": "USED", "secret": "USED"}, canSendToAi=False)
     hidden = add_applicant(db, "Hidden")
     add_ready_resume(db, hidden, USED, hasHiddenText=True)
+    read_everything()
     run_id = add_run(db, add_checklist(db, ITEMS))
 
     assert work(db) == 1
 
     found = results(db, run_id)
     assert found["Trick"]["notes"] == ["MESSAGE_TO_READER"]
+    assert all(mark["mark"] == 0 for mark in found["Trick"]["marks"]), "its claims don't count"
     assert (found["Private"]["group"], found["Private"]["notes"]) == (
         "NEEDS_LOOK",
         ["DETAILS_LEFT"],
     )
     assert found["Hidden"]["group"] == "NEEDS_LOOK"
-    readings = [text for text in reader.asked if "react and teamwork" in text]
-    assert len(readings) == 2, "Hidden was read and proved, Private never left"
-
-
-@pytest.mark.usefixtures("rig")
-def test_a_resume_deleted_during_the_run_does_not_stop_it(
-    db: Database, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    add_applicant(db, "Asha", USED)
-    run_id = add_run(db, add_checklist(db, ITEMS))
-    place = match_run._place  # noqa: SLF001
-
-    def place_then_delete(*args: object) -> object:
-        step = place(*args)
-        db["proofItems"].delete_many({})
-        return step
-
-    monkeypatch.setattr(match_run, "_place", place_then_delete)
-    assert work(db) == 1
-    assert find_run(db, run_id)["status"] == "DONE"
-    assert results(db, run_id)["Asha"]["notes"] == ["DELETED"]
+    assert not any("secret" in text for text in reader.asked)
 
 
 @pytest.mark.usefixtures("rig")
@@ -274,7 +271,7 @@ def test_a_resume_deleted_during_the_run_does_not_stop_it(
 def test_a_damaged_resume_needs_a_look_and_everyone_else_is_matched(
     db: Database, monkeypatch: pytest.MonkeyPatch, collection: str, damage: dict[str, Any]
 ) -> None:
-    monkeypatch.setattr(match_run, "get_gateway", raises(AiOff()))
+    monkeypatch.setattr(read_work, "get_gateway", raises(AiOff()))
     job_id = add_checklist(db, ITEMS)
     add_applicant(db, "Asha", USED)
     damaged = add_applicant(db, "Bela", USED)
@@ -312,6 +309,7 @@ def test_every_step_can_run_twice(db: Database, monkeypatch: pytest.MonkeyPatch)
     """As after a crash between the writes of a step and saving its progress."""
     add_applicant(db, "Asha", USED, {"java": "USED"})
     add_applicant(db, "Bela", {"cooking": "USED"})
+    read_everything()
     job_id = add_checklist(db, ITEMS)
     once = add_run(db, job_id)
     work(db)
@@ -339,39 +337,3 @@ def match_run_handlers() -> dict:
     from prism.jobs.handlers import HANDLERS
 
     return HANDLERS
-
-
-@pytest.mark.usefixtures("rig")
-def test_no_student_is_read_after_a_wrong_answer_about_a_known_resume(
-    db: Database, reader: WordReader, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """WordReader can't tell a list of tools from work, as a broken question could not."""
-    monkeypatch.setattr(match_run, "known_resumes", known_answers.known_resumes)
-    add_applicant(db, "Asha", USED)
-    run_id = add_run(db, add_checklist(db, ITEMS))
-
-    for _ in range(2):
-        assert work(db) == 0
-        wake(db)
-
-    waiting = db["jobQueue"].find_one({"payload.runId": run_id})
-    assert waiting and waiting["waitReason"] == "AI_CHECK_FAILED"
-    assert find_run(db, run_id)["status"] == "RUNNING"
-    assert results(db, run_id)["Asha"]["resumes"][0]["state"] == "WAITING"
-    assert not any("Built an app with" in text for text in reader.asked)
-
-
-@pytest.mark.usefixtures("rig")
-def test_students_are_read_after_right_answers(
-    db: Database, reader: WordReader, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    right = [k for k in known_answers.known_resumes() if k.id == "skills-in-use"]
-    monkeypatch.setattr(match_run, "known_resumes", lambda: right)
-    add_applicant(db, "Asha", USED)
-
-    for _ in range(2):  # asked again for each run, though the answer is saved
-        run_id = add_run(db, add_checklist(db, ITEMS))
-        assert work(db) == 1
-        assert results(db, run_id)["Asha"]["resumes"][0]["state"] == "READ"
-
-    assert sum("Hostel Mess Tracker" in text for text in reader.asked) == 2

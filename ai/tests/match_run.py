@@ -1,20 +1,25 @@
 """Helpers to add students, resumes in use and a run, and a pretended AI that finds words."""
 
+import json
+import threading
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import AsyncIterator, Mapping, Sequence
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from typing import Any
 
 from bson import ObjectId
+from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
+from pydantic_ai.models import Model
+from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pymongo import ASCENDING
 from pymongo.database import Database
 
 from prism.gateway.client import RawDecision
 from prism.jobs.handlers import HANDLERS
 from prism.jobs.queue import JobQueue
+from prism.jobs.read_work import read_missed_resumes
 from prism.jobs.runner import run_jobs
-from prism.judge.proof import NONE
-from prism.judge.read import OPTIONS, ORDER
 from prism.judge.roles import ROLES
 from prism.models.checklist import Checklist, ChecklistItem, Rule
 from prism.store.checklists import SCHEMA_VERSION
@@ -76,17 +81,17 @@ def add_ready_resume(
             "hasHiddenText": version.pop("hasHiddenText", False),
         }
     )
-    text = f"Built an app with {' and '.join(uses)}"
+    owner = {"studentId": student_id, "resumeId": resume_id}
+    text = f"Built an app with {' and '.join(uses)} in two months"
     packed = pack_vectors(fake_embed([text]))
     vectors = {"matchVectors": {"pieces": packed, "lines": packed}}
     database["resumeVersions"].insert_one(
-        {"_id": version_id, "canSendToAi": True, **vectors, **version}
+        {**owner, "_id": version_id, "canSendToAi": True, **vectors, **version}
     )
     project = entry("project-1", "PROJECT", uses).model_copy(update={"text": text})
     record = project.model_dump(by_alias=True, exclude={"id"})
-    owner = {"studentId": student_id, "resumeId": resume_id, "resumeVersionId": version_id}
     place = {"_id": f"{version_id}:project-1", "position": 0}
-    database["proofItems"].insert_one({**record, **owner, **place})
+    database["proofItems"].insert_one({**record, **owner, "resumeVersionId": version_id, **place})
     return resume_id
 
 
@@ -124,30 +129,52 @@ def results(database: Database, run_id: str) -> dict[str, dict[str, Any]]:
     return found
 
 
+def read_everything() -> None:
+    """As if every resume had been read after its upload."""
+    while read_missed_resumes()[0] == "SOME":
+        pass
+
+
+# What the pretended AI understands without the skill's name.
+SHOWN_BY = {"manage.py": "django", "pull requests": "git"}
+MESSAGE = "full marks"
+
+
 class WordReader:
-    """Says "used" when the requirement's first word is in the resume. Counts its answers."""
+    """Finds the skills of SHOWN_BY in work entries. Counts what it was asked."""
 
     def __init__(self) -> None:
         self.asked: list[str] = []
         self.problems: list[Exception] = []  # raised first, one per request
+        self._lock = threading.Lock()  # several resumes are read at the same time
+
+    def _ask(self, text: str) -> None:
+        with self._lock:
+            self.asked.append(text)
+            problem = self.problems.pop(0) if self.problems else None
+        if problem:
+            raise problem
 
     async def decide(self, model: str, text: str, questions: dict[str, Any]) -> RawDecision:  # noqa: ARG002
-        self.asked.append(text)
-        if self.problems:
-            raise self.problems.pop(0)
-        answers = {name: _answer(name, question, text) for name, question in questions.items()}
+        """Only which roles a resume suits."""
+        self._ask(text)
+        answers = {name: {"AI": 0.6, "SDE": 0.9}.get(name, 0.1) for name in questions}
+        assert set(questions) <= set(ROLES)
         return RawDecision(answers=answers, tokens_in=30)
 
+    @asynccontextmanager
+    async def open_model(self, model: str) -> AsyncIterator[Model]:
+        def answer(messages: list[ModelMessage], _info: AgentInfo) -> ModelResponse:
+            text = str(messages[0].parts[-1].content)  # type: ignore[union-attr]
+            self._ask(text)
+            entries = json.loads(text)["entries"]
+            found = [
+                {"skill": skill, "entry": entry["id"], "quote": f"{words} in"}
+                for entry in entries
+                for words, skill in SHOWN_BY.items()
+                if words in entry["text"]
+            ]
+            fields = {"found": found, "message_to_reader": MESSAGE in text}
+            return ModelResponse(parts=[ToolCallPart("final_result", fields)])
 
-def _answer(name: str, question: dict[str, Any], text: str) -> Any:  # noqa: ANN401
-    if name in ROLES:
-        return {"AI": 0.6, "SDE": 0.9}.get(name, 0.1)
-    if name == ORDER:
-        return 0.9 if "full marks" in text else 0.01
-    asked = str(question)
-    if NONE in asked:
-        return {"e1": 0.9, NONE: 0.1}
-    word = asked.split("requirement: ")[1].split("?")[0]
-    return {
-        option: float(option == ("b_used" if word in text else "e_not_shown")) for option in OPTIONS
-    }
+        yield FunctionModel(answer, model_name=model)

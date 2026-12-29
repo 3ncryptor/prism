@@ -68,7 +68,7 @@ class SavedRun:
 
     def entries(self, version_ids: Sequence[str]) -> Mapping[str, tuple[ProofItem, ...]]:
         versions = sorted(self._versions.intersection(version_ids))
-        return read_entries(self._database, versions, self._added_skills)
+        return read_entries(self._database, versions, self._added_skills, with_ai=self.uses_ai)
 
     def search(
         self, query: str, version_ids: Collection[str], *, only_work: bool, limit: int
@@ -83,7 +83,7 @@ def open_latest_run(
     make_engine: Callable[[Database[Fields]], EntrySearch] = ExactSearch,
 ) -> SavedRun | None:
     """The last finished run of this job, or None."""
-    lists = dict.fromkeys(("applicants", "readQueue", "proofQueue"), 0)
+    lists = dict.fromkeys(("applicants",), 0)
     done = {"jobId": job_id, "status": "DONE"}
     run = database["runs"].find_one(done, lists, sort=[("createdAt", -1)])
     job = database["jobs"].find_one({"_id": job_id}, {"title": 1})
