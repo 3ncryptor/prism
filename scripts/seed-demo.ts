@@ -1,5 +1,5 @@
 /**
- * Fills a database with made-up students, resumes, companies and finished runs, without AI:
+ * Fills a database with made-up students, resumes, companies, finished runs and outcomes, without AI:
  * `npm run seed:demo`. Make the files first: `cd ai && uv run python -m evals make-data`.
  *
  * It deletes everything in the database, so it refuses one that holds other accounts.
@@ -24,6 +24,7 @@ import { saveFile } from "@/lib/files/store";
 import type { Checklist } from "@/lib/schemas/checklist";
 import type { ResumeRole } from "@/lib/config/resumeRoles";
 import { saveProfile } from "@/lib/services/profileService";
+import { addDemoOutcomes } from "./demo-outcomes";
 
 const MADE = path.join("ai", "evals", ".cache", "made", "e2");
 const ANSWERS = path.join("ai", "evals", "data", "made", "e2");
@@ -31,6 +32,8 @@ const DEMO_DOMAIN = "demo.prism.example";
 const STUDENTS = 60;
 const JOB_ROLES: Record<string, ResumeRole> = { "fullstack-ai": "AI", ml: "AI", frontend: "SDE", "data-analyst": "DATA", product: "PRODUCT" };
 const PUBLISHED = ["fullstack-ai", "frontend", "data-analyst"];
+/** Its shortlist is still empty, to show what comes before sending. */
+const NOT_SENT = "product";
 const CHECK_EVERY_MS = 2_000;
 
 interface MadeResume {
@@ -136,12 +139,18 @@ async function main() {
   try {
     await finishJobs("Resumes to read");
     const runs = new Map<string, string>();
-    for (const job of jobs) runs.set(job.id, await addRun(await addJob(job, officer._id), officer._id));
+    const sentJobs: string[] = [];
+    for (const job of jobs) {
+      const jobId = await addJob(job, officer._id);
+      runs.set(job.id, await addRun(jobId, officer._id));
+      if (job.id !== NOT_SENT) sentJobs.push(jobId);
+    }
     await finishJobs("Jobs to match");
     for (const madeId of PUBLISHED) {
       const run = await runRepository.findById(runs.get(madeId) ?? "");
       if (run) await inTransaction((session) => runRepository.setPublished(run, true, session));
     }
+    await addDemoOutcomes(sentJobs, officer._id);
   } finally {
     worker.kill("SIGINT");
   }
