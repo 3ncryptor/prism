@@ -548,6 +548,10 @@ Every KPI has one definition, used on every screen. Hovering it shows this text.
 | Override success | Offers per 10 sent, for students the officer added against Prism's group | Outcomes | If it beats Prism's, our rules are wrong |
 | Unread and Needs a look | Resumes no one, person or AI, has settled | Today, Quality | Clear the list |
 
+The season's four KPIs are counted in one place, `seasonKpis` in `lib/insights/kpis.ts`, and every screen must use it. "Students available" also
+holds everyone already placed: a student who turns availability off after accepting an offer must not fall out of the share of placed students.
+"Export" in days to shortlist means the day an officer marked the list as sent, because a download can also be a look at the file.
+
 ### 8.4 Before signing in
 
 **A1 Landing.** *What is this, and is it for me?*
@@ -1217,13 +1221,19 @@ Officers get the full product on a laptop. On a phone they can check Today, open
 | Need | Change | Cost |
 |---|---|---|
 | What happened after sending | `shortlists` gains `stage` (sent, interviewed, offer, accepted), `stoppedBy` and dates. It is a record only: Prism still doesn't schedule rounds or manage offers | About 20 seconds of the officer's time per round |
-| Last season's numbers | Kept by season; empty in the first year, and the screens say so | None |
-| Trends | One small record a day, `dailyStats` | Tiny |
-| Fast counts | MongoDB aggregations in the web app. One endpoint accepts only a fixed list of measures and splits, so no free-form queries | §21, §22 |
+| Last season's numbers | Counted from the records that are still there; empty in the first year, and the screens say so | None |
+| Trends | The day of each stage is on the shortlist entry, so the line of accepted offers is exact without `dailyStats` | None |
+| Fast counts | One season is read in about 8 queries with only the fields needed, and counted in TypeScript, so a number and its students come from the same code. One endpoint accepts only a fixed list of measures and splits, so no free-form queries | §21, §22 |
 | Honest statistics | Three small tested functions: a range for a percentage, the mix and rate split, and "Explain" | Written in TypeScript, `lib/insights/` |
 
 **Limits to state openly.** One season is 500 students and a few hundred outcomes. That is enough to see where people are lost and which skills are short. It is not enough to predict who will be placed,
 so Prism doesn't. Demo outcomes are made up, so they prove the screens work, not that the findings are true. Insights never splits by gender, religion, caste or region, and Prism doesn't hold them.
+
+**What a season is (built 2026-12-29).** The year of graduation of its students, not a date: the 2028 season runs in 2026 already. A job belongs to the years its
+checklist names, or else to the seasons of the students in its newest finished run or on its shortlist. Nothing stores a season. **Known weakness:** last season's figures shift when
+its students delete their accounts or turn availability off without being placed. Before the second real season, freeze the totals of the first.
+
+**Fixed when a list is sent:** Prism's group at that moment (`sentGroup`), so a later run can't change what the outcomes teach us.
 
 **Build order, and what to cut first:** outcomes (O5), Why (O11), Season, Left behind, Skills, Outcomes, Explore. If time runs short, cut from the end: Explore's "ask in words" first, then Explore.
 
@@ -2596,7 +2606,7 @@ documents that hold AI output. Types come from Zod for web data and Pydantic for
 
 | Collection | Holds | Main indexes and the query they serve |
 |---|---|---|
-| `users` | Kept. Adds `facts` (CGPA, branch, batch, each with source) and `availableForPlacement` | `email` unique; `{role, availableForPlacement}` for run start |
+| `users` | Kept. Adds `facts` (CGPA, branch, batch, each with source) and `availableForPlacement` | `email` unique; `{role, availableForPlacement}` for run start; `{role, facts.batch.value}` for one season |
 | `companies` | Name, notes | `nameKey` unique |
 | `jobs` | Company, title, file, status, open or closed, current checklist, published run | `{companyId, createdAt}` for company page |
 | `checklists` | Versioned items and rules | `{jobId, version}` unique |
@@ -2606,8 +2616,8 @@ documents that hold AI output. Types come from Zod for web data and Pydantic for
 | `runs` | Frozen inputs, status, counts per group, reading queues, published or not. The stage is on its queue job. Optional `warnings` (§17.4) | `jobId` unique where active; `{jobId, createdAt}`; one published run per `jobId` |
 | `runResults` | One per run and student: group, score, marks and proof, and the marks of each resume | `{runId, studentId}` unique; `{runId, group, score}` for O4 |
 | `verdicts` | Careful-read cache | `cacheKey` unique |
-| `shortlists` | Student, note, override reason; after sending: stage, stopped by, date of each stage (D90) | `{jobId, studentId}` unique; `{studentId}` for O10; `{season, stage}` for Insights comes with 4.9, when a season is stored |
-| `dailyStats`, `savedViews` | One record a day of KPI totals; an officer's saved Explore tables | `{season, day}` unique; `{officerId}` |
+| `shortlists` | Student, note, override reason; after sending: stage, stopped by, date of each stage, and `sentGroup`, Prism's group when it was sent (D90) | `{jobId, studentId}` unique; `{studentId}` for O10 and Insights. No season is stored (§8.10) |
+| `savedViews` | An officer's saved Explore tables: name and question. `dailyStats` was not needed (§8.10) | `{officerId, name}` unique |
 | `assistantThreads` | Turns, summary, cited proof. Answers may repeat short resume quotes, so deleting a resume must also delete the turns that cite it (with the panel, 6.2) | `{jobId, officerId, updatedAt}` |
 | `aiCalls`, `aiQuota` | Usage; daily counts | `{createdAt}`; `{model, day}` unique |
 | `jobQueue` | Background work | `key` unique; `{state, runAfter, leaseUntil}` for claiming |
@@ -2687,13 +2697,15 @@ Input is validated with Zod in the web app and Pydantic in the AI service. Lists
 | `POST /api/admin/jobs/:id/assistant` | O | message, thread | JSON lines | `QUOTA_REACHED` |
 | `GET /api/admin/students` | O | role, skill, batch, cursor | students by role, new since last visit | none |
 | `POST /api/admin/jobs/:id/open` | O | on or off | job; open JDs match new resumes | not approved |
-| `POST /api/admin/jobs/:id/outcomes` | O | student IDs or pasted names, stage, reason | recorded, not matched | names that match two students |
+| `GET /api/admin/jobs/:id/outcomes` | O | none | day sent, students per stage, every row with stage, reason and dates | none |
+| `POST /api/admin/jobs/:id/outcomes` | O | `studentIds` or `pasted`; `stage`, `reason` or both; `on` (day), `isCorrection` | `recorded`, `skipped` (already further), `notMatched` | Not an error: a name that fits two students or none is in `notMatched`, with who it could be |
 | `GET /api/admin/today` | O | none | KPIs, things to do, open jobs | none |
 | `GET /api/admin/students/:id` | O | none | facts, every job result, what would have helped | none |
 | `GET /api/admin/jobs/:id/why` | O | none | losses by rule, effect of changes, requirement counts | no finished run |
-| `GET /api/admin/insights/:view` | O | season, branch, role, company, dates | figures for I1 to I4 | unknown view |
-| `POST /api/admin/insights/query` | O | measure, rows, columns, filters, all from a fixed list | table, and student IDs behind a cell | not on the list |
-| `POST /api/admin/insights/explain` | O | a group of students, filters | differences from the rest, with size and range | under 10 students |
+| `GET /api/admin/insights/:view` | O | `season`, `branch`, `role`, `company`, `from`, `to`. The view is `season`, `left-behind`, `skills` or `outcomes` | figures for I1 to I4, with the IDs behind each and `people` for names | unknown view |
+| `POST /api/admin/insights/query` | O | `measure`, `show`, `rows`, `columns`, `only` and the filters above, all from a fixed list | table; with `cell`, the students behind that cell instead | not on the list |
+| `POST /api/admin/insights/explain` | O | `unit` (students, or entries that were sent), `ids`, filters, `leaveOut` | differences from the rest, with size and range | under 10 in the group or the rest |
+| `GET, POST /api/admin/insights/views`, `DELETE .../views/:id` | O | name, question | the officer's own saved views | same name |
 | `GET /api/admin/quality` | O | month | quota use, failures, resumes still to read | none |
 | `GET, POST /api/resumes` | S | role, file | resume or list | file rejected; 9 uploads a day |
 | `GET, DELETE /api/resumes/:id` | S | none | what Prism read | none |
@@ -3008,10 +3020,10 @@ speed, package size for Vercel, exact comparison speed.
 | 4.6 | Student results (S3), settings (O8) | §8 | **Done 2026-12-29.** A test checks the raw answer for scores, positions and other students. Officers can add skills and invite officers |
 | 4.7 | Role suggestions, Students by role (O9), new resumes matched to open JDs | §11.6, §11.7 | **Done 2026-12-29** with AI off: new resumes join open jobs. Role suggestions have not run on the real model. Open: the open/closed switch on the job page, and showing results that arrive after publishing |
 | 4.8 | Landing page in the new design | §6.1, §7 | The owner approves it; it says what Prism does in one screen |
-| 4.9 | Outcomes after sending: stages, reasons, paste a result (O5) | §8, D90 | A pasted reply of 12 names is recorded in under 30 s; unmatched names are shown |
+| 4.9 | Outcomes after sending: stages, reasons, paste a result (O5) | §8, D90 | **Service and routes done 2026-12-29:** a pasted reply of 12 names is recorded in one call, under 2 s in a test; a late reply never moves anyone back; a sent student can't be taken off the list. The screen comes with the new UI, which must call this route to mark a list as sent, because exporting does not. Goal: a pasted reply of 12 names is recorded in under 30 s; unmatched names are shown |
 | 4.10 | Today (O0), one student (O10) and Why (O11) | §8 | Losses add up to the total; "what would change it" equals a real recalculation. Until then the first page shows the company list. Also here: one resume with a missing record must not stop a whole run |
-| 4.11 | Insights: Season, Left behind, Skills, Outcomes, with "Explain" | §8.6 | Every number opens exactly the students it counts; statistics functions match worked examples |
-| 4.12 | Extra: Explore, saved views; then "ask in words" (needs Phase 6) | §8.6 | Any table equals a direct database count; only listed fields are accepted |
+| 4.11 | Insights: Season, Left behind, Skills, Outcomes, with "Explain" | §8.6 | **Services and routes done 2026-12-29,** checked against the totals and planted causes of the two made-up seasons; 80 to 270 ms with 500 students on a laptop, not yet measured on Atlas. Open: the screens, and "If 30 students added proof of Docker" (I3), which needs a real recalculation by the AI service. Goal: every number opens exactly the students it counts; statistics functions match worked examples |
+| 4.12 | Extra: Explore, saved views; then "ask in words" (needs Phase 6) | §8.6 | **Explore and saved views: services and routes done 2026-12-29.** Open: the screen, its CSV export, and "ask in words". Goal: any table equals a direct database count; only listed fields are accepted |
 
 **Phase done when** someone who hasn't seen Prism goes from JD to export without help, on 600 made-up students locally.
 
