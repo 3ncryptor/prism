@@ -16,6 +16,10 @@ export const campusDay = (moment: Date): string => dayOf.format(moment);
 /** Noon at the college, so that no other time zone moves it to another day. */
 export const fromCampusDay = (day: string): Date => new Date(`${day}T12:00:00+05:30`);
 
+/** The first and last moment of a day at the college. */
+export const startOfCampusDay = (day: string): Date => new Date(`${day}T00:00:00+05:30`);
+export const endOfCampusDay = (day: string): Date => new Date(`${day}T23:59:59.999+05:30`);
+
 /** "29 December 2026" */
 export const campusDate = (moment: Date): string =>
   new Intl.DateTimeFormat("en-IN", { timeZone: CAMPUS, day: "numeric", month: "long", year: "numeric" }).format(moment);

@@ -32,7 +32,7 @@ export function answerOf({ chances, basis }: ItemMark, unclearBelow: number): Ma
 }
 
 /** If no requirement is marked core, every must-have counts as core, as in ai/prism/engine/groups.py. */
-export function coreItems(items: ChecklistItem[]): ChecklistItem[] {
+export function coreItems<T extends Pick<ChecklistItem, "kind" | "core">>(items: T[]): T[] {
   const must = items.filter(({ kind }) => kind === "MUST");
   const core = must.filter((item) => item.core);
   return core.length > 0 ? core : must;
