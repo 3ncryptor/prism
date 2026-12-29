@@ -16,6 +16,7 @@ import * as settlement from "@/app/api/admin/runs/[id]/results/[studentId]/settl
 import * as resumeFile from "@/app/api/admin/resumes/[id]/file/route";
 import * as shortlist from "@/app/api/admin/jobs/[id]/shortlist/[studentId]/route";
 import * as exported from "@/app/api/admin/jobs/[id]/export/route";
+import * as today from "@/app/api/admin/today/route";
 import * as student from "@/app/api/admin/students/[id]/route";
 import * as why from "@/app/api/admin/jobs/[id]/why/route";
 import type { ChecklistPreview } from "@/lib/services/checklistService";
@@ -25,6 +26,7 @@ import type { NewResultRow } from "@/lib/services/newResultService";
 import type { ResultDetail, ResultPage } from "@/lib/services/resultService";
 import type { RunView } from "@/lib/services/runService";
 import type { StudentDetail } from "@/lib/services/studentDetailService";
+import type { TodayView } from "@/lib/services/todayService";
 import type { WhyView } from "@/lib/services/whyService";
 import type { SettlementView } from "@/lib/services/settlementService";
 import type { ShortlistEntryView } from "@/lib/services/shortlistService";
@@ -95,6 +97,7 @@ export const officerApi = {
     read<{ studentId: string }>(
       await settlement.DELETE(request(`/api/admin/runs/${id}/results/${studentId}/settlement`, { method: "DELETE" }), of(id, studentId)),
     ),
+  today: async () => read<TodayView>(await today.GET(request("/api/admin/today"), none)),
   why: async (id: string) => read<{ why: WhyView }>(await why.GET(request(`/api/admin/jobs/${id}/why`), at(id))),
   student: async (id: string) => read<StudentDetail>(await student.GET(request(`/api/admin/students/${id}`), at(id))),
   newResults: async (id: string) => read<{ results: NewResultRow[] }>(await newResults.GET(request(`/api/admin/runs/${id}/new-results`), at(id))),

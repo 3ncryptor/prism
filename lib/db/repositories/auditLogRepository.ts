@@ -55,6 +55,14 @@ export class AuditLogRepository {
     const collection = await this.getCollection();
     await collection.insertOne({ _id: randomUUID(), action, actorId, targetId, createdAt: new Date() });
   }
+
+  /** When something was first done to each record, by its ID. */
+  async findFirst(action: AuditAction): Promise<Map<string, Date>> {
+    const found = await (await this.getCollection())
+      .aggregate<{ _id: string | null; at: Date }>([{ $match: { action } }, { $group: { _id: "$targetId", at: { $min: "$createdAt" } } }])
+      .toArray();
+    return new Map(found.flatMap(({ _id, at }) => (_id ? [[_id, at] as const] : [])));
+  }
 }
 
 async function defaultCollection(): Promise<Collection<AuditLogDocument>> {

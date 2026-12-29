@@ -41,6 +41,11 @@ export class RunResultRepository {
     return (await this.results()).find({ runId }).project<CountedResult>(fields).toArray();
   }
 
+  /** Students whom the rules of at least one of these runs let in. */
+  async listEligible(runIds: string[]): Promise<string[]> {
+    return (await this.results()).distinct("studentId", { runId: { $in: runIds }, group: { $ne: "NOT_ELIGIBLE" } });
+  }
+
   /** Every result of one student. */
   async listOfStudent(studentId: string): Promise<RunResult[]> {
     const found = await (await this.results()).find({ studentId }, { projection: HIDDEN }).toArray();

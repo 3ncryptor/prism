@@ -20,6 +20,10 @@ interface UserFields {
 export class StudentStandingRepository {
   constructor(private readonly getDatabase: () => Promise<Db>) {}
 
+  async hasStudents(): Promise<boolean> {
+    return (await (await this.getDatabase()).collection("users").findOne({ role: "STUDENT" }, { projection: { _id: 1 } })) !== null;
+  }
+
   /** By name. The same filters as ai/prism/store/run_inputs.py, which chooses the students of a run. */
   async listAvailable(): Promise<AvailableStudent[]> {
     const db = await this.getDatabase();

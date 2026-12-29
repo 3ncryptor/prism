@@ -15,6 +15,18 @@ export class RunUpdateRepository {
     return found.map((result) => waitingResultSchema.parse(result));
   }
 
+  /** How many wait in each run, how many of them are Strong, and since when. */
+  async countByRun(): Promise<{ runId: string; count: number; strong: number; since: Date }[]> {
+    const strong = { $sum: { $cond: [{ $eq: ["$group", "STRONG"] }, 1, 0] } };
+    return (await this.getDatabase())
+      .collection("runUpdates")
+      .aggregate<{ runId: string; count: number; strong: number; since: Date }>([
+        { $group: { _id: "$runId", count: { $sum: 1 }, strong, since: { $min: "$updatedAt" } } },
+        { $project: { _id: 0, runId: "$_id", count: 1, strong: 1, since: 1 } },
+      ])
+      .toArray();
+  }
+
   /** For a student whose resumes in use changed: a result made from the earlier ones must not join a run. */
   async removeStudent(studentId: string, session: ClientSession): Promise<number> {
     const db = await this.getDatabase();
