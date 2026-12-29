@@ -1,5 +1,6 @@
 import type { Db } from "mongodb";
 import { getDb } from "@/lib/db/client";
+import type { CountedResult } from "@/lib/results/losses";
 import type { Group } from "@/lib/schemas/run";
 import { proofEntrySchema, runResultSchema, type ProofEntry, type RunResult } from "@/lib/schemas/runResult";
 
@@ -7,6 +8,9 @@ import { proofEntrySchema, runResultSchema, type ProofEntry, type RunResult } fr
 const BEST_FIRST = { position: 1, score: -1, fit: -1, studentId: 1 } as const;
 // The marks of the resumes that were not chosen, which no screen shows.
 const HIDDEN = { "resumes.marks": 0 };
+
+/** As much of a result in Needs a look as it takes to say why it is there. */
+export type ResultToLookAt = Pick<RunResult, "runId" | "studentId" | "versionId" | "rules" | "notes">;
 
 /** Reads what the AI service writes. Nothing here changes a result. */
 export class RunResultRepository {
@@ -35,6 +39,33 @@ export class RunResultRepository {
       .find({ runId, group }, { projection: { studentId: 1 }, sort: BEST_FIRST })
       .toArray();
     return found.map(({ studentId }) => studentId);
+  }
+
+  /** Everyone in the run, with only what counting takes. */
+  async listCounted(runId: string): Promise<CountedResult[]> {
+    const fields = { _id: 0, studentId: 1, group: 1, rules: 1, marks: 1 };
+    return (await this.results()).find({ runId }).project<CountedResult>(fields).toArray();
+  }
+
+  /** Students whom the rules of at least one of these runs let in. */
+  async listEligible(runIds: string[]): Promise<string[]> {
+    return (await this.results()).distinct("studentId", { runId: { $in: runIds }, group: { $ne: "NOT_ELIGIBLE" } });
+  }
+
+  /** Every result of one student. */
+  async listOfStudent(studentId: string): Promise<RunResult[]> {
+    const found = await (await this.results()).find({ studentId }, { projection: HIDDEN }).toArray();
+    return found.map((result) => runResultSchema.parse(result));
+  }
+
+  /** Everyone in Needs a look, of several runs together. */
+  async listToLookAt(runIds: string[]): Promise<ResultToLookAt[]> {
+    if (runIds.length === 0) return [];
+    const fields = { _id: 0, runId: 1, studentId: 1, versionId: 1, rules: 1, notes: 1 };
+    return (await this.results())
+      .find({ runId: { $in: runIds }, group: "NEEDS_LOOK" })
+      .project<ResultToLookAt>(fields)
+      .toArray();
   }
 
   /** In the order of `studentIds`. Whoever has no result is left out. */

@@ -62,6 +62,20 @@ export async function ensureIndexes(db: Db): Promise<void> {
   await db.collection("runUpdates").createIndex({ runId: 1, studentId: 1 }, { unique: true });
   await db.collection("runUpdates").createIndex({ studentId: 1 });
 
+  // For the first time something was done, such as the first export of a job.
+  await db.collection("auditLogs").createIndex({ action: 1, targetId: 1, createdAt: 1 });
+
+  // One answer of an officer for one student, checklist version and resume version.
+  const settlements = db.collection("settlements");
+  await settlements.createIndex({ jobId: 1, checklistVersion: 1, studentId: 1, versionId: 1 }, { unique: true });
+  await settlements.createIndex({ studentId: 1 });
+
+  const threads = db.collection("assistantThreads");
+  await threads.createIndex({ jobId: 1, officerId: 1, updatedAt: -1 });
+  // For deleting a resume or an account.
+  await threads.createIndex({ "turns.proof.resumeId": 1 }, { sparse: true });
+  await threads.createIndex({ "turns.students.studentId": 1 }, { sparse: true });
+
   const shortlists = db.collection("shortlists");
   await shortlists.createIndex({ jobId: 1, studentId: 1 }, { unique: true });
   // Everything about one student, also for deleting an account.

@@ -23,3 +23,6 @@ export const endOfCampusDay = (day: string): Date => new Date(`${day}T23:59:59.9
 /** "29 December 2026" */
 export const campusDate = (moment: Date): string =>
   new Intl.DateTimeFormat("en-IN", { timeZone: CAMPUS, day: "numeric", month: "long", year: "numeric" }).format(moment);
+
+/** Midnight at the college on the first day of this month. India has one offset all year. */
+export const campusMonthStart = (now: Date): Date => new Date(`${dayOf.format(now).slice(0, 7)}-01T00:00:00+05:30`);

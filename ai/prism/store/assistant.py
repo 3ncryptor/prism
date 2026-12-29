@@ -48,7 +48,7 @@ class SavedRun:
         self.uses_ai: bool = run["usesAi"]
         self.groups: Mapping[Group, int] = run["groups"]
         self.settings = Settings.model_validate(run["settings"])
-        self._added_skills = AddedSkills.model_validate(run.get("addedSkills") or {})
+        self.added_skills = AddedSkills.model_validate(run.get("addedSkills") or {})
         self.title = title
         self.checklist = checklist
 
@@ -68,7 +68,7 @@ class SavedRun:
 
     def entries(self, version_ids: Sequence[str]) -> Mapping[str, tuple[ProofItem, ...]]:
         versions = sorted(self._versions.intersection(version_ids))
-        return read_entries(self._database, versions, self._added_skills, with_ai=self.uses_ai)
+        return read_entries(self._database, versions, self.added_skills, with_ai=self.uses_ai)
 
     def search(
         self, query: str, version_ids: Collection[str], *, only_work: bool, limit: int
@@ -83,11 +83,24 @@ def open_latest_run(
     make_engine: Callable[[Database[Fields]], EntrySearch] = ExactSearch,
 ) -> SavedRun | None:
     """The last finished run of this job, or None."""
+    return _open(database, {"jobId": job_id}, make_engine)
+
+
+def open_run(database: Database[Fields], run_id: str) -> SavedRun | None:
+    """One finished run, or None."""
+    return _open(database, {"_id": run_id}, ExactSearch)
+
+
+def _open(
+    database: Database[Fields],
+    chosen: Fields,
+    make_engine: Callable[[Database[Fields]], EntrySearch],
+) -> SavedRun | None:
     lists = dict.fromkeys(("applicants",), 0)
-    done = {"jobId": job_id, "status": "DONE"}
+    done = {**chosen, "status": "DONE"}
     run = database["runs"].find_one(done, lists, sort=[("createdAt", -1)])
-    job = database["jobs"].find_one({"_id": job_id}, {"title": 1})
-    checklist = run and read_checklist(database, job_id, run["checklistVersion"])
+    job = run and database["jobs"].find_one({"_id": run["jobId"]}, {"title": 1})
+    checklist = run and read_checklist(database, run["jobId"], run["checklistVersion"])
     if not run or not job or not checklist:
         return None
     return SavedRun(database, run, job["title"], checklist, make_engine(database))

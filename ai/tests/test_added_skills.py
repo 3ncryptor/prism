@@ -6,6 +6,7 @@ import pytest
 from pymongo.database import Database
 
 import prism.jobs.match_run as match_run
+import prism.jobs.read_work as read_work
 import prism.retrieval.match_vectors as match_vectors
 from prism.documents.added_skills import AddedAlias, AddedSkill, AddedSkills, skills_with
 from prism.documents.skills import default_skills
@@ -86,7 +87,7 @@ def db(jobs_database: Database, monkeypatch: pytest.MonkeyPatch) -> Database:
     embed = match_vectors.embed_job
     monkeypatch.setattr(match_run, "embed_job", lambda checklist: embed(checklist, fake_embed))
     monkeypatch.setattr(match_vectors, "count_tokens", count_words)
-    monkeypatch.setattr(match_run, "get_gateway", off)
+    monkeypatch.setattr(read_work, "get_gateway", off)
     create_run_indexes(jobs_database)
     return jobs_database
 

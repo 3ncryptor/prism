@@ -1,3 +1,5 @@
+import { RESET_LINK_MINUTES } from "@/lib/config/passwordReset";
+
 const BRAND_COLOR = "#4F46E5";
 
 /**
@@ -14,7 +16,7 @@ export function buildPasswordResetEmailHtml(resetUrl: string): string {
   <p style="font-size: 18px; font-weight: 600; margin: 0 0 24px;">Prism</p>
   <h1 style="font-size: 20px; font-weight: 600; margin: 0 0 16px;">Reset your password</h1>
   <p style="font-size: 14px; line-height: 22px; color: #5B6271; margin: 0 0 24px;">
-    We received a request to reset the password for your Prism account. Click the button below to choose a new one. This link expires in 30 minutes.
+    We received a request to reset the password for your Prism account. Click the button below to choose a new one. This link expires in ${RESET_LINK_MINUTES} minutes.
   </p>
   <a href="${resetUrl}" style="display: inline-block; background-color: ${BRAND_COLOR}; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 10px 24px; border-radius: 6px; margin-bottom: 24px;">
     Reset password
@@ -30,7 +32,7 @@ export function buildPasswordResetEmailHtml(resetUrl: string): string {
 }
 
 export function buildPasswordResetEmailText(resetUrl: string): string {
-  return `Reset your Prism password\n\nWe received a request to reset your password. Open this link within 30 minutes to choose a new one:\n${resetUrl}\n\nIf you didn't request this, you can safely ignore this email.`;
+  return `Reset your Prism password\n\nWe received a request to reset your password. Open this link within ${RESET_LINK_MINUTES} minutes to choose a new one:\n${resetUrl}\n\nIf you didn't request this, you can safely ignore this email.`;
 }
 
 /** Same inline-styled shape as the password-reset template. */

@@ -18,6 +18,7 @@ import {
 } from "@/lib/results/marks";
 import { failedRules, reasonsToLook } from "@/lib/results/reasons";
 import type { Confidence, CoreCount } from "@/lib/results/words";
+import { findSettled, findUnsettled, type SettlementView } from "@/lib/services/settlementService";
 import { getLatestRun, getRun, type RunView } from "@/lib/services/runService";
 
 export const RESULTS_PER_PAGE = 50;
@@ -38,6 +39,8 @@ export interface ResultRow {
   failed: string[];
   /** AI has not read the resume yet, so the place in the list may change. */
   isWaiting: boolean;
+  /** For Needs a look: what an officer decided. The group stays as the run made it. */
+  settled: SettlementView | null;
 }
 
 export interface ResultPage {
@@ -82,6 +85,7 @@ export interface ResultDetail {
   failed: string[];
   reasons: string[];
   isWaiting: boolean;
+  settled: SettlementView | null;
 }
 
 export interface JobResults {
@@ -131,7 +135,7 @@ export async function getJobResults(jobId: string, wanted?: Group): Promise<JobR
   const shown = shownRun && (shownRun._id === latest?.id ? latest : await getRun(shownRun._id));
   const counts = shown ? await runResultRepository.countGroups(shown.id) : {};
   const group = wanted ?? GROUPS.find((name) => counts[name]) ?? "STRONG";
-  const page = shown ? await getResults(shown.id, { group, cursor: 0, search: "" }) : NO_ROWS;
+  const page = shown ? await getResults(shown.id, { group, cursor: 0, search: "", settled: "ALL" }) : NO_ROWS;
   return {
     latest,
     shown,
@@ -144,14 +148,20 @@ export async function getJobResults(jobId: string, wanted?: Group): Promise<JobR
 }
 
 /** One page of a group, best first. The search looks at names. */
-export async function getResults(runId: string, { group, cursor, search }: ResultsQuery): Promise<ResultPage> {
+export async function getResults(runId: string, { group, cursor, search, settled }: ResultsQuery): Promise<ResultPage> {
   const context = await getContext(runId);
   if (!context) return NO_ROWS;
-  const inGroup = await runResultRepository.listGroup(runId, group);
+  const everyone = await runResultRepository.listGroup(runId, group);
+  const inGroup = settled === "NO" ? await withoutSettled(everyone, context.run) : everyone;
   const found = search ? await withName(inGroup, search) : inGroup;
   const end = cursor + RESULTS_PER_PAGE;
   const results = await runResultRepository.findMany(runId, found.slice(cursor, end));
   return { rows: await toRows(results, context), total: found.length, nextCursor: end < found.length ? String(end) : null };
+}
+
+async function withoutSettled(studentIds: string[], run: Run): Promise<string[]> {
+  const open = new Set((await findUnsettled([run])).get(run._id)?.map(({ studentId }) => studentId));
+  return studentIds.filter((id) => open.has(id));
 }
 
 async function withName(studentIds: string[], search: string): Promise<string[]> {
@@ -164,9 +174,10 @@ async function withName(studentIds: string[], search: string): Promise<string[]>
 export async function toRows(results: RunResult[], { run, checklist, settings }: RunContext): Promise<ResultRow[]> {
   const { items, rules } = checklist;
   const best = new Map(results.map((result) => [result.studentId, bestMark(items, result.marks)]));
-  const [users, entries] = await Promise.all([
+  const [users, entries, settled] = await Promise.all([
     userRepository.findByIds(results.map(({ studentId }) => studentId)),
     runResultRepository.findProof([...best.values()].flatMap((mark) => mark?.proofItemId ?? [])),
+    findSettled(run, results),
   ]);
   const nameOf = new Map(users.map(({ _id, name }) => [_id, name]));
 
@@ -190,6 +201,7 @@ export async function toRows(results: RunResult[], { run, checklist, settings }:
       proof: entry && item ? quoteFrom(item, entry) : null,
       failed: failedRules(result.rules, rules),
       isWaiting: run.status !== "DONE" && isWaitingForAi(result),
+      settled: settled.get(studentId) ?? null,
     }];
   });
 }
@@ -203,9 +215,10 @@ export async function getResult(runId: string, studentId: string): Promise<Resul
 
   const { run, checklist, settings } = context;
   const { items, rules } = checklist;
-  const [entries, resume] = await Promise.all([
+  const [entries, resume, settled] = await Promise.all([
     runResultRepository.findProof(result.marks.flatMap(({ proofItemId }) => proofItemId ?? [])),
     result.resumeId ? resumeRepository.findInUse(result.resumeId) : null,
+    findSettled(run, [result]),
   ]);
   const pages = resume && entries.size > 0 ? await pagesOf(resume) : [];
   const markOf = new Map(result.marks.map((mark) => [mark.itemId, mark]));
@@ -236,6 +249,7 @@ export async function getResult(runId: string, studentId: string): Promise<Resul
     failed: failedRules(result.rules, rules),
     reasons: reasonsToLook(result, rules, run.status === "DONE"),
     isWaiting: run.status !== "DONE" && isWaitingForAi(result),
+    settled: settled.get(studentId) ?? null,
   };
 }
 

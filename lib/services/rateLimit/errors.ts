@@ -6,8 +6,11 @@ function waitingTime(seconds: number): string {
 }
 
 export class RateLimitExceededError extends ApiError {
-  constructor(public readonly retryAfterSeconds: number) {
-    super("RATE_LIMITED", `Too many attempts. Try again in ${waitingTime(retryAfterSeconds)}.`);
+  constructor(
+    public readonly retryAfterSeconds: number,
+    message = `Too many attempts. Try again in ${waitingTime(retryAfterSeconds)}.`,
+  ) {
+    super("RATE_LIMITED", message);
     this.name = "RateLimitExceededError";
   }
 }

@@ -80,7 +80,7 @@ def test_a_saved_run_answers_all_four_tools(college: Database) -> None:
     compared = call(session, "compareStudents", students=["S1", "S2"])
     preview = call(session, "previewChange", changes=[{"item_id": "r1", "to": "NICE"}])
 
-    assert result["requirements"][0]["proof"]["text"] == "Built an app with react"
+    assert result["requirements"][0]["proof"]["text"] == "Built an app with react in two months"
     assert [s["student"] for s in found["students"]] == ["S1"]
     assert "without AI" in compared["order"][0]["because"]
     assert (preview["saved"], len(preview["first_students_after"])) == (False, 2)

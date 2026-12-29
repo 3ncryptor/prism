@@ -9,6 +9,7 @@ import type { ShortlistEntry, ShortlistInput } from "@/lib/schemas/shortlist";
 import { recordAudit } from "@/lib/services/auditService";
 import { JobNotFoundError } from "@/lib/services/jobService";
 import { findContext, toRows, type ResultRow } from "@/lib/services/resultService";
+import { findSettled } from "@/lib/services/settlementService";
 
 export type ShortlistEntryView = Pick<ShortlistEntry, "studentId" | "note" | "overrideReason">;
 
@@ -29,11 +30,11 @@ const toView = ({ studentId, note, overrideReason }: ShortlistEntry): ShortlistE
 export async function saveEntry(jobId: string, studentId: string, input: ShortlistInput, officerId: string): Promise<ShortlistEntryView> {
   if (!(await jobRepository.findById(jobId))) throw new JobNotFoundError();
   const earlier = await shortlistRepository.find(jobId, studentId);
-  const group = await groupOf(jobId, studentId);
+  const { group, isSettled } = await standingOf(jobId, studentId);
   // A result can go when a new run leaves the student out. The entry stays, and its note can change.
   if (!earlier && !group) throw new ApiError("NOT_FOUND", "This student has no result for this job.");
 
-  const isOverride = group !== null && needsReason(group);
+  const isOverride = group !== null && needsReason(group) && !isSettled;
   const isReasonMissing = input.reason === undefined ? !earlier : input.reason === "";
   if (isOverride && isReasonMissing) {
     const message = "Say in one line why you add this student.";
@@ -59,9 +60,13 @@ export async function removeEntry(jobId: string, studentId: string, officerId: s
   if (removed) await recordAudit({ action: "SHORTLIST_REMOVED", actorId: officerId, targetId: removed });
 }
 
-async function groupOf(jobId: string, studentId: string): Promise<Group | null> {
+/** `isSettled`: an officer looked at the student and already said why they can be sent. */
+async function standingOf(jobId: string, studentId: string): Promise<{ group: Group | null; isSettled: boolean }> {
   const run = await runRepository.findShown(jobId);
-  return (run && (await runResultRepository.find(run._id, studentId)))?.group ?? null;
+  const result = run && (await runResultRepository.find(run._id, studentId));
+  if (!result) return { group: null, isSettled: false };
+  const settled = (await findSettled(run, [result])).get(studentId);
+  return { group: result.group, isSettled: settled?.decision === "SUITABLE" };
 }
 
 /** Best first, in the order of the results. The screen, the printed page and the CSV all show these rows. */

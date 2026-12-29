@@ -8,11 +8,12 @@ import {
 import { getEmailProvider } from "@/lib/email";
 import type { EmailProvider } from "@/lib/email/emailProvider";
 import { getAppBaseUrl } from "@/lib/config/env";
+import { RESET_LINK_MINUTES } from "@/lib/config/passwordReset";
 import { ApiError } from "@/lib/http/errors";
 import { recordAudit } from "@/lib/services/auditService";
 
 const RESET_TOKEN_BYTES = 32;
-const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
+const RESET_TOKEN_TTL_MS = RESET_LINK_MINUTES * 60 * 1000;
 
 export class PasswordTooShortError extends ApiError {
   constructor() {

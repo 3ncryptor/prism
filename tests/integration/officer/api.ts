@@ -9,18 +9,32 @@ import * as preview from "@/app/api/admin/jobs/[id]/checklist/preview/route";
 import * as runs from "@/app/api/admin/jobs/[id]/runs/route";
 import * as run from "@/app/api/admin/runs/[id]/route";
 import * as publish from "@/app/api/admin/runs/[id]/publish/route";
+import * as newResults from "@/app/api/admin/runs/[id]/new-results/route";
 import * as results from "@/app/api/admin/runs/[id]/results/route";
 import * as result from "@/app/api/admin/runs/[id]/results/[studentId]/route";
+import * as settlement from "@/app/api/admin/runs/[id]/results/[studentId]/settlement/route";
 import * as resumeFile from "@/app/api/admin/resumes/[id]/file/route";
 import * as shortlist from "@/app/api/admin/jobs/[id]/shortlist/[studentId]/route";
 import * as exported from "@/app/api/admin/jobs/[id]/export/route";
 import * as outcomes from "@/app/api/admin/jobs/[id]/outcomes/route";
 import type { JobOutcomes, OutcomeAnswer } from "@/lib/services/outcomeService";
+import * as assistant from "@/app/api/admin/jobs/[id]/assistant/route";
+import * as quality from "@/app/api/admin/quality/route";
+import * as today from "@/app/api/admin/today/route";
+import * as student from "@/app/api/admin/students/[id]/route";
+import * as why from "@/app/api/admin/jobs/[id]/why/route";
 import type { ChecklistPreview } from "@/lib/services/checklistService";
 import type { CompanyRow, CompanyView, getCompany } from "@/lib/services/companyService";
 import type { ChecklistView, getJob, JobView } from "@/lib/services/jobService";
+import type { NewResultRow } from "@/lib/services/newResultService";
 import type { ResultDetail, ResultPage } from "@/lib/services/resultService";
 import type { RunView } from "@/lib/services/runService";
+import type { StudentDetail } from "@/lib/services/studentDetailService";
+import type { AssistantEvent, ThreadView } from "@/lib/services/assistantService";
+import type { QualityView } from "@/lib/services/qualityService";
+import type { TodayView } from "@/lib/services/todayService";
+import type { WhyView } from "@/lib/services/whyService";
+import type { SettlementView } from "@/lib/services/settlementService";
 import type { ShortlistEntryView } from "@/lib/services/shortlistService";
 import type { Answer } from "../resumes/api";
 import { json, request } from "../resumes/session";
@@ -81,6 +95,31 @@ export const officerApi = {
     read<ResultPage>(await results.GET(request(`/api/admin/runs/${id}/results?${new URLSearchParams(query)}`), at(id))),
   result: async (id: string, studentId: string) =>
     read<{ result: ResultDetail }>(await result.GET(request(`/api/admin/runs/${id}/results/${studentId}`), of(id, studentId))),
+  settle: async (id: string, studentId: string, input: unknown) =>
+    read<{ settled: SettlementView }>(
+      await settlement.PUT(request(`/api/admin/runs/${id}/results/${studentId}/settlement`, json("PUT", input)), of(id, studentId)),
+    ),
+  unsettle: async (id: string, studentId: string) =>
+    read<{ studentId: string }>(
+      await settlement.DELETE(request(`/api/admin/runs/${id}/results/${studentId}/settlement`, { method: "DELETE" }), of(id, studentId)),
+    ),
+  thread: async (id: string) => read<ThreadView>(await assistant.GET(request(`/api/admin/jobs/${id}/assistant`), at(id))),
+  /** All lines of the answer, or the usual JSON when it was refused. */
+  ask: async (id: string, input: unknown): Promise<Answer<AssistantEvent[]>> => {
+    const response = await assistant.POST(request(`/api/admin/jobs/${id}/assistant`, json("POST", input)), at(id));
+    if (!response.headers.get("content-type")?.startsWith("application/jsonl")) return read(response);
+    const lines = (await response.text()).split("\n").filter(Boolean);
+    return { status: response.status, body: { ok: true, data: lines.map((line) => JSON.parse(line)) } };
+  },
+  quality: async () => read<QualityView>(await quality.GET(request("/api/admin/quality"), none)),
+  today: async () => read<TodayView>(await today.GET(request("/api/admin/today"), none)),
+  why: async (id: string) => read<{ why: WhyView }>(await why.GET(request(`/api/admin/jobs/${id}/why`), at(id))),
+  student: async (id: string) => read<StudentDetail>(await student.GET(request(`/api/admin/students/${id}`), at(id))),
+  newResults: async (id: string) => read<{ results: NewResultRow[] }>(await newResults.GET(request(`/api/admin/runs/${id}/new-results`), at(id))),
+  accept: async (id: string, wanted: unknown) =>
+    read<{ accepted: number; left: number }>(
+      await newResults.POST(request(`/api/admin/runs/${id}/new-results`, json("POST", { results: wanted })), at(id)),
+    ),
   publish: async (id: string, isPublished: unknown) =>
     read<{ run: RunView }>(await publish.POST(request(`/api/admin/runs/${id}/publish`, json("POST", { isPublished })), at(id))),
   openResume: async (id: string) => readDownload(await resumeFile.GET(request(`/api/admin/resumes/${id}/file`), at(id))),

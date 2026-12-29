@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { ClientSession, Collection } from "mongodb";
 import { getDb } from "@/lib/db/client";
+import type { CountedEntry } from "@/lib/today/kpis";
 import { shortlistEntrySchema, type ShortlistEntry } from "@/lib/schemas/shortlist";
 
 /** What happened to one student after sending. */
@@ -13,6 +14,18 @@ export class ShortlistRepository {
   async list(jobId: string, session?: ClientSession): Promise<ShortlistEntry[]> {
     const entries = await (await this.getCollection()).find({ jobId }, { session }).sort({ createdAt: 1 }).toArray();
     return entries.map((entry) => shortlistEntrySchema.parse(entry));
+  }
+
+  /** Every job one student was shortlisted for. */
+  async listOfStudent(studentId: string): Promise<ShortlistEntry[]> {
+    const entries = await (await this.getCollection()).find({ studentId }).toArray();
+    return entries.map((entry) => shortlistEntrySchema.parse(entry));
+  }
+
+  /** Every entry of every job, with only what counting takes. */
+  async listCounted(): Promise<CountedEntry[]> {
+    const fields = { _id: 0, studentId: 1, jobId: 1, stage: 1, stoppedBy: 1, stageDates: 1, createdAt: 1, updatedAt: 1 };
+    return (await this.getCollection()).find().project<CountedEntry>(fields).toArray();
   }
 
   async count(jobId: string): Promise<number> {

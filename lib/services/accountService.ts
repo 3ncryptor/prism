@@ -1,9 +1,11 @@
 import bcrypt from "bcryptjs";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
 import { userRepository, type UserRepository } from "@/lib/db/repositories/userRepository";
+import { assistantThreadRepository } from "@/lib/db/repositories/assistantThreadRepository";
 import { jobQueueRepository } from "@/lib/db/repositories/jobQueueRepository";
 import { runRepository } from "@/lib/db/repositories/runRepository";
 import { savedViewRepository } from "@/lib/db/repositories/savedViewRepository";
+import { settlementRepository } from "@/lib/db/repositories/settlementRepository";
 import { shortlistRepository } from "@/lib/db/repositories/shortlistRepository";
 import { ApiError } from "@/lib/http/errors";
 import type { User } from "@/lib/schemas/user";
@@ -45,6 +47,8 @@ interface Deps {
   deleteAllResumes: typeof deleteAllResumes;
   deleteResults: (studentId: string) => Promise<void>;
   deleteViews: (officerId: string) => Promise<void>;
+  /** Of an officer, or the answers about a student. */
+  deleteThreads: (user: Pick<User, "_id" | "role">) => Promise<void>;
 }
 
 const defaultDeps: Deps = {
@@ -54,10 +58,13 @@ const defaultDeps: Deps = {
   deleteResults: async (studentId) => {
     await jobQueueRepository.removeUpdates(studentId);
     await runRepository.removeStudent(studentId);
+    await settlementRepository.removeStudent(studentId);
     // After the results: without one, no officer can add the student again.
     await shortlistRepository.removeStudent(studentId);
   },
   deleteViews: (officerId) => savedViewRepository.removeOfficer(officerId),
+  deleteThreads: ({ _id, role }) =>
+    role === "ADMIN" ? assistantThreadRepository.removeOfOfficer(_id) : assistantThreadRepository.removeOfStudent(_id),
 };
 
 const toAccount = ({ name, email, role }: User): Account => ({ name, email, role });
@@ -119,5 +126,7 @@ export async function deleteAccount(userId: string, currentPassword: string, dep
     await deps.deleteResults(userId);
   }
   await users.remove(userId);
+  // Last, because an answer is only kept while everyone in it has an account.
+  await deps.deleteThreads(user);
   await audit({ action: "ACCOUNT_DELETED", actorId: userId, targetId: userId });
 }

@@ -2627,7 +2627,9 @@ documents that hold AI output. Types come from Zod for web data and Pydantic for
 | `verdicts` | Careful-read cache | `cacheKey` unique |
 | `shortlists` | Student, note, override reason; after sending: stage, stopped by, date of each stage, and `sentGroup`, Prism's group when it was sent (D90) | `{jobId, studentId}` unique; `{studentId}` for O10 and Insights. No season is stored (§8.10) |
 | `savedViews` | An officer's saved Explore tables: name and question. `dailyStats` was not needed (§8.10) | `{officerId, name}` unique |
-| `assistantThreads` | Turns, summary, cited proof. Answers may repeat short resume quotes, so deleting a resume must also delete the turns that cite it (with the panel, 6.2) | `{jobId, officerId, updatedAt}` |
+| `assistantThreads` | One conversation of one officer about one job: the last 100 turns with cited proof. Written by the web app, read by the AI service. Answers may repeat short resume quotes, so a turn goes when a resume it cites or a student in it is deleted | `{jobId, officerId, updatedAt}`; the resumes and the students in turns |
+| `runUpdates` | Results that came after a run was published, until an officer accepts them. `runs.newResults` counts them | `{runId, studentId}` |
+| `settlements` | An officer's decision about a student in Needs a look, with the reason. It belongs to the checklist version and the resume version, so a later run with the same two keeps it. Marks never change | `{jobId, checklistVersion, studentId, versionId}` unique; `{studentId}` |
 | `aiCalls`, `aiQuota` | Usage; daily counts | `{createdAt}`; `{model, day}` unique |
 | `jobQueue` | Background work | `key` unique; `{state, runAfter, leaseUntil}` for claiming |
 | `files.files`, `files.chunks` | Resume and JD files (GridFS) | created by GridFS |
@@ -2685,7 +2687,7 @@ type Result<T> = { ok: true; data: T } | { ok: false; error: { code: string; mes
 
 Input is validated with Zod in the web app and Pydantic in the AI service. Lists use a cursor. Auth: **O** officer, **S** student who owns the item,
 **P** public with rate limit. Common errors: `INVALID` 400, `UNAUTHENTICATED` 401, `FORBIDDEN` 403,
-`NOT_FOUND` 404, `CONFLICT` 409, `RATE_LIMITED` 429, `QUOTA_REACHED` 503.
+`NOT_FOUND` 404, `CONFLICT` 409, `RATE_LIMITED` 429, `QUOTA_REACHED` and `UNAVAILABLE` 503.
 
 | Method and path | Auth | Input | Output | Specific errors |
 |---|---|---|---|---|
@@ -2697,13 +2699,17 @@ Input is validated with Zod in the web app and Pydantic in the AI service. Lists
 | `POST /api/admin/jobs/:id/checklist/approve` | O | version | approved version | needs one must-have |
 | `POST /api/admin/jobs/:id/runs` | O | none | run (202) | `CONFLICT` run active; not approved |
 | `GET /api/admin/runs/:id` | O | none | stage, progress, quota used; also resumes a waiting job | none |
-| `GET /api/admin/runs/:id/results` | O | group, cursor, search | results | none |
+| `GET /api/admin/runs/:id/results` | O | group, cursor, search, settled or not | results | none |
+| `PUT, DELETE /api/admin/runs/:id/results/:studentId/settlement` | O | resume, suitable or not, reason | the decision | `CONFLICT` not in Needs a look, or another resume |
+| `GET /api/admin/runs/:id/new-results` | O | none | results that came after publishing, with the group before | none |
+| `POST /api/admin/runs/:id/new-results` | O | students, each with the `updatedAt` the officer saw | accepted, left | `CONFLICT` if a result changed since |
 | `GET /api/admin/runs/:id/results/:studentId` | O | none | all marks and proof | none |
 | `POST /api/admin/runs/:id/publish` | O | on or off | run | run not finished |
 | `PUT, DELETE /api/admin/jobs/:id/shortlist/:studentId` | O | note, override reason | entry | reason needed outside Strong and Good |
 | `GET /api/admin/resumes/:id/file` | O | none | the PDF of a resume in use; logged | none |
 | `GET /api/admin/jobs/:id/export` | O | format | CSV or printable page | none |
-| `POST /api/admin/jobs/:id/assistant` | O | message, thread | JSON lines | `QUOTA_REACHED` |
+| `GET /api/admin/jobs/:id/assistant` | O | none | the officer's last conversation, questions left | none |
+| `POST /api/admin/jobs/:id/assistant` | O | message, thread | JSON lines: steps, then one answer or error | `CONFLICT` no finished run; `RATE_LIMITED` 20 in 24 hours; `UNAVAILABLE` |
 | `GET /api/admin/students` | O | role, skill, batch, cursor | students by role, new since last visit | none |
 | `POST /api/admin/jobs/:id/open` | O | on or off | job; open JDs match new resumes | not approved |
 | `GET /api/admin/jobs/:id/outcomes` | O | none | day sent, students per stage, every row with stage, reason and dates | none |
@@ -2715,7 +2721,7 @@ Input is validated with Zod in the web app and Pydantic in the AI service. Lists
 | `POST /api/admin/insights/query` | O | `measure`, `show`, `rows`, `columns`, `only` and the filters above, all from a fixed list | table; with `cell`, the students behind that cell instead | not on the list |
 | `POST /api/admin/insights/explain` | O | `unit` (students, or entries that were sent), `ids`, filters, `leaveOut` | differences from the rest, with size and range | under 10 in the group or the rest |
 | `GET, POST /api/admin/insights/views`, `DELETE .../views/:id` | O | name, question | the officer's own saved views | same name |
-| `GET /api/admin/quality` | O | month | quota use, failures, resumes still to read | none |
+| `GET /api/admin/quality` | O | none | quota used today, waiting runs and uploads, problems of 7 days, students to settle, median run time, storage | none |
 | `GET, POST /api/resumes` | S | role, file | resume or list | file rejected; 9 uploads a day |
 | `GET, DELETE /api/resumes/:id` | S | none | what Prism read | none |
 | `POST /api/resumes/:id/publish` | S | on or off | resume | not ready |
@@ -2733,6 +2739,10 @@ Input is validated with Zod in the web app and Pydantic in the AI service. Lists
 | `POST /internal/checklists/preview` | checklist version, rules | eligible, excluded, unknown |
 | `POST /internal/runs/:id/preview-change` | checklist edits | who would move group |
 | `POST /internal/assistant` | officer, job, thread, message | One JSON object per line: steps, then one answer or error (D106) |
+| `POST /internal/runs/accept` | run, students with the time seen | accepted, left. Ranks the run again in one transaction |
+| `POST /internal/runs/what-if` | run | good matches after each change of a rule or requirement, by the real scoring |
+| `POST /internal/students/what-would-help` | student, runs | requirements that would have made a good match |
+| `GET /internal/usage` | none | requests and tokens used today for each model, and the part Prism may use |
 | `GET /internal/health` | none | database, search, model files, quota |
 
 Every call carries a signature over the method, path, body, officer ID and time, using a shared secret. It
@@ -2808,7 +2818,7 @@ The signature stays although the AI service is private on Vercel (D84): Vercel's
 | Sign up, reset, resend | 3 an hour per email, 100 an hour per address, because a whole campus can share one address |
 | Uploads | 9 a day per student, 2 waiting at once |
 | Runs | 1 active per JD, 5 a day in total, less if the quota is smaller |
-| Assistant | 20 questions a day per officer, 5 per demo visitor |
+| Assistant | 20 questions in any 24 hours per officer (a question without an answer is not counted), 5 per demo visitor |
 | Any other route | 60 a minute per user |
 
 ### 24.5 Security tests
@@ -3024,13 +3034,13 @@ speed, package size for Vercel, exact comparison speed.
 | 4.1 | Companies and JD upload (O1, O2) | §8, §22 | **Done 2026-12-29.** A PDF becomes a draft checklist without typing. Numbers about sent students and offers come with 4.9 |
 | 4.2 | Checklist editor with live counts (O3) | §8 | **Done 2026-12-29.** Counts take 15 to 48 ms on the server with 500 students. The first edit after approval starts a new version; two officers can't overwrite each other. Not yet seen with a draft made by the real AI |
 | 4.3 | Runs and progress | §11.6 | **Service and routes done 2026-12-29:** two officers clicking together start one run; a run whose runner died says so and can be started again. The progress view comes with 4.4 |
-| 4.4 | Results and proof (O4) | §8 | **Done 2026-12-29.** Two clicks from the list to the line in the resume, checked in Chromium's PDF viewer; the web app finds the page with `unpdf`. If the line isn't found, the page says so. Still open: a student in Needs a look can't be marked as settled. AI marks were tested with made-up records only |
+| 4.4 | Results and proof (O4) | §8 | **Done 2026-12-29.** Two clicks from the list to the line in the resume, checked in Chromium's PDF viewer; the web app finds the page with `unpdf`. If the line isn't found, the page says so. A student in Needs a look can be settled with a reason (API only; the screen comes with the new UI). AI marks were tested with made-up records only |
 | 4.5 | Shortlist and export (O5) | §8, §22 | **Done 2026-12-29.** ST2 and ST11 pass. CSV and a printed page show the same columns as the screen |
 | 4.6 | Student results (S3), settings (O8) | §8 | **Done 2026-12-29.** A test checks the raw answer for scores, positions and other students. Officers can add skills and invite officers |
-| 4.7 | Role suggestions, Students by role (O9), new resumes matched to open JDs | §11.6, §11.7 | **Done 2026-12-29** with AI off: new resumes join open jobs. Role suggestions have not run on the real model. Open: the open/closed switch on the job page, and showing results that arrive after publishing |
+| 4.7 | Role suggestions, Students by role (O9), new resumes matched to open JDs | §11.6, §11.7 | **Done 2026-12-29** with AI off: new resumes join open jobs. Role suggestions have not run on the real model. Results that arrive after publishing can be listed and accepted (API only). Open: their screen, and the open/closed switch on the job page |
 | 4.8 | Landing page in the new design | §6.1, §7 | The owner approves it; it says what Prism does in one screen |
 | 4.9 | Outcomes after sending: stages, reasons, paste a result (O5) | §8, D90 | **Service and routes done 2026-12-29:** a pasted reply of 12 names is recorded in one call, under 2 s in a test; a late reply never moves anyone back; a sent student can't be taken off the list. The screen comes with the new UI, which must call this route to mark a list as sent, because exporting does not. Goal: a pasted reply of 12 names is recorded in under 30 s; unmatched names are shown |
-| 4.10 | Today (O0), one student (O10) and Why (O11) | §8 | Losses add up to the total; "what would change it" equals a real recalculation. Until then the first page shows the company list. Also here: one resume with a missing record must not stop a whole run |
+| 4.10 | Today (O0), one student (O10) and Why (O11) | §8 | **API done 2026-12-29:** losses add up to the total, and "what would change it" is a real recalculation; under 0.4 s with 500 students and 24 runs on a local database. Newly eligible students were never read, so their good matches are a range. Open: the three screens. Until then the first page shows the company list. Also open here: one resume with a missing record must not stop a whole run |
 | 4.11 | Insights: Season, Left behind, Skills, Outcomes, with "Explain" | §8.6 | **Services and routes done 2026-12-29,** checked against the totals and planted causes of the two made-up seasons; 80 to 270 ms with 500 students on a laptop, not yet measured on Atlas. Open: the screens, and "If 30 students added proof of Docker" (I3), which needs a real recalculation by the AI service. Goal: every number opens exactly the students it counts; statistics functions match worked examples |
 | 4.12 | Extra: Explore, saved views; then "ask in words" (needs Phase 6) | §8.6 | **Explore and saved views: services and routes done 2026-12-29.** Open: the screen, its CSV export, and "ask in words". Goal: any table equals a direct database count; only listed fields are accepted |
 
@@ -3051,13 +3061,13 @@ speed, package size for Vercel, exact comparison speed.
 | # | Feature | Spec | Done when |
 |---|---|---|---|
 | 6.1 | College search and the four tools | §12.1, §14.1 | **Done 2026-12-29.** Another run's students, versions and IDs are refused, and the tools write nothing. A search over 8,000 entries takes about 0.2 s, without the time of the real embedder. Uses exact search on plain MongoDB; Atlas comes with 7.4 |
-| 6.2 | Tool loop, citations, answer checks, grader, panel (O6) | §14, §15.1, §16.14 | **AI service done 2026-12-29,** tested with a fake model only. Open: the panel, saving turns, the daily question limit, and G8 and G11 on the real model, which need the owner's Flash-Lite limits. `python -m evals assistant` measures them |
+| 6.2 | Tool loop, citations, answer checks, grader, panel (O6) | §14, §15.1, §16.14 | **AI service done 2026-12-29,** tested with a fake model only. Saving turns and the question limit are done in the web API. Open: the panel, and G8 and G11 on the real model, which need the owner's Flash-Lite limits. `python -m evals assistant` measures them |
 
 ### Phase 7: Run it for real
 
 | # | Feature | Spec | Done when |
 |---|---|---|---|
-| 7.1 | Health, weekly wake-up, backup and restore; extra: quality page (O7) | §28, §28.1 | A restored copy matches the original. **Done 2026-12-29:** backup and restore, and the wake-up (`.github/workflows/wake.yml`, starts once it is on `main`). Left: the quality page |
+| 7.1 | Health, weekly wake-up, backup and restore; extra: quality page (O7) | §28, §28.1 | A restored copy matches the original. **Done 2026-12-29:** backup and restore, and the wake-up (`.github/workflows/wake.yml`, starts once it is on `main`). The API of the quality page is done too. Left: its screen, and the time of the last backup and of the last weekly call |
 | 7.2 | Scale and failure tests | §19.5 | Results written down |
 | 7.3 | Every limit set to zero, one by one | §19.6 | The app pauses politely each time |
 | 7.4 | **Owner:** Atlas account. Repeat the 0.5 and 0.6 checks on Vercel and Atlas, then **owner approves** deploy and merge to `main` | §26 | All gates in §16.4 pass or have their planned answer; all security tests pass; works with the Mac off; rebuild from snapshot works. **Partly done 2026-12-29:** live in Mumbai with `AI_MODE=off` and made-up data, on free plans. The main flow works on the live link: JD, checklist, 60 students matched in 12 s, proof, shortlist, publish, a student's upload read in 6 s. Found there and fixed: the PDF child process could not find its packages. Left: the gates, the 0.5 and 0.6 checks, scale, backup |

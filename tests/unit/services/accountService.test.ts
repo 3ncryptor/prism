@@ -30,6 +30,7 @@ function makeDeps(user: Partial<User> | null = {}, officers = 1) {
     deleteAllResumes: jest.fn(),
     deleteResults: jest.fn(),
     deleteViews: jest.fn(),
+    deleteThreads: jest.fn(),
     users: {
       findById: jest.fn().mockResolvedValue(found),
       rename: jest.fn(async (_id: string, name: string) => found && { ...found, name }),

@@ -1,3 +1,9 @@
-// Not built yet. Feature 4.10: GET KPIs and things to do
-// Spec: buildPlan.md section 22.
-export {};
+import { officerRoute } from "@/lib/http/apiRoute";
+import { ok } from "@/lib/http/result";
+import { getToday } from "@/lib/services/todayService";
+
+/** Looking at a job can start its waiting work again. */
+export const maxDuration = 300;
+
+/** What needs the officer now, and how the placements go. */
+export const GET = officerRoute(async () => ok(await getToday()));

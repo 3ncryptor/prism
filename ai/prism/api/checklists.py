@@ -3,7 +3,6 @@
 Spec: buildPlan.md sections 8.5 (O3), 11.1 and 22.
 """
 
-import math
 from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
@@ -16,13 +15,11 @@ from prism.api.errors import ApiError
 from prism.api.security import Actor, SignedRoute, current_actor
 from prism.documents.branches import BRANCHES
 from prism.engine.eligibility import StudentFacts, check_rules, eligibility
+from prism.engine.rule_changes import also, lower_cutoffs
 from prism.models.base import Record
 from prism.models.checklist import BatchRule, BranchRule, CgpaRule, Rule
 from prism.store.database import get_database
 from prism.store.students import read_applicants
-
-CGPA_STEP = 0.5
-CGPA_CHOICES = 2
 
 type RuleName = Literal["BATCH", "MIN_CGPA", "BRANCH", "MIN_EXPERIENCE_MONTHS"]
 
@@ -120,14 +117,14 @@ def count_applicants(rules: Sequence[Rule], students: Iterable[StudentFacts]) ->
                 value=value,
                 adds=adds(lambda rule, v=value: rule.model_copy(update={"value": v}), CgpaRule),
             )
-            for value in _lower_cutoffs(rules)
+            for value in lower_cutoffs(rules)
         ),
         branches=tuple(
-            BranchChoice(value=name, adds=adds(lambda rule, n=name: _also(rule, n), BranchRule))
+            BranchChoice(value=name, adds=adds(lambda rule, n=name: also(rule, n), BranchRule))
             for name in BRANCHES
         ),
         batches=tuple(
-            BatchChoice(value=year, adds=adds(lambda rule, y=year: _also(rule, y), BatchRule))
+            BatchChoice(value=year, adds=adds(lambda rule, y=year: also(rule, y), BatchRule))
             for year in sorted({o.facts.batch for o in outcomes if o.facts.batch is not None})
         ),
     )
@@ -142,14 +139,3 @@ def _check(rules: Sequence[Rule], facts: StudentFacts) -> _Outcome:
         failed=tuple(check.rule for check in blocking if check.result == "FAIL"),
         missing=tuple(check.rule for check in blocking if check.result == "UNKNOWN"),
     )
-
-
-def _also[R: (BranchRule, BatchRule)](rule: R, value: str | int) -> R:
-    return rule.model_copy(update={"any_of": (*rule.any_of, value)})
-
-
-def _lower_cutoffs(rules: Sequence[Rule]) -> list[float]:
-    """The next round cutoffs below the current one: 8.0 gives 7.5 and 7.0."""
-    current = next((rule.value for rule in rules if isinstance(rule, CgpaRule)), 0)
-    first = math.ceil(current / CGPA_STEP) - 1
-    return [step * CGPA_STEP for step in range(first, first - CGPA_CHOICES, -1) if step > 0]

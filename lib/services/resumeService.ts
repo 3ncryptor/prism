@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
+import type { ClientSession } from "mongodb";
 import { inTransaction } from "@/lib/db/client";
 import { jobQueueRepository } from "@/lib/db/repositories/jobQueueRepository";
 import { resumeRepository, SameResumeError } from "@/lib/db/repositories/resumeRepository";
+import { assistantThreadRepository } from "@/lib/db/repositories/assistantThreadRepository";
+import { runUpdateRepository } from "@/lib/db/repositories/runUpdateRepository";
 import { deleteFile, saveFile } from "@/lib/files/store";
 import { ApiError } from "@/lib/http/errors";
 import { checkJob, enqueueJob } from "@/lib/jobs/enqueue";
@@ -134,7 +137,7 @@ export async function publishResume(id: string, studentId: string, isPublished: 
       throw new ApiError("CONFLICT", "This resume is not ready yet.");
     }
     await resumeRepository.setPublished(resume, isPublished, session);
-    if (isPublished) await updateMatches({ studentId }, session);
+    await matchAgain(studentId, isPublished, session);
   });
   return toView(await findOwn(id, studentId));
 }
@@ -167,7 +170,20 @@ export async function deleteResume(id: string, studentId: string): Promise<void>
   await inTransaction(async (session) => {
     await resumeRepository.remove(id, studentId, session);
     await jobQueueRepository.remove(jobKey(id), session);
+    await matchAgain(studentId, false, session);
+    await assistantThreadRepository.removeOfResume(id, session);
   });
+  // Again, for an answer that was saved while this went on.
+  await assistantThreadRepository.removeOfResume(id);
+}
+
+/**
+ * After the student's resumes in use changed. Results that wait for an officer were made from the
+ * earlier ones, so they go. The open jobs make them again from what is in use now.
+ */
+async function matchAgain(studentId: string, isNew: boolean, session: ClientSession): Promise<void> {
+  const removed = await runUpdateRepository.removeStudent(studentId, session);
+  if (isNew || removed > 0) await updateMatches({ studentId }, session);
 }
 
 /** For deleting an account. */

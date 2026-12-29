@@ -133,6 +133,52 @@ describe("matching students with the real AI service and MongoDB, AI off", () =>
     expect(await matched()).toEqual(expect.arrayContaining([meera, kabir]));
   });
 
+  it("lets an officer accept later results into a published run, and nobody else", async () => {
+    const asha = await addStudent("Asha Verma", RESUMES[0]);
+    const jobId = await addJob();
+    const { run } = dataOf(await api.startRun(jobId));
+    await callRunner();
+    expect(dataOf(await api.newResults(run.id)).results).toEqual([]);
+    dataOf(await api.publish(run.id, true));
+    const ravi = await addStudent("Ravi Nair", RESUMES[1]);
+    const meera = await addStudent("Meera Iyer", RESUMES[1]);
+    await callRunner();
+
+    expect(dataOf(await api.run(run.id)).run).toMatchObject({ newResults: 2, students: 1 });
+    const { results: waiting } = dataOf(await api.newResults(run.id));
+    expect(waiting.map(({ name, before }) => [name, before])).toEqual([["Ravi Nair", null], ["Meera Iyer", null]]);
+    expect(waiting[0]).not.toHaveProperty("position");
+
+    const seen = waiting.map(({ studentId, updatedAt }) => ({ studentId, updatedAt }));
+    expect(codeOf(await api.accept(run.id, [{ ...seen[0], updatedAt: "2020-01-01T00:00:00.000Z" }]))).toEqual([409, "CONFLICT"]);
+    for (const wrong of [[], undefined, [{ studentId: "x", updatedAt: seen[0].updatedAt }], [seen[0], seen[0]]]) {
+      expect(codeOf(await api.accept(run.id, wrong))).toEqual([400, "INVALID"]);
+    }
+    expect(codeOf(await api.accept("nothing", seen))).toEqual([404, "NOT_FOUND"]);
+    expect(codeOf(await api.newResults("nothing"))).toEqual([404, "NOT_FOUND"]);
+    signIn(asha, "STUDENT");
+    expect(codeOf(await api.accept(run.id, seen))).toEqual([403, "FORBIDDEN"]);
+    expect(codeOf(await api.newResults(run.id))).toEqual([403, "FORBIDDEN"]);
+    signIn(officer);
+
+    expect(dataOf(await api.accept(run.id, seen.slice(0, 1)))).toEqual({ accepted: 1, left: 1 });
+    const after = dataOf(await api.run(run.id)).run;
+    expect(after).toMatchObject({ newResults: 1, students: 2, isPublished: true });
+    expect(Object.values(after.groups ?? {}).reduce((sum, count) => sum + count, 0)).toBe(2);
+    const places = await db.collection("runResults").find({ runId: run.id }).sort({ position: 1 }).toArray();
+    expect(places.map(({ position }) => position)).toEqual([1, 2]);
+    expect(places.map(({ studentId }) => studentId).sort()).toEqual([asha, ravi].sort());
+    expect(await db.collection("auditLogs").countDocuments({ action: "RESULTS_ACCEPTED", actorId: officer, targetId: run.id })).toBe(1);
+
+    // Meera stops using her resume, so the result made from it must not join.
+    const resume = await db.collection("resumes").findOne({ studentId: meera });
+    signIn(meera, "STUDENT");
+    dataOf(await students.publish(String(resume!._id), false));
+    signIn(officer);
+    expect(dataOf(await api.run(run.id)).run.newResults).toBe(0);
+    expect(codeOf(await api.accept(run.id, seen.slice(1)))).toEqual([409, "CONFLICT"]);
+  });
+
   it("needs an approved checklist, an officer and a job that exists", async () => {
     const jobId = await addJob(false);
     expect(codeOf(await api.startRun(jobId))).toEqual([409, "CONFLICT"]);

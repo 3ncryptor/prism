@@ -64,13 +64,14 @@ export async function callAi<M extends Method, P extends PathWith<M>>(
   path: P,
   options: CallOptions<paths[P][M]>,
 ): Promise<AnswerOf<paths[P][M]>> {
-  const verb = method.toUpperCase();
-  const body = options.body === undefined ? "" : JSON.stringify(options.body);
-  const headers = signedHeaders(getAiServiceSecret(), { method: verb, path, body, actor: options.actor });
-  const request: RequestInit = body
-    ? { method: verb, body, headers: { ...headers, "content-type": "application/json" } }
-    : { method: verb, headers };
+  const request = signedRequest(method.toUpperCase(), path, options.body, options.actor);
   return send(path, request, options.schema, options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+}
+
+export function signedRequest(method: string, path: string, content: unknown, actor: Actor): RequestInit {
+  const body = content === undefined ? "" : JSON.stringify(content);
+  const headers = signedHeaders(getAiServiceSecret(), { method, path, body, actor });
+  return body ? { method, body, headers: { ...headers, "content-type": "application/json" } } : { method, headers };
 }
 
 /** The one unsigned route: it shows only up or down. */
@@ -110,7 +111,7 @@ async function send<T>(path: string, request: RequestInit, schema: z.ZodType<T>,
   return parsed.data;
 }
 
-function toError(status: number, answer: unknown): AiServiceError {
+export function toError(status: number, answer: unknown): AiServiceError {
   const parsed = errorBodySchema.safeParse(answer);
   if (!parsed.success) return new AiServiceError(`The AI service answered with status ${status}`, { status });
   const { code, message, fields } = parsed.data.error;

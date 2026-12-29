@@ -6,6 +6,7 @@ export type ErrorCode =
   | "CONFLICT"
   | "RATE_LIMITED"
   | "QUOTA_REACHED"
+  | "UNAVAILABLE"
   | "INTERNAL";
 
 /** The body of every JSON answer from the web API (buildPlan.md section 22). */

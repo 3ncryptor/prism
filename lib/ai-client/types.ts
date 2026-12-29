@@ -58,6 +58,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/runs/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Results
+         * @description Puts results that came after publishing into the run, with everyone's position made again.
+         */
+        post: operations["accept_results_internal_runs_accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/scoring": {
         parameters: {
             query?: never;
@@ -72,6 +92,63 @@ export interface paths {
         get: operations["get_scoring_internal_scoring_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Usage */
+        get: operations["get_usage_internal_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/runs/what-if": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * What If
+         * @description What each small change of the checklist would do to a finished run, one at a time.
+         */
+        post: operations["what_if_internal_runs_what_if_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/students/what-would-help": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * What Would Help
+         * @description One student's own past results, each with one more requirement proven. Not a prediction.
+         */
+        post: operations["what_would_help_internal_students_what_would_help_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -99,6 +176,35 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AcceptRequest */
+        AcceptRequest: {
+            /** Runid */
+            runId: string;
+            /** Results */
+            results: components["schemas"]["SeenResult"][];
+        };
+        /** Accepted */
+        Accepted: {
+            /** Accepted */
+            accepted: number;
+            /** Left */
+            left: number;
+        };
+        /** AiUsage */
+        AiUsage: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ON" | "OFF" | "NOT_SET";
+            /** Models */
+            models: components["schemas"]["ModelUsage"][];
+            /**
+             * Resetsat
+             * Format: date-time
+             */
+            resetsAt: string;
+        };
         /** AnswerEvent */
         AnswerEvent: {
             /**
@@ -371,6 +477,35 @@ export interface components {
              */
             database: "ok" | "down";
         };
+        /** Help */
+        Help: {
+            /** Openings */
+            openings: components["schemas"]["Opening"][];
+        };
+        /** HelpRequest */
+        HelpRequest: {
+            studentId: components["schemas"]["Id"];
+            /** Runids */
+            runIds: components["schemas"]["Id"][];
+        };
+        Id: string;
+        /**
+         * ItemChange
+         * @description `good` is the difference in good matches. It can be negative.
+         */
+        ItemChange: {
+            /** Itemid */
+            itemId: string;
+            /**
+             * To
+             * @enum {string}
+             */
+            to: "MUST" | "NICE";
+            /** Good */
+            good: number;
+            /** Isexact */
+            isExact: boolean;
+        };
         /** JobsRun */
         JobsRun: {
             /** Finished */
@@ -406,6 +541,34 @@ export interface components {
              */
             eNotShown: number;
         };
+        /**
+         * ModelUsage
+         * @description The limits are the part of Google's own that Prism lets itself use. None: not set.
+         */
+        ModelUsage: {
+            /** Model */
+            model: string;
+            /** Roles */
+            roles: components["schemas"]["Role"][];
+            /** Requests */
+            requests: number;
+            /** Requestlimit */
+            requestLimit: number | null;
+            /** Tokens */
+            tokens: number;
+            /** Tokenlimit */
+            tokenLimit: number | null;
+        };
+        /**
+         * Opening
+         * @description With this requirement shown in use, the student would have been a good match.
+         */
+        Opening: {
+            /** Runid */
+            runId: string;
+            /** Itemid */
+            itemId: string;
+        };
         /** @enum {string} */
         Outcome: "ANSWERED" | "NO_PROOF" | "TABLE" | "STOPPED";
         /** PreviewRequest */
@@ -424,7 +587,28 @@ export interface components {
             /** Resumeid */
             resumeId: string;
         };
+        /**
+         * Role
+         * @enum {string}
+         */
+        Role: "extract" | "judge" | "assist";
         Rule: components["schemas"]["BatchRule"] | components["schemas"]["CgpaRule"] | components["schemas"]["BranchRule"] | components["schemas"]["ExperienceRule"];
+        /**
+         * RuleChange
+         * @description `eligible` is exact. Nobody has read these resumes for this job, so `good` is a range.
+         */
+        RuleChange: {
+            /** Rule */
+            rule: string;
+            /** Value */
+            value: number | string;
+            /** Eligible */
+            eligible: number;
+            /** Goodlow */
+            goodLow: number;
+            /** Goodhigh */
+            goodHigh: number;
+        };
         /** RuleEffect */
         RuleEffect: {
             rule: components["schemas"]["RuleName"];
@@ -484,6 +668,16 @@ export interface components {
             score: components["schemas"]["ScoreSettings"];
             groups: components["schemas"]["GroupSettings"];
         };
+        /** SeenResult */
+        SeenResult: {
+            /** Studentid */
+            studentId: string;
+            /**
+             * Updatedat
+             * Format: date-time
+             */
+            updatedAt: string;
+        };
         /** StepEvent */
         StepEvent: {
             /**
@@ -513,6 +707,17 @@ export interface components {
         };
         /** @enum {string} */
         ToolName: "searchProof" | "getResult" | "compareStudents" | "previewChange";
+        /** WhatIf */
+        WhatIf: {
+            /** Rules */
+            rules: components["schemas"]["RuleChange"][];
+            /** Items */
+            items: components["schemas"]["ItemChange"][];
+        };
+        /** WhatIfRequest */
+        WhatIfRequest: {
+            runId: components["schemas"]["Id"];
+        };
     };
     responses: never;
     parameters: never;
@@ -613,6 +818,39 @@ export interface operations {
             };
         };
     };
+    accept_results_internal_runs_accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     get_scoring_internal_scoring_get: {
         parameters: {
             query?: never;
@@ -629,6 +867,101 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Scoring"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_usage_internal_usage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiUsage"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    what_if_internal_runs_what_if_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhatIfRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatIf"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    what_would_help_internal_students_what_would_help_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HelpRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Help"];
                 };
             };
             /** @description Default Response */
