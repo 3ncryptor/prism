@@ -1,11 +1,5 @@
+import { MIN_LETTERS, squeeze, START_LETTERS } from "@/lib/files/findLines";
 import { logger } from "@/lib/logger";
-
-/** Only letters and digits. Lines wrap, words are split and quote marks change between the PDF and Prism's text. */
-const squeeze = (text: string) => text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}+#]/gu, "");
-/** Less than this could be anywhere. */
-const MIN_LETTERS = 6;
-/** The start of a long line, for when a removed personal detail changed the rest of it. */
-const START_LETTERS = 40;
 
 /** The page that holds this text, from 1. Null when it can't be found, which the screen must say. */
 export function pageOf(quote: string, pages: string[]): number | null {

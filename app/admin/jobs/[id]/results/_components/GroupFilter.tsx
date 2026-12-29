@@ -3,12 +3,18 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { resultsUrl } from "@/app/admin/jobs/[id]/results/_components/resultsUrl";
-import { DOT_FIELD_WIDTH, dotFieldHeight, drawDots, MAX_DOTS } from "@/components/shared/dots";
+import { DotField } from "@/components/shared/DotField";
 import { GROUP_NAMES } from "@/lib/results/words";
 import { GROUPS, type Group } from "@/lib/schemas/run";
-import styles from "./GroupFilter.module.css";
 
-const ELIGIBLE = GROUPS.filter((group) => group !== "NOT_ELIGIBLE");
+export const GROUP_COLORS: Record<Group, string> = {
+  STRONG: "var(--data-1)",
+  GOOD: "var(--data-2)",
+  PARTIAL: "var(--data-3)",
+  FEW: "var(--data-4)",
+  NEEDS_LOOK: "var(--data-wait)",
+  NOT_ELIGIBLE: "var(--data-none)",
+};
 
 interface GroupFilterProps {
   jobId: string;
@@ -16,50 +22,32 @@ interface GroupFilterProps {
   counts: Partial<Record<Group, number>>;
 }
 
-/** Every group with its size. The dots show the same, one per student, and a click on them does the same. */
+/** Every group with its size, above one dot per student. A click on either opens the group. */
 export function GroupFilter({ jobId, group: current, counts }: GroupFilterProps) {
   const router = useRouter();
-  const total = ELIGIBLE.reduce((sum, group) => sum + (counts[group] ?? 0), 0);
-  const out = counts.NOT_ELIGIBLE ?? 0;
-  const open = (group: Group) => router.push(resultsUrl(jobId, group));
-  const look = (group: Group) => `${styles[group]} ${group === current ? "" : styles.other}`;
-  const parts = ELIGIBLE.map((group, index) => {
-    const from = ELIGIBLE.slice(0, index).reduce((sum, name) => sum + (counts[name] ?? 0), 0);
-    return { group, from, to: from + (counts[group] ?? 0) };
-  }).filter(({ from, to }) => to > from);
+  const groups = GROUPS.map((group) => ({
+    key: group,
+    size: counts[group] ?? 0,
+    color: GROUP_COLORS[group],
+    label: (
+      <Link
+        href={resultsUrl(jobId, group)}
+        aria-current={group === current ? "true" : undefined}
+        scroll={false}
+        className="-ml-1 flex flex-col-reverse rounded-md px-1 text-small leading-4 whitespace-nowrap text-soft hover:text-ink hover:no-underline aria-[current]:font-semibold aria-[current]:text-ink"
+      >
+        <span className="flex items-center gap-1.5">
+          <i aria-hidden="true" className="size-2 flex-none rounded-full" style={{ background: GROUP_COLORS[group] }} />
+          {GROUP_NAMES[group]}
+        </span>{" "}
+        <b className="text-[1.125rem] leading-6 font-semibold tracking-tight text-ink tabular-nums">{counts[group] ?? 0}</b>
+      </Link>
+    ),
+  }));
 
   return (
-    <div className={styles.filter}>
-      <nav aria-label="Groups" className={styles.labels}>
-        {GROUPS.map((group) => (
-          <Link key={group} href={resultsUrl(jobId, group)} aria-current={group === current ? "true" : undefined} scroll={false}>
-            <i className={`${styles.key} ${styles[group]}`} />
-            {GROUP_NAMES[group]} <b>{counts[group] ?? 0}</b>
-          </Link>
-        ))}
-      </nav>
-      {/* The labels above say and do the same, so screen readers and the keyboard skip the drawing. */}
-      <div aria-hidden="true">
-        {total > 0 && total <= MAX_DOTS && (
-          <svg viewBox={`0 0 ${DOT_FIELD_WIDTH} ${dotFieldHeight(total)}`} className={styles.dots}>
-            {parts.map(({ group, from, to }) => (
-              <path key={group} d={drawDots(from, to, group === "NEEDS_LOOK" ? 3.4 : 4)} className={look(group)} onClick={() => open(group)} />
-            ))}
-          </svg>
-        )}
-        {total > 0 && (
-          <div className={`${styles.bar} ${total > MAX_DOTS ? "" : styles.phone}`}>
-            {parts.map(({ group, from, to }) => (
-              <div key={group} style={{ flexGrow: to - from }} className={look(group)} onClick={() => open(group)} />
-            ))}
-          </div>
-        )}
-        {out > 0 && out <= MAX_DOTS && (
-          <svg viewBox={`0 0 ${DOT_FIELD_WIDTH} ${dotFieldHeight(out)}`} className={`${styles.dots} ${styles.small}`}>
-            <path d={drawDots(0, out, 3)} className={look("NOT_ELIGIBLE")} onClick={() => open("NOT_ELIGIBLE")} />
-          </svg>
-        )}
-      </div>
-    </div>
+    <nav aria-label="Groups" className="mt-5">
+      <DotField groups={groups} current={current} onPick={(group) => router.push(resultsUrl(jobId, group as Group), { scroll: false })} />
+    </nav>
   );
 }

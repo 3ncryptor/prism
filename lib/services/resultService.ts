@@ -23,16 +23,27 @@ import { getLatestRun, getRun, type RunView } from "@/lib/services/runService";
 
 export const RESULTS_PER_PAGE = 50;
 
+/** One requirement and what the resume shows of it, without the proof. */
+export interface MarkSummary {
+  text: string;
+  level: Level;
+  answer: MarkAnswer["answer"];
+}
+
 /** One student in a list of results. */
 export interface ResultRow {
   studentId: string;
   name: string;
+  branch: string | null;
+  cgpa: number | null;
   group: Group;
   /** Null until the run is done, and for students who are not eligible. */
   position: number | null;
   /** The role of the resume the marks come from. */
   role: string | null;
   core: CoreCount | null;
+  /** Every requirement in the order of the checklist, for the small squares. */
+  marks: MarkSummary[];
   confidence: Confidence | null;
   proof: string | null;
   /** What shut the student out. */
@@ -179,24 +190,30 @@ export async function toRows(results: RunResult[], { run, checklist, settings }:
     runResultRepository.findProof([...best.values()].flatMap((mark) => mark?.proofItemId ?? [])),
     findSettled(run, results),
   ]);
-  const nameOf = new Map(users.map(({ _id, name }) => [_id, name]));
+  const userOf = new Map(users.map((user) => [user._id, user]));
 
   // Someone who deletes the account while this runs is left out, as they would be a moment later.
   return results.flatMap((result) => {
     const { studentId, group, position, marks } = result;
-    const name = nameOf.get(studentId);
-    if (name === undefined) return [];
+    const user = userOf.get(studentId);
+    if (!user) return [];
     const mark = best.get(studentId);
     const entry = mark?.proofItemId && entries.get(mark.proofItemId);
     const item = mark && items.find(({ id }) => id === mark.itemId);
     const isMarked = marks.length > 0;
     return [{
       studentId,
-      name,
+      name: user.name,
+      branch: user.facts?.branch?.value ?? null,
+      cgpa: user.facts?.cgpa?.value ?? null,
       group,
       position,
       role: roleOf(result),
       core: isMarked ? countCore(items, marks, settings.groups.strongCoreUsed) : null,
+      marks: items.flatMap((item) => {
+        const found = marks.find(({ itemId }) => itemId === item.id);
+        return found ? [{ text: item.text, level: levelOf(item), answer: answerOf(found, settings.read.unclearBelow).answer }] : [];
+      }),
       confidence: confidenceOf(result.confidence, settings.confidence),
       proof: entry && item ? quoteFrom(item, entry) : null,
       failed: failedRules(result.rules, rules),

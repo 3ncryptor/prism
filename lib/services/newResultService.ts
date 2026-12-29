@@ -12,7 +12,7 @@ import { recordAudit } from "@/lib/services/auditService";
 import { findContext, toRows, type ResultRow } from "@/lib/services/resultService";
 
 /** A result that came after the run was published, beside the one students can see. */
-export interface NewResultRow extends Omit<ResultRow, "position" | "isWaiting" | "settled"> {
+export interface NewResultRow extends Omit<ResultRow, "position" | "isWaiting" | "settled" | "branch" | "cgpa" | "marks"> {
   /** Null for a student who is not in the published run yet. */
   before: { group: Group; position: number | null } | null;
   /** Send it back to accept exactly this result. */

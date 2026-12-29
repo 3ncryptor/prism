@@ -546,7 +546,7 @@ shadcn, styled in CSS modules: no Tailwind, but each component is written by han
 | # | Step | Done when |
 |---|---|---|
 | U1 | Tailwind, Radix, colours and type as variables, the frame, `Cmd K`, theme switch | **Done 2026-12-29.** Old pages open inside the new frame with nothing broken: all 58 browser tests pass, WCAG 2.2 AA in light and dark at 390 and 1,280 px. The rename from officer to placement team moved to U7 |
-| U2 | Dots, proof squares, groups, resume panel | Each works by keyboard and has a test |
+| U2 | Dots, proof squares, groups, resume panel | **Done 2026-12-29.** Each works by keyboard and has a test. The resume is drawn with the pdf.js inside `unpdf`, which was already installed, so the quoted line is marked on the student's own PDF and no page has to allow frames |
 | U3 | The five steps (D122): criteria, the running screen, matches with tuning (4.14), one student with the resume beside, Needs a look, Compare, Share | The main flow test passes on the new screens; a run that ends early is shown at once |
 | U4 | Today with the goals (4.18), Companies, Company, Students, Student, with the placement status (4.13) | Every number opens its students |
 | U5 | Shortlist, outcomes, Why, Ask | A pasted reply of 12 names is recorded in under 30 s |

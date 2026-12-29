@@ -4,7 +4,6 @@ import { CompareTable } from "@/components/shared/CompareTable";
 import { Button } from "@/components/ui/Button";
 import { FormActions } from "@/components/ui/FormActions";
 import { Message } from "@/components/ui/Status";
-import styles from "./ResultsView.module.css";
 
 interface CompareViewProps {
   students: { id: string; name: string; detail: LoadedDetail | undefined }[];
@@ -17,9 +16,9 @@ export function CompareView({ students, onClose, onRetry }: CompareViewProps) {
   const results = students.flatMap(({ detail }) => (detail && "result" in detail ? [detail.result] : []));
 
   return (
-    <section className={styles.compare} aria-labelledby="compare">
-      <div className={styles.compareTop}>
-        <h2 id="compare" tabIndex={-1}>
+    <section className="mt-7" aria-labelledby="compare">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h2 id="compare" tabIndex={-1} className="outline-none">
           Compare {students.length} students
         </h2>
         <Button onClick={onClose}>Back to the list</Button>

@@ -18,7 +18,7 @@ import { useResultList, type ShownResults } from "@/app/admin/jobs/[id]/results/
 import { useShortlist } from "@/app/admin/jobs/[id]/results/_components/useShortlist";
 import { Button } from "@/components/ui/Button";
 import { Message, Status } from "@/components/ui/Status";
-import styles from "./ResultsView.module.css";
+import { cn } from "@/lib/cn";
 
 const MIN_COMPARED = 2;
 const focus = (selector: string) => document.querySelector<HTMLElement>(selector)?.focus();
@@ -69,8 +69,7 @@ export function ResultsView({ jobId, results }: { jobId: string; results: ShownR
     nextFocus.current = isOn ? "#compare" : `[data-student="${ticked[0]}"] [data-open]`;
     setIsComparing(isOn);
   };
-  const toggleListed = () => {
-    const id = student ?? focusedStudent();
+  const toggleListed = (id: string | null) => {
     if (!id || isComparing) return;
     const needsReason = group !== "STRONG" && group !== "GOOD";
     if (needsReason && !shortlist.isListed(id)) {
@@ -84,7 +83,7 @@ export function ResultsView({ jobId, results }: { jobId: string; results: ShownR
   const keys = useKeys({
     j: () => !isComparing && move(1),
     k: () => !isComparing && move(-1),
-    s: toggleListed,
+    s: () => toggleListed(student ?? focusedStudent()),
     c: () => compare(!isComparing),
     "/": () => focus("#search"),
     Escape: () => (isComparing ? compare(false) : student && !isQueue && close()),
@@ -117,7 +116,7 @@ export function ResultsView({ jobId, results }: { jobId: string; results: ShownR
   return (
     <>
       {list.hasChanged && (
-        <p role="status" className={styles.changed}>
+        <p role="status" className="mt-3.5 animate-fade rounded-xl bg-selected px-3.5 py-2.5">
           The results changed.{" "}
           <Button look="text" onClick={list.refresh}>
             Refresh
@@ -125,14 +124,14 @@ export function ResultsView({ jobId, results }: { jobId: string; results: ShownR
         </p>
       )}
       {!usesAi && (
-        <p className={styles.note}>
+        <p className="mt-3.5">
           AI was not used in this run. Marks come from skill names alone, and the order is by how well those fit.
         </p>
       )}
       {!student &&
         !isComparing &&
         shown.warnings.map((warning) => (
-          <p key={warning} className={styles.note}>
+          <p key={warning} className="mt-3.5">
             <Status tone="warning" icon="warning">
               {WARNING_WORDS[warning]}
             </Status>
@@ -147,10 +146,9 @@ export function ResultsView({ jobId, results }: { jobId: string; results: ShownR
           onClose={() => compare(false)}
           onRetry={retry}
         />
-      ) : isQueue && student ? (
-        <section className={styles.queue} aria-label="Needs a look">
-          <div className={styles.steps}>
-            <p className="muted">{at >= 0 ? `${at + 1} of ${page?.total}` : ""}</p>
+      ) : student ? (
+        <div className="@container mt-6">
+          <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-line pb-3">
             <Button onClick={() => move(-1)} disabled={at <= 0}>
               Previous
             </Button>
@@ -158,20 +156,21 @@ export function ResultsView({ jobId, results }: { jobId: string; results: ShownR
               Next student
             </Button>
             {at === rows.length - 1 && page?.nextCursor && <Button onClick={list.loadMore}>Load more</Button>}
+            <p className="text-soft tabular-nums">{at >= 0 ? `${at + 1} of ${page?.total}` : ""}</p>
+            {!isQueue && (
+              <Button look="quiet" className="ml-auto max-sm:order-first max-sm:w-full max-sm:justify-start max-sm:px-0" onClick={close}>
+                Back to the full list
+              </Button>
+            )}
           </div>
-          {detail}
-        </section>
-      ) : student ? (
-        <div className={styles.split}>
-          <div>
-            <Button look="text" onClick={close}>
-              Back to the full list
-            </Button>
-            <div className={styles.beside}>
-              <NarrowList rows={rows} isListed={shortlist.isListed} onOpen={open} current={student} />
-            </div>
+          <div className={cn("grid items-start gap-6", !isQueue && "@min-[940px]:grid-cols-[204px_minmax(0,1fr)]")}>
+            {!isQueue && (
+              <div className="sticky top-4 hidden max-h-[calc(100dvh-32px)] overflow-y-auto @min-[940px]:block">
+                <NarrowList rows={rows} isListed={shortlist.isListed} onOpen={open} current={student} />
+              </div>
+            )}
+            {detail}
           </div>
-          {detail}
         </div>
       ) : (
         <GroupList
@@ -179,6 +178,7 @@ export function ResultsView({ jobId, results }: { jobId: string; results: ShownR
           list={list}
           isListed={shortlist.isListed}
           onOpen={open}
+          onToggleListed={toggleListed}
           ticked={ticked}
           onTick={(id) => setTicked((now) => (now.includes(id) ? now.filter((one) => one !== id) : [...now, id]))}
           onCompare={() => compare(true)}

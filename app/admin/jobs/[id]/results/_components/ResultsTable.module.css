@@ -6,7 +6,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  font-weight: 600;
   text-align: left;
   overflow-wrap: anywhere;
   cursor: pointer;
@@ -14,11 +14,7 @@
 
 .name {
   display: flex;
-  align-items: baseline;
-}
-
-.core {
-  white-space: nowrap;
+  align-items: flex-start;
 }
 
 .position {
@@ -36,67 +32,33 @@
   width: 30px;
 }
 
+.add {
+  width: 40px;
+}
+
+.results :is(td, th) {
+  vertical-align: middle;
+}
+
 .tick input {
   width: 16px;
   height: 16px;
-  margin: 3px 0 0;
+  margin: 3px 0 0 6px;
   accent-color: var(--accent);
 }
 
 /* No width of its own, so a long quote is cut and never pushes the names together. */
 .proof {
-  width: 45%;
+  width: 34%;
   max-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.listed {
-  display: inline-block;
-  margin-left: 7px;
-  color: var(--good);
-}
-
-.listed svg {
-  width: 0.8em;
-  height: 0.8em;
-}
-
-.narrow {
-  max-height: 70vh;
-  margin-top: 10px;
-  overflow-y: auto;
-}
-
-.narrow button {
-  display: grid;
-  grid-template-columns: 1.9em minmax(0, 1fr) auto;
-  gap: 8px;
-  width: 100%;
-  padding: 6px 8px;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: none;
-  text-align: left;
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-
-.narrow button:focus-visible {
-  outline-offset: -2px;
-}
-
-.narrow button[aria-current] {
-  background: var(--selected);
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .results tbody tr:hover,
-  .narrow button:hover:not([aria-current]) {
-    background: var(--raised);
+  .results tbody tr:hover {
+    background: var(--hover);
   }
 
   .open:hover {
@@ -131,6 +93,13 @@
 
   .open {
     min-height: 28px;
+  }
+
+  .results tbody td.add {
+    position: absolute;
+    right: 0;
+    bottom: 11px;
+    width: auto;
   }
 
   .proof {

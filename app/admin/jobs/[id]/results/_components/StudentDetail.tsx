@@ -1,15 +1,17 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { MarkList } from "@/app/admin/jobs/[id]/results/_components/MarkList";
+import { inOrder, MarkList } from "@/app/admin/jobs/[id]/results/_components/MarkList";
 import type { LoadedDetail } from "@/app/admin/jobs/[id]/results/_components/useResultDetails";
-import { resumeFileUrl } from "@/components/shared/ProofQuote";
+import { ResumePanel } from "@/components/shared/ResumePanel";
 import { Button } from "@/components/ui/Button";
 import { FormActions } from "@/components/ui/FormActions";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { Message, Status } from "@/components/ui/Status";
+import { Toggle, ToggleGroup } from "@/components/ui/Toggle";
+import { cn } from "@/lib/cn";
 import { CONFIDENCE_NAMES, GROUP_NAMES } from "@/lib/results/words";
 import type { ResultDetail } from "@/lib/services/resultService";
-import styles from "./StudentDetail.module.css";
 
 interface StudentDetailProps {
   /** From the list, so it shows before the rest has loaded. */
@@ -20,35 +22,86 @@ interface StudentDetailProps {
   onRetry: () => void;
 }
 
-/** One student's result: how strong, how sure, and the proof of every mark. */
+/** One student's result: how strong, how sure, and the proof of every mark, beside the resume itself. */
 export function StudentDetail({ name, detail, usesAi, shortlistControl, onRetry }: StudentDetailProps) {
   const result = detail && "result" in detail ? detail.result : null;
+  const resumeId = result?.resume?.isInUse ? result.resume.id : null;
+  const [chosen, setChosen] = useState<{ itemId: string | null; asked: number }>({ itemId: null, asked: 0 });
+  /** Only a narrow screen has to choose. A wide one shows both. */
+  const [isResumeInFront, setIsResumeInFront] = useState(false);
+  const proven = result ? inOrder(result.marks).filter(({ proof }) => proof) : [];
+  const shown = proven.find(({ itemId }) => itemId === chosen.itemId) ?? proven[0] ?? null;
+
   return (
-    <article className={styles.detail} aria-label={name}>
-      <div className={styles.top}>
-        <div>
-          {/* The page moves focus here when a student opens. */}
-          <h2 id="student" tabIndex={-1}>
-            {name}
-          </h2>
-          {result && <Facts facts={result.facts} />}
+    <article className="@container min-w-0" aria-label={name}>
+      {resumeId && (
+        <div className="mb-4 @min-[680px]:hidden">
+          <ToggleGroup label="Show">
+            <Toggle isOn={!isResumeInFront} onClick={() => setIsResumeInFront(false)}>
+              Why
+            </Toggle>
+            <Toggle isOn={isResumeInFront} onClick={() => setIsResumeInFront(true)}>
+              Resume
+            </Toggle>
+          </ToggleGroup>
         </div>
-        <div className={styles.action}>{shortlistControl}</div>
+      )}
+      <div className={cn("grid items-start gap-6", resumeId && "@min-[680px]:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]")}>
+        <div className={cn("min-w-0", resumeId ? isResumeInFront && "@max-[680px]:hidden" : "max-w-170")}>
+          <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2.5">
+            <div className="min-w-0 [overflow-wrap:anywhere]">
+              {/* The page moves focus here when a student opens. */}
+              <h2 id="student" tabIndex={-1} className="text-large leading-7 tracking-tight outline-none">
+                {name}
+              </h2>
+              {result && <Facts facts={result.facts} />}
+            </div>
+            <div>{shortlistControl}</div>
+          </div>
+          {!detail && (
+            <div className="mt-5 grid gap-3">
+              <p role="status" className="text-soft">
+                Loading…
+              </p>
+              {["w-4/5", "w-full", "w-full", "w-3/5"].map((width, index) => (
+                <Skeleton key={index} className={cn("h-9", width)} />
+              ))}
+            </div>
+          )}
+          {detail && "error" in detail && (
+            <>
+              <Message tone="bad">{detail.error}</Message>
+              <FormActions>
+                <Button onClick={onRetry}>Try again</Button>
+              </FormActions>
+            </>
+          )}
+          {result && <Summary result={result} />}
+          {result && result.marks.length > 0 && (
+            <MarkList
+              marks={result.marks}
+              resumeId={resumeId}
+              usesAi={usesAi}
+              shownId={shown?.itemId ?? null}
+              onShow={(itemId) => {
+                setChosen(({ asked }) => ({ itemId, asked: asked + 1 }));
+                setIsResumeInFront(true);
+              }}
+            />
+          )}
+          {result?.confidence && result.confidence !== "HIGH" && <Unclear {...result} confidence={result.confidence} />}
+        </div>
+        {resumeId && (
+          <div
+            className={cn(
+              "min-w-0 rounded-xl bg-sunk p-3 @min-[680px]:sticky @min-[680px]:top-4 @min-[680px]:max-h-[calc(100dvh-32px)] @min-[680px]:overflow-y-auto",
+              !isResumeInFront && "@max-[680px]:hidden",
+            )}
+          >
+            <ResumePanel resumeId={resumeId} name={name} line={shown?.proof ? { ...shown.proof, asked: chosen.asked } : null} />
+          </div>
+        )}
       </div>
-      {!detail && (
-        <p role="status" className="muted">
-          Loading…
-        </p>
-      )}
-      {detail && "error" in detail && (
-        <>
-          <Message tone="bad">{detail.error}</Message>
-          <FormActions>
-            <Button onClick={onRetry}>Try again</Button>
-          </FormActions>
-        </>
-      )}
-      {result && <Result result={result} usesAi={usesAi} />}
     </article>
   );
 }
@@ -57,14 +110,14 @@ function Facts({ facts: { branch, cgpa, batch } }: Pick<ResultDetail, "facts">) 
   return <p className="muted">{[branch ?? "Branch not known", cgpa === null ? "CGPA not known" : `CGPA ${cgpa}`, batch].filter(Boolean).join(", ")}</p>;
 }
 
-function Result({ result, usesAi }: { result: ResultDetail; usesAi: boolean }) {
-  const { group, otherwise, score, position, confidence, resume, otherRoles, marks, failed, reasons, isWaiting } = result;
+function Summary({ result }: { result: ResultDetail }) {
+  const { group, otherwise, score, position, confidence, resume, otherRoles, failed, reasons, isWaiting } = result;
   const place = position !== null && `position ${position}${score === null ? " by fit" : ""}`;
   const summary = [score === null ? GROUP_NAMES[group] : `${GROUP_NAMES[group]}, ${score} of 100`, place].filter(Boolean).join(", ");
 
   return (
     <>
-      <p className={styles.summary}>
+      <p className="mt-3 text-medium leading-6">
         <strong>{summary}</strong>
         {confidence && `, ${CONFIDENCE_NAMES[confidence].toLowerCase()} confidence`}
         {otherwise && otherwise !== group && `. The marks alone would say ${GROUP_NAMES[otherwise]}.`}
@@ -76,7 +129,7 @@ function Result({ result, usesAi }: { result: ResultDetail; usesAi: boolean }) {
       )}
       {failed.length > 0 && <p>This job asks for {failed.join(" and ")}. Prism did not mark this resume.</p>}
       {reasons.length > 0 && (
-        <ul className={styles.reasons}>
+        <ul className="my-2.5 grid gap-1.5">
           {reasons.map((reason) => (
             <li key={reason}>
               <Status tone="warning" icon="warning">
@@ -87,24 +140,16 @@ function Result({ result, usesAi }: { result: ResultDetail; usesAi: boolean }) {
         </ul>
       )}
       {resume && <ResumeLine resume={resume} otherRoles={otherRoles} />}
-      {marks.length > 0 && <MarkList marks={marks} resume={resume} usesAi={usesAi} />}
-      {confidence && confidence !== "HIGH" && <Unclear {...result} confidence={confidence} />}
     </>
   );
 }
 
-function ResumeLine({ resume: { id, role, isInUse }, otherRoles }: { resume: NonNullable<ResultDetail["resume"]>; otherRoles: string[] }) {
+function ResumeLine({ resume: { role, isInUse }, otherRoles }: { resume: NonNullable<ResultDetail["resume"]>; otherRoles: string[] }) {
   const compared = otherRoles.length > 0 && ` It fits this job better than their ${new Intl.ListFormat("en-GB").format(otherRoles)} resume${otherRoles.length > 1 ? "s" : ""}.`;
   return (
     <p className="muted">
       Used the {role ?? "only"} resume.{compared}{" "}
-      {isInUse ? (
-        <a href={resumeFileUrl(id)} target="_blank" rel="noreferrer">
-          Open resume<span className="visually-hidden"> in a new tab</span>
-        </a>
-      ) : (
-        "The student has replaced it since this run, so its PDF can't be opened."
-      )}
+      {!isInUse && "The student has replaced it since this run, so its PDF can't be opened."}
     </p>
   );
 }
@@ -118,7 +163,7 @@ function Unclear({ confidence, unclear, question }: { confidence: "MEDIUM" | "LO
   const rest = unclear.length - named.length;
   const list = new Intl.ListFormat("en-GB").format(rest > 0 ? [...named, `${rest} more`] : named);
   return (
-    <div className={styles.unclear}>
+    <div className="grid gap-1 border-t border-line pt-3.5">
       <p>
         <strong>{CONFIDENCE_NAMES[confidence]} confidence:</strong> the resume does not settle {list}.
       </p>

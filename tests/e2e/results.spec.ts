@@ -67,11 +67,30 @@ test("an officer matches a student and gets from a mark to the page of the resum
 
     await student(page, "Zoya Ali").click();
     await expect(heading(page, "Zoya Ali")).toBeFocused();
-    const quote = page.getByRole("article").getByRole("link", { name: /^"/ }).first();
-    await expect(quote).toHaveAttribute("href", /\/api\/admin\/resumes\/.+\/file#page=[12]$/);
-    const response = await page.request.get((await quote.getAttribute("href"))!);
+    // The resume itself stands beside the marks, with the line marked on it.
+    const resume = page.getByRole("region", { name: "Resume of Zoya Ali" });
+    await expect(resume.getByRole("img", { name: "Page 1 of 2" })).toBeVisible();
+    const quotes = page.getByRole("article").getByRole("button", { name: /^"/ });
+    await quotes.last().click();
+    await expect(quotes.last()).toHaveAttribute("aria-pressed", "true");
+    await expect(resume.locator("[data-line]").first()).toBeInViewport();
+    const folder = process.env.E2E_PICTURES;
+    if (folder) await page.screenshot({ path: `${folder}/resume-beside.png`, animations: "disabled" });
+    // On a phone one of the two is in front, and pressing a line brings the resume forward.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("button", { name: "Why", exact: true }).click();
+    await quotes.last().click();
+    await expect(resume.locator("[data-line]").first()).toBeInViewport();
+    if (folder) await page.screenshot({ path: `${folder}/resume-beside-phone.png`, animations: "disabled" });
+    await page.getByRole("button", { name: "Why", exact: true }).click();
+    await expect(heading(page, "Zoya Ali")).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 720 });
+
+    const source = page.getByRole("article").getByRole("link", { name: /Opens the PDF in a new tab/ }).first();
+    await expect(source).toHaveAttribute("href", /\/api\/admin\/resumes\/.+\/file#page=[12]$/);
+    const response = await page.request.get((await source.getAttribute("href"))!);
     expect(response.headers()["content-type"]).toBe("application/pdf");
-    const [pdf] = await Promise.all([context.waitForEvent("page"), quote.click()]);
+    const [pdf] = await Promise.all([context.waitForEvent("page"), source.click()]);
     await pdf.close();
   } finally {
     await ai.stop();
@@ -108,6 +127,11 @@ test("an officer works through the groups with the keyboard and fills the shortl
   await expect(student(page, "Dev Malhotra")).toBeHidden();
   await expect(student(page, "Asha Rao")).toBeVisible();
   await page.getByLabel("Search names in Strong").fill("");
+  // The button in the row does the same as S.
+  await page.getByRole("button", { name: "Shortlist Asha Rao" }).click();
+  await expect(page.getByRole("link", { name: "Shortlist 2" })).toBeVisible();
+  await page.getByRole("button", { name: "Shortlist Asha Rao" }).click();
+  await expect(page.getByRole("link", { name: "Shortlist 1" })).toBeVisible();
   await page.getByLabel("Compare Asha Rao").check();
   await page.getByLabel("Compare Dev Malhotra").check();
   await page.keyboard.press("c");
@@ -138,6 +162,19 @@ test("an officer works through the groups with the keyboard and fills the shortl
   await page.getByRole("button", { name: "Turn off these keys" }).click();
   await page.keyboard.press("/");
   await expect(page.getByLabel("Search names in Strong")).not.toBeFocused();
+});
+
+test("a dot opens its group, and a full season fits", async ({ page }) => {
+  const groups = ["STRONG", "GOOD", "PARTIAL", "FEW", "NEEDS_LOOK", "NOT_ELIGIBLE", "NOT_ELIGIBLE", "NOT_ELIGIBLE"] as const;
+  const { jobId } = await addRun(Array.from({ length: 160 }, (_, n) => ({ name: `Student ${n}`, group: groups[n % groups.length] })));
+  await openAsOfficer(page);
+  await page.goto(`/admin/jobs/${jobId}/results`);
+  const dots = page.getByRole("navigation", { name: "Groups" }).locator("circle");
+  await expect(dots).toHaveCount(160);
+  if (process.env.E2E_PICTURES) await page.screenshot({ path: `${process.env.E2E_PICTURES}/many.png` });
+  await dots.nth(21).click();
+  await expect(page).toHaveURL(/group=GOOD$/);
+  await expect(page.getByRole("link", { name: "Good 20" })).toHaveAttribute("aria-current", "true");
 });
 
 test("results that change do not move the list until the officer asks", async ({ page }) => {
