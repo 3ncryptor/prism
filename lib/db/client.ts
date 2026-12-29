@@ -1,5 +1,5 @@
 import { MongoClient, type ClientSession, type Db } from "mongodb";
-import { getMongoUri } from "@/lib/config/env";
+import { getDatabaseName, getMongoUri } from "@/lib/config/env";
 
 declare global {
   var _mongoClientPromise: Promise<MongoClient> | undefined;
@@ -28,7 +28,7 @@ function getClientPromise(): Promise<MongoClient> {
 
 export async function getDb(): Promise<Db> {
   const client = await getClientPromise();
-  return client.db();
+  return client.db(getDatabaseName());
 }
 
 /**

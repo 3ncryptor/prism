@@ -26,6 +26,10 @@ def get_client() -> MongoClient[dict[str, Any]]:
 
 
 def get_database() -> Database[dict[str, Any]]:
+    """MONGODB_DB picks the database, so staging and production can share a cluster."""
+    name = os.environ.get("MONGODB_DB")
+    if name:
+        return get_client()[name]
     return get_client().get_default_database(DEFAULT_DATABASE)
 
 

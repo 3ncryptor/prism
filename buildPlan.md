@@ -223,6 +223,8 @@ Each is still easy to change before the phase shown.
 | D131 | 2026-12-30 | **Today and the Dashboard count the same season.** Before, Today counted all students and the Dashboard one batch, so the same number could differ. Students who gave no graduation year are in neither; both screens say how many | U7 asks that a KPI is equal on every screen, and a test compares them |
 | D132 | 2026-12-30 | **A role keeps must-haves, a lowest CGPA and branches, not a shortlist size or strictness** (narrows D122). **Guidance is tried with code checks, not a second model** | Strictness is tuned per job with its counts in view (D117), so a second place would hide why a list is short. Code checks give the same answer each time and cost no extra requests |
 | D133 | 2026-12-30 | **On the steps of a job, the title is small and the answer is large,** such as "2 of 6 students are a good match" | Both were 24 px, so nothing led, and three of the five steps had no answer as a headline. Owner: proper visual hierarchy on each page, "even the ones that you created earlier" |
+| D134 | 2026-12-30 | **V1 tells students inside the app only. No phone push, no `web-push`, no VAPID keys** (owner: "keep only in app notifications for V1") | The bell already covers publishing. Push can come later without changing it |
+| D135 | 2026-12-30 | **One Atlas cluster, two databases: `prodDB` for the live site and `stagingDB` for made-up data** (owner: "don't create new clusters") | `MONGODB_DB` names the database, so the address and its password stay the same. Both share the free cluster's 512 MB and its limits, and the same login can open both. The old `prism` database stays as a backup until the owner says to delete it |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -3155,6 +3157,7 @@ Checked at start-up; a missing value stops the process with its name.
 |---|---|
 | `APP_ENV`, `APP_BASE_URL`, `AUTH_SECRET` | App |
 | `MONGODB_URI` | Data, jobs and files |
+| `MONGODB_DB` | The database in that cluster: `prodDB` live, `stagingDB` for previews (D135). Empty uses the one in the address |
 | `GEMINI_API_KEY` | Text models, from a project without billing |
 | `AI_LIMITS` | Requests and tokens per minute and day for each model. No default: the app won't call a model without it |
 | `AI_MODE` | `on`, or `off` for maths only |
@@ -3246,7 +3249,7 @@ speed, package size for Vercel, exact comparison speed.
 | ~~4.16~~ Done 2026-12-30 | Shortlisted names after publishing (D116) | §8.8, §25 | The raw answer holds only name and branch of others; the switch works; sign-up says that names can be shown |
 | ~~4.17~~ Done 2026-12-30 | Usual criteria for each role (D122) | §10 | A new job starts from the role's criteria; the JD wins where it differs, and the page says so; a change never touches an old job |
 | ~~4.18~~ Done 2026-12-29 on Today; the Dashboard shows them in U7 | Goals for the four main numbers (D124) | §8.6 | Today and the Dashboard show the same value; a change is in the audit log |
-| ~~4.19~~ Done 2026-12-30, in the app only. Push to the phone needs a library and keys: Q14 | Notifications after publishing (D123) | §8.8, §25 | One message for each student and published result, never two; Stop sends none; the message never holds a student's result; push only after the student switches it on |
+| ~~4.19~~ Done 2026-12-30, in the app only. No push to the phone in V1 (D134) | Notifications after publishing (D123) | §8.8, §25 | One message for each student and published result, never two; Stop sends none; the message never holds a student's result; push only after the student switches it on |
 | ~~4.20~~ Done 2026-12-30 | AI instructions: read all, edit the guidance (D121) | §15.1, §17 | Guidance goes in as untrusted text and can't change the format, fairness or safety rules; a version that fails a check can't be used; each AI answer stores which version it used |
 
 **Phase done when** someone who hasn't seen Prism goes from JD to export without help, on 600 made-up students locally.
@@ -3312,7 +3315,7 @@ speed, package size for Vercel, exact comparison speed.
 | Q11 | Do Vercel's Hobby terms allow use by a college? The pages checked don't settle it | Portfolio demo only | P8 pilot |
 | ~~Q12~~ | ~~How many students are in the 2028 batch?~~ Answered 2026-12-28 by the owner: 500. About 1,000 resumes, all read by AI | Done | none |
 | ~~Q13~~ | ~~Does the owner accept D121: read everything, edit only the guidance?~~ | **Yes, 2026-12-29** | 4.20 |
-| Q14 | May we add `web-push` and create its key pair, for messages on phones? | A bell inside the app only | Push part of 4.19 |
+| ~~Q14~~ | ~~May we add `web-push`?~~ Answered 2026-12-30: not in V1 (D134) | Done | none |
 
 ## 32. Glossary
 

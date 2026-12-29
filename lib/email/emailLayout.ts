@@ -1,6 +1,7 @@
 /**
  * The one shape every email has. Mail apps drop outside styles and scripts, so the look is
  * written on each element. The style block only adds dark mode, where a mail app allows it.
+ * Outlook on Windows ignores padding on links, so the button is a table cell with its own padding there.
  */
 export interface EmailContent {
   title: string;
@@ -43,26 +44,29 @@ export function buildEmailHtml(content: EmailContent): string {
 <title>${content.title}</title>
 <style>${DARK_STYLES}
 </style>
+<!--[if mso]><style>body, table, td, h1, p, a, span { font-family: 'Segoe UI', Arial, sans-serif !important; }</style><![endif]-->
 </head>
 <body class="ground" style="margin: 0; padding: 0; background: #eceef1;">
 <div style="display: none; max-height: 0; overflow: hidden;">${content.preview}</div>
 <table role="presentation" class="ground" width="100%" cellpadding="0" cellspacing="0" style="background: #eceef1;">
 <tr><td align="center" style="padding: 40px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 520px; font-family: ${FONT};">
-<tr><td style="padding: 0 4px 20px;">
+<tr><td style="padding: 0 0 16px;">
   <img src="${pictures}/logo.png" width="32" height="32" alt="" style="display: inline-block; vertical-align: middle; border: 0;">
-  <span class="ink" style="font-size: 17px; font-weight: 600; letter-spacing: -0.3px; color: #14161b; vertical-align: middle; padding-left: 8px;">Prism</span>
+  <span class="ink" style="font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -0.2px; color: #14161b; vertical-align: middle; padding-left: 8px;">Prism</span>
 </td></tr>
-<tr><td class="card" style="background: #ffffff; border-radius: 20px; padding: 36px 32px 32px;">
+<tr><td class="card" style="background: #ffffff; border-radius: 20px; padding: 32px;">
   <img src="${pictures}/dots.png" width="456" alt="" style="display: block; width: 100%; height: auto; border: 0; margin: 0 0 32px;">
-  <h1 class="ink" style="font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.6px; color: #14161b; margin: 0 0 12px;">${content.title}</h1>
-  <p class="soft" style="font-size: 16px; line-height: 25px; color: #545a66; margin: 0 0 26px;">${content.body}</p>
-  <a href="${url}" class="button" style="display: inline-block; background: #17191f; color: #ffffff; text-decoration: none; font-size: 16px; line-height: 24px; font-weight: 600; padding: 12px 24px; border-radius: 12px;">${content.button}</a>
-  <p class="soft" style="font-size: 14px; line-height: 21px; color: #545a66; margin: 18px 0 0;">${content.expiry}</p>
-  <div class="rule" style="border-top: 1px solid #e4e6ea; margin: 28px 0 18px; font-size: 0; line-height: 0;">&nbsp;</div>
-  <p class="soft" style="font-size: 13px; line-height: 20px; color: #616875; margin: 0;">Button not working? Copy this link into your browser:<br><a href="${url}" class="link" style="color: #1b47d6; word-break: break-all;">${url}</a></p>
+  <h1 class="ink" style="font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.5px; color: #14161b; margin: 0 0 8px;">${content.title}</h1>
+  <p class="soft" style="font-size: 16px; line-height: 24px; color: #545a66; margin: 0 0 24px;">${content.body}</p>
+  <table role="presentation" cellpadding="0" cellspacing="0"><tr><td class="button" bgcolor="#17191f" style="background: #17191f; border-radius: 12px; mso-padding-alt: 12px 24px;">
+    <a href="${url}" class="button" style="display: inline-block; background: #17191f; color: #ffffff; text-decoration: none; font-size: 16px; line-height: 24px; font-weight: 600; padding: 12px 24px; border-radius: 12px;">${content.button}</a>
+  </td></tr></table>
+  <p class="soft" style="font-size: 14px; line-height: 20px; color: #545a66; margin: 16px 0 0;">${content.expiry}</p>
+  <div class="rule" style="border-top: 1px solid #e4e6ea; margin: 24px 0 16px; font-size: 0; line-height: 0;">&nbsp;</div>
+  <p class="soft" style="font-size: 12px; line-height: 16px; color: #616875; margin: 0;">Button not working? Copy this link into your browser:<br><a href="${url}" class="link" style="color: #1b47d6; word-break: break-all;">${url}</a></p>
 </td></tr>
-<tr><td class="soft" style="padding: 20px 4px 0; font-size: 13px; line-height: 20px; color: #545a66;">${content.notYou}</td></tr>
+<tr><td class="soft" style="padding: 16px 0 0; font-size: 12px; line-height: 16px; color: #545a66;">${content.notYou}</td></tr>
 </table>
 </td></tr>
 </table>

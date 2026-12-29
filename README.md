@@ -2,7 +2,7 @@
 
 Prism helps a college placement cell decide which students to send for a job, and shows the line in the resume behind every mark.
 
-**Live:** [prism-nu-rosy.vercel.app](https://prism-nu-rosy.vercel.app), with made-up students and companies. The first page after a quiet spell can take a few seconds.
+**Live:** [prism-nu-rosy.vercel.app](https://prism-nu-rosy.vercel.app). The first page after a quiet spell can take a few seconds.
 
 A placement officer often has a day to match one job description (JD) with hundreds of resumes. Keyword search misses good students who describe a skill in other words, and an AI score can't be defended to a student who asks "why not me?". Prism turns the JD into a checklist, compares every student with it, and keeps the proof.
 
@@ -109,13 +109,13 @@ cd ai && uv run python -m evals make-data && cd ..
 npm run seed:demo
 ```
 
+Before a deploy, `npm run indexes` adds the indexes a new version needs. `MONGODB_DB` picks the database, so staging and the live site can share one cluster.
+
 Tests: `npm test`, `npm run test:e2e`, and in `ai/`, `uv run pytest`.
 
 ## Where it is going
 
-- An assistant that answers questions such as "who has deployed a model?" with resume lines as proof. Its service is built and tested with a pretend model; the chat screen is next.
-- Insights that explain why few students matched, or why offers fell this season. The statistics are written, the screens are not.
-- What happened after a list was sent: interviews, offers and reasons.
+- A person's check of about 100 AI answers, to measure how often Prism is right.
 - AI reading that passes both failed safety tests.
 - In version 2: a second search engine beside MongoDB, and an MCP server so other AI apps can use the same tools.
 

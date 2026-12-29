@@ -17,6 +17,11 @@ export function getMongoUri(): string {
   return requireEnv("MONGODB_URI");
 }
 
+/** Which database of the cluster to use, so staging and production can share one. Undefined means the one in the address. */
+export function getDatabaseName(): string | undefined {
+  return process.env.MONGODB_DB || undefined;
+}
+
 const NOT_PRODUCTION = new Set(["local", "test"]);
 
 /** `APP_ENV` decides when it is set, because the local container also runs with NODE_ENV=production. */
