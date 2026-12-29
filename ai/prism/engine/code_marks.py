@@ -1,4 +1,4 @@
-"""Marks from code alone, for named skills. Spec: buildPlan.md section 11.2, AI-off mode."""
+"""Marks from code alone, for named skills. Spec: buildPlan.md section 11.2 and 13.1."""
 
 from collections.abc import Sequence
 
@@ -8,6 +8,9 @@ from prism.models.checklist import ChecklistItem
 from prism.models.proof import ProofItem
 from prism.models.run import Chances, ItemMark
 from prism.models.settings import Settings
+
+TOOL_LIST_SKILLS = 5
+TOOL_LIST_WORDS = 40
 
 
 def code_mark(item: ChecklistItem, entries: Sequence[ProofItem], settings: Settings) -> ItemMark:
@@ -46,6 +49,15 @@ def _mark_after_reading(
         return code_mark(item, entries, settings)
     named = item.model_copy(update={"check": "NAMED_SKILL"})
     return code_mark(named, entries, settings).model_copy(update={"basis": "AI"})
+
+
+def names_many_tools(entry: ProofItem, items: Sequence[ChecklistItem]) -> bool:
+    """Many of the job's skills in few words. Honest students write this way too, so it is only a
+    note for the officer (buildPlan.md section 17.1)."""
+    asked = {skill for item in items for skill in (*item.skills, *item.accept_equivalents)}
+    named = asked & {use.name for use in entry.skills}
+    is_short = len(entry.text.split()) < TOOL_LIST_WORDS
+    return entry.is_work and is_short and len(named) >= TOOL_LIST_SKILLS
 
 
 def _find(skill: str, entries: Sequence[ProofItem]) -> tuple[Chances, str | None]:

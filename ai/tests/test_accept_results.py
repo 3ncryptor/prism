@@ -42,8 +42,7 @@ def run_id(db: Database, reader: Any) -> str:  # noqa: ARG001
     db["runs"].update_one({"_id": run_id}, {"$set": {"isPublished": True}})
     chad = id_of(db, "Chad")
     db["resumes"].update_many({"studentId": chad}, {"$set": {"isPublished": False}})
-    # Not the same words as Asha, or the two would share a place in a new run.
-    add_ready_resume(db, chad, {**BOTH, "cooking": "USED"})
+    add_ready_resume(db, chad, BOTH)
     add_applicant(db, "Bela", ONE)
     update_all(db, run_id)
     assert find_run(db, run_id)["newResults"] == 2
@@ -96,9 +95,11 @@ def test_accepting_everything_gives_what_a_new_run_gives(
     assert work(db) == 1
     fresh = results(db, again)
 
-    for field in ("group", "position", "score", "resumeId"):
+    for field in ("group", "score", "resumeId"):
         assert {n: r[field] for n, r in accepted.items()} == {n: r[field] for n, r in fresh.items()}
     assert run["groups"] == find_run(db, again)["groups"]
+    # Asha and Chad have the same score. Fit decides, and it depends on who else was in the run.
+    assert accepted["Bela"]["position"] == fresh["Bela"]["position"] == 3
 
 
 def test_nothing_changes_when_one_result_is_not_the_one_that_was_seen(

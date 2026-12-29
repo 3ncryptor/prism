@@ -146,15 +146,16 @@ def recorded_gateway(name: str, *, may_ask: bool) -> Gateway:
 
 
 # Nothing is sent when only saved answers are read, so these never stop anything.
+_NO_LIMIT = {
+    "requestsPerMinute": 10**9,
+    "tokensPerMinute": 10**9,
+    "requestsPerDay": 10**9,
+    "tokensPerDay": None,
+}
 _ANY_LIMIT = json.dumps(
-    {
-        "gemini-decision-2": {
-            "requestsPerMinute": 10**9,
-            "tokensPerMinute": 10**9,
-            "requestsPerDay": 10**9,
-            "tokensPerDay": None,
-        }
-    }
+    dict.fromkeys(
+        ("gemini-decision-2", "gemini-3.1-flash-lite", "gemini-3.5-flash-lite"), _NO_LIMIT
+    )
 )
 
 

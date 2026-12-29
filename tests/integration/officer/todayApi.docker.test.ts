@@ -54,7 +54,7 @@ describe("GET /api/admin/today", () => {
       { kind: "NO_RESUME", since: null, students: 1, branches: [{ branch: "ME", students: 1 }] },
     ]);
     expect(today.openJobs).toEqual([
-      expect.objectContaining({ jobId, title: "AI Engineer Intern", stage: "REVIEWING", matches: { good: 1, eligible: 2 }, reading: null }),
+      expect.objectContaining({ jobId, title: "AI Engineer Intern", stage: "REVIEWING", matches: { good: 1, eligible: 2 } }),
     ]);
 
     dataOf(await api.settle(runId, ids[1], { resumeId: `resume-${ids[1]}`, decision: "SUITABLE", reason: "Asked" }));

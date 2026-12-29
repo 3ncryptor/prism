@@ -134,21 +134,20 @@ describe("results and the shortlist with the real AI service and MongoDB, AI off
     expect(codeOf(await api.result(runId, "nobody"))).toEqual([404, "NOT_FOUND"]);
   });
 
-  it("shows what is there while AI still reads, and keeps the earlier results when a new run fails", async () => {
+  it("shows what is there while a run works, and keeps the earlier results when a new run fails", async () => {
     const { jobId, runId } = await addMadeUpRun(db, [{ name: "Asha", group: "GOOD", result: { position: null } }], { status: "RUNNING" });
     await db.collection("runResults").updateOne({ runId }, { $set: { "resumes.0.state": "WAITING" } });
-    await db.collection("jobQueue").insertOne({ _id: "work", key: `run.match:${runId}`, type: "run.match", state: "RUNNING", stage: "READING", leaseUntil: new Date(Date.now() + 60_000), runAfter: new Date(), createdAt: new Date(), updatedAt: new Date(), payload: {}, progress: {}, attempts: 1, claim: 1, waitReason: null, error: null, restartAskedAt: null, finishedAt: null, slot: 1, studentId: null } as never);
+    await db.collection("jobQueue").insertOne({ _id: "work", key: `run.match:${runId}`, type: "run.match", state: "RUNNING", stage: "RANKING", leaseUntil: new Date(Date.now() + 60_000), runAfter: new Date(), createdAt: new Date(), updatedAt: new Date(), payload: {}, progress: {}, attempts: 1, claim: 1, waitReason: null, error: null, restartAskedAt: null, finishedAt: null, slot: 1, studentId: null } as never);
     const early = await getJobResults(jobId);
-    expect(early.shown).toMatchObject({ stage: "READING", reading: { total: 1, read: 0 } });
+    expect(early.shown).toMatchObject({ stage: "RANKING", reading: { total: 1, read: 0 } });
     expect(early.page.rows).toMatchObject([{ name: "Asha", isWaiting: true, position: null }]);
     expect(codeOf(await api.publish(runId, true))).toEqual([409, "CONFLICT"]);
 
-    // The AI failed its own test, so nobody is read for an hour.
-    const until = new Date(Date.now() + 3600_000);
-    await db.collection("jobQueue").updateOne({}, { $set: { state: "WAITING", stage: "CHECKING", waitReason: "AI_CHECK_FAILED", runAfter: until, leaseUntil: null } });
-    expect((await getJobResults(jobId)).latest).toMatchObject({ stage: "READING", reading: { read: 0 }, pause: { reason: "AI_CHECK", until } });
-
     await db.collection("runs").updateOne({ _id: runId as never }, { $set: { status: "DONE", warnings: ["MANY_FLAGGED", "MARKS_CHANGED"] } });
+    // The results are there. The resume that AI has not read waits for tomorrow's limit.
+    const until = new Date(Date.now() + 3600_000);
+    await db.collection("jobQueue").updateOne({}, { $set: { state: "WAITING", stage: "CATCHING_UP", waitReason: "QuotaReached", runAfter: until, leaseUntil: null } });
+    expect((await getJobResults(jobId)).latest).toMatchObject({ stage: "DONE", reading: { read: 0 }, pause: { reason: "LIMIT", until } });
     expect((await getJobResults(jobId)).shown?.warnings).toEqual(["MANY_FLAGGED", "MARKS_CHANGED"]);
     await db.collection("runs").insertOne({ _id: "later" as never, jobId, checklistVersion: 1, status: "FAILED", isPublished: false, createdBy: "o", createdAt: new Date(Date.now() + 1000) });
     const after = await getJobResults(jobId);

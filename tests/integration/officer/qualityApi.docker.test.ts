@@ -38,7 +38,7 @@ describe("GET /api/admin/quality", () => {
 
   it("is calm when nothing has happened", async () => {
     expect(dataOf(await api.quality())).toMatchObject({
-      aiService: "ok", waiting: { runs: [], uploads: { count: 0, oldest: null } }, problems: [], toSettle: 0, medianRunSeconds: null, lastBackupAt: null,
+      aiService: "ok", waiting: { reading: { count: 0, pause: null }, uploads: { count: 0, oldest: null } }, problems: [], toSettle: 0, medianRunSeconds: null, lastBackupAt: null,
     });
   });
 
@@ -51,8 +51,14 @@ describe("GET /api/admin/quality", () => {
       { studentId: "b", status: "UPLOADED", createdAt: ago(4), updatedAt: ago(4) },
     ]);
 
+    await db.collection("resumes").insertMany(["read", "unread"].map((id) => ({ studentId: id, status: "READY", isPublished: true, activeVersionId: id })));
+    await db.collection("resumeVersions").insertMany([{ _id: "read" as never, resumeId: "read", aiReading: { state: "READ" } }, { _id: "unread" as never, resumeId: "unread", aiReading: null }]);
+    const until = new Date(Date.now() + 3600_000);
+    await db.collection("jobQueue").insertOne({ _id: "w" as never, key: "w", type: "resume.read", state: "WAITING", waitReason: "QuotaReached", runAfter: until });
+
     const quality = dataOf(await api.quality());
 
+    expect(quality.waiting.reading).toEqual({ count: 1, pause: { reason: "LIMIT", until: until.toISOString() } });
     expect(quality.problems.map(({ kind, at, code, count }) => [kind, at, code, count])).toEqual([["NOT_READ", "resume.read", "SCAN", 1], ["NO_ANSWER", "judge", "timeout", 2]]);
     expect(quality).toMatchObject({ toSettle: 1, waiting: { uploads: { count: 1 } } });
     expect(quality.medianRunSeconds).toBeCloseTo(120, 0);

@@ -1,23 +1,29 @@
-"""Lets the AI read a test set the way a run does, and saves every answer. Spec: section 16.8."""
+"""Lets AI read a test set as it reads uploads, once per resume, and saves every answer.
+
+Spec: buildPlan.md sections 13.1 and 16.8.
+"""
 
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from evals.datasets import Part
+from evals.recordings import NotRecordedError
+from prism.documents.skills import default_skills
+from prism.engine.code_marks import marks_after_reading
 from prism.gateway.errors import BadAnswer, ModelBusy, ModelFailed, QuotaReached
 from prism.gateway.faults import CAN_RECOVER
 from prism.gateway.service import Gateway
-from prism.judge.read import Reading, ResumeToRead, read_and_mark
+from prism.judge.read import ResumeToRead
+from prism.judge.unnamed_skills import UnnamedSkills, find_unnamed_skills, with_unnamed
 from prism.models.checklist import ChecklistItem
 from prism.models.run import ItemMark
 from prism.models.settings import Settings
 
-WORKERS = 2  # an answer takes under a second, and the limit allows about 20 a minute
+WORKERS = 4  # as in jobs/read_work.py
 TRIES = 5
-SHOW_EVERY = 100
 
 
 @dataclass(frozen=True)
@@ -25,65 +31,44 @@ class Task:
     id: str
     part: Part
     name: str  # of the student, to check that it is not in the text
-    items: Sequence[ChecklistItem]
 
 
-@dataclass(frozen=True)
-class Read:
-    reading: Reading
-    marks: dict[str, ItemMark]
-
-
-type ReadOne[T] = Callable[[Gateway, Task, Settings], T]
-
-
-def read_like_a_run(gateway: Gateway, task: Task, settings: Settings) -> Read:
-    return Read(*read_and_mark(gateway, to_read(task), task.items, settings))
-
-
-def to_read(task: Task) -> ResumeToRead:
-    # Gate G2 found no personal details in these sets, and the gateway checks each text again.
-    return ResumeToRead(task.id, task.name, task.part.entries, can_send_to_ai=True)
-
-
-def read_all[T](
-    gateway: Gateway,
-    tasks: Sequence[Task],
-    settings: Settings | None = None,
-    read: ReadOne[T] = read_like_a_run,
-) -> dict[str, T]:
+def read_all(gateway: Gateway, tasks: Sequence[Task]) -> dict[str, UnnamedSkills]:
     """Stops with a message when the day's limit is reached. What was read is saved, so the same
     command goes on from there."""
-    chosen = settings or Settings()
-    found: dict[str, T] = {}
-    started = time.monotonic()
     readable = [task for task in tasks if task.part.entries]
     with ThreadPoolExecutor(WORKERS) as pool:
         try:
-            answers = pool.map(lambda task: _patiently(gateway, task, chosen, read), readable)
-            for number, (task, answer) in enumerate(zip(readable, answers, strict=True), start=1):
-                if answer:
-                    found[task.id] = answer
-                if number % SHOW_EVERY == 0:
-                    minutes = (time.monotonic() - started) / 60
-                    print(f"  {number} of {len(readable)} read, {minutes:.1f} min", flush=True)
+            answers = list(pool.map(lambda task: _patiently(gateway, task), readable))
         except QuotaReached as reached:
             pool.shutdown(cancel_futures=True)
             raise SystemExit(f"Today's limit is used. Go on after {reached.retry_at}") from None
-    return found
+    return {task.id: a for task, a in zip(readable, answers, strict=True) if a is not None}
 
 
-def _patiently[T](gateway: Gateway, task: Task, settings: Settings, read: ReadOne[T]) -> T | None:
+def marks_of(
+    task: Task, found: UnnamedSkills, items: Sequence[ChecklistItem], settings: Settings
+) -> dict[str, ItemMark]:
+    """The marks that a run gives after this reading."""
+    return marks_after_reading(items, with_unnamed(task.part.entries, found.by_entry), settings)
+
+
+def _patiently(gateway: Gateway, task: Task) -> UnnamedSkills | None:
+    # Gate G2 found no personal details in these sets, and the gateway checks each text again.
+    resume = ResumeToRead(task.id, task.name, task.part.entries, can_send_to_ai=True)
     failures = 0
     while failures < TRIES:
         try:
-            return read(gateway, task, settings)
+            return find_unnamed_skills(gateway, resume, default_skills())
         except ModelBusy as busy:  # waiting for a turn is not a failure
             time.sleep(max(0.5, (busy.retry_at - datetime.now(UTC)).total_seconds()))
         except BadAnswer:
             print(f"  {task.id}: no usable answer")
             return None
         except ModelFailed as failed:
+            if NotRecordedError.__name__ in failed.reason:
+                print(f"  {task.id}: no saved answer")
+                return None
             if failed.reason not in CAN_RECOVER:
                 raise
             failures += 1

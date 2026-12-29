@@ -1,5 +1,5 @@
 import { compareRows } from "@/app/admin/jobs/[id]/results/_components/compareRows";
-import { pauseWords, progressWords } from "@/app/admin/jobs/[id]/results/_components/runWords";
+import { progressWords } from "@/app/admin/jobs/[id]/results/_components/runWords";
 import { campusTime } from "@/lib/format/campusTime";
 import { markWords } from "@/lib/results/words";
 import type { MarkView, ResultDetail } from "@/lib/services/resultService";
@@ -12,13 +12,8 @@ it("writes times for the college, wherever the server runs", () => {
   expect(campusTime(new Date("2026-12-29T19:00:00Z"), NOW)).toBe("12:30 am on 30 December");
 });
 
-it("says how far a run is and why it waits", () => {
-  const reading = { total: 640, read: 410, notRead: 1 };
-  expect(progressWords({ stage: "READING", usesAi: true, reading })).toBe("Reading 412 of 640, best matches first.");
-  expect(progressWords({ stage: "READING", usesAi: true, reading: { ...reading, read: 639 } })).toContain("640 of 640");
-  const until = new Date("2026-12-29T10:10:00Z");
-  expect(pauseWords({ reason: "AI_CHECK", until }, NOW)).toMatch(/test question wrong\. No student .* at 3:40 pm\.$/);
-  expect(pauseWords({ reason: "LIMIT", until }, NOW)).toContain("goes on by itself at 3:40 pm");
+it("says how far a run is", () => {
+  expect(progressWords({ stage: "RANKING" })).toBe("Putting students in order.");
 });
 
 it("words each mark so that unsure never reads as no", () => {

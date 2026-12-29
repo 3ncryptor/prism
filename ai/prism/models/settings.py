@@ -20,7 +20,7 @@ class FitSettings(Record):
 
 
 class ReadSettings(Record):
-    proof_for: int = 60
+    proof_for: int = 60  # not used since D112. Saved runs have it
     unclear_below: float = 0.6
 
 

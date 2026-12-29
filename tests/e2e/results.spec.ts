@@ -146,14 +146,14 @@ test("results that change do not move the list until the officer asks", async ({
   await withDatabase(async (db) => {
     const now = new Date();
     await db.collection("jobQueue").insertOne({
-      _id: randomUUID() as never, key: `run.match:${runId}`, type: "run.match", state: "WAITING", stage: "CHECKING", waitReason: "AI_CHECK_FAILED",
+      _id: randomUUID() as never, key: `run.match:${runId}`, type: "run.match", state: "WAITING", stage: "RANKING", waitReason: null,
       leaseUntil: null, runAfter: new Date(Date.now() + 3600_000), createdAt: now, updatedAt: now, payload: {}, progress: {}, attempts: 1, claim: 1,
       error: null, restartAskedAt: null, finishedAt: null, slot: 1, studentId: null,
     });
   });
   await openAsOfficer(page);
   await page.goto(`/admin/jobs/${jobId}/results`);
-  await expect(page.getByText("the AI got a test question wrong")).toBeVisible();
+  await expect(page.getByText("Putting students in order.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Publish to students" })).toHaveCount(0);
 
   await withDatabase(async (db) => {

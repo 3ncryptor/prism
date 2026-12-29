@@ -39,9 +39,6 @@ export interface OpenJob {
   company: string;
   title: string;
   stage: JobStage;
-  /** While matching: resumes AI has read. */
-  reading: RunView["reading"] | null;
-  pause: RunView["pause"];
   /** Null before a run has results. */
   matches: { good: number; eligible: number } | null;
   /** Since when the job is in this stage. */
@@ -78,8 +75,6 @@ export function toOpenJob(facts: JobFacts): OpenJob {
     company,
     title: records.job.title,
     stage,
-    reading: activeRun?.reading ?? null,
-    pause: activeRun?.pause ?? null,
     matches: hasResults ? { good: sum(isGood), eligible: sum((group) => group !== "NOT_ELIGIBLE") } : null,
     waitingSince: since,
   };

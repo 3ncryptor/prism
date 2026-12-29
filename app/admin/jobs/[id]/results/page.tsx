@@ -53,7 +53,7 @@ export default async function ResultsPage({ params, searchParams }: PageProps<"/
           </>
         }
       />
-      {latest && <RunProgress run={latest} isEarlierShown={hasResults && shown?.id !== latest.id} now={now} />}
+      {latest && <RunProgress run={latest} isEarlierShown={hasResults && shown?.id !== latest.id} />}
       <MatchPrompt jobId={job.id} checklist={checklist} latest={latest} />
       {shown && hasResults && (
         // A new group is a new list. New results of the same group wait for "Refresh".

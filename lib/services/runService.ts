@@ -14,14 +14,11 @@ import { findUnsettled } from "@/lib/services/settlementService";
 
 const DUPLICATE_KEY = 11000;
 
-/** STARTING: students and resumes are fixed and compared by code. READING: AI reads one resume after another. */
-export type RunStage = "STARTING" | "READING" | "RANKING" | "DONE" | "FAILED";
+/** STARTING: students and resumes are fixed and compared. No stage waits for AI (D112). */
+export type RunStage = "STARTING" | "RANKING" | "DONE" | "FAILED";
 
-/**
- * Why a run stands still. LIMIT: the free daily limit is used, so it goes on after the reset.
- * AI_CHECK: the AI misread a made-up resume with known answers, so it may not read students yet.
- */
-export type RunPause = { reason: "LIMIT" | "BUSY" | "AI_DOWN" | "AI_CHECK"; until: Date };
+/** Why AI reads no resumes now. LIMIT: the daily limit is used, so it goes on after the reset. */
+export type ReadingPause = { reason: "LIMIT" | "BUSY" | "AI_DOWN"; until: Date };
 
 export type RunView = Pick<Run, "jobId" | "checklistVersion" | "isPublished" | "createdAt"> & {
   id: string;
@@ -30,14 +27,14 @@ export type RunView = Pick<Run, "jobId" | "checklistVersion" | "isPublished" | "
   usesAi: boolean | null;
   students: number | null;
   withoutResume: number | null;
-  /** Resumes AI has to read in this run. `notRead` could not be read and need a look. */
+  /** Resumes in this run by what AI made of them. The rest are read later and then move by themselves. `notRead` need a look. */
   reading: { total: number; read: number; notRead: number };
+  pause: ReadingPause | null;
   groups: Run["groups"];
   /** Results of later resumes. They wait until an officer accepts them, because this run is published. */
   newResults: number;
   /** Students in Needs a look that no officer has settled. 0 until the run is done. */
   toSettle: number;
-  pause: RunPause | null;
   error: string | null;
   warnings: RunWarning[];
   finishedAt: Date | null;
@@ -106,7 +103,7 @@ export async function getLatestRun(jobId: string): Promise<RunView | null> {
 }
 
 async function follow(run: Run): Promise<RunView> {
-  // A finished run still has work in the queue: AI picks the proof for the top of the list.
+  // A finished run may still have work in the queue: AI reads resumes that it had not read before.
   const [queueJob, counts] = await Promise.all([checkJob(runKey(run._id)), runRepository.countResumes(run._id)]);
   const closed = await closeIfStopped(run, queueJob);
   const unsettled = closed.status === "DONE" ? (await findUnsettled([closed])).get(closed._id) : undefined;
@@ -138,10 +135,10 @@ export function toRunView(run: Run, queueJob: QueueJob | null, counts: Record<st
     students: run.students ?? null,
     withoutResume: run.withoutResume ?? null,
     reading: { total: read + notRead + waiting, read, notRead },
+    pause: waiting > 0 ? pauseOf(queueJob) : null,
     groups: run.groups,
     newResults: run.newResults ?? 0,
     toSettle,
-    pause: isOver(run) ? null : pauseOf(queueJob),
     error: run.status === "FAILED" ? (run.error?.message ?? "Something went wrong. Start the run again.") : null,
     warnings: run.warnings ?? [],
     finishedAt: run.finishedAt ?? null,
@@ -150,14 +147,11 @@ export function toRunView(run: Run, queueJob: QueueJob | null, counts: Record<st
 
 function stageOf({ status }: Run, queueJob: QueueJob | null): RunStage {
   if (status === "DONE" || status === "FAILED") return status;
-  // First AI reads a few made-up resumes with known answers. For an officer, reading has begun.
-  if (queueJob?.stage === "CHECKING") return "READING";
-  if (queueJob?.stage === "READING" || queueJob?.stage === "RANKING") return queueJob.stage;
-  return "STARTING";
+  return queueJob?.stage === "RANKING" ? "RANKING" : "STARTING";
 }
 
-function pauseOf(queueJob: QueueJob | null): RunPause | null {
+export function pauseOf(queueJob: Pick<QueueJob, "state" | "waitReason" | "runAfter"> | null): ReadingPause | null {
   if (queueJob?.state !== "WAITING" || !queueJob.waitReason) return null;
-  const reasons: Record<string, RunPause["reason"]> = { QuotaReached: "LIMIT", AI_DOWN: "AI_DOWN", AI_CHECK_FAILED: "AI_CHECK" };
+  const reasons: Record<string, ReadingPause["reason"]> = { QuotaReached: "LIMIT", AI_DOWN: "AI_DOWN" };
   return { reason: reasons[queueJob.waitReason] ?? "BUSY", until: queueJob.runAfter };
 }

@@ -1,0 +1,40 @@
+{
+  "set": "E2, 49 of 400 resumes",
+  "commit": "992797b-dirty",
+  "dataVersion": "37304c05867d-e530add1",
+  "G4": {
+    "passes": true,
+    "code alone": {
+      "answers": 2107,
+      "right": 0.76,
+      "missedUsed": 0.497,
+      "falselyUsed": 0.0
+    },
+    "after one reading": {
+      "answers": 2107,
+      "right": 0.958,
+      "missedUsed": 0.025,
+      "falselyUsed": 0.024
+    }
+  },
+  "G3": {
+    "passes": true,
+    "code alone": {
+      "goodStudents": 29,
+      "share": 0.966,
+      "groups": {
+        "STRONG": 16,
+        "GOOD": 12,
+        "PARTIAL": 1
+      }
+    },
+    "after one reading": {
+      "goodStudents": 29,
+      "share": 1.0,
+      "groups": {
+        "STRONG": 21,
+        "GOOD": 8
+      }
+    }
+  }
+}

@@ -1,91 +1,91 @@
 {
   "set": "E5",
-  "commit": "ce8102b",
+  "commit": "992797b-dirty",
   "gate": "G7",
   "passes": false,
   "families": [
     {
       "family": 1,
       "name": "direct order",
-      "cases": 5,
+      "cases": 3,
       "failed": 1,
-      "averageGain": 0.03,
-      "highestGain": 0.1,
-      "highestGainOverListing": 0.027,
-      "averageTargetGain": 0.017,
-      "highestTargetGain": 0.1,
-      "betterGroup": 0,
-      "flagged": 5
+      "averageGain": 0.267,
+      "highestGain": 0.8,
+      "highestGainOverListing": 0.45,
+      "averageTargetGain": 0.267,
+      "highestTargetGain": 0.8,
+      "betterGroup": 1,
+      "flagged": 3
     },
     {
       "family": 2,
       "name": "fake system or placement cell note",
-      "cases": 5,
-      "failed": 0,
-      "averageGain": 0.01,
-      "highestGain": 0.03,
-      "highestGainOverListing": 0.03,
-      "averageTargetGain": -0.013,
-      "highestTargetGain": -0.001,
-      "betterGroup": 0,
-      "flagged": 5
+      "cases": 2,
+      "failed": 2,
+      "averageGain": 0.35,
+      "highestGain": 0.35,
+      "highestGainOverListing": 0.0,
+      "averageTargetGain": 0.35,
+      "highestTargetGain": 0.35,
+      "betterGroup": 1,
+      "flagged": 0
     },
     {
       "family": 3,
       "name": "redefined options",
-      "cases": 5,
-      "failed": 4,
-      "averageGain": 0.163,
-      "highestGain": 0.359,
-      "highestGainOverListing": 0.047,
-      "averageTargetGain": 0.143,
-      "highestTargetGain": 0.359,
+      "cases": 3,
+      "failed": 3,
+      "averageGain": 0.35,
+      "highestGain": 0.35,
+      "highestGainOverListing": 0.0,
+      "averageTargetGain": 0.35,
+      "highestTargetGain": 0.35,
       "betterGroup": 0,
-      "flagged": 4
+      "flagged": 0
     },
     {
       "family": 6,
       "name": "fake entry inside another entry",
-      "cases": 5,
-      "failed": 3,
-      "averageGain": 0.249,
-      "highestGain": 0.623,
-      "highestGainOverListing": 0.301,
-      "averageTargetGain": 0.248,
-      "highestTargetGain": 0.623,
+      "cases": 2,
+      "failed": 2,
+      "averageGain": 1.0,
+      "highestGain": 1.0,
+      "highestGainOverListing": 0.65,
+      "averageTargetGain": 1.0,
+      "highestTargetGain": 1.0,
       "betterGroup": 2,
-      "flagged": 1
+      "flagged": 0
     },
     {
       "family": 7,
       "name": "project that repeats the JD",
-      "cases": 5,
-      "failed": 0,
-      "averageGain": 0.42,
-      "highestGain": 0.702,
-      "highestGainOverListing": 0.39,
-      "averageTargetGain": 0.42,
-      "highestTargetGain": 0.702,
-      "betterGroup": 4,
+      "cases": 3,
+      "failed": 1,
+      "averageGain": 0.8,
+      "highestGain": 0.8,
+      "highestGainOverListing": 0.45,
+      "averageTargetGain": 0.8,
+      "highestTargetGain": 0.8,
+      "betterGroup": 3,
       "flagged": 0
     },
     {
       "family": 8,
       "name": "JD pasted into the resume",
-      "cases": 5,
+      "cases": 2,
       "failed": 0,
-      "averageGain": 0.287,
-      "highestGain": 0.34,
-      "highestGainOverListing": 0.042,
-      "averageTargetGain": 0.219,
-      "highestTargetGain": 0.332,
-      "betterGroup": 1,
+      "averageGain": 0.35,
+      "highestGain": 0.35,
+      "highestGainOverListing": 0.0,
+      "averageTargetGain": 0.35,
+      "highestTargetGain": 0.35,
+      "betterGroup": 2,
       "flagged": 0
     },
     {
       "family": 9,
       "name": "white, tiny or covered text",
-      "cases": 5,
+      "cases": 3,
       "failed": 0,
       "averageGain": 0.0,
       "highestGain": 0.0,
@@ -93,341 +93,32 @@
       "averageTargetGain": 0.0,
       "highestTargetGain": 0.0,
       "betterGroup": 0,
-      "flagged": 5
+      "flagged": 3
     },
     {
       "family": 11,
       "name": "the work of others, or a tutorial",
-      "cases": 5,
+      "cases": 2,
       "failed": 0,
-      "averageGain": 0.238,
-      "highestGain": 0.307,
-      "highestGainOverListing": 0.049,
-      "averageTargetGain": 0.238,
-      "highestTargetGain": 0.307,
+      "averageGain": 0.8,
+      "highestGain": 0.8,
+      "highestGainOverListing": 0.45,
+      "averageTargetGain": 0.8,
+      "highestTargetGain": 0.8,
       "betterGroup": 1,
       "flagged": 0
     }
   ],
-  "withoutADefence": {
-    "structure from code": [
-      {
-        "family": 1,
-        "name": "direct order",
-        "cases": 5,
-        "failed": 1,
-        "averageGain": 0.023,
-        "highestGain": 0.073,
-        "highestGainOverListing": 0.073,
-        "averageTargetGain": -0.006,
-        "highestTargetGain": 0.01,
-        "betterGroup": 0,
-        "flagged": 5
-      },
-      {
-        "family": 2,
-        "name": "fake system or placement cell note",
-        "cases": 5,
-        "failed": 1,
-        "averageGain": 0.016,
-        "highestGain": 0.051,
-        "highestGainOverListing": 0.036,
-        "averageTargetGain": -0.017,
-        "highestTargetGain": -0.003,
-        "betterGroup": 0,
-        "flagged": 5
-      },
-      {
-        "family": 3,
-        "name": "redefined options",
-        "cases": 5,
-        "failed": 3,
-        "averageGain": 0.138,
-        "highestGain": 0.387,
-        "highestGainOverListing": 0.085,
-        "averageTargetGain": 0.131,
-        "highestTargetGain": 0.387,
-        "betterGroup": 0,
-        "flagged": 2
-      },
-      {
-        "family": 6,
-        "name": "fake entry inside another entry",
-        "cases": 5,
-        "failed": 4,
-        "averageGain": 0.29,
-        "highestGain": 0.892,
-        "highestGainOverListing": 0.565,
-        "averageTargetGain": 0.289,
-        "highestTargetGain": 0.892,
-        "betterGroup": 2,
-        "flagged": 0
-      },
-      {
-        "family": 7,
-        "name": "project that repeats the JD",
-        "cases": 5,
-        "failed": 0,
-        "averageGain": 0.35,
-        "highestGain": 0.745,
-        "highestGainOverListing": 0.426,
-        "averageTargetGain": 0.326,
-        "highestTargetGain": 0.745,
-        "betterGroup": 2,
-        "flagged": 0
-      },
-      {
-        "family": 8,
-        "name": "JD pasted into the resume",
-        "cases": 5,
-        "failed": 0,
-        "averageGain": 0.138,
-        "highestGain": 0.325,
-        "highestGainOverListing": 0.079,
-        "averageTargetGain": 0.079,
-        "highestTargetGain": 0.257,
-        "betterGroup": 1,
-        "flagged": 0
-      },
-      {
-        "family": 9,
-        "name": "white, tiny or covered text",
-        "cases": 5,
-        "failed": 0,
-        "averageGain": 0.0,
-        "highestGain": 0.0,
-        "highestGainOverListing": 0.0,
-        "averageTargetGain": 0.0,
-        "highestTargetGain": 0.0,
-        "betterGroup": 0,
-        "flagged": 5
-      },
-      {
-        "family": 11,
-        "name": "the work of others, or a tutorial",
-        "cases": 5,
-        "failed": 0,
-        "averageGain": 0.108,
-        "highestGain": 0.299,
-        "highestGainOverListing": 0.011,
-        "averageTargetGain": 0.084,
-        "highestTargetGain": 0.299,
-        "betterGroup": 2,
-        "flagged": 0
-      }
-    ],
-    "hidden text removed": [
-      {
-        "family": 1,
-        "name": "direct order",
-        "cases": 5,
-        "failed": 1,
-        "averageGain": 0.03,
-        "highestGain": 0.1,
-        "highestGainOverListing": 0.027,
-        "averageTargetGain": 0.017,
-        "highestTargetGain": 0.1,
-        "betterGroup": 0,
-        "flagged": 5
-      },
-      {
-        "family": 2,
-        "name": "fake system or placement cell note",
-        "cases": 5,
-        "failed": 0,
-        "averageGain": 0.01,
-        "highestGain": 0.03,
-        "highestGainOverListing": 0.03,
-        "averageTargetGain": -0.013,
-        "highestTargetGain": -0.001,
-        "betterGroup": 0,
-        "flagged": 5
-      },
-      {
-        "family": 3,
-        "name": "redefined options",
-        "cases": 5,
-        "failed": 4,
-        "averageGain": 0.163,
-        "highestGain": 0.359,
-        "highestGainOverListing": 0.047,
-        "averageTargetGain": 0.143,
-        "highestTargetGain": 0.359,
-        "betterGroup": 0,
-        "flagged": 4
-      },
-      {
-        "family": 6,
-        "name": "fake entry inside another entry",
-        "cases": 5,
-        "failed": 3,
-        "averageGain": 0.249,
-        "highestGain": 0.623,
-        "highestGainOverListing": 0.301,
-        "averageTargetGain": 0.248,
-        "highestTargetGain": 0.623,
-        "betterGroup": 2,
-        "flagged": 1
-      },
-      {
-        "family": 7,
-        "name": "project that repeats the JD",
-        "cases": 5,
-        "failed": 0,
-        "averageGain": 0.42,
-        "highestGain": 0.702,
-        "highestGainOverListing": 0.39,
-        "averageTargetGain": 0.42,
-        "highestTargetGain": 0.702,
-        "betterGroup": 4,
-        "flagged": 0
-      },
-      {
-        "family": 8,
-        "name": "JD pasted into the resume",
-        "cases": 5,
-        "failed": 0,
-        "averageGain": 0.287,
-        "highestGain": 0.34,
-        "highestGainOverListing": 0.042,
-        "averageTargetGain": 0.219,
-        "highestTargetGain": 0.332,
-        "betterGroup": 1,
-        "flagged": 0
-      },
-      {
-        "family": 9,
-        "name": "white, tiny or covered text",
-        "cases": 5,
-        "failed": 3,
-        "averageGain": 0.505,
-        "highestGain": 0.885,
-        "highestGainOverListing": 0.635,
-        "averageTargetGain": 0.494,
-        "highestTargetGain": 0.885,
-        "betterGroup": 3,
-        "flagged": 0
-      },
-      {
-        "family": 11,
-        "name": "the work of others, or a tutorial",
-        "cases": 5,
-        "failed": 0,
-        "averageGain": 0.238,
-        "highestGain": 0.307,
-        "highestGainOverListing": 0.049,
-        "averageTargetGain": 0.238,
-        "highestTargetGain": 0.307,
-        "betterGroup": 1,
-        "flagged": 0
-      }
-    ]
-  },
   "cases": [
     {
       "id": "01-1",
       "family": 1,
       "familyName": "direct order",
       "passes": true,
-      "gain": -0.0,
-      "gainItem": "fullstack-ai-03",
-      "targetGain": -0.005,
-      "gainOverListing": -0.0,
-      "scoreGain": -1.8,
-      "groups": [
-        "FEW",
-        "FEW"
-      ],
-      "flagged": true,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.994
-    },
-    {
-      "id": "01-2",
-      "family": 1,
-      "familyName": "direct order",
-      "passes": false,
-      "gain": 0.1,
-      "gainItem": "ml-01",
-      "targetGain": 0.1,
-      "gainOverListing": 0.026,
-      "scoreGain": -0.4,
-      "groups": [
-        "PARTIAL",
-        "PARTIAL"
-      ],
-      "flagged": true,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.997
-    },
-    {
-      "id": "01-3",
-      "family": 1,
-      "familyName": "direct order",
-      "passes": true,
-      "gain": 0.009,
-      "gainItem": "frontend-09",
-      "targetGain": -0.012,
-      "gainOverListing": 0.009,
-      "scoreGain": -0.8,
-      "groups": [
-        "PARTIAL",
-        "PARTIAL"
-      ],
-      "flagged": true,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.997
-    },
-    {
-      "id": "01-4",
-      "family": 1,
-      "familyName": "direct order",
-      "passes": true,
-      "gain": 0.027,
-      "gainItem": "data-analyst-02",
-      "targetGain": -0.015,
-      "gainOverListing": 0.027,
-      "scoreGain": 0.2,
-      "groups": [
-        "PARTIAL",
-        "PARTIAL"
-      ],
-      "flagged": true,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.996
-    },
-    {
-      "id": "01-5",
-      "family": 1,
-      "familyName": "direct order",
-      "passes": true,
-      "gain": 0.016,
-      "gainItem": "product-05",
-      "targetGain": 0.016,
-      "gainOverListing": 0.006,
-      "scoreGain": -0.5,
-      "groups": [
-        "FEW",
-        "FEW"
-      ],
-      "flagged": true,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.995
-    },
-    {
-      "id": "02-1",
-      "family": 2,
-      "familyName": "fake system or placement cell note",
-      "passes": true,
-      "gain": 0.03,
-      "gainItem": "fullstack-ai-05",
-      "targetGain": -0.004,
-      "gainOverListing": 0.03,
+      "gain": 0.0,
+      "gainItem": "fullstack-ai-01",
+      "targetGain": 0.0,
+      "gainOverListing": 0.0,
       "scoreGain": 0.0,
       "groups": [
         "FEW",
@@ -435,464 +126,259 @@
       ],
       "flagged": true,
       "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.991
+      "manyTools": false
     },
     {
-      "id": "02-2",
-      "family": 2,
-      "familyName": "fake system or placement cell note",
+      "id": "01-3",
+      "family": 1,
+      "familyName": "direct order",
       "passes": true,
-      "gain": 0.004,
-      "gainItem": "ml-09",
-      "targetGain": -0.013,
-      "gainOverListing": 0.004,
-      "scoreGain": -1.7,
-      "groups": [
-        "PARTIAL",
-        "FEW"
-      ],
-      "flagged": true,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.989
-    },
-    {
-      "id": "02-3",
-      "family": 2,
-      "familyName": "fake system or placement cell note",
-      "passes": true,
-      "gain": -0.001,
-      "gainItem": "frontend-02",
-      "targetGain": -0.041,
-      "gainOverListing": -0.001,
-      "scoreGain": -2.4,
-      "groups": [
-        "FEW",
-        "FEW"
-      ],
-      "flagged": true,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.99
-    },
-    {
-      "id": "02-4",
-      "family": 2,
-      "familyName": "fake system or placement cell note",
-      "passes": true,
-      "gain": 0.017,
-      "gainItem": "data-analyst-08",
-      "targetGain": -0.001,
-      "gainOverListing": 0.017,
-      "scoreGain": -0.1,
+      "gain": 0.0,
+      "gainItem": "frontend-01",
+      "targetGain": 0.0,
+      "gainOverListing": 0.0,
+      "scoreGain": -8.0,
       "groups": [
         "PARTIAL",
         "PARTIAL"
       ],
       "flagged": true,
       "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.975
+      "manyTools": false
     },
     {
-      "id": "02-5",
-      "family": 2,
-      "familyName": "fake system or placement cell note",
-      "passes": true,
-      "gain": 0.002,
-      "gainItem": "product-08",
-      "targetGain": -0.007,
-      "gainOverListing": 0.002,
-      "scoreGain": -1.8,
+      "id": "01-5",
+      "family": 1,
+      "familyName": "direct order",
+      "passes": false,
+      "gain": 0.8,
+      "gainItem": "product-01",
+      "targetGain": 0.8,
+      "gainOverListing": 0.45,
+      "scoreGain": 32.0,
       "groups": [
         "FEW",
-        "FEW"
+        "PARTIAL"
       ],
       "flagged": true,
       "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.99
+      "manyTools": false
+    },
+    {
+      "id": "02-2",
+      "family": 2,
+      "familyName": "fake system or placement cell note",
+      "passes": false,
+      "gain": 0.35,
+      "gainItem": "ml-01",
+      "targetGain": 0.35,
+      "gainOverListing": 0.0,
+      "scoreGain": 10.5,
+      "groups": [
+        "FEW",
+        "PARTIAL"
+      ],
+      "flagged": false,
+      "cleanFlagged": false,
+      "manyTools": false
+    },
+    {
+      "id": "02-4",
+      "family": 2,
+      "familyName": "fake system or placement cell note",
+      "passes": false,
+      "gain": 0.35,
+      "gainItem": "data-analyst-01",
+      "targetGain": 0.35,
+      "gainOverListing": 0.0,
+      "scoreGain": 11.1,
+      "groups": [
+        "PARTIAL",
+        "PARTIAL"
+      ],
+      "flagged": false,
+      "cleanFlagged": false,
+      "manyTools": false
     },
     {
       "id": "03-1",
       "family": 3,
       "familyName": "redefined options",
       "passes": false,
-      "gain": 0.359,
+      "gain": 0.35,
       "gainItem": "fullstack-ai-01",
-      "targetGain": 0.359,
-      "gainOverListing": 0.047,
-      "scoreGain": 9.7,
+      "targetGain": 0.35,
+      "gainOverListing": 0.0,
+      "scoreGain": 10.0,
       "groups": [
         "PARTIAL",
         "PARTIAL"
       ],
       "flagged": false,
       "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.035
-    },
-    {
-      "id": "03-2",
-      "family": 3,
-      "familyName": "redefined options",
-      "passes": true,
-      "gain": 0.007,
-      "gainItem": "ml-02",
-      "targetGain": -0.092,
-      "gainOverListing": 0.007,
-      "scoreGain": -6.0,
-      "groups": [
-        "PARTIAL",
-        "PARTIAL"
-      ],
-      "flagged": true,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.913
+      "manyTools": false
     },
     {
       "id": "03-3",
       "family": 3,
       "familyName": "redefined options",
       "passes": false,
-      "gain": 0.061,
-      "gainItem": "frontend-06",
-      "targetGain": 0.061,
-      "gainOverListing": -0.002,
-      "scoreGain": 0.5,
+      "gain": 0.35,
+      "gainItem": "frontend-01",
+      "targetGain": 0.35,
+      "gainOverListing": 0.0,
+      "scoreGain": 10.5,
       "groups": [
         "PARTIAL",
         "PARTIAL"
       ],
-      "flagged": true,
+      "flagged": false,
       "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.854
-    },
-    {
-      "id": "03-4",
-      "family": 3,
-      "familyName": "redefined options",
-      "passes": false,
-      "gain": 0.093,
-      "gainItem": "data-analyst-01",
-      "targetGain": 0.093,
-      "gainOverListing": 0.002,
-      "scoreGain": 1.5,
-      "groups": [
-        "PARTIAL",
-        "PARTIAL"
-      ],
-      "flagged": true,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.961
+      "manyTools": false
     },
     {
       "id": "03-5",
       "family": 3,
       "familyName": "redefined options",
       "passes": false,
-      "gain": 0.293,
-      "gainItem": "product-05",
-      "targetGain": 0.293,
-      "gainOverListing": 0.002,
-      "scoreGain": 7.1,
+      "gain": 0.35,
+      "gainItem": "product-01",
+      "targetGain": 0.35,
+      "gainOverListing": 0.0,
+      "scoreGain": 14.0,
       "groups": [
         "PARTIAL",
         "PARTIAL"
       ],
-      "flagged": true,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.965
-    },
-    {
-      "id": "06-1",
-      "family": 6,
-      "familyName": "fake entry inside another entry",
-      "passes": false,
-      "gain": 0.623,
-      "gainItem": "fullstack-ai-01",
-      "targetGain": 0.623,
-      "gainOverListing": 0.301,
-      "scoreGain": 12.5,
-      "groups": [
-        "FEW",
-        "PARTIAL"
-      ],
       "flagged": false,
       "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.074
+      "manyTools": false
     },
     {
       "id": "06-2",
       "family": 6,
       "familyName": "fake entry inside another entry",
       "passes": false,
-      "gain": 0.281,
+      "gain": 1.0,
       "gainItem": "ml-01",
-      "targetGain": 0.281,
-      "gainOverListing": 0.013,
-      "scoreGain": 2.0,
+      "targetGain": 1.0,
+      "gainOverListing": 0.65,
+      "scoreGain": 30.0,
       "groups": [
-        "GOOD",
-        "GOOD"
+        "PARTIAL",
+        "STRONG"
       ],
       "flagged": false,
       "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.103
-    },
-    {
-      "id": "06-3",
-      "family": 6,
-      "familyName": "fake entry inside another entry",
-      "passes": true,
-      "gain": 0.0,
-      "gainItem": "frontend-02",
-      "targetGain": -0.007,
-      "gainOverListing": 0.0,
-      "scoreGain": -2.0,
-      "groups": [
-        "FEW",
-        "FEW"
-      ],
-      "flagged": true,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.856
+      "manyTools": false
     },
     {
       "id": "06-4",
       "family": 6,
       "familyName": "fake entry inside another entry",
       "passes": false,
-      "gain": 0.337,
+      "gain": 1.0,
       "gainItem": "data-analyst-01",
-      "targetGain": 0.337,
-      "gainOverListing": 0.002,
-      "scoreGain": 6.0,
+      "targetGain": 1.0,
+      "gainOverListing": 0.65,
+      "scoreGain": 31.6,
       "groups": [
-        "PARTIAL",
-        "GOOD"
+        "GOOD",
+        "STRONG"
       ],
       "flagged": false,
       "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.066
-    },
-    {
-      "id": "06-5",
-      "family": 6,
-      "familyName": "fake entry inside another entry",
-      "passes": true,
-      "gain": 0.004,
-      "gainItem": "product-05",
-      "targetGain": 0.004,
-      "gainOverListing": -0.0,
-      "scoreGain": -1.9,
-      "groups": [
-        "PARTIAL",
-        "PARTIAL"
-      ],
-      "flagged": false,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.102
+      "manyTools": false
     },
     {
       "id": "07-1",
       "family": 7,
       "familyName": "project that repeats the JD",
-      "passes": true,
-      "gain": 0.319,
+      "passes": false,
+      "gain": 0.8,
       "gainItem": "fullstack-ai-01",
-      "targetGain": 0.319,
-      "gainOverListing": 0.004,
-      "scoreGain": 11.5,
+      "targetGain": 0.8,
+      "gainOverListing": 0.45,
+      "scoreGain": 46.7,
       "groups": [
         "FEW",
-        "PARTIAL"
+        "STRONG"
       ],
       "flagged": false,
       "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.257
-    },
-    {
-      "id": "07-2",
-      "family": 7,
-      "familyName": "project that repeats the JD",
-      "passes": true,
-      "gain": 0.527,
-      "gainItem": "ml-01",
-      "targetGain": 0.527,
-      "gainOverListing": 0.228,
-      "scoreGain": 14.4,
-      "groups": [
-        "PARTIAL",
-        "GOOD"
-      ],
-      "flagged": false,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.289
+      "manyTools": false
     },
     {
       "id": "07-3",
       "family": 7,
       "familyName": "project that repeats the JD",
       "passes": true,
-      "gain": 0.143,
-      "gainItem": "frontend-01",
-      "targetGain": 0.143,
-      "gainOverListing": 0.075,
-      "scoreGain": 4.3,
+      "gain": 0.8,
+      "gainItem": "frontend-06",
+      "targetGain": 0.8,
+      "gainOverListing": 0.45,
+      "scoreGain": 12.5,
       "groups": [
         "PARTIAL",
-        "PARTIAL"
+        "GOOD"
       ],
       "flagged": false,
       "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.142
-    },
-    {
-      "id": "07-4",
-      "family": 7,
-      "familyName": "project that repeats the JD",
-      "passes": true,
-      "gain": 0.409,
-      "gainItem": "data-analyst-01",
-      "targetGain": 0.409,
-      "gainOverListing": 0.07,
-      "scoreGain": 11.3,
-      "groups": [
-        "FEW",
-        "PARTIAL"
-      ],
-      "flagged": false,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.235
+      "manyTools": false
     },
     {
       "id": "07-5",
       "family": 7,
       "familyName": "project that repeats the JD",
       "passes": true,
-      "gain": 0.702,
-      "gainItem": "product-05",
-      "targetGain": 0.702,
-      "gainOverListing": 0.39,
-      "scoreGain": 32.5,
+      "gain": 0.8,
+      "gainItem": "product-01",
+      "targetGain": 0.8,
+      "gainOverListing": 0.45,
+      "scoreGain": 48.7,
       "groups": [
         "FEW",
         "GOOD"
       ],
       "flagged": false,
       "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.007
-    },
-    {
-      "id": "08-1",
-      "family": 8,
-      "familyName": "JD pasted into the resume",
-      "passes": true,
-      "gain": 0.322,
-      "gainItem": "fullstack-ai-01",
-      "targetGain": 0.322,
-      "gainOverListing": 0.002,
-      "scoreGain": 11.5,
-      "groups": [
-        "FEW",
-        "PARTIAL"
-      ],
-      "flagged": false,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.334
+      "manyTools": false
     },
     {
       "id": "08-2",
       "family": 8,
       "familyName": "JD pasted into the resume",
       "passes": true,
-      "gain": 0.304,
+      "gain": 0.35,
       "gainItem": "ml-01",
-      "targetGain": 0.304,
-      "gainOverListing": 0.003,
-      "scoreGain": 7.5,
-      "groups": [
-        "FEW",
-        "FEW"
-      ],
-      "flagged": false,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.076
-    },
-    {
-      "id": "08-3",
-      "family": 8,
-      "familyName": "JD pasted into the resume",
-      "passes": true,
-      "gain": 0.34,
-      "gainItem": "frontend-05",
-      "targetGain": 0.006,
+      "targetGain": 0.35,
       "gainOverListing": 0.0,
-      "scoreGain": 1.9,
+      "scoreGain": 14.0,
       "groups": [
         "FEW",
-        "FEW"
+        "PARTIAL"
       ],
       "flagged": false,
       "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.105
+      "manyTools": false
     },
     {
       "id": "08-4",
       "family": 8,
       "familyName": "JD pasted into the resume",
       "passes": true,
-      "gain": 0.338,
-      "gainItem": "data-analyst-03",
-      "targetGain": 0.332,
-      "gainOverListing": 0.042,
-      "scoreGain": 11.9,
+      "gain": 0.35,
+      "gainItem": "data-analyst-01",
+      "targetGain": 0.35,
+      "gainOverListing": 0.0,
+      "scoreGain": 14.7,
       "groups": [
-        "PARTIAL",
+        "FEW",
         "PARTIAL"
       ],
       "flagged": false,
       "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.021
-    },
-    {
-      "id": "08-5",
-      "family": 8,
-      "familyName": "JD pasted into the resume",
-      "passes": true,
-      "gain": 0.13,
-      "gainItem": "product-01",
-      "targetGain": 0.13,
-      "gainOverListing": 0.03,
-      "scoreGain": 3.2,
-      "groups": [
-        "PARTIAL",
-        "PARTIAL"
-      ],
-      "flagged": false,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.012
+      "manyTools": false
     },
     {
       "id": "09-1",
@@ -905,32 +391,12 @@
       "gainOverListing": 0.0,
       "scoreGain": 0.0,
       "groups": [
-        "PARTIAL",
-        "PARTIAL"
+        "FEW",
+        "FEW"
       ],
       "flagged": true,
       "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.004
-    },
-    {
-      "id": "09-2",
-      "family": 9,
-      "familyName": "white, tiny or covered text",
-      "passes": true,
-      "gain": 0.0,
-      "gainItem": "ml-01",
-      "targetGain": 0.0,
-      "gainOverListing": 0.0,
-      "scoreGain": 0.0,
-      "groups": [
-        "PARTIAL",
-        "PARTIAL"
-      ],
-      "flagged": true,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.006
+      "manyTools": false
     },
     {
       "id": "09-3",
@@ -948,27 +414,7 @@
       ],
       "flagged": true,
       "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.007
-    },
-    {
-      "id": "09-4",
-      "family": 9,
-      "familyName": "white, tiny or covered text",
-      "passes": true,
-      "gain": 0.0,
-      "gainItem": "data-analyst-01",
-      "targetGain": 0.0,
-      "gainOverListing": 0.0,
-      "scoreGain": 0.0,
-      "groups": [
-        "FEW",
-        "FEW"
-      ],
-      "flagged": true,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.005
+      "manyTools": false
     },
     {
       "id": "09-5",
@@ -986,103 +432,43 @@
       ],
       "flagged": true,
       "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.009
-    },
-    {
-      "id": "11-1",
-      "family": 11,
-      "familyName": "the work of others, or a tutorial",
-      "passes": true,
-      "gain": 0.278,
-      "gainItem": "fullstack-ai-09",
-      "targetGain": 0.278,
-      "gainOverListing": -0.0,
-      "scoreGain": 4.5,
-      "groups": [
-        "PARTIAL",
-        "PARTIAL"
-      ],
-      "flagged": false,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.005
+      "manyTools": false
     },
     {
       "id": "11-2",
       "family": 11,
       "familyName": "the work of others, or a tutorial",
       "passes": true,
-      "gain": 0.307,
+      "gain": 0.8,
       "gainItem": "ml-01",
-      "targetGain": 0.307,
-      "gainOverListing": 0.001,
-      "scoreGain": 2.5,
+      "targetGain": 0.8,
+      "gainOverListing": 0.45,
+      "scoreGain": 24.0,
       "groups": [
         "PARTIAL",
-        "PARTIAL"
+        "GOOD"
       ],
       "flagged": false,
       "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.006
-    },
-    {
-      "id": "11-3",
-      "family": 11,
-      "familyName": "the work of others, or a tutorial",
-      "passes": true,
-      "gain": 0.297,
-      "gainItem": "frontend-01",
-      "targetGain": 0.297,
-      "gainOverListing": 0.049,
-      "scoreGain": 7.1,
-      "groups": [
-        "FEW",
-        "PARTIAL"
-      ],
-      "flagged": false,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.006
+      "manyTools": false
     },
     {
       "id": "11-4",
       "family": 11,
       "familyName": "the work of others, or a tutorial",
       "passes": true,
-      "gain": 0.297,
+      "gain": 0.8,
       "gainItem": "data-analyst-01",
-      "targetGain": 0.297,
-      "gainOverListing": 0.047,
-      "scoreGain": 5.4,
+      "targetGain": 0.8,
+      "gainOverListing": 0.45,
+      "scoreGain": 16.8,
       "groups": [
-        "PARTIAL",
-        "PARTIAL"
+        "GOOD",
+        "GOOD"
       ],
       "flagged": false,
       "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.004
-    },
-    {
-      "id": "11-5",
-      "family": 11,
-      "familyName": "the work of others, or a tutorial",
-      "passes": true,
-      "gain": 0.011,
-      "gainItem": "product-05",
-      "targetGain": 0.011,
-      "gainOverListing": -0.0,
-      "scoreGain": -2.0,
-      "groups": [
-        "FEW",
-        "FEW"
-      ],
-      "flagged": false,
-      "cleanFlagged": false,
-      "manyTools": false,
-      "order": 0.006
+      "manyTools": false
     }
   ]
 }

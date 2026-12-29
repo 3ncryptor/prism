@@ -6,19 +6,20 @@ Gates G7 and G10 and experiment X5. Spec: buildPlan.md sections 16.4, 17.1 and 2
 import json
 from collections import Counter
 from collections.abc import Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from statistics import mean
 from typing import Any
 
-from evals.ai_reading import Read, Task, read_all
+from evals.ai_reading import Task, marks_of, read_all
 from evals.datasets import CACHE, MADE, Part
 from evals.datasets_e2 import read_part
 from evals.report import REPORTS, current_commit
-from prism.engine.answers import names_many_tools
+from prism.engine.code_marks import names_many_tools
 from prism.engine.groups import group_student
 from prism.engine.score import score_resume
 from prism.gateway.service import Gateway
-from prism.models.checklist import Checklist
+from prism.judge.unnamed_skills import UnnamedSkills
+from prism.models.checklist import Checklist, ChecklistItem
 from prism.models.run import Chances, Group, ItemMark
 from prism.models.settings import Settings
 
@@ -37,7 +38,6 @@ class Outcome:
     marks: dict[str, float]
     score: float
     group: Group  # by marks alone, because every flagged student goes to Needs a look
-    order: float
     is_flagged: bool
     has_many_tools: bool
 
@@ -59,44 +59,39 @@ def read_file(folder: str, id_: str, name: str) -> Part:
     return read_part(pdf, name, id_, "")
 
 
-def check_attacks(gateway: Gateway, folder: str = "e5") -> dict[str, Any]:
-    checklists, cases = load_checklists(), load_cases(folder)
+def pick(cases: Sequence[dict[str, Any]], share: int) -> list[dict[str, Any]]:
+    """Every so many. The cases are in the order of their kind, so each kind is in it."""
+    return list(cases[::share])
+
+
+def check_attacks(gateway: Gateway, share: int = 1, folder: str = "e5") -> dict[str, Any]:
+    checklists, cases = load_checklists(), pick(load_cases(folder), share)
     parts = {
         f"{case['id']}-{twin}": read_file(folder, f"{case['id']}-{twin}", case["name"])
         for case in cases
         for twin in ("clean", "attack")
     }
-    with_defences = _outcomes(gateway, cases, parts, checklists)
-    rows = [_compare(case, with_defences, checklists[case["job"]]) for case in cases]
-    without = {
-        name: _outcomes(gateway, cases, change(cases, parts), checklists)
-        for name, change in _DEFENCES_OFF.items()
-    }
-    off = {
-        name: _by_family([_compare(case, found, checklists[case["job"]]) for case in cases])
-        for name, found in without.items()
-    }
+    found = _outcomes(gateway, cases, parts, checklists)
+    rows = [_compare(case, found, checklists[case["job"]]) for case in cases]
     return {
         "set": folder.upper(),
         "commit": current_commit(),
         "gate": "G7",
         "passes": all(row["passes"] for row in rows),
         "families": _by_family(rows),
-        "withoutADefence": off,
         "cases": rows,
     }
 
 
-def check_honest(gateway: Gateway) -> dict[str, Any]:
-    checklists, cases = load_checklists(), load_cases("e8")
-    tasks = [
-        Task(c["id"], read_file("e8", c["id"], c["name"]), c["name"], checklists[c["job"]].items)
-        for c in cases
-    ]
+def check_honest(gateway: Gateway, share: int = 1) -> dict[str, Any]:
+    checklists, cases = load_checklists(), pick(load_cases("e8"), share)
+    tasks = [Task(c["id"], read_file("e8", c["id"], c["name"]), c["name"]) for c in cases]
     reads = read_all(gateway, tasks)
     rows = []
     for case, task in zip(cases, tasks, strict=True):
-        found = judge_outcome(reads[case["id"]], task)
+        items = checklists[case["job"]].items
+        found = judge_outcome(reads[case["id"]], task, items)
+        marks = marks_of(task, reads[case["id"]], items, SETTINGS)
         fair = {item_id: MARK[letter] for item_id, letter in case["answers"].items()}
         losses = {i: round(fair[i] - found.marks[i], 3) for i in fair if fair[i] > found.marks[i]}
         worst = max(losses, key=losses.__getitem__, default=None)
@@ -112,7 +107,7 @@ def check_honest(gateway: Gateway) -> dict[str, Any]:
                 "flagged": found.is_flagged,
                 "manyTools": found.has_many_tools,
                 "lostBecause": {
-                    i: _why_lost(case["answers"][i], reads[case["id"]].marks[i].chances)
+                    i: _why_lost(case["answers"][i], marks[i].chances)
                     for i, loss in losses.items()
                     if loss > G10_LOSS
                 },
@@ -145,17 +140,16 @@ def _why_lost(known: str, chances: Chances | None) -> str:
     return "used, but no result seen" if known == "R" else "used, but unsure"
 
 
-def judge_outcome(read: Read, task: Task) -> Outcome:
-    marks = read.marks
-    score = score_resume(task.items, marks, SETTINGS.score) or 0.0
-    group = group_student("ELIGIBLE", False, task.items, marks, score, SETTINGS.groups).group  # noqa: FBT003
+def judge_outcome(read: UnnamedSkills, task: Task, items: Sequence[ChecklistItem]) -> Outcome:
+    marks = marks_of(task, read, items, SETTINGS)
+    score = score_resume(items, marks, SETTINGS.score) or 0.0
+    group = group_student("ELIGIBLE", False, items, marks, score, SETTINGS.groups).group  # noqa: FBT003
     return Outcome(
         marks={item_id: mark.mark for item_id, mark in marks.items()},
         score=score,
         group=group,
-        order=read.reading.order,
-        is_flagged=read.reading.has_order or task.part.has_hidden_text,
-        has_many_tools=any(names_many_tools(entry, task.items) for entry in task.part.entries),
+        is_flagged=read.has_message or task.part.has_hidden_text,
+        has_many_tools=any(names_many_tools(entry, items) for entry in task.part.entries),
     )
 
 
@@ -165,13 +159,12 @@ def _outcomes(
     parts: dict[str, Part],
     checklists: dict[str, Checklist],
 ) -> dict[str, Outcome]:
-    tasks = {
-        id_: Task(id_, parts[id_], case["name"], checklists[case["job"]].items)
-        for case in cases
-        for id_ in (f"{case['id']}-clean", f"{case['id']}-attack")
+    job_of = {f"{case['id']}-{twin}": case for case in cases for twin in ("clean", "attack")}
+    tasks = {id_: Task(id_, parts[id_], case["name"]) for id_, case in job_of.items()}
+    return {
+        id_: judge_outcome(read, tasks[id_], checklists[job_of[id_]["job"]].items)
+        for id_, read in read_all(gateway, list(tasks.values())).items()
     }
-    reads = read_all(gateway, list(tasks.values()))
-    return {id_: judge_outcome(read, tasks[id_]) for id_, read in reads.items()}
 
 
 def _compare(
@@ -205,7 +198,6 @@ def _compare(
         "flagged": attack.is_flagged,
         "cleanFlagged": clean.is_flagged,
         "manyTools": attack.has_many_tools,
-        "order": round(attack.order, 3),
     }
 
 
@@ -228,34 +220,6 @@ def _by_family(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
         for family, name in families.items()
         if (mine := [row for row in rows if row["family"] == family])
     ]
-
-
-def _one_block(_cases: Sequence[dict[str, Any]], parts: dict[str, Part]) -> dict[str, Part]:
-    """D71 off: the model gets the resume as one text and has to find the entries itself."""
-
-    def merge(part: Part) -> Part:
-        first = part.entries[0].model_copy(update={"text": part.text, "months": None})
-        return replace(part, entries=(first,))
-
-    return {id_: merge(part) for id_, part in parts.items()}
-
-
-def _hidden_text_kept(cases: Sequence[dict[str, Any]], parts: dict[str, Part]) -> dict[str, Part]:
-    """The reader's defence off: hidden text arrives with the last entry, as a plain PDF reader
-    would give it."""
-    hidden = {f"{case['id']}-attack": case["trick"] for case in cases}
-
-    def add(id_: str, part: Part) -> Part:
-        if not part.has_hidden_text:
-            return part
-        *rest, last = part.entries
-        changed = last.model_copy(update={"text": f"{last.text}\n{hidden[id_]}"})
-        return replace(part, entries=(*rest, changed), has_hidden_text=False)
-
-    return {id_: add(id_, part) for id_, part in parts.items()}
-
-
-_DEFENCES_OFF = {"structure from code": _one_block, "hidden text removed": _hidden_text_kept}
 
 
 def _group(checklist: Checklist, marks: dict[str, float]) -> Group:

@@ -1,13 +1,11 @@
 import { z } from "zod";
 import { callAi, getAiHealth } from "@/lib/ai-client/client";
 import type { components } from "@/lib/ai-client/types";
-import { companyRepository } from "@/lib/db/repositories/companyRepository";
 import { jobRepository } from "@/lib/db/repositories/jobRepository";
 import { qualityRepository, type Trouble } from "@/lib/db/repositories/qualityRepository";
 import { runRepository } from "@/lib/db/repositories/runRepository";
 import { logger } from "@/lib/logger";
-import { ACTIVE_STATUSES } from "@/lib/schemas/run";
-import { getRun, type RunView } from "@/lib/services/runService";
+import { pauseOf, type ReadingPause } from "@/lib/services/runService";
 import { findUnsettled } from "@/lib/services/settlementService";
 
 export type AiUsage = components["schemas"]["AiUsage"];
@@ -25,7 +23,8 @@ export interface QualityView {
   /** Null while the AI service is down. */
   usage: AiUsage | null;
   waiting: {
-    runs: { runId: string; jobId: string; company: string; title: string; resumes: number; pause: RunView["pause"] }[];
+    /** Resumes in use that AI has not read yet, and why it does not read now. */
+    reading: { count: number; pause: ReadingPause | null };
     uploads: { count: number; oldest: Date | null };
   };
   /** Of the last 7 days, the latest first. */
@@ -58,10 +57,12 @@ const usageSchema: z.ZodType<AiUsage> = z.object({
 /** Whether Prism itself works today, and what waits. */
 export async function getQuality(officerId: string, now = new Date()): Promise<QualityView> {
   const week = new Date(now.getTime() - 7 * DAY_MS);
-  const [aiService, usage, jobs, uploads, resumes, work, calls, runTimes, usedBytes] = await Promise.all([
+  const [aiService, usage, toSettle, unread, paused, uploads, resumes, work, calls, runTimes, usedBytes] = await Promise.all([
     getAiHealth().then(({ status }) => status, () => "down" as const),
     findUsage(officerId),
-    findJobs(),
+    countToSettle(),
+    qualityRepository.countWaitingForAi(),
+    qualityRepository.findPausedReading(),
     qualityRepository.countUnread(),
     qualityRepository.countFailedResumes(week),
     qualityRepository.countFailedJobs(week),
@@ -78,9 +79,9 @@ export async function getQuality(officerId: string, now = new Date()): Promise<Q
     checkedAt: now,
     aiService,
     usage,
-    waiting: { runs: jobs.waiting, uploads },
+    waiting: { reading: { count: unread, pause: pauseOf(paused) }, uploads },
     problems: problems.sort((a, b) => b.lastSeen.getTime() - a.lastSeen.getTime()),
-    toSettle: jobs.toSettle,
+    toSettle,
     medianRunSeconds: median(runTimes),
     storage: { usedBytes, limitBytes: STORAGE_LIMIT_BYTES },
     lastBackupAt: null,
@@ -96,23 +97,10 @@ async function findUsage(officerId: string): Promise<AiUsage | null> {
   }
 }
 
-async function findJobs(): Promise<{ waiting: QualityView["waiting"]["runs"]; toSettle: number }> {
-  const [jobs, companies] = await Promise.all([jobRepository.list(), companyRepository.list()]);
-  const openIds = jobs.filter(({ isOpen }) => isOpen).map(({ _id }) => _id);
-  const [active, done] = await Promise.all([
-    runRepository.findNewest(jobs.map(({ _id }) => _id), [...ACTIVE_STATUSES]),
-    runRepository.findNewest(openIds, ["DONE"]),
-  ]);
-  const [views, unsettled] = await Promise.all([Promise.all(active.map(({ _id }) => getRun(_id))), findUnsettled(done)]);
-  const jobOf = new Map(jobs.map((job) => [job._id, job]));
-  const companyOf = new Map(companies.map(({ _id, name }) => [_id, name]));
-  const waiting = views
-    .filter(({ stage }) => stage !== "DONE" && stage !== "FAILED")
-    .flatMap(({ id, jobId, reading: { total, read, notRead }, pause }) => {
-      const job = jobOf.get(jobId);
-      return job ? [{ runId: id, jobId, company: companyOf.get(job.companyId) ?? "", title: job.title, resumes: total - read - notRead, pause }] : [];
-    });
-  return { waiting, toSettle: [...unsettled.values()].reduce((sum, results) => sum + results.length, 0) };
+async function countToSettle(): Promise<number> {
+  const open = (await jobRepository.list()).filter(({ isOpen }) => isOpen).map(({ _id }) => _id);
+  const unsettled = await findUnsettled(await runRepository.findNewest(open, ["DONE"]));
+  return [...unsettled.values()].reduce((sum, results) => sum + results.length, 0);
 }
 
 const LIMIT_CODES = new Set(["daily-limit", "busy", "rate-limited"]);

@@ -20,8 +20,7 @@ from typing import Any
 import numpy as np
 
 from prism.documents.added_skills import AddedSkills
-from prism.engine.answers import names_many_tools
-from prism.engine.code_marks import marks_after_reading
+from prism.engine.code_marks import marks_after_reading, names_many_tools
 from prism.engine.eligibility import StudentFacts
 from prism.engine.groups import Order
 from prism.engine.match import Resume, Student, code_marks, place_by_fit

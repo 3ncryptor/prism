@@ -17,9 +17,6 @@ describe("toRunView", () => {
   it.each([
     [null, "STARTING"],
     ["PLACING", "STARTING"],
-    // AI first reads made-up resumes with known answers.
-    ["CHECKING", "READING"],
-    ["READING", "READING"],
     ["RANKING", "RANKING"],
   ])("shows the runner's stage %s as %s", (stage, expected) => {
     expect(toRunView(run, job({ stage }), {}).stage).toBe(expected);
@@ -34,15 +31,16 @@ describe("toRunView", () => {
     ["QuotaReached", "LIMIT"],
     ["AI_DOWN", "AI_DOWN"],
     ["ModelBusy", "BUSY"],
-    ["AI_CHECK_FAILED", "AI_CHECK"],
-  ])("says why a run stands still: %s", (waitReason, reason) => {
-    const view = toRunView(run, job({ state: "WAITING", waitReason }), {});
+  ])("says why resumes are not read now: %s", (waitReason, reason) => {
+    const done: Run = { ...run, status: "DONE" };
+    const view = toRunView(done, job({ state: "WAITING", waitReason }), { WAITING: 1 });
     expect(view.pause).toEqual({ reason, until: NOW });
-    expect(toRunView(run, job({ waitReason }), {}).pause).toBeNull();
+    expect(toRunView(done, job({ waitReason }), { WAITING: 1 }).pause).toBeNull();
+    expect(toRunView(done, job({ state: "WAITING", waitReason }), { READ: 1 }).pause).toBeNull();
   });
 
-  it("stays done while AI still picks proof, and never shows who started it", () => {
-    const view = toRunView({ ...run, status: "DONE" }, job({ stage: "PROVING", state: "WAITING", waitReason: "ModelBusy" }), {});
+  it("stays done while AI still reads, and never shows who started it", () => {
+    const view = toRunView({ ...run, status: "DONE" }, job({ stage: "CATCHING_UP", state: "WAITING", waitReason: "ModelBusy" }), {});
     expect(view).toMatchObject({ stage: "DONE", pause: null, error: null });
     expect(view).not.toHaveProperty("createdBy");
   });

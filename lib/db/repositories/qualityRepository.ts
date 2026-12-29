@@ -1,5 +1,6 @@
 import type { Db } from "mongodb";
 import { getDb } from "@/lib/db/client";
+import type { QueueJob } from "@/lib/schemas/queueJob";
 import { UNFINISHED } from "@/lib/schemas/resume";
 
 /** The same trouble, counted. */
@@ -42,6 +43,28 @@ export class QualityRepository {
       ])
       .toArray();
     return { count: found?.count ?? 0, oldest: found?.oldest ?? null };
+  }
+
+  /** Resumes in use that AI has not read yet. Until then they are matched by code alone. */
+  async countWaitingForAi(): Promise<number> {
+    const [found] = await (await this.getDatabase())
+      .collection("resumes")
+      .aggregate<{ count: number }>([
+        { $match: { isPublished: true, activeVersionId: { $ne: null } } },
+        { $lookup: { from: "resumeVersions", localField: "activeVersionId", foreignField: "_id", pipeline: [{ $project: { aiReading: 1 } }], as: "version" } },
+        { $match: { "version.0": { $exists: true }, "version.0.aiReading": null } },
+        { $count: "count" },
+      ])
+      .toArray();
+    return found?.count ?? 0;
+  }
+
+  /** The work that waits for AI, if any. All of it waits for the same limit. */
+  async findPausedReading(): Promise<Pick<QueueJob, "state" | "waitReason" | "runAfter"> | null> {
+    const waiting = { state: "WAITING" as const, type: { $in: ["resume.read", "run.match"] }, waitReason: { $ne: null } };
+    return (await this.getDatabase())
+      .collection<QueueJob>("jobQueue")
+      .findOne(waiting, { projection: { _id: 0, state: 1, waitReason: 1, runAfter: 1 }, sort: { runAfter: 1 } });
   }
 
   /** How long finished runs took, in seconds. */
