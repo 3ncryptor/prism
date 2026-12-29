@@ -2537,6 +2537,15 @@ P7 runs these tests locally and records the results:
 - An old runner wakes after losing its claim: its writes are refused.
 - Model, search and tracing each switched off: the stated fallback happens.
 
+**Results so far (2026-12-29, on the Mac, made-up data, AI off):**
+
+- 540 students with 1,035 resumes: every step together takes 3 to 4 s. Most of it is reading and
+  saving records. Not measured on the live site at this size yet.
+- Runner killed 26 times while a run was working (placing 15, ranking 7, matching 4): the
+  final results were identical to an uninterrupted run every time.
+- Live site: a warm request takes 0.2 s. After a quiet spell the AI service needs about 10 s to
+  start, so opening any officer page now wakes it.
+
 ### 19.6 Overload: what we give up first
 
 When demand is more than the free limits allow, Prism drops work in this order and says so on screen:
