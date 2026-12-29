@@ -10,7 +10,6 @@ import { FormActions } from "@/components/ui/FormActions";
 import { requireRole } from "@/lib/auth/guard";
 import { isWorking } from "@/lib/services/draftStage";
 import { getSkills } from "@/lib/services/skillService";
-import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "Criteria" };
 // A visit may restart the job runner, which works after the page is sent (lib/jobs/enqueue.ts).
@@ -25,7 +24,7 @@ export default async function ChecklistPage({ params }: PageProps<"/admin/jobs/[
     return (
       <>
         <JobHeader job={job} company={company} step="criteria" status={<StageStatus stage={job.stage} />} />
-        <p role="status" className={styles.wait}>
+        <p role="status" className="mt-8 max-w-120">
           Prism is reading the JD and drafting the criteria. It takes about half a minute, and you can leave this page.
         </p>
         <RefreshWhileReading />

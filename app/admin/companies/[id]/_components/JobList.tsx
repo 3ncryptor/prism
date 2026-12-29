@@ -66,7 +66,7 @@ export function JobList({ jobs, now }: { jobs: CompanyDetail["jobs"]; now: Date 
 function DraftProblem({ job, message, canRetry }: { job: JobView; message: string; canRetry: boolean }) {
   return (
     <>
-      <p className="muted small">{message}</p>
+      <p className="text-soft text-small">{message}</p>
       <FormActions>
         {canRetry && <RetryDraft jobId={job.id} title={job.title} />}
         <ButtonLink look="text" href={`/admin/jobs/${job.id}/checklist`} aria-label={`Write the criteria yourself: ${job.title}`}>

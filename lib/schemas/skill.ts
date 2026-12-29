@@ -12,7 +12,6 @@ const addedSkillSchema = z.object({
   /** Skills that using this one also proves, such as React for Next.js. */
   implies: z.array(z.string()),
 });
-export type AddedSkill = z.infer<typeof addedSkillSchema>;
 
 /** What officers added to ai/data/skills.json: one record in `skills`, read by the AI service too. */
 export const addedSkillsSchema = z.object({

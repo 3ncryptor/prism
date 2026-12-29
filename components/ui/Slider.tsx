@@ -24,7 +24,7 @@ export function Slider({ value, min, max, onChange, className, ...props }: Slide
       max={max}
       onChange={(event) => onChange(event.target.valueAsNumber)}
       style={{ "--at": `${(100 * (value - min)) / (max - min)}%` } as CSSProperties}
-      className={cn("h-7 w-full cursor-grab appearance-none bg-transparent active:cursor-grabbing disabled:cursor-default disabled:opacity-50", TRACK, THUMB, FIREFOX, className)}
+      className={cn("h-7 w-full -outline-offset-2 cursor-grab appearance-none bg-transparent active:cursor-grabbing disabled:cursor-default disabled:opacity-50", TRACK, THUMB, FIREFOX, className)}
       {...props}
     />
   );

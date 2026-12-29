@@ -4,9 +4,13 @@ import { ProofSquares } from "@/components/shared/ProofSquares";
 import { Table } from "@/components/ui/Table";
 import { coreWords } from "@/lib/results/words";
 import type { ResultRow } from "@/lib/services/resultService";
-import styles from "./ResultsTable.module.css";
 
 export const MAX_COMPARED = 3;
+
+/** The table's own styles come from a file, which wins over classes, so a few need "!". */
+const RESULTS = "mt-4 [&_:is(td,th)]:align-middle! [&_tbody_tr:hover]:bg-hover max-sm:[&_tr]:relative";
+const OPEN = "text-left font-semibold [overflow-wrap:anywhere] underline-offset-3 hover:underline max-sm:min-h-8";
+const ADD = "w-10 max-sm:absolute max-sm:right-0 max-sm:bottom-2 max-sm:w-auto";
 
 interface ListProps {
   rows: ResultRow[];
@@ -26,19 +30,19 @@ const factsOf = ({ branch, cgpa }: ResultRow) => [branch, cgpa === null ? "CGPA 
 /** One group, best first. */
 export function ResultsTable({ caption, rows, isListed, onToggleListed, onOpen, ticked, onTick }: ResultsTableProps) {
   return (
-    <div className={styles.results}>
+    <div className={RESULTS}>
       <Table caption={caption} stacks>
         <thead>
           <tr>
             <th scope="col">
-              <span className="visually-hidden">Compare</span>
+              <span className="sr-only">Compare</span>
             </th>
             <th scope="col">Student</th>
             <th scope="col">Proof of each requirement</th>
             <th scope="col">Confidence</th>
             <th scope="col">Best proof</th>
             <th scope="col">
-              <span className="visually-hidden">Shortlist</span>
+              <span className="sr-only">Shortlist</span>
             </th>
           </tr>
         </thead>
@@ -47,20 +51,21 @@ export function ResultsTable({ caption, rows, isListed, onToggleListed, onOpen, 
             const { studentId, name, position, role, core, marks, confidence, proof, isWaiting } = row;
             return (
               <tr key={studentId} data-student={studentId}>
-                <td className={styles.tick}>
+                <td className="w-8 max-sm:absolute max-sm:top-0 max-sm:right-0 max-sm:w-auto max-sm:p-0!">
                   <input
                     type="checkbox"
+                    className="mt-1 ml-2 size-4 accent-accent max-sm:m-2 max-sm:size-6"
                     aria-label={`Compare ${name}`}
                     checked={ticked.includes(studentId)}
                     disabled={ticked.length >= MAX_COMPARED && !ticked.includes(studentId)}
                     onChange={() => onTick(studentId)}
                   />
                 </td>
-                <th scope="row">
-                  <div className={styles.name}>
-                    <span className={styles.position}>{position}</span>
+                <th scope="row" className="max-sm:pr-12!">
+                  <div className="flex items-start">
+                    <span className="min-w-8 flex-none text-soft tabular-nums empty:hidden">{position}</span>
                     <span>
-                      <button type="button" className={styles.open} data-open onClick={() => onOpen(studentId)}>
+                      <button type="button" className={OPEN} data-open onClick={() => onOpen(studentId)}>
                         {name}
                       </button>
                       <span className="block text-small font-normal text-soft">
@@ -74,10 +79,12 @@ export function ResultsTable({ caption, rows, isListed, onToggleListed, onOpen, 
                   {core && <span className="block text-small text-soft">Core: {coreWords(core)}</span>}
                 </td>
                 <td data-label="Confidence">
-                  {isWaiting ? <span className="muted">Not read yet</span> : confidence && <ConfidenceChip level={confidence} />}
+                  {isWaiting ? <span className="text-soft">Not read yet</span> : confidence && <ConfidenceChip level={confidence} />}
                 </td>
-                <td className={`muted ${styles.proof}`}>{proof && `"${proof}"`}</td>
-                <td className={styles.add}>
+                <td className="w-[34%] max-w-0 truncate text-soft max-sm:w-auto max-sm:max-w-none max-sm:whitespace-normal">
+                  {proof && `"${proof}"`}
+                </td>
+                <td className={ADD}>
                   <ShortlistButton name={name} isListed={isListed(studentId)} onToggle={() => onToggleListed(studentId)} />
                 </td>
               </tr>
@@ -92,14 +99,14 @@ export function ResultsTable({ caption, rows, isListed, onToggleListed, onOpen, 
 /** Students a rule shut out, with the rule. Nobody marked their resumes. */
 export function NotEligibleTable({ rows, isListed, onToggleListed, onOpen }: ListProps) {
   return (
-    <div className={styles.results}>
+    <div className={RESULTS}>
       <Table caption="Not eligible">
         <thead>
           <tr>
             <th scope="col">Student</th>
             <th scope="col">This job asks for</th>
             <th scope="col">
-              <span className="visually-hidden">Shortlist</span>
+              <span className="sr-only">Shortlist</span>
             </th>
           </tr>
         </thead>
@@ -107,13 +114,13 @@ export function NotEligibleTable({ rows, isListed, onToggleListed, onOpen }: Lis
           {rows.map((row) => (
             <tr key={row.studentId} data-student={row.studentId}>
               <th scope="row">
-                <button type="button" className={styles.open} data-open onClick={() => onOpen(row.studentId)}>
+                <button type="button" className={OPEN} data-open onClick={() => onOpen(row.studentId)}>
                   {row.name}
                 </button>
                 <span className="block text-small font-normal text-soft">{factsOf(row)}</span>
               </th>
               <td>{row.failed.join(" and ")}</td>
-              <td className={styles.add}>
+              <td className={ADD}>
                 <ShortlistButton name={row.name} isListed={isListed(row.studentId)} onToggle={() => onToggleListed(row.studentId)} />
               </td>
             </tr>

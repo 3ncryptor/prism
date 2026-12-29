@@ -11,7 +11,7 @@ interface ApplicantCountProps {
 export function ApplicantCount({ preview: { students, eligible, unknown }, isOld }: ApplicantCountProps) {
   // Someone with an unknown fact is never shut out for it.
   const canApply = eligible + unknown;
-  if (students === 0) return <p className="muted">No student has a resume in use yet, so there is nobody to count.</p>;
+  if (students === 0) return <p className="text-soft">No student has a resume in use yet, so there is nobody to count.</p>;
 
   const groups = [
     { key: "in", size: canApply, color: "var(--data-2)", label: <Label color="var(--data-2)">Can apply</Label> },

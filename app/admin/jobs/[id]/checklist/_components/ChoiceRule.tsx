@@ -1,6 +1,6 @@
 import { BlockingSwitch } from "@/app/admin/jobs/[id]/checklist/_components/BlockingSwitch";
+import { RuleRow } from "@/app/admin/jobs/[id]/checklist/_components/RuleRow";
 import { Toggle, ToggleGroup } from "@/components/ui/Toggle";
-import styles from "./Rule.module.css";
 
 interface ChoiceRuleProps<T extends string | number> {
   label: string;
@@ -26,8 +26,8 @@ export function ChoiceRule<T extends string | number>({ label, any, choices, cho
     .map((option, index) => `${index === 0 ? "Adding " : ""}${option.value} adds ${option.adds}`);
 
   return (
-    <div className={styles.rule}>
-      <p className={styles.label}>{label}</p>
+    <RuleRow>
+      <p className="font-medium">{label}</p>
       <ToggleGroup label={label}>
         {choices.map((choice) => {
           const isOn = chosen.includes(choice);
@@ -38,9 +38,9 @@ export function ChoiceRule<T extends string | number>({ label, any, choices, cho
           );
         })}
       </ToggleGroup>
-      {chosen.length === 0 && <p className="muted small">{any}</p>}
-      {chosen.length > 0 && useful.length > 0 && <p className="muted small">{useful.join(", ")}.</p>}
+      {chosen.length === 0 && <p className="text-soft text-small">{any}</p>}
+      {chosen.length > 0 && useful.length > 0 && <p className="text-soft text-small">{useful.join(", ")}.</p>}
       <BlockingSwitch label={label} blocking={blocking} onBlocking={onBlocking} />
-    </div>
+    </RuleRow>
   );
 }

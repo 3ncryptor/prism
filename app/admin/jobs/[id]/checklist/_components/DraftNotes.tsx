@@ -21,7 +21,7 @@ export function DraftNotes({ checklist: { notes, hasOrder, jdText, notCheckable,
         <ul className="grid gap-1">
           {notes.map((note) => (
             <li key={note}>
-              <Status tone="warning">{note}</Status>
+              <Status tone={note.includes("usual criteria") ? "quiet" : "warning"}>{note}</Status>
             </li>
           ))}
         </ul>

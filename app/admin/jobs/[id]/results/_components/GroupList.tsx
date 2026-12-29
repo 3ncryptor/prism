@@ -31,7 +31,7 @@ export function GroupList({ jobId, list, isListed, onOpen, onToggleListed, ticke
     return (
       <div className="mt-6">
         <p>{group === "NEEDS_LOOK" ? "Nothing needs a look." : group === "NOT_ELIGIBLE" ? "No rule shut anyone out." : `No one is in ${name}.`}</p>
-        {group === "STRONG" && <p className="muted">No resume shows enough of the must-haves. Fewer criteria may help.</p>}
+        {group === "STRONG" && <p className="text-soft">No resume shows enough of the must-haves. Fewer criteria may help.</p>}
         {next && (
           <p>
             <ButtonLink look="text" href={resultsUrl(jobId, next)}>{`Show ${GROUP_NAMES[next]}, ${counts[next]}`}</ButtonLink>
@@ -74,7 +74,7 @@ export function GroupList({ jobId, list, isListed, onOpen, onToggleListed, ticke
         <>
           {group === "NOT_ELIGIBLE" ? <NotEligibleTable {...table} /> : <ResultsTable {...table} caption={name} ticked={ticked} onTick={onTick} />}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <p className="muted">{page.nextCursor ? `${page.rows.length} of ${page.total} ${name} shown` : `${page.total} ${name} shown`}</p>
+            <p className="text-soft">{page.nextCursor ? `${page.rows.length} of ${page.total} ${name} shown` : `${page.total} ${name} shown`}</p>
             {page.nextCursor ? (
               <Button onClick={loadMore}>Show more</Button>
             ) : (

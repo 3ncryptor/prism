@@ -65,7 +65,7 @@ export function StudentTable({ query, first, filter }: StudentTableProps) {
         <thead>
           <tr>
             <th scope="col">
-              <span className="visually-hidden">Select</span>
+              <span className="sr-only">Select</span>
             </th>
             <th scope="col">Student</th>
             <th scope="col">Branch</th>

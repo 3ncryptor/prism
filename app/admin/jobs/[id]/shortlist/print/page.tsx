@@ -8,7 +8,10 @@ import { requireRole } from "@/lib/auth/guard";
 import { SHORTLIST_HEADINGS, toCells, type ShortlistCells } from "@/lib/export/shortlistCsv";
 import { campusDate } from "@/lib/format/campusTime";
 import { getShortlist } from "@/lib/services/shortlistService";
-import styles from "./page.module.css";
+
+/** Names and emails can be one very long word, and a student is never cut in two between pages. */
+const SHEET =
+  "mt-6 [&_:is(td,th)]:[overflow-wrap:break-word] [&_tbody_:is(th,td:nth-child(2))]:[overflow-wrap:anywhere] print:[&_tr]:break-inside-avoid";
 
 export const metadata: Metadata = { title: "Print the shortlist" };
 
@@ -31,7 +34,7 @@ export default async function PrintShortlistPage({ params }: PageProps<"/admin/j
         summary={`Shortlist of ${rows.length}, ${campusDate(new Date())}`}
         actions={<PrintButton />}
       />
-      <div className={styles.sheet}>
+      <div className={SHEET}>
         <Table caption="Shortlist" stacks>
           <thead>
             <tr>

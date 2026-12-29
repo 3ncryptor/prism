@@ -53,7 +53,7 @@ function TaskList({ tasks, current }: { tasks: AiTaskView[]; current: string }) 
       {groups.map(({ title, tasks: group }) => (
         <div key={title}>
           <p className="px-2 text-small text-soft">{title}</p>
-          <ul className="mt-1 grid gap-1">
+          <ul className="mt-1 grid gap-1 max-frame:flex max-frame:flex-wrap">
             {group.map(({ id }) => (
               <li key={id}>
                 <Link
@@ -62,7 +62,7 @@ function TaskList({ tasks, current }: { tasks: AiTaskView[]; current: string }) 
                   className="block rounded-lg px-2 py-2 text-ink transition-colors duration-150 hover:bg-hover hover:no-underline aria-[current]:bg-selected"
                 >
                   <span className="block font-medium">{nameOfTask(id)}</span>
-                  <span className="block text-small text-soft">{purposeOfTask(id)}</span>
+                  <span className="block text-small text-soft max-frame:hidden">{purposeOfTask(id)}</span>
                 </Link>
               </li>
             ))}
@@ -89,7 +89,7 @@ function Task({ task: { id, parts, canGuide, versions, isInUse } }: { task: AiTa
           />
         ) : (
           <p className="mt-2 text-soft">
-            Read only. A change here would change marks or skills, so old and new results could not be compared any more.
+            Read only. It was tested together with the marks and checks around it, so it changes only with a tested release.
           </p>
         )}
       </section>

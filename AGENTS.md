@@ -339,8 +339,8 @@ PASS. No agent, including Backend or Frontend under time pressure, may skip this
   check with a search before you change or delete code because of them. Build it again after changes.
 - **Design:** the look in `design/v2/index.html`, approved by the owner (`buildPlan.md` §7.1, D113). Colours, type
   sizes and shadows come from `app/globals.css`, which Tailwind also reads (`bg-panel`, `text-soft`, `text-small`). New
-  components use Tailwind classes with `cn`, and Radix for anything that opens or moves the focus. Older ones keep a
-  `.module.css` file until their screen is rebuilt. Add each new screen to a test that calls `expectAccessible`; with
+  components use Tailwind classes with `cn`, and Radix for anything that opens or moves the focus. Only
+  `components/ui/Table` keeps a `.module.css` file. Add each new screen to a test that calls `expectAccessible`; with
   `E2E_PICTURES=<folder>` that test also saves a picture of it.
 
 ---

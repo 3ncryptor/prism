@@ -2,7 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  changeItem, isCoreFull, itemsAt, levelOf, LEVELS, moveItem, newItem, setLevel, type Level,
+  changeItem,
+  isCoreFull,
+  itemsAt,
+  levelOf,
+  LEVELS,
+  moveItem,
+  newItem,
+  setLevel,
+  type Level,
 } from "@/app/admin/jobs/[id]/checklist/_components/checklistEdits";
 import { ItemEditor } from "@/app/admin/jobs/[id]/checklist/_components/ItemEditor";
 import { ItemRow } from "@/app/admin/jobs/[id]/checklist/_components/ItemRow";
@@ -10,7 +18,6 @@ import { Button } from "@/components/ui/Button";
 import { MAX_CORE, MAX_ITEMS } from "@/lib/config/checklistLimits";
 import type { ChecklistItem } from "@/lib/schemas/checklist";
 import type { SkillName } from "@/lib/skills";
-import styles from "./ChecklistItems.module.css";
 
 const GROUPS: Record<Level, { title: string; hint?: string }> = {
   CORE: { title: "Core", hint: "the job can't be done without these" },
@@ -78,24 +85,24 @@ export function ChecklistItems({ items, skills, isLocked, onChange }: ChecklistI
 
   return (
     <section ref={section} aria-labelledby="requirements">
-      <div className={styles.top}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h2 id="requirements">
-          Requirements <span className={styles.count}>{items.length}</span>
+          Requirements <span className="font-normal text-soft">{items.length}</span>
         </h2>
-        {!isLocked && <p className="muted small">Use the arrows to reorder. Up to {MAX_CORE} can be core</p>}
+        {!isLocked && <p className="text-soft text-small">Use the arrows to reorder. Up to {MAX_CORE} can be core</p>}
       </div>
-      <p role="status" className="visually-hidden">
+      <p role="status" className="sr-only">
         {said}
       </p>
-      {items.length === 0 && <p className={`muted ${styles.none}`}>No requirements yet. Add what the job can&apos;t be done without first.</p>}
+      {items.length === 0 && <p className="mt-4 text-soft">No requirements yet. Add what the job can&apos;t be done without first.</p>}
       {LEVELS.map((level) => {
         const group = itemsAt(items, level);
         if (group.length === 0) return null;
         const { title, hint } = GROUPS[level];
         return (
-          <div key={level} className={styles.group}>
-            <h3>
-              {title} {hint && <span className={styles.hint}>{hint}</span>}
+          <div key={level} className="mt-6">
+            <h3 className="mb-1">
+              {title} {hint && <span className="text-small font-normal text-soft">{hint}</span>}
             </h3>
             <ul>
               {group.map((item, index) => (
@@ -128,11 +135,11 @@ export function ChecklistItems({ items, skills, isLocked, onChange }: ChecklistI
         );
       })}
       {!isLocked && (
-        <div className={styles.add}>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
           <Button data-add onClick={add} disabled={items.length >= MAX_ITEMS}>
             Add requirement
           </Button>
-          {items.length >= MAX_ITEMS && <p className="muted small">A job holds at most {MAX_ITEMS} requirements.</p>}
+          {items.length >= MAX_ITEMS && <p className="text-soft text-small">A job holds at most {MAX_ITEMS} requirements.</p>}
         </div>
       )}
     </section>

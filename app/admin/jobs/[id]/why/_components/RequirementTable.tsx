@@ -19,7 +19,7 @@ export function RequirementTable({ requirements }: { requirements: RequirementCo
         <tr>
           <th scope="col">Requirement</th>
           <th scope="col">
-            <span className="visually-hidden">Shares</span>
+            <span className="sr-only">Shares</span>
           </th>
           {COLUMNS.map(({ name, answer }) => (
             <th key={name} scope="col" data-number>

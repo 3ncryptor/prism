@@ -4,6 +4,7 @@ import { loadJob } from "@/app/admin/jobs/[id]/_components/loadJob";
 import { OutcomesView } from "@/app/admin/jobs/[id]/outcomes/_components/OutcomesView";
 import { PasteReply } from "@/app/admin/jobs/[id]/outcomes/_components/PasteReply";
 import { EmptyState } from "@/components/layout/EmptyState";
+import { Headline } from "@/components/layout/Headline";
 import { ButtonLink } from "@/components/ui/Button";
 import { requireRole } from "@/lib/auth/guard";
 import { campusDay } from "@/lib/format/campusTime";
@@ -26,6 +27,7 @@ export default async function OutcomesPage({ params, searchParams }: PageProps<"
       <>
         <JobHeader job={job} company={company} step="outcomes" />
         <EmptyState
+          isAnswer
           title={`${company.name} does not have the list yet`}
           action={
             <ButtonLink look="main" href={`/admin/jobs/${job.id}/share`}>
@@ -57,10 +59,11 @@ export default async function OutcomesPage({ params, searchParams }: PageProps<"
         }
       />
       {isPasting && <PasteReply jobId={job.id} today={campusDay(now)} />}
-      <h2 className="mt-8">
-        {placed} of {sent.length} {sent.length === 1 ? "is" : "are"} placed at {company.name}
-      </h2>
-      <p className="text-soft">Accepting an offer marks a student as placed everywhere in Prism.</p>
+      <div className="mt-8">
+        <Headline summary="Accepting an offer marks a student as placed everywhere in Prism.">
+          {placed} of {sent.length} {sent.length === 1 ? "is" : "are"} placed at {company.name}
+        </Headline>
+      </div>
       <OutcomesView jobId={job.id} rows={sent} stages={stages} />
     </>
   );

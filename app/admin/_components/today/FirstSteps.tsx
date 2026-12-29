@@ -35,7 +35,7 @@ export function FirstSteps({ setup: { hasCompany, hasJob, hasStudents } }: Pick<
           <div className="min-w-0 flex-1">
             <p className="font-medium">
               {step.title}
-              {step.isDone && <span className="visually-hidden"> done</span>}
+              {step.isDone && <span className="sr-only"> done</span>}
             </p>
             <p className="text-small text-soft">{step.text}</p>
           </div>

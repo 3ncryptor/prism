@@ -71,7 +71,7 @@ export function CommandMenu({ pages }: CommandMenuProps) {
           aria-describedby={undefined}
           className="fixed top-[max(12px,12vh)] left-1/2 z-50 w-[min(600px,calc(100vw-24px))] -translate-x-1/2 overflow-hidden rounded-2xl bg-float shadow-float outline-none"
         >
-          <Dialog.Title className="visually-hidden">Search Prism</Dialog.Title>
+          <Dialog.Title className="sr-only">Search Prism</Dialog.Title>
           <Command label="Search Prism" loop filter={matchName}>
             <Command.Input
               value={typed}

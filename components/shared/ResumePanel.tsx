@@ -34,7 +34,7 @@ export function ResumePanel({ fileUrl, name, line }: ResumePanelProps) {
               : "Resume"}
         </span>
         <a href={line?.page ? `${fileUrl}#page=${line.page}` : fileUrl} target="_blank" rel="noreferrer">
-          Open the PDF<span className="visually-hidden"> in a new tab</span>
+          Open the PDF<span className="sr-only"> in a new tab</span>
         </a>
       </p>
       {pdf.state === "LOADING" && <Skeleton className="aspect-[1/1.414] w-full rounded-md" />}

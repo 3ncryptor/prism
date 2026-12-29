@@ -63,7 +63,7 @@ export default async function CompanyPage({ params, searchParams }: PageProps<"/
       />
       {(isUploading || jobs.length === 0) && <JobUploadForm companyId={company.id} cancelTo={isUploading ? path : undefined} />}
       {/* Always here, so a screen reader says when the drafts are ready. */}
-      <p role="status" className="visually-hidden">
+      <p role="status" className="sr-only">
         {drafting > 0 ? `Prism is drafting the criteria of ${drafting === 1 ? "1 job" : `${drafting} jobs`}.` : "No criteria are being drafted."}
       </p>
       {drafting > 0 && <RefreshWhileReading />}

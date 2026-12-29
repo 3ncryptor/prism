@@ -7,7 +7,7 @@ export function LoadingState() {
   return (
     // Shown only after a moment, because a quick page would make the shapes flash.
     <div role="status" data-loading className="animate-fade [animation-fill-mode:backwards] [animation-delay:200ms]">
-      <span className="visually-hidden">Loading</span>
+      <span className="sr-only">Loading</span>
       <Skeleton className="h-8 w-64 max-w-full" />
       <Skeleton className="mt-2 h-4 w-40" />
       <div className="mt-8">

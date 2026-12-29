@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { BlockingSwitch } from "@/app/admin/jobs/[id]/checklist/_components/BlockingSwitch";
+import { RuleRow } from "@/app/admin/jobs/[id]/checklist/_components/RuleRow";
 import { Button } from "@/components/ui/Button";
 import { Slider } from "@/components/ui/Slider";
 import { Input } from "@/components/ui/Input";
-import styles from "./Rule.module.css";
 
 interface NumberRuleProps {
   label: string;
@@ -24,6 +24,10 @@ interface NumberRuleProps {
   onBlocking?: (blocking: boolean) => void;
   onChange: (value: number | null) => void;
 }
+
+/** The number stands beside its name, not under it. */
+const NUMBER =
+  "*:mt-0 *:grid *:grid-cols-[1fr_80px] *:items-center [&_input]:text-right [&_input]:tabular-nums [&_p]:col-span-full [&>div>:first-child]:mb-0";
 
 const DECIMALS = 2;
 const format = (value: number | null, step: number) => (value === null ? "" : step < 1 && Number.isInteger(value) ? value.toFixed(1) : String(value));
@@ -51,8 +55,8 @@ export function NumberRule({ label, hint, value, min = 0, max, step, adds = [], 
 
   const kept = value === null ? "No rule is set." : `The rule is still ${format(value, step)}.`;
   return (
-    <div className={styles.rule}>
-      <div className={styles.number}>
+    <RuleRow>
+      <div className={NUMBER}>
         <Input
           label={label}
           hint={hint}
@@ -78,18 +82,18 @@ export function NumberRule({ label, hint, value, min = 0, max, step, adds = [], 
         />
       )}
       {adds.length > 0 && (
-        <ul className={styles.adds}>
+        <ul className="flex flex-wrap gap-x-6 gap-y-1">
           {adds.map((option) => (
             <li key={option.value}>
               <Button look="text" onClick={() => choose(option.value)}>
                 {format(option.value, step)}
               </Button>{" "}
-              <span className="muted small">adds {option.adds}</span>
+              <span className="text-soft text-small">adds {option.adds}</span>
             </li>
           ))}
         </ul>
       )}
       <BlockingSwitch label={label} blocking={blocking} onBlocking={onBlocking} />
-    </div>
+    </RuleRow>
   );
 }

@@ -12,7 +12,6 @@ import { Message } from "@/components/ui/Status";
 import { MAX_EXPERIENCE_MONTHS } from "@/lib/config/checklistLimits";
 import { BRANCHES } from "@/lib/config/branches";
 import type { Rule, RuleType } from "@/lib/schemas/checklist";
-import styles from "./EligibilityRules.module.css";
 
 interface EligibilityRulesProps {
   jobId: string;
@@ -27,7 +26,10 @@ const unique = <T,>(values: T[]): T[] => [...new Set(values)];
 export function EligibilityRules({ jobId, rules, isLocked, onChange }: EligibilityRulesProps) {
   const { preview, isOld, error, retry } = usePreview(jobId, rules);
   const [cgpa, branch, batch, months] = [
-    findRule(rules, "MIN_CGPA"), findRule(rules, "BRANCH"), findRule(rules, "BATCH"), findRule(rules, "MIN_EXPERIENCE_MONTHS"),
+    findRule(rules, "MIN_CGPA"),
+    findRule(rules, "BRANCH"),
+    findRule(rules, "BATCH"),
+    findRule(rules, "MIN_EXPERIENCE_MONTHS"),
   ];
   const years = unique([...(preview?.batches ?? []).map(({ value }) => value), ...(batch?.anyOf ?? [])]).toSorted();
   // Numbers for older rules would point the officer the wrong way, and a locked list can't use them.
@@ -50,10 +52,10 @@ export function EligibilityRules({ jobId, rules, isLocked, onChange }: Eligibili
           </FormActions>
         </>
       )}
-      {preview ? <ApplicantCount preview={preview} isOld={isOld} /> : !error && <p className="muted">Counting students…</p>}
+      {preview ? <ApplicantCount preview={preview} isOld={isOld} /> : !error && <p className="text-soft">Counting students…</p>}
 
-      <fieldset disabled={isLocked} className={styles.rules}>
-        <legend className="visually-hidden">Rules</legend>
+      <fieldset disabled={isLocked} className="mb-6">
+        <legend className="sr-only">Rules</legend>
         <NumberRule
           label="CGPA at least"
           value={cgpa?.value ?? null}

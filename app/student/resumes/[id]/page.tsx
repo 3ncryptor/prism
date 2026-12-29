@@ -59,7 +59,7 @@ export default async function ResumePage({ params, searchParams }: PageProps<"/s
         {role}, {resume.fileName}
       </p>
       {/* Always here, so a screen reader says when the reading ends. */}
-      <p role="status" className={isReading ? "mt-1" : "visually-hidden"}>
+      <p role="status" className={isReading ? "mt-1" : "sr-only"}>
         {isReading ? "Prism is reading this resume. It takes about 20 seconds, and you can leave this page." : "Reading finished."}
       </p>
       {isReading && <RefreshWhileReading />}
@@ -69,7 +69,7 @@ export default async function ResumePage({ params, searchParams }: PageProps<"/s
           {resume.error.canRetry && <RetryReading id={id} />}
         </>
       )}
-      {!reading && <h1 className="visually-hidden">{role} resume</h1>}
+      {!reading && <h1 className="sr-only">{role} resume</h1>}
 
       {reading && review && (
         <>

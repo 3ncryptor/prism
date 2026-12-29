@@ -76,7 +76,7 @@ export function CompanyGetsIt({ jobId, company, students, sent }: CompanyGetsItP
           {isBusy ? "Exporting…" : unsent.length > 0 ? "Export and mark as sent" : "Export again"}
         </Button>
         <a href={`/api/admin/jobs/${jobId}/export?format=print`} target="_blank" rel="noreferrer">
-          Print<span className="visually-hidden">, opens in a new tab</span>
+          Print<span className="sr-only">, opens in a new tab</span>
         </a>
       </div>
       {error && <Message tone="bad">{error}</Message>}

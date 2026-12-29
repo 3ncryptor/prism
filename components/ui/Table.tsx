@@ -14,7 +14,7 @@ export function Table({ caption, stacks = false, children }: TableProps) {
   return (
     <div className={styles.scroll}>
       <table className={stacks ? `${styles.table} ${styles.stacks}` : styles.table}>
-        <caption className="visually-hidden">{caption}</caption>
+        <caption className="sr-only">{caption}</caption>
         {children}
       </table>
     </div>

@@ -6,6 +6,7 @@ import { LossList } from "@/app/admin/jobs/[id]/why/_components/LossList";
 import { RequirementTable } from "@/app/admin/jobs/[id]/why/_components/RequirementTable";
 import { headline } from "@/app/admin/jobs/[id]/why/_components/whyWords";
 import { EmptyState } from "@/components/layout/EmptyState";
+import { Headline } from "@/components/layout/Headline";
 import { ButtonLink } from "@/components/ui/Button";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Status } from "@/components/ui/Status";
@@ -26,6 +27,7 @@ export default async function WhyPage({ params }: PageProps<"/admin/jobs/[id]/wh
       <>
         <JobHeader job={job} company={company} />
         <EmptyState
+          isAnswer
           title="There is nothing to explain yet"
           action={
             <ButtonLink look="main" href={`/admin/jobs/${job.id}/results`}>
@@ -42,7 +44,9 @@ export default async function WhyPage({ params }: PageProps<"/admin/jobs/[id]/wh
   return (
     <>
       <JobHeader job={job} company={company} status={why.finishedAt && `From the match ${timeAgo(why.finishedAt, new Date())}`} />
-      <h2 className="mt-8 text-large text-balance">{headline(why)}</h2>
+      <div className="mt-8">
+        <Headline>{headline(why)}</Headline>
+      </div>
       {why.isOutdated && (
         <p className="mt-2">
           <Status tone="warning">The criteria changed after this match, so these numbers are from the old ones.</Status>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { NoteField } from "@/app/admin/jobs/[id]/shortlist/_components/NoteField";
 import { ConfidenceChip } from "@/components/shared/ConfidenceChip";
+import { Headline } from "@/components/layout/Headline";
 import { Button } from "@/components/ui/Button";
 import { Message, Status } from "@/components/ui/Status";
 import { Table } from "@/components/ui/Table";
@@ -36,9 +37,11 @@ export function ShortlistTable({ jobId, rows }: { jobId: string; rows: Shortlist
   const warned = rows.filter(({ warning }) => warning).length;
   return (
     <>
-      <h2 className="mt-6">
-        {rows.length} {rows.length === 1 ? "student" : "students"} on the list
-      </h2>
+      <div className="mt-8">
+        <Headline summary="The company gets this list with your notes. Take off anyone you are not sure about.">
+          {rows.length} {rows.length === 1 ? "student" : "students"} on the list
+        </Headline>
+      </div>
       {warned > 0 && (
         <p className="mt-4">
           <Status tone="warning" icon="warning">
@@ -59,7 +62,7 @@ export function ShortlistTable({ jobId, rows }: { jobId: string; rows: Shortlist
               <th scope="col">Note</th>
               <th scope="col">Why added</th>
               <th scope="col">
-                <span className="visually-hidden">Remove</span>
+                <span className="sr-only">Remove</span>
               </th>
             </tr>
           </thead>

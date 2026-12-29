@@ -73,13 +73,6 @@
   color-scheme: dark;
 }
 
-/* Names that old component styles still use. Each goes away with the last screen that needs it (U8). */
-:root {
-  --bg: var(--panel);
-  --raised: var(--sunk);
-  --on-accent: var(--on-solid);
-}
-
 /* Phones get larger touch targets, less padding and a bar at the bottom. 16px text stops iOS zooming into fields. */
 @media (max-width: 880px) {
   :root {
@@ -212,6 +205,11 @@
     font-weight: 600;
   }
 
+  /* No single word alone on the last line. */
+  p {
+    text-wrap: pretty;
+  }
+
   ul,
   ol {
     list-style: none;
@@ -265,29 +263,12 @@
 }
 
 @layer components {
-  /* The few classes any screen may use. Everything else belongs to a component. */
+  /* The light behind the sidebar and the pages before signing in. */
   .wash {
     background:
       radial-gradient(60vw 50vh at 0% 0%, var(--wash-1), transparent 70%) fixed,
       radial-gradient(50vw 60vh at 100% 100%, var(--wash-2), transparent 70%) fixed,
       var(--ground);
-  }
-
-  .muted {
-    color: var(--ink-soft);
-  }
-
-  .small {
-    font-size: var(--text-small);
-  }
-
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 }
 

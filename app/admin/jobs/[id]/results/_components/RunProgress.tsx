@@ -44,7 +44,7 @@ export function RunProgress({ run, isEarlierShown }: RunProgressProps) {
       <h2 id="matching" className={cn(!isEarlierShown && "text-large tracking-tight")}>
         Matching students
       </h2>
-      <p role="status" className="visually-hidden">
+      <p role="status" className="sr-only">
         {progressWords(run)}
       </p>
       <ol className="mt-4 grid gap-2">

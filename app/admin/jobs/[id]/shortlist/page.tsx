@@ -35,6 +35,7 @@ export default async function ShortlistPage({ params }: PageProps<"/admin/jobs/[
         <ShortlistTable jobId={job.id} rows={rows} />
       ) : strong > 0 ? (
         <EmptyState
+          isAnswer
           title="No one is on the shortlist yet"
           action={<ButtonLink look="main" href={resultsUrl(job.id, "STRONG")}>{`Look at Strong, ${strong}`}</ButtonLink>}
         >
@@ -42,6 +43,7 @@ export default async function ShortlistPage({ params }: PageProps<"/admin/jobs/[
         </EmptyState>
       ) : (
         <EmptyState
+          isAnswer
           title="No one is on the shortlist yet"
           action={
             <ButtonLink look="main" href={`/admin/jobs/${job.id}/results`}>

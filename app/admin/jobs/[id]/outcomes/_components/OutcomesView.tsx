@@ -102,7 +102,7 @@ export function OutcomesView({ jobId, rows, stages }: OutcomesViewProps) {
           <thead>
             <tr>
               <th scope="col">
-                <span className="visually-hidden">Select</span>
+                <span className="sr-only">Select</span>
               </th>
               <th scope="col">Student</th>
               <th scope="col">Group</th>

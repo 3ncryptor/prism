@@ -17,6 +17,7 @@ export function MatchPrompt({ jobId, checklist: { status, version }, latest }: M
   if (!latest) {
     return status === "APPROVED" ? (
       <EmptyState
+        isAnswer
         title="Not matched yet"
         action={
           <MatchButton jobId={jobId} look="main">
@@ -28,6 +29,7 @@ export function MatchPrompt({ jobId, checklist: { status, version }, latest }: M
       </EmptyState>
     ) : (
       <EmptyState
+        isAnswer
         title="The criteria come first"
         action={
           <ButtonLink look="main" href={checklistLink}>

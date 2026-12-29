@@ -53,7 +53,7 @@ export function StudentDetail({ name, detail, usesAi, shortlistControl, onRetry 
           <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
             <div className="min-w-0 [overflow-wrap:anywhere]">
               {/* The page moves focus here when a student opens. */}
-              <h2 id="student" tabIndex={-1} className="text-large leading-7 tracking-tight outline-none">
+              <h2 id="student" tabIndex={-1} className="text-large tracking-tight outline-none">
                 {name}
               </h2>
               {result && <Facts facts={result.facts} />}
@@ -110,7 +110,7 @@ export function StudentDetail({ name, detail, usesAi, shortlistControl, onRetry 
 
 function Facts({ facts: { branch, cgpa, batch } }: Pick<ResultDetail, "facts">) {
   return (
-    <p className="muted">{[branch ?? "Branch not known", cgpa === null ? "CGPA not known" : `CGPA ${cgpa}`, batch].filter(Boolean).join(", ")}</p>
+    <p className="text-soft">{[branch ?? "Branch not known", cgpa === null ? "CGPA not known" : `CGPA ${cgpa}`, batch].filter(Boolean).join(", ")}</p>
   );
 }
 
@@ -153,7 +153,7 @@ function ResumeLine({ resume: { role, isInUse }, otherRoles }: { resume: NonNull
     otherRoles.length > 0 &&
     ` It fits this job better than their ${new Intl.ListFormat("en-GB").format(otherRoles)} resume${otherRoles.length > 1 ? "s" : ""}.`;
   return (
-    <p className="muted">
+    <p className="text-soft">
       Used the {role ?? "only"} resume.{compared} {!isInUse && "The student has replaced it since this run, so its PDF can't be opened."}
     </p>
   );

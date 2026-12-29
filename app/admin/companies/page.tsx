@@ -30,7 +30,7 @@ export default async function CompaniesPage({ searchParams }: PageProps<"/admin/
       <PageHeader
         title={
           <>
-            Companies <span className="muted">{companies.length}</span>
+            Companies <span className="text-soft">{companies.length}</span>
           </>
         }
         actions={

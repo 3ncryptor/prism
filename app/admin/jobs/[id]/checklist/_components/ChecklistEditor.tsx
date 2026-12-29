@@ -9,13 +9,13 @@ import { DraftNotes } from "@/app/admin/jobs/[id]/checklist/_components/DraftNot
 import { EligibilityRules } from "@/app/admin/jobs/[id]/checklist/_components/EligibilityRules";
 import { problemWith } from "@/app/admin/jobs/[id]/checklist/_components/checklistEdits";
 import { useChecklistDraft } from "@/app/admin/jobs/[id]/checklist/_components/useChecklistDraft";
+import { Headline } from "@/components/layout/Headline";
 import { Button } from "@/components/ui/Button";
 import { FormActions } from "@/components/ui/FormActions";
 import { Message } from "@/components/ui/Status";
 import { timeAgo } from "@/lib/format/timeAgo";
 import type { ChecklistView, JobSteps } from "@/lib/services/jobService";
 import type { SkillName } from "@/lib/skills";
-import styles from "./ChecklistEditor.module.css";
 
 interface ChecklistEditorProps {
   job: { id: string; title: string; shortlisted: number; steps: JobSteps; matchedVersion: number | null };
@@ -74,14 +74,19 @@ export function ChecklistEditor({ job, company, checklist, skills, now, children
         </>
       )}
       {theirs && <ConflictPanel mine={content} theirs={theirs} onLoadTheirs={draft.loadTheirs} onKeepMine={draft.keepMine} />}
-      <h2 className="mt-8 text-large tracking-tight">Is this what {company.name} wants?</h2>
-      <p className="mt-1 max-w-160 text-soft">
-        {isReopened
-          ? "Your first change starts a new draft. The approved version stays as it is."
-          : "Prism drafted this from the JD. Open a requirement to see the line it came from."}
-      </p>
+      <div className="mt-8">
+        <Headline
+          summary={
+            isReopened
+              ? "Your first change starts a new draft. The approved version stays as it is."
+              : "Prism drafted this from the JD. Open a requirement to see the line it came from."
+          }
+        >
+          Is this what {company.name} wants?
+        </Headline>
+      </div>
       <DraftNotes checklist={base} />
-      <div className={styles.columns}>
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-8 min-[1000px]:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <ChecklistItems items={content.items} skills={skills} isLocked={isLocked} onChange={(items) => draft.change({ items })} />
         <EligibilityRules jobId={job.id} rules={content.rules} isLocked={isLocked} onChange={(rules) => draft.change({ rules })} />
       </div>

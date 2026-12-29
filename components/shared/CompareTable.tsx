@@ -27,12 +27,12 @@ export function CompareTable({ names, rows }: { names: string[]; rows: CompareRo
           {rows.map(({ name, level, cells, isSame }, index) => (
             <tr key={index}>
               <th scope="row">
-                {name} <span className="muted small">{[level, isSame && "same"].filter(Boolean).join(", ")}</span>
+                {name} <span className="text-soft text-small">{[level, isSame && "same"].filter(Boolean).join(", ")}</span>
               </th>
               {cells.map(({ text, quote }, column) => (
                 <td key={column}>
                   {text}
-                  {quote && <p className="muted small">&quot;{quote}&quot;</p>}
+                  {quote && <p className="text-soft text-small">&quot;{quote}&quot;</p>}
                 </td>
               ))}
             </tr>

@@ -15,7 +15,7 @@ export function Crumb({ href, label, children }: CrumbProps) {
       <Link href={href} className="font-medium text-soft hover:text-ink">
         {label}
       </Link>{" "}
-      <span className="muted">/</span> {children}
+      <span className="text-soft">/</span> {children}
     </>
   );
 }

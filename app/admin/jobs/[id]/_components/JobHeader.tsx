@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { AskPrism } from "@/app/admin/jobs/[id]/_components/ask/AskPrism";
 import { Crumb } from "@/components/layout/Crumb";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { cn } from "@/lib/cn";
 import type { JobSteps } from "@/lib/services/jobService";
 
@@ -31,14 +30,15 @@ interface JobHeaderProps {
 export function JobHeader({ job, company, step: current, status, action }: JobHeaderProps) {
   return (
     <>
-      <PageHeader
-        title={
+      {/* Small, because it only says where you are. The step's own answer is the largest text. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <h1 className="min-w-0 text-medium tracking-normal [overflow-wrap:anywhere]">
           <Crumb href={`/admin/companies/${company.id}`} label={company.name}>
             {job.title}
           </Crumb>
-        }
-        actions={<AskPrism jobId={job.id} />}
-      />
+        </h1>
+        <AskPrism jobId={job.id} />
+      </div>
       <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line py-2 frame:sticky frame:top-0 frame:z-10 frame:bg-panel">
         <nav aria-label="Steps of this job" className="-ml-2 flex max-w-full gap-1 max-sm:w-full max-sm:justify-between max-sm:text-small">
           {STEPS.map(({ step, path, label }, index) => {
@@ -62,7 +62,7 @@ export function JobHeader({ job, company, step: current, status, action }: JobHe
                 </i>
                 {label}
                 {step === "shortlist" && job.shortlisted > 0 && ` ${job.shortlisted}`}
-                {isDone && <span className="visually-hidden">done</span>}
+                {isDone && <span className="sr-only">done</span>}
               </Link>
             );
           })}

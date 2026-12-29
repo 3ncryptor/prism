@@ -4,7 +4,6 @@ import { useId, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import type { SkillName } from "@/lib/skills";
-import styles from "./SkillPicker.module.css";
 
 interface SkillPickerProps {
   label: string;
@@ -42,8 +41,8 @@ export function SkillPicker({ label, hint, skills, chosen, isLocked, onChange }:
 
   if (isLocked) {
     return (
-      <p className={styles.locked}>
-        <span className="muted">{label}:</span> {chosen.map(labelOf).join(", ") || "none"}
+      <p className="mt-4">
+        <span className="text-soft">{label}:</span> {chosen.map(labelOf).join(", ") || "none"}
       </p>
     );
   }
@@ -52,7 +51,7 @@ export function SkillPicker({ label, hint, skills, chosen, isLocked, onChange }:
     <>
       <Field label={label} hint={hint} error={error}>
         {(control) => (
-          <div className={styles.add}>
+          <div className="flex gap-2">
             <input
               {...control}
               list={listId}
@@ -76,11 +75,16 @@ export function SkillPicker({ label, hint, skills, chosen, isLocked, onChange }:
           ))}
       </datalist>
       {chosen.length > 0 && (
-        <ul className={styles.chosen} aria-label={`Chosen: ${label}`}>
+        <ul className="mt-2 flex flex-wrap gap-2" aria-label={`Chosen: ${label}`}>
           {chosen.map((name) => (
-            <li key={name}>
+            <li key={name} className="flex items-center rounded-lg border border-line-strong pl-2">
               {labelOf(name)}
-              <button type="button" aria-label={`Remove ${labelOf(name)}`} onClick={() => onChange(chosen.filter((other) => other !== name))}>
+              <button
+                type="button"
+                className="size-8 text-soft hover:text-ink"
+                aria-label={`Remove ${labelOf(name)}`}
+                onClick={() => onChange(chosen.filter((other) => other !== name))}
+              >
                 ×
               </button>
             </li>

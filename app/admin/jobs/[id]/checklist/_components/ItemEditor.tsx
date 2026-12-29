@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/Input";
 import { MAX_ITEM_TEXT } from "@/lib/config/checklistLimits";
 import type { ChecklistItem } from "@/lib/schemas/checklist";
 import type { SkillName } from "@/lib/skills";
-import styles from "./ItemEditor.module.css";
 
 interface ItemEditorProps {
   item: ChecklistItem;
@@ -31,14 +30,14 @@ export function ItemEditor({ item, skills, isLocked, onChange, onRemove, onClose
   }
 
   return (
-    <div className={styles.editor}>
+    <div className="border-b border-line px-2 py-4">
       {item.jdQuote && (
-        <p className={styles.quote}>
-          <span className="muted">From the JD:</span> &quot;{item.jdQuote}&quot;
+        <p className="[overflow-wrap:anywhere]">
+          <span className="text-soft">From the JD:</span> &quot;{item.jdQuote}&quot;
         </p>
       )}
-      <fieldset disabled={isLocked}>
-        <legend className="visually-hidden">{item.text || "New requirement"}</legend>
+      <fieldset disabled={isLocked} className="max-w-120">
+        <legend className="sr-only">{item.text || "New requirement"}</legend>
         <Input
           label="Requirement"
           value={item.text}
@@ -69,7 +68,11 @@ export function ItemEditor({ item, skills, isLocked, onChange, onRemove, onClose
         )}
         <Checkbox
           label="The skill's name is enough"
-          hint={item.skills.length === 0 ? "Choose a skill first. Without one, AI reads the proof." : "Turn this off to let AI read the proof, for a requirement that says more than a name."}
+          hint={
+            item.skills.length === 0
+              ? "Choose a skill first. Without one, AI reads the proof."
+              : "Turn this off to let AI read the proof, for a requirement that says more than a name."
+          }
           checked={isNamed}
           disabled={item.skills.length === 0}
           onChange={(event) => onChange({ check: event.target.checked ? "NAMED_SKILL" : "NEEDS_READING" })}

@@ -41,14 +41,15 @@ export default async function ResultsPage({ params, searchParams }: PageProps<"/
         company={company}
         step="matches"
         status={
-          <>
-            {summarise(results, now)} {hasResults && <Link href={`/admin/jobs/${job.id}/why`}>Why these numbers</Link>}{" "}
+          <span className="flex flex-wrap gap-x-4 gap-y-1">
+            <span>{summarise(results, now)}</span>
+            {hasResults && <Link href={`/admin/jobs/${job.id}/why`}>Why these numbers</Link>}
             {canMatchAgain && (
               <MatchButton jobId={job.id} look="text">
                 Match again
               </MatchButton>
             )}
-          </>
+          </span>
         }
         action={job.shortlisted > 0 && <ButtonLink href={`/admin/jobs/${job.id}/shortlist`}>Check the shortlist</ButtonLink>}
       />

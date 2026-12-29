@@ -1,11 +1,16 @@
 import type { ProofView } from "@/lib/services/resultService";
 
 const TYPES: Record<ProofView["type"], string> = {
-  PROJECT: "Project", JOB: "Job", CLUB: "Club", CERTIFICATE: "Certificate", ACHIEVEMENT: "Achievement", SKILL_LIST: "Skills list", OTHER: "Entry",
+  PROJECT: "Project",
+  JOB: "Job",
+  CLUB: "Club",
+  CERTIFICATE: "Certificate",
+  ACHIEVEMENT: "Achievement",
+  SKILL_LIST: "Skills list",
+  OTHER: "Entry",
 };
 
-export const resumeFileUrl = (resumeId: string, page: number | null = null) =>
-  `/api/admin/resumes/${resumeId}/file${page ? `#page=${page}` : ""}`;
+export const resumeFileUrl = (resumeId: string, page: number | null = null) => `/api/admin/resumes/${resumeId}/file${page ? `#page=${page}` : ""}`;
 
 interface ProofQuoteProps {
   proof: ProofView;
@@ -46,7 +51,7 @@ export function ProofQuote({ proof: { quote, entry, type, page }, resumeId, isSh
       <p className="text-small text-soft">
         <a href={resumeFileUrl(resumeId, page)} target="_blank" rel="noreferrer" className="text-soft">
           {source}
-          <span className="visually-hidden">. Opens the PDF in a new tab.</span>
+          <span className="sr-only">. Opens the PDF in a new tab.</span>
         </a>
         {page ? `, page ${page}` : ". Line not found in the PDF"}
       </p>

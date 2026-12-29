@@ -18,6 +18,7 @@ import { useResultDetails } from "@/app/admin/jobs/[id]/results/_components/useR
 import { useResultList, type ShownResults } from "@/app/admin/jobs/[id]/results/_components/useResultList";
 import { useShortlist } from "@/app/admin/jobs/[id]/results/_components/useShortlist";
 import { useTuning } from "@/app/admin/jobs/[id]/results/_components/useTuning";
+import { Headline } from "@/components/layout/Headline";
 import { Button } from "@/components/ui/Button";
 import { Message, Status } from "@/components/ui/Status";
 import { cn } from "@/lib/cn";
@@ -26,6 +27,13 @@ const MIN_COMPARED = 2;
 const focus = (selector: string) => document.querySelector<HTMLElement>(selector)?.focus();
 /** The student whose row holds the focus. */
 const focusedStudent = () => document.activeElement?.closest<HTMLElement>("[data-student]")?.dataset.student ?? null;
+
+function headlineOf(counts: ShownResults["counts"]): string {
+  const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
+  const good = (counts.STRONG ?? 0) + (counts.GOOD ?? 0);
+  if (good === 0) return `None of the ${total} students is a good match`;
+  return `${good} of ${total} ${total === 1 ? "student" : "students"} ${good === 1 ? "is" : "are"} a good match`;
+}
 
 /** One group of a run: its list, the open student beside it, or two or three students side by side. */
 export function ResultsView({ jobId, results }: { jobId: string; results: ShownResults }) {
@@ -131,6 +139,8 @@ export function ResultsView({ jobId, results }: { jobId: string; results: ShownR
 
   const canTune = shown.stage === "DONE" && !student && !isComparing;
   const isPanelOpen = canTune && isTuning;
+  /** While tuning, what the new settings would give. */
+  const counts = (isPanelOpen && tune.preview?.groups) || list.counts;
   const setPanel = (isOpen: boolean) => {
     nextFocus.current = isOpen ? "#tune" : "#open-tune";
     setIsTuning(isOpen);
@@ -148,6 +158,16 @@ export function ResultsView({ jobId, results }: { jobId: string; results: ShownR
         </p>
       )}
       {!usesAi && <p className="mt-4">AI was not used in this run. Marks come from skill names alone, and the order is by how well those fit.</p>}
+      {!student && !isComparing && (
+        <div className="mt-8 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+          <Headline>{headlineOf(counts)}</Headline>
+          {canTune && !isTuning && (
+            <Button id="open-tune" onClick={() => setPanel(true)}>
+              <SlidersHorizontal /> Tune
+            </Button>
+          )}
+        </div>
+      )}
       {!student &&
         !isComparing &&
         shown.warnings.map((warning) => (
@@ -157,11 +177,6 @@ export function ResultsView({ jobId, results }: { jobId: string; results: ShownR
             </Status>
           </p>
         ))}
-      {canTune && !isTuning && (
-        <Button id="open-tune" className="float-right mt-6 ml-4" onClick={() => setPanel(true)}>
-          <SlidersHorizontal /> Tune
-        </Button>
-      )}
       <div className={cn(isPanelOpen && "mt-6 grid items-start gap-6 frame:grid-cols-[288px_minmax(0,1fr)]")}>
         {isPanelOpen && (
           <TunePanel
@@ -175,9 +190,7 @@ export function ResultsView({ jobId, results }: { jobId: string; results: ShownR
           />
         )}
         <div className="min-w-0">
-          {(isQueue || !student) && !isComparing && (
-            <GroupFilter jobId={jobId} group={group} counts={(isPanelOpen && tune.preview?.groups) || list.counts} />
-          )}
+          {(isQueue || !student) && !isComparing && <GroupFilter jobId={jobId} group={group} counts={counts} />}
           {shortlist.error && <Message tone="bad">{shortlist.error}</Message>}
 
           {isComparing ? (

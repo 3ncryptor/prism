@@ -121,7 +121,7 @@ export function AskPrism({ jobId }: { jobId: string }) {
               ))}
               {asking && <Waiting asking={asking} onRetry={() => send(asking.question)} />}
             </div>
-            <p role="status" className="visually-hidden">
+            <p role="status" className="sr-only">
               {isBusy ? "Prism is working on the answer." : turns.length > 0 && !asking ? "The answer is ready." : ""}
             </p>
             <div ref={end} />

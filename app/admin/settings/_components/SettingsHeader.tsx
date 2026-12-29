@@ -20,7 +20,7 @@ interface SettingsHeaderProps {
 export function SettingsHeader({ current, title, summary }: SettingsHeaderProps) {
   return (
     <>
-      <Tabs label="Settings" tabs={TABS} current={current} />
+      <Tabs label="Settings" tabs={TABS} current={current} className="mt-0" />
       <div className="mt-8 max-w-184">
         <PageHeader title={title} summary={summary} />
       </div>

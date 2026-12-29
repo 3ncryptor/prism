@@ -31,12 +31,12 @@ export function CompareView({ students, onClose, onRetry }: CompareViewProps) {
           </FormActions>
         </>
       ) : results.length < students.length ? (
-        <p role="status" className="muted">
+        <p role="status" className="text-soft">
           Loading…
         </p>
       ) : (
         <>
-          <p className="muted small">Rows that differ come first.</p>
+          <p className="text-soft text-small">Rows that differ come first.</p>
           <CompareTable names={students.map(({ name }) => name)} rows={compareRows(results)} />
         </>
       )}

@@ -11,7 +11,7 @@ export function PasswordInput({ label, hint, error, ...props }: ComponentProps<"
   const toggle = (
     <Button look="text" onClick={() => setIsShown(!isShown)}>
       {isShown ? "Hide" : "Show"}
-      <span className="visually-hidden">&nbsp;{label.toLowerCase()}</span>
+      <span className="sr-only">&nbsp;{label.toLowerCase()}</span>
     </Button>
   );
 

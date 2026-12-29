@@ -6,10 +6,10 @@
 
 | | |
 |---|---|
-| **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). 2.5 done; 2.3 and 2.6 done; 2.1 and 2.4 built with open points (§30). Phase 3 done. 4.1 to 4.5, 5.1 and 5.2 done. The new look is approved (D113) and drawn in `design/v2/`; the real screens are built up to U7. New emails, logo and phone install are in the app (D119, D120). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
+| **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). 2.5 done; 2.3 and 2.6 done; 2.1 and 2.4 built with open points (§30). Phase 3 done. 4.1 to 4.5, 5.1 and 5.2 done. The new look is approved (D113) and drawn in `design/v2/`; the real screens are built (U1 to U8). New emails, logo and phone install are in the app (D119, D120). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
 | **Branch** | Work on `v1`, cut from `main`. `main` stays as v0.1 until Phase 7 |
 | **Last updated** | 2026-12-30 |
-| **Doc version** | 3.0: Dashboard, Quality, criteria by role and AI instructions built (D131, D132). 2.9: student side, notifications and landing built; 8-point grid and type scale on every page (D129, D130). 2.8: look approved; new emails, logo and install; AI instructions, goals, criteria by role, Share step, notifications and loading drawn (D119 to D125). 2.7: placement status for every student, resume review for students, shortlisted names after publishing, tuning per job, charts, "placement team" instead of "officer" (D114 to D118). 2.6: new look proposed with all screens to click (D113, §7.1). 2.5: AI reads a resume once, at upload, and a match takes seconds (D112). 2.4: final prompts written and tested, guardrails and AI-graded evals added (§15.1, §16.14, D76 to D79). 2.3: owner confirmed Pinecone as second search engine for the assistant, Phase 6 (D75). 2.2: AI reader attacked and hardened (§17.1 to §17.4), attack tests enlarged, live checks and real backups added (D71 to D75). 2.1: AI now reads every resume, using a free model made for decisions (D64 to D66); new resumes are sorted by role and matched to open JDs without officer work (D67); fit no longer decides who is read. 2.0: full review |
+| **Doc version** | 3.1: old look removed, one headline on every step of a job (D133). 3.0: Dashboard, Quality, criteria by role and AI instructions built (D131, D132). 2.9: student side, notifications and landing built; 8-point grid and type scale on every page (D129, D130). 2.8: look approved; new emails, logo and install; AI instructions, goals, criteria by role, Share step, notifications and loading drawn (D119 to D125). 2.7: placement status for every student, resume review for students, shortlisted names after publishing, tuning per job, charts, "placement team" instead of "officer" (D114 to D118). 2.6: new look proposed with all screens to click (D113, §7.1). 2.5: AI reads a resume once, at upload, and a match takes seconds (D112). 2.4: final prompts written and tested, guardrails and AI-graded evals added (§15.1, §16.14, D76 to D79). 2.3: owner confirmed Pinecone as second search engine for the assistant, Phase 6 (D75). 2.2: AI reader attacked and hardened (§17.1 to §17.4), attack tests enlarged, live checks and real backups added (D71 to D75). 2.1: AI now reads every resume, using a free model made for decisions (D64 to D66); new resumes are sorted by role and matched to open JDs without officer work (D67); fit no longer decides who is read. 2.0: full review |
 
 ## Contents
 
@@ -222,6 +222,7 @@ Each is still easy to change before the phase shown.
 | D130 | 2026-12-30 | **Every page keeps an 8-point grid, one type scale and one clear order** (owner: "make sure for 8-point spaceing, typescale, and visual hirerchy on each page"). Space is 4 px or a multiple of 8. Text is 12, 14, 16, 24 or 32 px, and 48 only on the landing page. One main heading and at most one filled button | Tests check it, so it can't drift: `tests/unit/ui/scale.test.ts` reads every component, and `expectAccessible` measures every opened page |
 | D131 | 2026-12-30 | **Today and the Dashboard count the same season.** Before, Today counted all students and the Dashboard one batch, so the same number could differ. Students who gave no graduation year are in neither; both screens say how many | U7 asks that a KPI is equal on every screen, and a test compares them |
 | D132 | 2026-12-30 | **A role keeps must-haves, a lowest CGPA and branches, not a shortlist size or strictness** (narrows D122). **Guidance is tried with code checks, not a second model** | Strictness is tuned per job with its counts in view (D117), so a second place would hide why a list is short. Code checks give the same answer each time and cost no extra requests |
+| D133 | 2026-12-30 | **On the steps of a job, the title is small and the answer is large,** such as "2 of 6 students are a good match" | Both were 24 px, so nothing led, and three of the five steps had no answer as a headline. Owner: proper visual hierarchy on each page, "even the ones that you created earlier" |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -559,7 +560,7 @@ shadcn, styled in CSS modules: no Tailwind, but each component is written by han
 | ~~U5~~ Done 2026-12-30. Ask is a button on every page of a job, because its tools know one job (6.3 makes it wider) | Shortlist, outcomes, Why, Ask | A pasted reply of 12 names is recorded in under 30 s |
 | ~~U6~~ Done 2026-12-30. No "Mark as fixed" on the review: a new upload gives a new review, which is the honest answer | Student side with the resume review (4.15), published names (4.16), notifications and the reveal (4.19), sign in, landing | A student uploads from a phone and sees what to fix |
 | ~~U7~~ Done 2026-12-30 | Dashboard with charts, Quality, Settings with criteria by role (4.17) and AI instructions (4.20) | The same KPI is equal on every screen, and each chart has a table |
-| U8 | Remove the old styles, `design/index.html` and unused code | axe clean on all screens, light and dark, 390 and 1,280 px; browser tests pass |
+| ~~U8~~ Done 2026-12-30 | Remove the old styles, `design/index.html` and unused code | axe clean on all screens, light and dark, 390 and 1,280 px; browser tests pass |
 
 #### Second round, after the owner's review (2026-12-29)
 
@@ -587,31 +588,25 @@ about the whole season ("Which branch needs the most help?"). Today's four tools
 **Checked on the preview (2026-12-29):** 37 interactions run by a script, all pass. axe (WCAG 2.1 AA) finds nothing on the 40 screens as they open, light or dark. No page is wider than a 390 px phone; wide tables scroll inside themselves.
 Not checked: a real phone, a screen reader, and other browsers than Chromium.
 
-### 7.2 What is live now: Register
+### 7.2 Where the look lives
 
-**To be replaced (D108).** This describes what is live now. Agree on the new direction before building any screen.
+Colours, type sizes, shadows and movement are variables in `app/globals.css`, and Tailwind reads the same ones. Components use Tailwind classes with `cn`. Only `components/ui/Table` keeps a
+`.module.css` file, because one rule there styles every cell of a table and turns rows into records on a phone.
 
-**The look is Register (D96):** a college register. The rules in §8.1 apply on top. Nothing of the old look is reused (D85). The two directions that lost stay in `design/` until Phase 7.
+**Hierarchy of a page.** One largest text, and it is the page's answer. Where the title only says where you are, such as the steps of a job, the title is 16 px and `Headline` holds the answer at
+24 px. Then section headings at 16 px, text at 14 px and notes at 12 px. One filled button on a screen.
 
-| Part | Choice | Why |
-|---|---|---|
-| Type | One serif family already on the computer: Charter on Mac, Cambria on Windows, Noto Serif on Android. Three sizes and a figure size | Nothing to download, and long lists of names and quotes read like a book. The letters differ a little between systems |
-| Structure | Ruled lines and space. No boxes, no shadows | The data is rows of people, as in a register |
-| Colour | Blue for actions and selection. Green, strongest first, for data. Red, amber and green only for status, always with an icon and a word | A colour never has two meanings |
-| Dots | One dot is one student, with a gap after every tenth | An officer can count at a glance |
-| Light and dark | Follows the computer's setting | No switch to build or remember |
-| Movement | 140 to 250 ms, only when something changes. Off when the system asks | §8.1 |
+**Checked by tests:** `tests/unit/ui/scale.test.ts` checks the spacing and type sizes in every file. `expectAccessible` runs each screen through axe (WCAG 2.2 AA) in light and dark at 390 and
+1,280 px, and checks for one main heading, one filled button, only our type sizes and no sideways scroll.
 
-**Where it lives:** colours and sizes are variables in `app/globals.css`. Each component keeps its styles beside it in a `.module.css` file, so no class can affect another screen. No CSS framework: the variables already give one place to change things.
-
-**Checked by a test:** `tests/e2e/accessibility.spec.ts` runs every page made so far through axe (WCAG 2.2 AA), light and dark, at 390 and 1,280 px. New screens are added to its list.
+The look before this, Register (D96), is in git history: `git show 2a955dc:design/index.html`.
 
 **Fixed whatever the look:** WCAG 2.2 AA; works at 390 px; status never shown by colour alone; proof quote with its source, confidence with its reason,
 compare table and quota meter exist as components; no new animation library without the owner's yes.
 
 ## 8. Screens
 
-**Status:** drawn 2026-12-28; the owner chose Register on 2026-12-29 (D96). **To click through them, open `design/index.html`**: every screen in three visual directions, light and dark. Nothing here is built. The owner asked for "a Modern, minimal and a clean design, but no ai-slop", low
+**Status:** drawn 2026-12-28 and built 2026-12-30 in the look of §7.1. **To click through them, open `design/v2/index.html`**. The owner asked for "a Modern, minimal and a clean design, but no ai-slop", low
 cognitive load, proper KPIs, and analytics good enough to find root causes in the placement process.
 
 All people, companies and numbers below are made up. They describe one season, so they add up from screen to screen.

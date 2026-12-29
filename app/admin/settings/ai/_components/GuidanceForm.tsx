@@ -61,7 +61,7 @@ export function GuidanceForm({ task, taskName, text: saved, nextVersion, isInUse
   }
 
   const buttonWords = { TRYING: "Trying it on samples…", SAVING: "Saving…" };
-  const nextStep = isEmpty ? "Use no guidance" : trial?.passed ? `Use as version ${nextVersion}` : "Try it on samples";
+  const nextStep = isEmpty && !isSame ? "Use no guidance" : trial?.passed ? `Use as version ${nextVersion}` : "Try it on samples";
   return (
     <form onSubmit={handleSubmit} noValidate>
       {!isInUse && (

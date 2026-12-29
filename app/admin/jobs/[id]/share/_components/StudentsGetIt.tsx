@@ -109,7 +109,7 @@ export function StudentsGetIt({ company, run, told, listed, isEarlierPublished, 
             </Button>
             <p role="status">
               Telling all students <span aria-hidden="true">in {secondsLeft}</span>
-              <span className="visually-hidden">in a few seconds</span>
+              <span className="sr-only">in a few seconds</span>
             </p>
           </>
         ) : run.isPublished ? (

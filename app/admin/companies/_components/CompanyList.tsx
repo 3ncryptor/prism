@@ -92,7 +92,7 @@ export function CompanyList({ companies, now }: { companies: CompanyRow[]; now: 
           </tbody>
         </Table>
       )}
-      <p role="status" className={shown.length === companies.length ? "visually-hidden" : "mt-4 text-small text-soft"}>
+      <p role="status" className={shown.length === companies.length ? "sr-only" : "mt-4 text-small text-soft"}>
         {shown.length === 0 ? "No company matches." : `${shown.length} of ${companies.length} companies.`}
       </p>
     </>

@@ -59,7 +59,7 @@ export function Answer({ turn, jobId }: { turn: TurnView; jobId: string }) {
                 </p>
                 <p className="mt-1">&quot;{quote}&quot;</p>
                 <a href={resumeFileUrl(resumeId)} target="_blank" rel="noreferrer">
-                  Open the PDF<span className="visually-hidden"> in a new tab</span>
+                  Open the PDF<span className="sr-only"> in a new tab</span>
                 </a>
               </li>
             ))}

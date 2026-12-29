@@ -78,7 +78,7 @@ export function NewsBell({ news: first }: { news: NewsItem[] }) {
                       </span>
                       {isNew && (
                         <span className="size-2 flex-none rounded-full bg-accent">
-                          <span className="visually-hidden">New</span>
+                          <span className="sr-only">New</span>
                         </span>
                       )}
                     </Link>

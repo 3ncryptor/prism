@@ -67,7 +67,7 @@ export function Changes({ jobId, why: { changes, toSettle, requirements } }: { j
                   Good matches
                 </th>
                 <th scope="col">
-                  <span className="visually-hidden">Where to do it</span>
+                  <span className="sr-only">Where to do it</span>
                 </th>
               </tr>
             </thead>
