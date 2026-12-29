@@ -10,4 +10,6 @@ export const BRANCHES = {
   CHE: "Chemical (CHE)",
 } as const;
 
+export type Branch = keyof typeof BRANCHES;
+
 export const branchLabel = (branch: string): string => (Object.hasOwn(BRANCHES, branch) ? BRANCHES[branch as keyof typeof BRANCHES] : branch);

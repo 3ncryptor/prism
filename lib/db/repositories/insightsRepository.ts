@@ -58,6 +58,11 @@ export class InsightsRepository {
     return found.map(({ _id, students }) => ({ season: _id ?? UNKNOWN_SEASON, students }));
   }
 
+  async listStudentIds(season: Season): Promise<string[]> {
+    const ids = await (await this.getDatabase()).collection("users").distinct("_id", { role: "STUDENT", "facts.batch.value": season === UNKNOWN_SEASON ? null : season });
+    return ids.map(String);
+  }
+
   async listStudents(season: Season): Promise<StudentRecord[]> {
     const found = await (await this.getDatabase())
       .collection("users")

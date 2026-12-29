@@ -6,4 +6,6 @@ import { listViews, saveView } from "@/lib/services/exploreService";
 
 export const GET = officerRoute(async ({ user }) => ok({ views: await listViews(user.id) }));
 
-export const POST = officerRoute(async ({ request, user }) => ok({ view: await saveView(user.id, await readJson(request, savedViewInputSchema)) }, 201));
+export const POST = officerRoute(async ({ request, user }) =>
+  ok({ view: await saveView(user.id, await readJson(request, savedViewInputSchema)) }, 201),
+);

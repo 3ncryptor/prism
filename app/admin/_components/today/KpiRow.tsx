@@ -5,8 +5,15 @@ import type { Goals } from "@/lib/schemas/goals";
 import { progressTo, type GoalProgress } from "@/lib/today/goals";
 import type { TodayKpis } from "@/lib/today/kpis";
 
+interface KpiRowProps {
+  kpis: TodayKpis;
+  goals: Goals;
+  /** What each number is compared with. Without it: the start of the month. */
+  notes?: Partial<Record<Exclude<keyof Goals, "neverShortlisted">, string>>;
+}
+
 /** The four numbers, as buildPlan.md section 8.3 defines them. A number without anything to measure says so. */
-export function KpiRow({ kpis, goals }: { kpis: TodayKpis; goals: Goals }) {
+export function KpiRow({ kpis, goals, notes }: KpiRowProps) {
   const { placed, neverShortlisted, daysToShortlist, offersPer10Sent } = kpis;
   return (
     <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-8 frame:grid-cols-4">
@@ -15,29 +22,28 @@ export function KpiRow({ kpis, goals }: { kpis: TodayKpis; goals: Goals }) {
         link={{ href: "/admin/students?view=NOT_PLACED", words: "See who is left" }}
         progress={progressTo(kpis, goals, "placed")}
         goal={(goal) => `Goal ${goal}%`}
-        change={since(placed.value, placed.previous)}
+        change={notes ? notes.placed : since(placed.value, placed.previous)}
       >
         {placed.value} <Of>of {placed.of}</Of>
       </Kpi>
       <Kpi
         label="Never shortlisted"
-        link={{ href: "/admin/students?view=NOT_SHORTLISTED", words: "See who they are" }}
+        link={{ href: "/admin/insights/left-behind", words: "See what stopped them" }}
         progress={progressTo(kpis, goals, "neverShortlisted")}
         goal={(goal) => `Goal ${goal} or fewer`}
-        change={neverShortlisted && since(neverShortlisted.value, neverShortlisted.previous)}
+        change={
+          neverShortlisted &&
+          [`${neverShortlisted.eligible} could apply`, !notes && since(neverShortlisted.value, neverShortlisted.previous)].filter(Boolean).join(", ")
+        }
       >
-        {neverShortlisted && (
-          <>
-            {neverShortlisted.value} <Of>{neverShortlisted.eligible} could apply</Of>
-          </>
-        )}
+        {neverShortlisted?.value}
       </Kpi>
       <Kpi
         label="Days from JD to list"
         link={{ href: "/admin/companies", words: "See it per company" }}
         progress={progressTo(kpis, goals, "daysToShortlist")}
         goal={(goal) => `Goal ${goal} or fewer`}
-        change={daysToShortlist && since(daysToShortlist.value, daysToShortlist.previous)}
+        change={notes ? notes.daysToShortlist : daysToShortlist && since(daysToShortlist.value, daysToShortlist.previous)}
       >
         {daysToShortlist?.value}
       </Kpi>
@@ -46,7 +52,7 @@ export function KpiRow({ kpis, goals }: { kpis: TodayKpis; goals: Goals }) {
         link={{ href: "/admin/insights/outcomes", words: "See outcomes" }}
         progress={progressTo(kpis, goals, "offersPer10Sent")}
         goal={(goal) => `Goal ${goal}`}
-        change={offersPer10Sent && since(offersPer10Sent.value, offersPer10Sent.previous)}
+        change={notes ? notes.offersPer10Sent : offersPer10Sent && since(offersPer10Sent.value, offersPer10Sent.previous)}
       >
         {offersPer10Sent?.value}
       </Kpi>
@@ -69,7 +75,7 @@ interface KpiProps {
   /** Null without a goal. */
   progress: GoalProgress | null;
   goal: (goal: number) => string;
-  change: string | null;
+  change: string | null | undefined;
   children: ReactNode;
 }
 
@@ -83,7 +89,7 @@ function Kpi({ label, link, progress, goal, change, children }: KpiProps) {
         </span>
         {progress && (
           <>
-            <span aria-hidden="true" className="mt-2 block h-1.5 w-full overflow-hidden rounded-full bg-press">
+            <span aria-hidden="true" className="mt-2 block h-2 w-full overflow-hidden rounded-full bg-press">
               <span
                 className={cn("block h-full rounded-full", progress.isMet ? "bg-good" : "bg-data-2")}
                 style={{ width: `${progress.part * 100}%` }}

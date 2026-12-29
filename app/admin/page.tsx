@@ -7,6 +7,7 @@ import { TodoList } from "@/app/admin/_components/today/TodoList";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { requireRole } from "@/lib/auth/guard";
+import { UNKNOWN_SEASON } from "@/lib/schemas/insights";
 import { getToday } from "@/lib/services/todayService";
 
 export const metadata: Metadata = { title: "Today" };
@@ -18,7 +19,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/admin">) {
   await requireRole("ADMIN");
   const now = new Date();
   const isEditingGoals = (await searchParams).goals !== undefined;
-  const { setup, students, kpis, goals, todo, openJobs } = await getToday(now);
+  const { setup, students, season, withoutYear, kpis, goals, todo, openJobs } = await getToday(now);
   if (!kpis) {
     return (
       <>
@@ -40,7 +41,11 @@ export default async function TodayPage({ searchParams }: PageProps<"/admin">) {
             <h2 id="season">
               {kpis.placed.value} of {kpis.placed.of} students are placed
             </h2>
-            <p className="text-small text-soft">{students} are available now</p>
+            <p className="text-small text-soft">
+              {season !== UNKNOWN_SEASON && `${season} season. `}
+              {students} are available now
+              {withoutYear > 0 && `. ${withoutYear} gave no year of graduation, so they are not in these numbers`}
+            </p>
           </div>
           {!isEditingGoals && (
             <ButtonLink href="/admin?goals=" scroll={false}>

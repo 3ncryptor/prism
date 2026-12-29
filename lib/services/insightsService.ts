@@ -5,6 +5,7 @@ import {
 } from "@/lib/insights/funnel";
 import { seasonKpis, type SeasonKpis } from "@/lib/insights/kpis";
 import { findLeftBehind, skillGap, STOPS, WHO_CAN_FIX, type LeftBehind, type Stop } from "@/lib/insights/leftBehind";
+import { countPlacements, type PlacementFigures } from "@/lib/insights/placements";
 import { countOutcomes, describeOutcomes, type OutcomeFigures } from "@/lib/insights/outcomes";
 import type { SeasonEntry, SeasonRecords } from "@/lib/insights/records";
 import { compareSeasons, type SeasonChange } from "@/lib/insights/seasonChange";
@@ -37,7 +38,7 @@ export interface InsightBase {
   people: PersonView[];
 }
 
-export interface SeasonView extends InsightBase {
+export interface SeasonView extends InsightBase, PlacementFigures {
   kpis: SeasonKpis;
   funnel: FunnelStep[];
   byBranch: BranchRow[];
@@ -110,6 +111,7 @@ async function seasonView({ records, filter, seasons }: Context): Promise<Omit<S
     kpis: seasonKpis(records),
     funnel,
     byBranch: countByBranch(records, steps),
+    ...countPlacements(records),
     change: earlier && compareSeasons(records, earlier, today),
     accepted: {
       thisSeason: trendOf(firstAcceptances(records)),

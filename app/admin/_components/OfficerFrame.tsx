@@ -9,6 +9,8 @@ const LINKS: NavItem[] = [
   { href: "/admin", label: "Today", icon: "today" },
   { href: "/admin/companies", label: "Companies", icon: "companies", covers: "/admin/jobs" },
   { href: "/admin/students", label: "Students", icon: "students" },
+  { href: "/admin/insights", label: "Dashboard", icon: "dashboard" },
+  { href: "/admin/quality", label: "Quality", icon: "quality" },
   { href: "/admin/settings", label: "Settings", icon: "settings" },
 ];
 

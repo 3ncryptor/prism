@@ -2,6 +2,7 @@ import { ObjectId, type Db } from "mongodb";
 import * as views from "@/app/api/admin/insights/[view]/route";
 import type { Result } from "@/lib/http/result";
 import type { LeftBehindView, OutcomesView, SeasonView, SkillsView } from "@/lib/services/insightsService";
+import { getToday } from "@/lib/services/todayService";
 import { MADE } from "../../helpers/madeSeason";
 import { codeOf, dataOf, type Answer } from "../resumes/api";
 import { request, signedIn } from "../resumes/session";
@@ -62,6 +63,20 @@ describe("Insights", () => {
       expect(found.kpis.neverShortlisted.studentIds.toSorted()).toEqual(own.filter((id) => !listed.includes(id)).toSorted());
       expect(found.people).toHaveLength(500);
       expect(JSON.stringify(found)).not.toMatch(/secret-hash|private_name/);
+    });
+
+    it("gives the same four numbers as Today", async () => {
+      const { kpis, placed, funnel } = { ...(await seasonOf()), placed: (await seasonOf()).standing.placed };
+      const today = await getToday();
+      const oneDecimal = (value: number | null) => value && Math.round(value * 10) / 10;
+      expect(today).toMatchObject({ season: 2028, withoutYear: 1 });
+      expect(today.kpis).toMatchObject({
+        placed: { value: kpis.placed.count, of: kpis.placed.total },
+        neverShortlisted: { value: kpis.neverShortlisted.count, eligible: funnel[3].lost.count },
+        daysToShortlist: { value: oneDecimal(kpis.daysToShortlist.days) },
+        offersPer10Sent: { value: oneDecimal(kpis.offersPer10.per10) },
+      });
+      expect(placed.studentIds.toSorted()).toEqual(kpis.placed.studentIds.toSorted());
     });
 
     it("splits the change since last season, and puts both seasons on one calendar", async () => {

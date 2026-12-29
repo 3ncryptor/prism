@@ -6,6 +6,7 @@ import { SMALLEST_SHARE } from "@/lib/insights/share";
 import type { SeasonJob, SeasonRecords, SeasonResult, SeasonStudent } from "@/lib/insights/records";
 import { UNKNOWN_SEASON, type InsightFilter, type Season } from "@/lib/schemas/insights";
 import type { Job } from "@/lib/schemas/job";
+import type { Placement } from "@/lib/schemas/placement";
 import type { ItemMark } from "@/lib/schemas/runResult";
 
 export interface SeasonChoice {
@@ -21,6 +22,9 @@ export function chooseSeason(seasons: readonly SeasonChoice[]): Season {
 }
 
 export const listSeasons = (): Promise<SeasonChoice[]> => insightsRepository.listSeasons();
+
+/** By ID. */
+export const listCompanyNames = (): Promise<Map<string, string>> => insightsRepository.listCompanyNames();
 
 /** Everything about one season that the filter lets through. The number of queries doesn't grow with students or jobs. */
 export async function loadSeason(season: Season, filter: InsightFilter): Promise<SeasonRecords> {
@@ -48,8 +52,8 @@ export async function loadSeason(season: Season, filter: InsightFilter): Promise
   const placed = new Set([...entries.filter(({ stage }) => stage === "ACCEPTED"), ...placedByHand].map(({ studentId }) => studentId));
   // These have no job in Prism, so they can't answer a question about certain jobs.
   const isAboutJobs = Boolean(filter.role || filter.company || filter.from || filter.to);
-  const byHandOn = new Map(isAboutJobs ? [] : placedByHand.map(({ studentId, placedOn }) => [studentId, placedOn]));
-  const students = everyone.filter(({ branch }) => isInBranch(branch, filter.branch)).map((student) => toStudent(student, placed, byHandOn.get(student.id)));
+  const byHand = new Map(isAboutJobs ? [] : placedByHand.map((placement) => [placement.studentId, placement]));
+  const students = everyone.filter(({ branch }) => isInBranch(branch, filter.branch)).map((student) => toStudent(student, placed, byHand.get(student.id)));
   const jobIds = new Set(ownJobs.map(({ _id }) => _id));
   const studentIds = new Set(students.map(({ id }) => id));
   const isShown = ({ jobId, studentId }: { jobId: string; studentId: string }) => jobIds.has(jobId) && studentIds.has(studentId);
@@ -58,8 +62,8 @@ export async function loadSeason(season: Season, filter: InsightFilter): Promise
     students,
     jobs: ownJobs.map((job) => toJob(job, companies, runOf.get(job._id), checklistOf.get(job._id))),
     results: ownResults.filter(isShown),
-    entries: entries.filter(isShown).map(({ _id: id, jobId, studentId, stage, stoppedBy, stageDates, sentGroup, createdAt }) => ({
-      id, jobId, studentId, stage, stoppedBy, stageDates, sentGroup, createdAt,
+    entries: entries.filter(isShown).map(({ _id: id, jobId, studentId, stage, stoppedBy, stageDates, sentGroup, lakhs, createdAt }) => ({
+      id, jobId, studentId, stage, stoppedBy, stageDates, sentGroup, lakhs, createdAt,
     })),
   };
 }
@@ -70,8 +74,8 @@ function isOfSeason(checklist: ChecklistPart | undefined, season: Season, hasStu
   return years && typeof season === "number" ? years.anyOf.includes(season) : hasStudents;
 }
 
-const toStudent = ({ isAvailable, ...student }: StudentRecord, placed: ReadonlySet<string>, placedByHandOn: Date | undefined): SeasonStudent => ({
-  ...student, isCounted: isAvailable || placed.has(student.id), ...(placedByHandOn && { placedByHandOn }),
+const toStudent = ({ isAvailable, ...student }: StudentRecord, placed: ReadonlySet<string>, byHand: Placement | undefined): SeasonStudent => ({
+  ...student, isCounted: isAvailable || placed.has(student.id), ...(byHand && { placedByHandOn: byHand.placedOn, foundOutside: { company: byHand.company, lakhs: byHand.lakhs } }),
 });
 
 const toJob = (job: Job, companies: ReadonlyMap<string, string>, run: NewestRun | undefined, checklist: ChecklistPart | undefined): SeasonJob => ({

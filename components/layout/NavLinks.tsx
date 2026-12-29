@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Activity,
   Building2,
   ChartNoAxesColumn,
   CircleCheck,
@@ -20,6 +21,7 @@ const ICONS = {
   companies: Building2,
   students: UsersRound,
   dashboard: ChartNoAxesColumn,
+  quality: Activity,
   settings: SlidersHorizontal,
   resumes: FileText,
   facts: UserRound,

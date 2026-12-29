@@ -2,6 +2,7 @@ import { cgpaBand, sortBranches } from "@/lib/insights/bands";
 import { countByBranch, countFunnel, describeFunnel, firstAcceptances, furthestSteps, moveYears, trendOf } from "@/lib/insights/funnel";
 import { per10, seasonKpis } from "@/lib/insights/kpis";
 import { findLeftBehind, skillGap } from "@/lib/insights/leftBehind";
+import { countPlacements } from "@/lib/insights/placements";
 import { countOutcomes, describeOutcomes } from "@/lib/insights/outcomes";
 import type { SeasonEntry, SeasonRecords } from "@/lib/insights/records";
 import { compareSeasons } from "@/lib/insights/seasonChange";
@@ -14,7 +15,7 @@ const NOBODY: SeasonRecords = { season: 2028, students: [], jobs: [], results: [
 const student = (id: string, fields: Partial<SeasonRecords["students"][number]> = {}) =>
   ({ id, name: id, email: `${id}@x`, branch: "CSE", cgpa: 8, roles: ["SDE"], isCounted: true, ...fields }) as SeasonRecords["students"][number];
 const entry = (id: string, fields: Partial<SeasonEntry> = {}): SeasonEntry => ({
-  id, studentId: id, jobId: "j", stage: "SENT", stoppedBy: null, stageDates: {}, sentGroup: "STRONG", createdAt: new Date(0), ...fields,
+  id, studentId: id, jobId: "j", stage: "SENT", stoppedBy: null, stageDates: {}, sentGroup: "STRONG", lakhs: null, createdAt: new Date(0), ...fields,
 });
 const job = (id: string, fields: Partial<SeasonRecords["jobs"][number]> = {}) =>
   ({ id, title: id, companyId: "c", company: "Acme", role: "SDE", createdAt: new Date(0), runId: "r", usesAi: true, items: [], ...fields }) as SeasonRecords["jobs"][number];
@@ -200,4 +201,44 @@ test("bands, branches and days", () => {
   expect([6.4, 6.5, 7.49, 7.5, 8.5, 10].map(cgpaBand)).toEqual(["UNDER_6_5", "6_5_TO_7_5", "6_5_TO_7_5", "7_5_TO_8_5", "8_5_AND_UP", "8_5_AND_UP"]);
   expect(sortBranches(["UNKNOWN", "Textile", "ME", "CSE", "ME"])).toEqual(["CSE", "ME", "Textile", "UNKNOWN"]);
   expect([moveYears("2028-02-29", -1), moveYears("2027-12-31", 1)]).toEqual(["2027-02-28", "2028-12-31"]);
+});
+
+describe("placements", () => {
+  const records: SeasonRecords = {
+    ...NOBODY,
+    students: [
+      student("a", { cgpa: 5.9 }), student("b", { cgpa: 6 }), student("c", { cgpa: 9.4 }), student("d", { cgpa: null }),
+      student("e", { placedByHandOn: new Date(0), foundOutside: { company: "Orbit", lakhs: 40 } }), student("gone", { isCounted: false }),
+    ],
+    jobs: [job("j")],
+    entries: [
+      entry("a", { stage: "ACCEPTED", lakhs: 6 }), entry("b", { stage: "ACCEPTED", lakhs: null }), entry("c", { stage: "INTERVIEWED" }),
+      entry("d", { stage: "SENT", stoppedBy: "TEST" }),
+    ],
+  };
+  const { standing, packages, byCgpa, hires } = countPlacements(records);
+
+  test("everyone counted is in exactly one place, and someone stopped is in no process", () => {
+    expect([standing.placed.studentIds, standing.inProcess.studentIds, standing.notPlaced.studentIds]).toEqual([["a", "b", "e"], ["c"], ["d"]]);
+  });
+
+  test("a very large package stays in the last bin, which has no end", () => {
+    expect(packages.bins).toHaveLength(8);
+    expect(packages.bins[0]).toMatchObject({ from: 6, to: 9, studentIds: ["a"] });
+    expect(packages.bins[7]).toMatchObject({ from: 27, to: null, studentIds: ["e"] });
+    expect(packages).toMatchObject({ median: 23, unknown: { studentIds: ["b"] } });
+  });
+
+  test("a band starts at its first number, and a missing CGPA is unknown, not zero", () => {
+    expect(byCgpa.bins.map(({ count, placed }) => [count, placed.count])).toEqual([[1, 1], [1, 1], [0, 0], [0, 0], [0, 0], [1, 1], [0, 0], [1, 0]]);
+    expect(byCgpa.unknown.studentIds).toEqual(["d"]);
+  });
+
+  test("hires hold jobs found outside Prism too", () => {
+    expect(hires.map(({ company, count }) => [company, count])).toEqual([["Acme", 2], ["Orbit", 1]]);
+  });
+
+  test("nobody placed gives empty charts, not an error", () => {
+    expect(countPlacements(NOBODY)).toMatchObject({ packages: { bins: [], median: null }, hires: [] });
+  });
 });

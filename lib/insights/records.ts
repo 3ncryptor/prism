@@ -28,6 +28,8 @@ export interface SeasonStudent {
   isCounted: boolean;
   /** When they were placed in a job found outside Prism. Left out when a filter asks for certain jobs. */
   placedByHandOn?: Date;
+  /** Set together with `placedByHandOn`. */
+  foundOutside?: { company: string; lakhs: number | null };
 }
 
 export interface SeasonJob {
@@ -53,7 +55,7 @@ export interface SeasonResult {
   position: number | null;
 }
 
-export type SeasonEntry = Pick<ShortlistEntry, "studentId" | "jobId" | "stage" | "stoppedBy" | "stageDates" | "sentGroup" | "createdAt"> & { id: string };
+export type SeasonEntry = Pick<ShortlistEntry, "studentId" | "jobId" | "stage" | "stoppedBy" | "stageDates" | "sentGroup" | "lakhs" | "createdAt"> & { id: string };
 
 export const countedStudents = ({ students }: Pick<SeasonRecords, "students">): SeasonStudent[] => students.filter(({ isCounted }) => isCounted);
 

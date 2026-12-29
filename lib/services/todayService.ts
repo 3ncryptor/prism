@@ -1,4 +1,5 @@
 import { companyRepository } from "@/lib/db/repositories/companyRepository";
+import { insightsRepository } from "@/lib/db/repositories/insightsRepository";
 import { placementRepository } from "@/lib/db/repositories/placementRepository";
 import { runRepository } from "@/lib/db/repositories/runRepository";
 import { runResultRepository } from "@/lib/db/repositories/runResultRepository";
@@ -7,10 +8,12 @@ import { shortlistRepository } from "@/lib/db/repositories/shortlistRepository";
 import { studentStandingRepository } from "@/lib/db/repositories/studentStandingRepository";
 import { campusMonthStart } from "@/lib/format/campusTime";
 import type { Goals } from "@/lib/schemas/goals";
+import { UNKNOWN_SEASON, type Season } from "@/lib/schemas/insights";
 import { ACTIVE_STATUSES, type Run } from "@/lib/schemas/run";
 import { getGoals } from "@/lib/services/goalService";
 import { listJobs, type JobRecords } from "@/lib/services/jobService";
 import { getRun, type RunView } from "@/lib/services/runService";
+import { chooseSeason, listSeasons } from "@/lib/services/seasonService";
 import { findUnsettled } from "@/lib/services/settlementService";
 import { toOpenJob, type JobFacts, type OpenJob } from "@/lib/today/jobs";
 import { findKpis, type CountedEntry, type TodayKpis } from "@/lib/today/kpis";
@@ -21,7 +24,11 @@ export interface TodayView {
   setup: { hasCompany: boolean; hasJob: boolean; hasStudents: boolean };
   students: number;
   jobs: number;
+  /** Of this season only, as on the Dashboard. */
   kpis: TodayKpis | null;
+  season: Season;
+  /** Students who gave no year of graduation, when that keeps them out of the numbers. */
+  withoutYear: number;
   goals: Goals;
   todo: Todo[];
   /** The one that waits longest first. */
@@ -30,7 +37,7 @@ export interface TodayView {
 
 /** What needs the officer now, and how the placements go. */
 export async function getToday(now = new Date()): Promise<TodayView> {
-  const [records, companies, hasStudents, available, entries, placedByHand, goals] = await Promise.all([
+  const [records, companies, hasStudents, available, entries, placedByHand, goals, seasons] = await Promise.all([
     listJobs(),
     companyRepository.list(),
     studentStandingRepository.hasStudents(),
@@ -38,7 +45,10 @@ export async function getToday(now = new Date()): Promise<TodayView> {
     shortlistRepository.listCounted(),
     placementRepository.list(),
     getGoals(),
+    listSeasons(),
   ]);
+  const season = chooseSeason(seasons);
+  const ofSeason = new Set(await insightsRepository.listStudentIds(season));
   const runs = await findRuns(records);
   const companyOf = new Map(companies.map(({ _id, name }) => [_id, name]));
   const [facts, everEligible] = await Promise.all([
@@ -53,7 +63,20 @@ export async function getToday(now = new Date()): Promise<TodayView> {
     setup,
     students: available.length,
     jobs: records.length,
-    kpis: isSetUp ? findKpis({ available, entries, placedByHand, jobs, everEligible: new Set(everEligible) }, now, campusMonthStart(now)) : null,
+    kpis: isSetUp ? findKpis(
+          {
+            available: available.filter(({ id }) => ofSeason.has(id)),
+            entries: entries.filter(({ studentId }) => ofSeason.has(studentId)),
+            placedByHand: placedByHand.filter(({ studentId }) => ofSeason.has(studentId)),
+            jobs,
+            everEligible: new Set(everEligible),
+          },
+          now,
+          campusMonthStart(now),
+        )
+      : null,
+    season,
+    withoutYear: season === UNKNOWN_SEASON ? 0 : (seasons.find((one) => one.season === UNKNOWN_SEASON)?.students ?? 0),
     goals,
     todo: findTodos(facts, available.filter(({ hasResume }) => !hasResume), now),
     openJobs: facts

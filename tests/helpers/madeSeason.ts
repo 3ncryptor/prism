@@ -51,7 +51,7 @@ export const entriesOf = ({ shortlists }: MadeSeason): SeasonEntry[] =>
     const { interviewedOn, offerOn } = row as { interviewedOn: string | null; offerOn: string | null };
     const stage = row.stage as Stage;
     return {
-      id: `${row.jobId}-${row.studentId}`, jobId: row.jobId, studentId: row.studentId, stage, sentGroup: groupOf(row.group),
+      id: `${row.jobId}-${row.studentId}`, jobId: row.jobId, studentId: row.studentId, stage, sentGroup: groupOf(row.group), lakhs: null,
       stoppedBy: row.reasonRecorded ? (row.stoppedBy as StopReason) : null, createdAt: madeDay(row.sentOn),
       stageDates: {
         SENT: madeDay(row.sentOn),
