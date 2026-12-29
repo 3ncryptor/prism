@@ -157,7 +157,6 @@ export function ResultsView({ jobId, results }: { jobId: string; results: ShownR
           </Button>
         </p>
       )}
-      {!usesAi && <p className="mt-4">AI was not used in this run. Marks come from skill names alone, and the order is by how well those fit.</p>}
       {!student && !isComparing && (
         <div className="mt-8 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
           <Headline>{headlineOf(counts)}</Headline>
@@ -168,6 +167,7 @@ export function ResultsView({ jobId, results }: { jobId: string; results: ShownR
           )}
         </div>
       )}
+      {!usesAi && <p className="mt-4">AI was not used in this run. Marks come from skill names alone, and the order is by how well those fit.</p>}
       {!student &&
         !isComparing &&
         shown.warnings.map((warning) => (
