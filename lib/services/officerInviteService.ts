@@ -21,7 +21,7 @@ export interface OfficerList {
 
 export class InviteNotValidError extends ApiError {
   constructor() {
-    super("INVALID", "This invitation was used already or has run out. Ask the officer who invited you for a new one.");
+    super("INVALID", "This invitation was used already or has run out. Ask the person who invited you for a new one.");
     this.name = "InviteNotValidError";
   }
 }

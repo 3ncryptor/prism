@@ -120,10 +120,10 @@ async function change(officerId: string, name: string, edit: Edit): Promise<void
     const seen = await skillRepository.find(session);
     const next = await edit(seen, session);
     if (next.skills.length + next.aliases.length > MAX_ADDED) {
-      throw new ApiError("CONFLICT", `Officers can add at most ${MAX_ADDED} skills and other ways to write them.`);
+      throw new ApiError("CONFLICT", `You can add at most ${MAX_ADDED} skills and other ways to write them.`);
     }
     if (!(await skillRepository.replace(seen, { skills: next.skills, aliases: next.aliases }, session))) {
-      throw new ApiError("CONFLICT", "Another officer changed the list at the same moment. Try again.");
+      throw new ApiError("CONFLICT", "Someone else on the team changed the list at the same moment. Try again.");
     }
     const version = seen.version + 1;
     await enqueueJob({ key: `skills.refresh:${version}`, type: "skills.refresh", payload: { version } }, session);

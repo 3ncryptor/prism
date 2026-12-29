@@ -16,6 +16,7 @@ import type { Job, JobInput } from "@/lib/schemas/job";
 import type { NewQueueJob, QueueJob } from "@/lib/schemas/queueJob";
 import { recordAudit } from "@/lib/services/auditService";
 import { draftStateOf, isWorking, type DraftState } from "@/lib/services/draftStage";
+import { findUsualCriteria } from "@/lib/services/roleCriteriaService";
 
 const JOB_KEY_PREFIX = "jd.draft:";
 const MAX_ROLES = 2;
@@ -63,11 +64,9 @@ export class JobNotFoundError extends ApiError {
 }
 
 const jobKey = (jobId: string) => `${JOB_KEY_PREFIX}${jobId}`;
-const draftJob = ({ _id: jobId, fileId, title }: Pick<Job, "_id" | "fileId" | "title">): NewQueueJob => ({
-  key: jobKey(jobId),
-  type: "jd.draft",
-  payload: { jobId, fileId, version: 1, title },
-});
+async function draftJob({ _id: jobId, fileId, title, role }: Pick<Job, "_id" | "fileId" | "title" | "role">): Promise<NewQueueJob> {
+  return { key: jobKey(jobId), type: "jd.draft", payload: { jobId, fileId, version: 1, title, usual: await findUsualCriteria(role) } };
+}
 
 export function toJobView({ job, checklist, queueJob }: JobRecords): JobView {
   const { _id: id, companyId, title, role, isOpen, createdAt, updatedAt } = job;
@@ -89,10 +88,11 @@ export async function uploadJd(input: JobInput & { companyId: string; officerId:
   const file = await saveFile({ data, ownerId: officerId, kind: "JD" });
   const id = randomUUID();
   try {
+    const work = await draftJob({ _id: id, fileId: file.id, title, role });
     await inTransaction(async (session) => {
-      const job = await jobRepository.create({ id, companyId, title, role, fileId: file.id }, session);
+      await jobRepository.create({ id, companyId, title, role, fileId: file.id }, session);
       await checklistRepository.createFirst(id, session);
-      await enqueueJob(draftJob(job), session);
+      await enqueueJob(work, session);
     });
   } catch (error) {
     // The first error is the one worth reporting.
@@ -196,7 +196,7 @@ async function sweepLostDrafts(): Promise<void> {
       const job = await jobRepository.findById(jobId);
       if (!job) continue;
       logger.warn({ jobId }, "A job had no work to draft its checklist");
-      await jobQueueRepository.create(draftJob(job));
+      await jobQueueRepository.create(await draftJob(job));
       await checkJob(jobKey(jobId));
     }
   } catch (error) {

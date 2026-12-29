@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { ObjectId, type Db } from "mongodb";
 import { after } from "next/server";
 import { callRunner } from "@/lib/jobs/enqueue";
+import { saveRoleCriteria } from "@/lib/services/roleCriteriaService";
 import type { ChecklistView } from "@/lib/services/jobService";
 import { startAiService } from "../aiService";
 import { codeOf, dataOf } from "../resumes/api";
@@ -16,7 +17,7 @@ jest.mock("../../../lib/auth/session", () => ({
 
 const JD = readFileSync("ai/evals/data/made/e4/jd-06-any-one-of.pdf");
 const BROKEN = Buffer.from("%PDF-1.7 nothing to read here");
-const COLLECTIONS = ["companies", "jobs", "checklists", "jobQueue", "files.files", "files.chunks", "auditLogs", "users", "resumes", "rateLimits"];
+const COLLECTIONS = ["companies", "jobs", "checklists", "jobQueue", "files.files", "files.chunks", "auditLogs", "users", "resumes", "rateLimits", "roleCriteria"];
 const SCRIPT = `<script>alert("x")</script>`;
 
 jest.setTimeout(60_000);
@@ -87,6 +88,21 @@ describe("companies, JDs and checklists with the real AI service and MongoDB, AI
     expect(await audits()).toEqual(["COMPANY_CREATED", "JOB_CREATED", "CHECKLIST_APPROVED"]);
     const entry = await db.collection("auditLogs").findOne({ action: "CHECKLIST_APPROVED" });
     expect(Object.keys(entry!).sort()).toEqual(["_id", "action", "actorId", "createdAt", "targetId"]);
+  });
+
+  it("starts a new job from the role's usual criteria, and never changes an old one", async () => {
+    const save = (mustHaves: string[]) => saveRoleCriteria({ role: "AI", mustHaves, minCgpa: null, branches: ["CSE"] }, officer);
+    const namesIn = ({ items }: ChecklistView) => items.map(({ skills }) => skills).flat();
+    await save(["kubernetes"]);
+    const id = await addDrafted();
+    const first = await checklistOf(id);
+    expect(namesIn(first)).toContain("kubernetes");
+    expect(first.rules).toContainEqual(expect.objectContaining({ type: "BRANCH", anyOf: ["CSE"] }));
+    expect(first.notes.join(" ")).toContain("usual criteria for AI");
+
+    await save(["terraform"]);
+    expect(namesIn(await checklistOf(id))).not.toContain("terraform");
+    expect(namesIn(await checklistOf(await addDrafted()))).toContain("terraform");
   });
 
   it("keeps one company per name, also when two officers add it at once", async () => {

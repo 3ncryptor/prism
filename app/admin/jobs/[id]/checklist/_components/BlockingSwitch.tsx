@@ -14,7 +14,7 @@ export function BlockingSwitch({ label, blocking, onBlocking }: BlockingSwitchPr
     <Checkbox
       label="Shuts students out"
       aria-label={`Shuts students out: ${label}`}
-      hint={blocking ? undefined : "Off: students can apply, and officers see that they don't meet it."}
+      hint={blocking ? undefined : "Off: students can apply, and the placement team sees that they don't meet it."}
       checked={blocking}
       onChange={(event) => onBlocking(event.target.checked)}
     />

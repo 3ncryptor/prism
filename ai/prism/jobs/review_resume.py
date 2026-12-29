@@ -15,8 +15,9 @@ from prism.jobs.queue import MAX_ATTEMPTS, JobRecord
 from prism.jobs.read_work import wait_for
 from prism.jobs.runner import JobError, Step
 from prism.judge.read import ResumeToRead
-from prism.judge.resume_review import PROMPT, review_resume
+from prism.judge.resume_review import review_resume
 from prism.store.database import get_database
+from prism.store.guidance import GuidanceStore
 from prism.store.resumes import ResumeGoneError, ResumeStore
 from prism.store.run_inputs import read_entries, read_name
 from prism.store.skills import read_added_skills
@@ -65,8 +66,9 @@ def review_and_save(
         store.save_review(job, resume["_id"], version_id, {"state": "PRIVATE_DETAILS"})
         return
     to_read = ResumeToRead(resume["_id"], name, entries, can_send_to_ai=True)
+    prompt = GuidanceStore(database).prompt("resume_review")
     try:
-        review = review_resume(get_gateway(), to_read, resume["role"])
+        review = review_resume(get_gateway(), to_read, resume["role"], prompt)
     except TryLater as error:
         raise wait_for(error) from None
     except ModelFailed:
@@ -75,7 +77,7 @@ def review_and_save(
         raise
     saved = {
         "state": "READY",
-        "prompt": PROMPT,
+        "prompt": prompt.name,
         "at": datetime.now(UTC),
         "messageToReader": review.message_to_reader,
         "points": [

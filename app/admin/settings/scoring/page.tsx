@@ -5,7 +5,6 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Table } from "@/components/ui/Table";
 import { requireRole } from "@/lib/auth/guard";
 import { getScoring, type Scoring } from "@/lib/services/scoringService";
-import styles from "../page.module.css";
 
 export const metadata: Metadata = { title: "Scoring" };
 
@@ -38,20 +37,24 @@ export default async function ScoringPage() {
 
   return (
     <>
-      <SettingsHeader current="/admin/settings/scoring" />
+      <SettingsHeader
+        current="/admin/settings/scoring"
+        title="Work counts for more than a list of skills"
+        summary="These numbers turn proof into a score and a group. They were tested together, so they change only with a tested release."
+      />
       {!scoring ? (
         <EmptyState title="The scoring numbers can't be shown right now" action={<ButtonLink href="/admin/settings/scoring">Try again</ButtonLink>}>
           Nothing was changed or lost.
         </EmptyState>
       ) : (
         <>
-          <p className={styles.lead}>
+          <p className="mt-6 max-w-160">
             Must-haves make up at least {percent(1 - scoring.score.nice)} of the requirements score, and a core one counts{" "}
-            {scoring.score.coreWeight === 2 ? "double" : `${scoring.score.coreWeight} times`}. Experience counts only if the JD asks for it,
-            for at most {percent(scoring.score.experienceMax)}.
+            {scoring.score.coreWeight === 2 ? "double" : `${scoring.score.coreWeight} times`}. Experience counts only if the JD asks for it, for at
+            most {percent(scoring.score.experienceMax)}.
           </p>
-          <div className={styles.columns}>
-            <section>
+          <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-x-12 gap-y-8">
+            <section className="grid content-start gap-2">
               <h2>What each proof is worth</h2>
               <Table caption="What each proof is worth">
                 <tbody>
@@ -64,7 +67,7 @@ export default async function ScoringPage() {
                 </tbody>
               </Table>
             </section>
-            <section>
+            <section className="grid content-start gap-2">
               <h2>Score for each group</h2>
               <Table caption="Score for each group">
                 <tbody>
@@ -78,7 +81,7 @@ export default async function ScoringPage() {
               </Table>
             </section>
           </div>
-          <p className={`muted ${styles.note}`}>Version {scoring.version}. Scoring changes only through a tested release.</p>
+          <p className="mt-4 text-small text-soft">Version {scoring.version}</p>
         </>
       )}
     </>

@@ -19,7 +19,11 @@ export default async function SkillsPage({ searchParams }: PageProps<"/admin/set
 
   return (
     <>
-      <SettingsHeader current="/admin/settings" />
+      <SettingsHeader
+        current="/admin/settings"
+        title={`Prism can find ${skills.length} skills`}
+        summary="A skill that isn't on this list is never found in a resume, so add what companies ask for."
+      />
       {chosen ? (
         <EditSkillForm skill={chosen} />
       ) : add !== undefined ? (

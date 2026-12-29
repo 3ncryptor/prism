@@ -78,6 +78,7 @@ class Checklist(Record):
     # For the officer's screen only
     source: JdSource = "FORM"
     drafted_by: Literal["AI", "SKILL_LIST", "NOBODY"] = "AI"
+    draft_prompt: str | None = None  # the instructions that AI drafted it with
     notes: tuple[str, ...] = ()
     form: JdForm | None = None  # the boxes of the form: job facts, shown and never scored
 

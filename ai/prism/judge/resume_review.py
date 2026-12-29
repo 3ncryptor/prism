@@ -5,6 +5,7 @@ the resume and its example adds no number, so a student is never told to claim s
 nobody knows to be true. Skills that are listed but not shown need no AI: the web app counts them.
 """
 
+import asyncio
 import re
 from collections.abc import Mapping
 from typing import Annotated, Literal
@@ -12,13 +13,12 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from prism.gateway.calls import Links
-from prism.gateway.prompt_files import load_prompt
+from prism.gateway.prompt_files import Prompt
 from prism.gateway.service import Gateway
 from prism.judge.read import ResumeToRead, check_can_send
 from prism.models.base import Record
 from prism.models.proof import ProofItem
 
-PROMPT = "resume_review.v1"
 MAX_POINTS, MAX_PER_ENTRY, MAX_STRENGTHS = 6, 2, 2
 MIN_QUOTE_WORDS = 2
 MIN_EXAMPLE_WORDS = 4
@@ -57,25 +57,37 @@ class Review(Record):
     strengths: Annotated[tuple[Strength, ...], Field(max_length=10)] = ()
 
 
-def review_resume(gateway: Gateway, resume: ResumeToRead, role: str) -> Review:
+def review_resume(gateway: Gateway, resume: ResumeToRead, role: str, prompt: Prompt) -> Review:
     """One request. Raises one of gateway/errors.py. An empty resume costs nothing."""
     check_can_send(resume)
-    entries = {f"e{n}": entry for n, entry in enumerate(resume.entries, start=1)}
-    if not entries:
+    if not resume.entries:
         return Review()
-    review = gateway.extract(
-        load_prompt(PROMPT),
+    review = asyncio.run(ask_for_review(gateway, resume, role, prompt))
+    if review.message_to_reader:
+        return Review(message_to_reader=True)
+    return checked(review, _with_ids(resume))
+
+
+async def ask_for_review(
+    gateway: Gateway, resume: ResumeToRead, role: str, prompt: Prompt
+) -> Review:
+    """The model's own words, before the checks. Not for a student to see."""
+    entries = _with_ids(resume).items()
+    done = await gateway.aextract(
+        prompt,
         {
             "role": role,
-            "entries": [{"id": k, "type": e.type, "text": e.text} for k, e in entries.items()],
+            "entries": [{"id": k, "type": e.type, "text": e.text} for k, e in entries],
         },
         Review,
         names=[resume.student_name],
         links=Links(resume_id=resume.id),
-    ).value
-    if review.message_to_reader:
-        return Review(message_to_reader=True)
-    return checked(review, entries)
+    )
+    return done.value
+
+
+def _with_ids(resume: ResumeToRead) -> dict[str, ProofItem]:
+    return {f"e{n}": entry for n, entry in enumerate(resume.entries, start=1)}
 
 
 def checked(review: Review, entries: Mapping[str, ProofItem]) -> Review:
@@ -95,7 +107,7 @@ def checked(review: Review, entries: Mapping[str, ProofItem]) -> Review:
         strength.model_copy(update={"entry": entries[strength.entry].id})
         for strength in review.strengths
         if strength.entry in entries
-        and _is_quote(strength.quote, entries[strength.entry].text)
+        and is_quote(strength.quote, entries[strength.entry].text)
         and _is_allowed(strength.why)
     )
     return Review(points=points, strengths=strengths[:MAX_STRENGTHS])
@@ -111,14 +123,14 @@ def invents_nothing(example: str, text: str) -> bool:
 
 def _is_usable(point: Point, text: str) -> bool:
     said = (point.problem, point.fix)
-    return _is_quote(point.quote, text) and all(part.strip() and _is_allowed(part) for part in said)
+    return is_quote(point.quote, text) and all(part.strip() and _is_allowed(part) for part in said)
 
 
 def _is_allowed(text: str) -> bool:
     return len(text.split()) <= MAX_WORDS and not FORBIDDEN.search(text)
 
 
-def _is_quote(quote: str, text: str) -> bool:
+def is_quote(quote: str, text: str) -> bool:
     plain = _plain(quote)
     return len(plain.split()) >= MIN_QUOTE_WORDS and plain in _plain(text)
 

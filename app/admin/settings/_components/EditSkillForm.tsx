@@ -10,9 +10,8 @@ import { Message } from "@/components/ui/Status";
 import { callApi } from "@/lib/http/postJson";
 import type { Result } from "@/lib/http/result";
 import type { SkillRow } from "@/lib/services/skillService";
-import styles from "./SkillForm.module.css";
 
-/** Officers add ways to write a skill. The ones that come with Prism stay. */
+/** The team adds ways to write a skill. The ones that come with Prism stay. */
 export function EditSkillForm({ skill }: { skill: SkillRow }) {
   const { name, label, aliases, addedAliases, implies, isAdded, jobs } = skill;
   const router = useRouter();
@@ -39,10 +38,10 @@ export function EditSkillForm({ skill }: { skill: SkillRow }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className={styles.form}>
+    <form onSubmit={handleSubmit} noValidate className="mt-8 max-w-120">
       <h2>{label}</h2>
-      {implies.length > 0 && <p>Also proves {implies.join(", ")}.</p>}
-      {shipped.length > 0 && <p>Prism already knows it as {shipped.join(", ")}.</p>}
+      {implies.length > 0 && <p className="mt-2">Also proves {implies.join(", ")}.</p>}
+      {shipped.length > 0 && <p className="mt-2">Prism already knows it as {shipped.join(", ")}.</p>}
       {error && !errorFor("aliases", error.fields) && <Message tone="bad">{error.message}</Message>}
       <Input
         label={shipped.length > 0 ? "More ways to write it" : "Also written as"}
@@ -52,7 +51,7 @@ export function EditSkillForm({ skill }: { skill: SkillRow }) {
         autoComplete="off"
         error={errorFor("aliases", error?.fields)}
       />
-      <p className="muted small">It counts from the next matching run, also for resumes that were read before.</p>
+      <p className="mt-4 text-small text-soft">It counts from the next matching run, also for resumes that were read before.</p>
       <FormActions>
         <Button type="submit" look="main" disabled={isSaving}>
           {isSaving ? "Saving…" : "Save"}

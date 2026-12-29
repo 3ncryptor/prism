@@ -1,5 +1,6 @@
 """Every question Prism asks an AI model about a JD. Spec: buildPlan.md section 10.0."""
 
+import asyncio
 import re
 from dataclasses import dataclass
 from functools import lru_cache
@@ -71,15 +72,24 @@ def read_scan(gateway: Gateway, file: StoredFile, job_id: str) -> JdReading:
     return JdReading(source="SCAN", form=form, text=without_details(text))
 
 
-def draft_checklist(gateway: Gateway, form: JdForm, title: str, job_id: str) -> JdDraft:
-    return gateway.extract(
-        load_prompt("jd_extract.v1"),
+def draft_checklist(
+    gateway: Gateway, form: JdForm, title: str, job_id: str, prompt: Prompt
+) -> JdDraft:
+    return asyncio.run(ask_for_draft(gateway, form, title, prompt, job_id))
+
+
+async def ask_for_draft(
+    gateway: Gateway, form: JdForm, title: str, prompt: Prompt, job_id: str | None = None
+) -> JdDraft:
+    done = await gateway.aextract(
+        prompt,
         _model_input(form, title),
         JdDraft,
         names=[],
         links=Links(job_id=job_id),
         check=lambda draft: problem_with(draft, form),
-    ).value
+    )
+    return done.value
 
 
 def check_jd(gateway: Gateway, reading: JdReading, title: str, job_id: str) -> JdCheck:

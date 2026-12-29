@@ -3,6 +3,7 @@
 import pytest
 
 from prism.gateway.errors import Refused
+from prism.gateway.prompt_files import load_prompt
 from prism.judge.read import ResumeToRead
 from prism.judge.resume_review import (
     Point,
@@ -17,6 +18,7 @@ from tests.build import entry
 from tests.gateway.fakes import FakeProvider, make_rig
 from tests.jd_answers import reply
 
+PROMPT = load_prompt("resume_review.v1")
 TEXT = "Worked on a canteen app with 3 friends using Node.js. Responsible for various tasks."
 
 
@@ -90,7 +92,7 @@ def test_a_strength_needs_a_real_quote() -> None:
 
 def ask(resume: ResumeToRead, *replies: object) -> tuple[Review, FakeProvider]:
     provider = FakeProvider(replies=list(replies))
-    return review_resume(make_rig(provider=provider).gateway, resume, "SDE"), provider
+    return review_resume(make_rig(provider=provider).gateway, resume, "SDE", PROMPT), provider
 
 
 def test_a_resume_that_talks_to_its_reader_gets_no_review() -> None:

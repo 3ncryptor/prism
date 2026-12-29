@@ -119,6 +119,8 @@ export const checklistSchema = z.object({
   jdText: z.string(),
   source: z.enum(["FORM", "TEXT", "SCAN"]),
   draftedBy: z.enum(["AI", "SKILL_LIST", "NOBODY"]),
+  /** The AI instructions of the draft, such as "jd_extract.v1+g2". */
+  draftPrompt: z.string().nullish(),
   notes: z.array(z.string()),
   /** The boxes of the college form. Written by the AI service, copied as they are. */
   form: z.record(z.string(), z.string()).nullable(),

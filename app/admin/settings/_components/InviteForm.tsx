@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/Input";
 import { Message } from "@/components/ui/Status";
 import { callApi } from "@/lib/http/postJson";
 
-export function InviteOfficerForm() {
+export function InviteForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [isSending, setIsSending] = useState(false);
@@ -31,10 +31,10 @@ export function InviteOfficerForm() {
   return (
     <form onSubmit={handleSubmit} noValidate>
       <Input
-        label="Invite an officer"
+        label="Invite someone to the placement team"
         type="email"
         autoComplete="off"
-        hint="They get a link and choose their own password. Nobody can sign up as an officer."
+        hint="They get a link and choose their own password. Nobody can join the team without one."
         value={email}
         error={error}
         onChange={(event) => setEmail(event.target.value)}
@@ -42,7 +42,7 @@ export function InviteOfficerForm() {
       {sentTo && <Message tone="good">Invitation sent to {sentTo}.</Message>}
       <FormActions>
         <Button type="submit" look="main" disabled={isSending}>
-          {isSending ? "Sending…" : "Invite officer"}
+          {isSending ? "Sending…" : "Send invitation"}
         </Button>
       </FormActions>
     </form>

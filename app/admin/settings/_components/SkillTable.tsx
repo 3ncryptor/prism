@@ -8,9 +8,10 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { Table } from "@/components/ui/Table";
 import type { SkillRow } from "@/lib/services/skillService";
-import styles from "./SkillTable.module.css";
 
 const PAGE = 25;
+/** On a phone a row is a card, where an empty line says nothing. */
+const NONE = "max-sm:hidden!";
 
 export function SkillTable({ skills }: { skills: SkillRow[] }) {
   const [search, setSearch] = useState("");
@@ -20,7 +21,7 @@ export function SkillTable({ skills }: { skills: SkillRow[] }) {
 
   return (
     <>
-      <div className={styles.tools}>
+      <div className="mt-6 mb-4 flex flex-wrap justify-between gap-2">
         <SearchBox label={`Search ${skills.length} skills`} value={search} onChange={setSearch} />
         <ButtonLink look="main" href="/admin/settings?add=">
           Add a skill
@@ -48,8 +49,8 @@ export function SkillTable({ skills }: { skills: SkillRow[] }) {
                 <th scope="row">
                   <Link href={{ pathname: "/admin/settings", query: { edit: name } }}>{label}</Link>
                 </th>
-                <td className={aliases.length === 0 ? styles.none : undefined}>{aliases.join(", ")}</td>
-                <td data-label="Implies" className={implies.length === 0 ? styles.none : undefined}>
+                <td className={aliases.length === 0 ? NONE : undefined}>{aliases.join(", ")}</td>
+                <td data-label="Implies" className={implies.length === 0 ? NONE : undefined}>
                   {implies.join(", ")}
                 </td>
                 <td data-number data-label="Jobs">
@@ -60,8 +61,8 @@ export function SkillTable({ skills }: { skills: SkillRow[] }) {
           </tbody>
         </Table>
       )}
-      <div className={styles.end}>
-        <p role="status" className="muted small">
+      <div className="mt-2 flex items-center justify-between gap-4">
+        <p role="status" className="text-small text-soft">
           {found.length > 0 && `${shown.length} of ${found.length}`}
         </p>
         {found.length > shown.length && <Button onClick={() => setLimit(limit + PAGE)}>Show more</Button>}

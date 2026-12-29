@@ -22,7 +22,7 @@ export function ConflictPanel({ mine, theirs, onLoadTheirs, onKeepMine }: Confli
     <>
       <Message tone="bad">
         <p>
-          Another officer {theirs.status === "APPROVED" ? "approved" : "changed"} these criteria while you were editing. Your last change is
+          Someone else on the team {theirs.status === "APPROVED" ? "approved" : "changed"} these criteria while you were editing. Your last change is
           not saved.
         </p>
         {changed.length > 0 && <p>Different in the two versions: {list(changed)}</p>}

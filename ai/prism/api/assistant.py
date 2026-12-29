@@ -29,6 +29,7 @@ from prism.gateway.errors import (
     QuotaReached,
     SettingMissing,
 )
+from prism.gateway.prompt_files import Prompt
 from prism.gateway.service import Gateway, get_gateway
 from prism.models.assistant import (
     AnswerEvent,
@@ -41,6 +42,7 @@ from prism.models.assistant import (
 from prism.retrieval.bm25 import words
 from prism.store.assistant import open_latest_run, read_people, read_turns
 from prism.store.database import get_database
+from prism.store.guidance import GuidanceStore
 
 OFF = "The assistant is switched off."
 
@@ -56,6 +58,7 @@ class Prepared:
     session: Session
     question: str
     turns: list[AssistantTurn]
+    prompt: Prompt
 
 
 def prepare(request: AskRequest, actor: Annotated[Actor, Depends(current_actor)]) -> Prepared:
@@ -83,7 +86,8 @@ def prepare(request: AskRequest, actor: Annotated[Actor, Depends(current_actor)]
         )
     except NameProblemError as problem:
         raise ApiError(400, "WHICH_STUDENT", str(problem)) from None
-    return Prepared(_open_gateway(), session, labelled, turns)
+    prompt = GuidanceStore(database).prompt("assist")
+    return Prepared(_open_gateway(), session, labelled, turns, prompt)
 
 
 def _open_gateway() -> Gateway:
@@ -124,7 +128,7 @@ async def ask_assistant(
 async def _answer(prepared: Prepared) -> AnswerEvent | ErrorEvent:
     try:
         turn = await answer_question(
-            prepared.gateway, prepared.session, prepared.question, prepared.turns
+            prepared.gateway, prepared.session, prepared.question, prepared.turns, prepared.prompt
         )
         return AnswerEvent(turn=turn)
     except QuotaReached as error:

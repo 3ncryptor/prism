@@ -31,7 +31,7 @@ describe("GET /api/admin/today", () => {
 
   it("shows only the first steps on the first day", async () => {
     expect(dataOf(await api.today())).toEqual({
-      setup: { hasCompany: false, hasJob: false, hasStudents: false }, students: 0, jobs: 0, kpis: null, goals: NO_GOALS, todo: [], openJobs: [],
+      setup: { hasCompany: false, hasJob: false, hasStudents: false }, students: 0, jobs: 0, kpis: null, goals: NO_GOALS, todo: [], openJobs: [], season: "UNKNOWN", withoutYear: 0,
     });
   });
 

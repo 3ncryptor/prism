@@ -1,6 +1,7 @@
 """The job "jd.draft": a JD's PDF becomes a draft checklist. Spec: buildPlan.md section 10.0.
 
-Payload: {"jobId", "fileId", "version", "title"}. `version` and `title` may be left out.
+Payload: {"jobId", "fileId", "version", "title", "usual"}. The last three may be left out.
+`usual` is what the placement team usually asks for in this role, copied when the JD was uploaded.
 
 Stage        What happens                                       What the screen can show
 (none)       the PDF is read                                    "Reading the JD"
@@ -24,6 +25,7 @@ from prism.documents.extract_text import UnreadablePdfError, extract_pages
 from prism.documents.jd import read_jd
 from prism.documents.jd_draft import ItemsDraft, draft_from_skills, tidy
 from prism.documents.jd_rules import DraftRules, draft_rules
+from prism.documents.usual import UsualCriteria, with_usual
 from prism.gateway.errors import GatewayError, ModelBusy, ModelFailed, SettingMissing
 from prism.gateway.service import Gateway, get_gateway
 from prism.jobs.queue import MAX_ATTEMPTS, JobRecord
@@ -35,6 +37,7 @@ from prism.models.jd import JdForm, JdReading
 from prism.store.checklists import is_approved, save_check, save_draft
 from prism.store.database import get_database
 from prism.store.files import StoredFile, read_file
+from prism.store.guidance import GuidanceStore
 from prism.store.skills import read_added_skills
 
 MAX_WAIT = timedelta(minutes=5)  # an officer is watching, so a busy model is not waited for longer
@@ -60,6 +63,7 @@ class Payload(Record):
     file_id: str = Field(min_length=1)
     version: int = Field(default=1, ge=1)
     title: str = ""
+    usual: UsualCriteria = UsualCriteria()
 
 
 def draft_jd_step(job: JobRecord) -> Step:
@@ -118,7 +122,10 @@ def _sort(job: JobRecord, payload: Payload, reading: JdReading) -> Step:
 def _draft(job: JobRecord, payload: Payload, reading: JdReading) -> Step:
     form, skills = reading.form, skills_with(read_added_skills(get_database()))
     title = payload.title or form.designation
-    answer = _ask(job, lambda gateway: draft_checklist(gateway, form, title, payload.job_id))
+    prompt = GuidanceStore(get_database()).prompt("jd_extract")
+    answer = _ask(
+        job, lambda gateway: draft_checklist(gateway, form, title, payload.job_id, prompt)
+    )
     items = tidy(answer, form, skills) if answer else draft_from_skills(form, skills)
     notes = [*reading.notes, *([] if answer else [NO_AI_NOTE]), *items.notes]
     if not items.items:
@@ -126,7 +133,10 @@ def _draft(job: JobRecord, payload: Payload, reading: JdReading) -> Step:
     rules = draft_rules(form.graduation_year, form.eligibility)
     if reading.source == "SCAN":
         rules = _not_blocking(rules)
+    items, rules = with_usual(items, rules, payload.usual)
     draft = _checklist(payload, reading, items, rules, notes, "AI" if answer else "SKILL_LIST")
+    if answer:
+        draft = draft.model_copy(update={"draft_prompt": prompt.name})
     save_draft(get_database(), draft, job)
     return Step.next("CHECKING", {"reading": _dump(reading), "notes": list(draft.notes)})
 
@@ -172,7 +182,8 @@ def _started(job: JobRecord, now: datetime) -> datetime:
 def _give_up(job: JobRecord, payload: Payload, code: str, message: str) -> JobError:
     """An empty draft, so that the officer has something to write in."""
     reading = JdReading(source="SCAN" if code == "NO_TEXT" else "TEXT", form=JdForm())
-    draft = _checklist(payload, reading, ItemsDraft(), DraftRules(), [message], "NOBODY")
+    items, rules = with_usual(ItemsDraft(), DraftRules(), payload.usual)
+    draft = _checklist(payload, reading, items, rules, [message], "NOBODY")
     save_draft(get_database(), draft, job)
     return JobError(code, message, can_retry=False)
 

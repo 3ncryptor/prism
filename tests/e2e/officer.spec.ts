@@ -151,7 +151,7 @@ test("the second of two officers chooses whose checklist to keep", async ({ page
   await page.getByLabel("How much it matters: SQL").selectOption("NICE");
   await isSaved(page);
   await other.getByLabel("How much it matters: Git").selectOption("NICE");
-  await expect(other.getByText("Another officer changed these criteria")).toBeVisible();
+  await expect(other.getByText("Someone else on the team changed these criteria")).toBeVisible();
   await expect(other.getByRole("button", { name: "Approve criteria" })).toBeDisabled();
   await other.getByRole("button", { name: "Load their version" }).click();
   await expect(other.getByLabel("How much it matters: SQL")).toHaveValue("NICE");

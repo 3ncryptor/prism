@@ -67,6 +67,18 @@ def saved(database: Database) -> Checklist:
     return Checklist.model_validate({k: v for k, v in document.items() if k not in WEB_ONLY})
 
 
+def test_a_new_job_starts_from_the_usual_criteria(database: Database, use: Callable) -> None:
+    use(on=False)
+    usual = {"role": "SDE", "mustHaves": [{"name": "cobol", "label": "COBOL"}], "minCgpa": 0.5}
+    add(database, fixture("form"), usual=usual)
+
+    run(database)
+
+    draft = database["checklists"].find_one({"jobId": "job-1"})
+    assert draft["items"][-1]["text"] == "COBOL"
+    assert any("your usual criteria for SDE" in note for note in draft["notes"])
+
+
 def test_a_form_becomes_a_complete_draft(database: Database, use: Callable[..., Rig]) -> None:
     rig = use(draft_reply(), decisions=[check_answer(0.02, SDE=0.95)])
     key = add(database, fixture("form"))

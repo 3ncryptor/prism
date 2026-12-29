@@ -20,7 +20,7 @@ from prism.gateway.calls import Links
 from prism.gateway.conversation import MAX_STEPS
 from prism.gateway.errors import BadAnswer, GatewayError, Refused
 from prism.gateway.guardrails import build_input
-from prism.gateway.prompt_files import load_prompt
+from prism.gateway.prompt_files import Prompt, load_prompt
 from prism.gateway.service import Gateway
 from prism.models.assistant import AssistantTurn, Outcome, ProofRef, StudentRef, Table
 
@@ -52,16 +52,22 @@ logger = logging.getLogger(__name__)
 
 
 async def answer_question(
-    gateway: Gateway, session: Session, question: str, turns: Sequence[AssistantTurn] = ()
+    gateway: Gateway,
+    session: Session,
+    question: str,
+    turns: Sequence[AssistantTurn] = (),
+    prompt: Prompt | None = None,
 ) -> AssistantTurn:
     """`question` has no names any more. Raises one of gateway/errors.py when the model can't be
     asked at all: off, busy, or out of quota."""
+    prompt = prompt or load_prompt(PROMPT)
+    session.prompt = prompt.name
     links = Links(run_id=session.run.run_id, job_id=session.run.job_id)
     try:
         async with asyncio.timeout(MAX_SECONDS):
             context = await asyncio.to_thread(build_context, session, question, turns)
             agent = gateway.assist_agent(
-                load_prompt(PROMPT),
+                prompt,
                 names=[],  # people.py has taken the names out already, and says why
                 tools=TOOLS,
                 deps_type=Session,
@@ -140,6 +146,7 @@ def _turn(
         table=table,
         changes=next((a.changes for a in reversed(done) if a.changes), ()),
         students_searched=searched[-1] if searched else None,
+        prompt=session.prompt,
         asked_at=datetime.now(UTC),
     )
 

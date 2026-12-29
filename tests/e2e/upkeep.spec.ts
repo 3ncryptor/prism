@@ -63,9 +63,9 @@ test("an officer adds a skill, another way to write one, and removes the skill",
 test("an invited officer chooses a password and signs in", async ({ page, browser, baseURL }) => {
   const email = `${randomUUID()}@college.example`;
   await openAsOfficer(page);
-  await page.goto("/admin/settings/officers");
-  await page.getByLabel("Invite an officer").fill(email);
-  await page.getByRole("button", { name: "Invite officer" }).click();
+  await page.goto("/admin/settings/team");
+  await page.getByLabel("Invite someone to the placement team").fill(email);
+  await page.getByRole("button", { name: "Send invitation" }).click();
   await expect(page.getByText(`Invitation sent to ${email}`)).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: email })).toContainText("Invited");
 
@@ -162,11 +162,14 @@ for (const look of LOOKS) {
     const context = await browser.newContext({ baseURL, ...look });
     const page = await context.newPage();
     await openAsOfficer(page);
-    for (const path of ["", "?add=", "?edit=kubernetes", "?edit=none", "/roles", "/scoring", "/officers"]) {
+    for (const path of ["", "?add=", "?edit=kubernetes", "?edit=none", "/roles", "/ai", "/ai?task=grade", "/scoring", "/team"]) {
       await page.goto(`/admin/settings${path}`);
-      if (path === "/scoring") await expect(page.getByText("Scoring changes only through a tested release")).toBeVisible();
+      if (path === "/scoring") await expect(page.getByText("They change only with a tested release")).toBeVisible();
       await expectAccessible(page, path);
     }
+    await page.goto("/admin/quality");
+    await expect(page.getByRole("heading", { name: "What waits" })).toBeVisible();
+    await expectAccessible(page, "quality");
     await context.close();
   });
 }

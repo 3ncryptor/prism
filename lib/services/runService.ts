@@ -84,7 +84,7 @@ export async function publishRun(id: string, { isPublished, showNames }: Publish
     if (!isSaved) throw new ApiError("CONFLICT", "Only a finished run can be published.");
   } catch (error) {
     if (error instanceof MongoServerError && error.code === DUPLICATE_KEY) {
-      throw new ApiError("CONFLICT", "Another officer just published a run of this job. Look at it before you publish this one.");
+      throw new ApiError("CONFLICT", "Someone else on the team just published a run of this job. Look at it before you publish this one.");
     }
     throw error;
   }

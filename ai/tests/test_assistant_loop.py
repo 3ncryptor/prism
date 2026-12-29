@@ -17,6 +17,7 @@ from prism.assistant.loop import CANNOT_SHOW, NOT_CHECKED, NOT_FINISHED, answer_
 from prism.assistant.session import Session
 from prism.gateway.client import RawDecision
 from prism.gateway.errors import AiOff, ModelBusy, QuotaReached
+from prism.gateway.prompt_files import load_prompt
 from prism.models.assistant import AssistantTurn, ProofRef, StudentRef
 from tests.assistant import make_run, make_session, student, three_students
 from tests.gateway.fakes import ASSIST, JUDGE, LIMITS, FakeProvider, HttpError, Rig, make_rig
@@ -321,7 +322,9 @@ def test_closing_the_panel_stops_the_work(monkeypatch: pytest.MonkeyPatch) -> No
             raise
 
     async def leave_after_one_event() -> None:
-        events = api.ask_assistant(api.Prepared(None, make_session(), "?", []))
+        events = api.ask_assistant(
+            api.Prepared(None, make_session(), "?", [], load_prompt("assist.v1"))
+        )
         assert (await anext(events)).tool == "getResult"
         await events.aclose()
         await asyncio.sleep(0)

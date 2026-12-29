@@ -6,7 +6,5 @@ export function findSkills(skills: SkillRow[], search: string): SkillRow[] {
   if (!wanted) return skills;
   const forms = ({ label, aliases }: SkillRow) => [label, ...aliases].map((form) => form.toLowerCase());
   const starts = (skill: SkillRow) => forms(skill).some((form) => form.startsWith(wanted));
-  return skills
-    .filter((skill) => forms(skill).some((form) => form.includes(wanted)))
-    .toSorted((a, b) => Number(starts(b)) - Number(starts(a)));
+  return skills.filter((skill) => forms(skill).some((form) => form.includes(wanted))).toSorted((a, b) => Number(starts(b)) - Number(starts(a)));
 }

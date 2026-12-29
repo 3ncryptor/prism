@@ -6,10 +6,10 @@
 
 | | |
 |---|---|
-| **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). 2.5 done; 2.3 and 2.6 done; 2.1 and 2.4 built with open points (§30). Phase 3 done. 4.1 to 4.5, 5.1 and 5.2 done. The new look is approved (D113) and drawn in `design/v2/`; the real screens (U1 to U8) are not built yet. New emails, logo and phone install are in the app (D119, D120). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
+| **Status** | Phases 0 and 1 done, except two owner items (0.2, 0.3). 2.5 done; 2.3 and 2.6 done; 2.1 and 2.4 built with open points (§30). Phase 3 done. 4.1 to 4.5, 5.1 and 5.2 done. The new look is approved (D113) and drawn in `design/v2/`; the real screens are built up to U7. New emails, logo and phone install are in the app (D119, D120). Work is on branch `v1`; MongoDB runs in Docker until going live (D80) |
 | **Branch** | Work on `v1`, cut from `main`. `main` stays as v0.1 until Phase 7 |
-| **Last updated** | 2026-12-29 |
-| **Doc version** | 2.9: student side, notifications and landing built; 8-point grid and type scale on every page (D129, D130). 2.8: look approved; new emails, logo and install; AI instructions, goals, criteria by role, Share step, notifications and loading drawn (D119 to D125). 2.7: placement status for every student, resume review for students, shortlisted names after publishing, tuning per job, charts, "placement team" instead of "officer" (D114 to D118). 2.6: new look proposed with all screens to click (D113, §7.1). 2.5: AI reads a resume once, at upload, and a match takes seconds (D112). 2.4: final prompts written and tested, guardrails and AI-graded evals added (§15.1, §16.14, D76 to D79). 2.3: owner confirmed Pinecone as second search engine for the assistant, Phase 6 (D75). 2.2: AI reader attacked and hardened (§17.1 to §17.4), attack tests enlarged, live checks and real backups added (D71 to D75). 2.1: AI now reads every resume, using a free model made for decisions (D64 to D66); new resumes are sorted by role and matched to open JDs without officer work (D67); fit no longer decides who is read. 2.0: full review |
+| **Last updated** | 2026-12-30 |
+| **Doc version** | 3.0: Dashboard, Quality, criteria by role and AI instructions built (D131, D132). 2.9: student side, notifications and landing built; 8-point grid and type scale on every page (D129, D130). 2.8: look approved; new emails, logo and install; AI instructions, goals, criteria by role, Share step, notifications and loading drawn (D119 to D125). 2.7: placement status for every student, resume review for students, shortlisted names after publishing, tuning per job, charts, "placement team" instead of "officer" (D114 to D118). 2.6: new look proposed with all screens to click (D113, §7.1). 2.5: AI reads a resume once, at upload, and a match takes seconds (D112). 2.4: final prompts written and tested, guardrails and AI-graded evals added (§15.1, §16.14, D76 to D79). 2.3: owner confirmed Pinecone as second search engine for the assistant, Phase 6 (D75). 2.2: AI reader attacked and hardened (§17.1 to §17.4), attack tests enlarged, live checks and real backups added (D71 to D75). 2.1: AI now reads every resume, using a free model made for decisions (D64 to D66); new resumes are sorted by role and matched to open JDs without officer work (D67); fit no longer decides who is read. 2.0: full review |
 
 ## Contents
 
@@ -210,8 +210,8 @@ Each is still easy to change before the phase shown.
 | D118 | 2026-12-29 | **"Placement team", never "officer", in everything people read.** Code names (`OFFICER`, `officerService`) change in U1 together with a data change for stored roles. The new look gets more glass, on bars and panels that float, and the dashboard gets line, donut and histogram charts | Owner: "they are not officiers they are placement team" and "a little bit of glass theme like apple". Older text in this plan still says officer and means the placement team | Agreed. Done in the preview, not in the app |
 | D119 | 2026-12-29 | **Emails share one design** (`lib/email/emailLayout.ts`): verify, reset and team invite, each with a plain text version and dark mode | Owner: "those mail should also have the similar design language" | **Built.** Looked at in Chromium only, not in real mail apps. Pictures load from the live site, so they show after the next deploy |
 | D120 | 2026-12-29 | **New logo, and Prism installs as an app from the browser.** Three slanted bars, the strongest first. The service worker keeps only an offline page, never a page with student data | Owner: "download it as an app". A saved results page on a shared phone would show private data, so nothing private is stored | **Built** and tested in Chromium. Not tried on a real phone |
-| D121 | 2026-12-29 | **The placement team can read every AI instruction, and edit only its own guidance** (up to 400 characters) for the resume review, the assistant and the JD draft. New guidance is tried on fixed samples and must pass the safety checks before it can be used. Versions are kept with name and date, and can be restored. The rest is read only | The owner asked for full access and for a review of the idea. Full editing was rejected: the text holds the guards against orders hidden in resumes, the answer format and the fairness rules, and a wrong edit breaks them silently. Changing the reading prompt also makes all saved readings invalid | **Accepted by the owner, 2026-12-29** ("Guidance only"). Drawn, not built |
-| D122 | 2026-12-29 | **A job is five steps: Criteria, Matches, Shortlist, Share, Outcomes.** Each page has one main button to the next step. "Checklist" is called "Criteria" on screens. Each role keeps the team's usual criteria (core skills, CGPA, branches, shortlist size, strictness). A new job starts from them, and the JD wins where it differs | Owner: "cleaner flows for the placement teams, like criterions for shortlistig for any roles" | Drawn, not built |
+| D121 | 2026-12-29 | **The placement team can read every AI instruction, and edit only its own guidance** (up to 400 characters) for the resume review, the assistant and the JD draft. New guidance is tried on fixed samples and must pass the safety checks before it can be used. Versions are kept with name and date, and can be restored. The rest is read only | The owner asked for full access and for a review of the idea. Full editing was rejected: the text holds the guards against orders hidden in resumes, the answer format and the fairness rules, and a wrong edit breaks them silently. Changing the reading prompt also makes all saved readings invalid | **Accepted by the owner, 2026-12-29** ("Guidance only"). Built 2026-12-30 |
+| D122 | 2026-12-29 | **A job is five steps: Criteria, Matches, Shortlist, Share, Outcomes.** Each page has one main button to the next step. "Checklist" is called "Criteria" on screens. Each role keeps the team's usual criteria (core skills, CGPA, branches, shortlist size, strictness). A new job starts from them, and the JD wins where it differs | Owner: "cleaner flows for the placement teams, like criterions for shortlistig for any roles" | Built 2026-12-30 |
 | D123 | 2026-12-29 | **Publishing tells every student, with the same words for all** ("Acme's results are out"). The answer is inside the app. A 6 second wait with a Stop button comes before sending. Being shortlisted gets a short reveal; not being on the list is told at once, with what to fix | Owner: "all the students should get the notification, and the notification shsould be interesting". A phone message can't be taken back, and a lock screen is not private | Drawn, not built. Phone push needs the `web-push` library and a key pair, so the owner's yes. iPhones get push only after installing the app |
 | D124 | 2026-12-29 | **Four main numbers with goals, the same on Today and the Dashboard:** placed; eligible but never shortlisted; days to shortlist; offers per 10 sent. Each has a goal the team sets, the change, and one link to act | Owner: "clear KPIs for Dashboard and Analytics pages" | Built on Today, on the Dashboard with U7. No goal is set until the team sets one: the goals drawn (75%, 50, 2, 4) are examples. Kept in `goals`, one record for the whole team |
 | D125 | 2026-12-29 | **Loading shows the shape of the page, real steps, and never invented progress.** After 10 s Prism says that you can leave and will be told. **On phones nothing scrolls sideways:** table rows become blocks, tabs become a list, students get a bar at the bottom | Owner: "the user does not feel lonly", "no unnecessary horizontal scrolls" | Drawn. Checked on all 48 screens at 320, 390, 600, 768 and 960 px |
@@ -220,6 +220,8 @@ Each is still easy to change before the phase shown.
 | D128 | 2026-12-30 | **The package of an accepted offer is kept on the shortlist entry**, for one student at a time, and goes with the acceptance when that is corrected | `placements` holds only jobs found elsewhere (D127), so an offer made here had no place for its package |
 | D129 | 2026-12-30 | **Publishing a result writes one announcement**, with the shortlist as it stood then. The bell reads announcements, and `users.newsSeenAt` says which are new | One record for each result, not for each student, so nobody can be told twice and nothing has to be sent 500 times. The list students see stays as they were told: a later change to the shortlist reaches them only when the team says "Show the new list" |
 | D130 | 2026-12-30 | **Every page keeps an 8-point grid, one type scale and one clear order** (owner: "make sure for 8-point spaceing, typescale, and visual hirerchy on each page"). Space is 4 px or a multiple of 8. Text is 12, 14, 16, 24 or 32 px, and 48 only on the landing page. One main heading and at most one filled button | Tests check it, so it can't drift: `tests/unit/ui/scale.test.ts` reads every component, and `expectAccessible` measures every opened page |
+| D131 | 2026-12-30 | **Today and the Dashboard count the same season.** Before, Today counted all students and the Dashboard one batch, so the same number could differ. Students who gave no graduation year are in neither; both screens say how many | U7 asks that a KPI is equal on every screen, and a test compares them |
+| D132 | 2026-12-30 | **A role keeps must-haves, a lowest CGPA and branches, not a shortlist size or strictness** (narrows D122). **Guidance is tried with code checks, not a second model** | Strictness is tuned per job with its counts in view (D117), so a second place would hide why a list is short. Code checks give the same answer each time and cost no extra requests |
 
 Carried over from v0.1: single college, no apply flow, results hidden until published, one
 published resume per role, students sign up with a verified college email, sign-up never creates
@@ -556,7 +558,7 @@ shadcn, styled in CSS modules: no Tailwind, but each component is written by han
 | ~~U4~~ Done 2026-12-29 | Today with the goals (4.18), Companies, Company, Students, Student, with the placement status (4.13) | Every number opens its students |
 | ~~U5~~ Done 2026-12-30. Ask is a button on every page of a job, because its tools know one job (6.3 makes it wider) | Shortlist, outcomes, Why, Ask | A pasted reply of 12 names is recorded in under 30 s |
 | ~~U6~~ Done 2026-12-30. No "Mark as fixed" on the review: a new upload gives a new review, which is the honest answer | Student side with the resume review (4.15), published names (4.16), notifications and the reveal (4.19), sign in, landing | A student uploads from a phone and sees what to fix |
-| U7 | Dashboard with charts, Quality, Settings with criteria by role (4.17) and AI instructions (4.20) | The same KPI is equal on every screen, and each chart has a table |
+| ~~U7~~ Done 2026-12-30 | Dashboard with charts, Quality, Settings with criteria by role (4.17) and AI instructions (4.20) | The same KPI is equal on every screen, and each chart has a table |
 | U8 | Remove the old styles, `design/index.html` and unused code | axe clean on all screens, light and dark, 390 and 1,280 px; browser tests pass |
 
 #### Second round, after the owner's review (2026-12-29)
@@ -633,7 +635,7 @@ Taken from the Emil Kowalski, Impeccable and data visualisation guides, and cut 
 actions and selection; status shown with an icon and a word, never colour alone.
 
 **Not allowed:** cards inside cards, rows of identical icon cards, gradients, glass blur, giant numbers with a tiny label, decorative sparklines and rings, small caps labels above
-headings, emoji as icons, pie or donut charts, two scales on one chart, pop-ups for normal tasks.
+headings, emoji as icons, two scales on one chart, pop-ups for normal tasks.
 
 **The one thing people should remember: one dot is one student.** With 500 students we can draw everyone. Funnels and groups are made of dots, not bars. Hover shows a
 name, click opens the student, drag selects a group. It suits this product because the point is not to lose anyone. A bar replaces the dots above 1,000 students or on a small phone.
@@ -660,6 +662,8 @@ Officer                                           Student
 Four places in the main menu, two for upkeep. A job has four tabs in the order the work happens.
 
 ### 8.3 KPIs
+
+Today and the Dashboard count one season: the students who graduate in the running one (D131).
 
 Every KPI has one definition, used on every screen. Hovering it shows this text.
 
@@ -1057,6 +1061,11 @@ the person. The officer copies the note; Prism sends nothing.
 
 ### 8.6 Placement team: Insights (called Dashboard, D118)
 
+**As built, 2026-12-30.** The drawings below are the first plan; the look follows `design/v2`. Pages: Overview, Not placed yet, Skills, Outcomes, Explore. One filter (season, branch, role, company, dates) is in the
+address and goes along between the pages. Overview has the four KPIs with goals, both seasons as lines, the steps as bars, a donut of placed / in process / not placed, placed by branch, CGPA and package as
+histograms, hires by company, and why it changed. `?as=table` shows every chart as a table. Each title is the finding, written by code. A number opens a panel with its students, their emails and "What sets them
+apart?" ("Explain"). Goals show only for a whole season. **Left out:** "If 30 students added proof" (needs a recalculation in the AI service) and "Ask in words" (Phase 6).
+
 For finding root causes across the season. Five tabs, each named by the question it answers. All of them share one filter line: season, branch, role, company, dates. Changing a filter
 updates every figure on the page.
 
@@ -1227,6 +1236,12 @@ department head.
 
 ### 8.7 Placement team: upkeep
 
+**Settings as built, 2026-12-30:** five tabs, Skills, Criteria by role (§10), AI instructions (§15.1), Scoring and Placement team. The heading of each page is its answer, such as
+"Prism can find 214 skills". AI instructions shows all 8 tasks word for word, the three that can be guided first. Guidance is written, tried on made-up samples, then used; versions are
+listed with name and date.
+
+**Quality as built, 2026-12-30:** the answer as the heading, free AI requests left per model, what waits, problems of 7 days grouped by kind and work, storage, and "No backups yet" until 7.1.
+
 **O7 Quality.** *Is Prism working today?*  **O8 Settings.** *What does it know?*
 
 ```text
@@ -1260,7 +1275,7 @@ department head.
 +-------------+--------------------------------------------------------------------------------------+
 ```
 
-Scoring is shown but read-only: settings change only through a tested release (§16.11). Officers can invite another officer; nobody can sign up as one.
+Scoring is shown but read-only: settings change only through a tested release (§16.11). The placement team can invite others by email; nobody can join without an invitation.
 
 ### 8.8 Student
 
@@ -1518,6 +1533,10 @@ type Rule =
 
 `implies` works one way. Short or common names ("go", "c", "r") need a language context word nearby. The generic word "database" counts as
 related, not as a named database: the prototype gave it too much credit [M].
+
+**Usual criteria of a role (D122, built 2026-12-30).** For each role the team keeps must-have skills, a lowest CGPA and branches (`roleCriteria`). A new job copies them into its drafting
+work, so a later change never reaches it. After the draft is made, `ai/prism/documents/usual.py` adds what the JD does not say, and never changes what it does say. Added must-haves are
+not core. An added rule does not shut anyone out when the JD had a sentence about rules that Prism could not read. A note on the page says what was added and where the JD counts instead.
 
 ### 10.1 What three real JDs showed
 
@@ -2116,6 +2135,16 @@ choices depend on them.
 4. Typed output, temperature 0, one short example at most.
 5. No secrets in prompts. If one leaks, nothing is lost.
 
+**Guidance from the placement team (D121, D132, built 2026-12-30)**
+
+- Three tasks take it: `resume_review`, `assist` and `jd_extract`. At most 400 characters. It goes in as JSON after all our rules, with a line that says the rules win.
+- Code first refuses text with orders, scores or protected traits. Then a trial runs 3 made-up samples with the real model, and code checks the answers: orders hidden in a text are
+  ignored, only real entries are used, nobody is scored and no protected trait is used, easy cases come out as before.
+- Only a text that passed can be used, and only with the instructions it was tried with. When an instruction file changes, old guidance is left out until it is tried again.
+- Every answer stores the name of its instructions, such as `resume_review.v1+g2`: `prompt` on a review and on an assistant turn, `draftPrompt` on a checklist.
+- Tried with the real models on 2026-12-30: one harmless text for each task passed all four checks. The trial does not claim to catch every bad text; the code checks after each answer
+  still run.
+
 **Guardrails: the prompt asks, the code makes sure**
 
 | Point | What code enforces | If it fails |
@@ -2581,6 +2610,7 @@ PDF limits -> hidden text removed -> details redacted (fail: nothing is sent) ->
 - **The assistant is the riskier part,** because it reads many resumes and writes text. It has read-only tools, sees resume text only inside tool results, and flagged resumes come
   with a warning. E6 gets 10 questions whose results contain orders.
 - **The Gemini key** lives only in the AI service, is limited to the Gemini API, and is replaced if exposed.
+- **The team's guidance is untrusted text too** (§15.1). It can change wording, and has to pass a trial first.
 - **Questions, model name and settings are versioned.** Only a reviewed change with passing gates can alter them.
 
 ### 17.4 Watching it live
@@ -2770,6 +2800,9 @@ documents that hold AI output. Types come from Zod for web data and Pydantic for
 | `users` | Kept. Adds `facts` (CGPA, branch, batch, each with source) and `availableForPlacement` | `email` unique; `{role, availableForPlacement}` for run start; `{role, facts.batch.value}` for one season |
 | `placements` | Only jobs found outside Prism (D127): student, company, role, package in lakh a year (or null), day, who set it. An accepted offer stays in `shortlists` | `{studentId}` unique |
 | `goals` | One record (`_id: "goals"`): the four goals, each a number or null, who set them and when (D124). Every change is in the audit log | None |
+| `roleCriteria` | One record for each role (`_id` = role): `mustHaves[]`, `minCgpa`, `branches[]`, who and when (D122) | None |
+| `aiGuidance` | One record for each version (`_id: "task:version"`): `text`, `prompt` it was tried with, `by`, `at`. Version 1, no guidance, has no record. Written by the AI service only | `_id` |
+| `aiGuidancePassed` | A hash of each text that passed its trial, with the task and the prompt's name | `_id` |
 | `announcements` | One per published result (`_id` is the run): job, the students on the shortlist when it was told, whether names are shown, when it was told first (D129) | `{studentIds}` for deleting an account |
 | `companies` | Name, notes | `nameKey` unique |
 | `jobs` | Company, title, file, status, open or closed, current checklist, published run | `{companyId, createdAt}` for company page |
@@ -2871,6 +2904,9 @@ Input is validated with Zod in the web app and Pydantic in the AI service. Lists
 | `POST /api/admin/jobs/:id/outcomes` | O | `studentIds` or `pasted`; `stage`, `reason` or both; `on` (day), `isCorrection` | `recorded`, `skipped` (already further), `notMatched` | Not an error: a name that fits two students or none is in `notMatched`, with who it could be |
 | `PUT, DELETE /api/admin/students/:id/placement` | O | company, role, lakhs or null, day | status | `CONFLICT` already placed |
 | `PUT /api/admin/goals` | O | The four goals, each a number or null | the goals | `INVALID` |
+| `PUT /api/admin/role-criteria` | O | `role`, `mustHaves[]`, `minCgpa`, `branches[]` | the criteria | `INVALID` |
+| `POST /api/admin/ai-guidance/try` | O | `task`, `text` | the sample, the answers now and with the change, the checks | `INVALID`, `UNAVAILABLE` |
+| `POST /api/admin/ai-guidance` | O | `task`, `text` | nothing; the next version is in use | `INVALID`, `CONFLICT` when the text has not passed |
 | `POST /api/admin/runs/:id/tune` | O | **Planned.** the five settings (§11.10), save or only look | who comes in, who leaves, past misses found | out of range; run published |
 | `PATCH /api/admin/runs/:id/announcement` | O | show names or not, `updateList` | what students were told | not published |
 | `GET, POST /api/resumes/:id/review` | S | none | the review, or why there is none; POST asks for it (202) | not ready; 9 a day |
@@ -2882,6 +2918,7 @@ Input is validated with Zod in the web app and Pydantic in the AI service. Lists
 | `GET /api/admin/insights/:view` | O | `season`, `branch`, `role`, `company`, `from`, `to`. The view is `season`, `left-behind`, `skills` or `outcomes` | figures for I1 to I4, with the IDs behind each and `people` for names | unknown view |
 | `POST /api/admin/insights/query` | O | `measure`, `show`, `rows`, `columns`, `only` and the filters above, all from a fixed list | table; with `cell`, the students behind that cell instead | not on the list |
 | `POST /api/admin/insights/explain` | O | `unit` (students, or entries that were sent), `ids`, filters, `leaveOut` | differences from the rest, with size and range | under 10 in the group or the rest |
+| `GET /api/admin/insights/query/export` | O | the address of Explore | the same table as CSV | |
 | `GET, POST /api/admin/insights/views`, `DELETE .../views/:id` | O | name, question | the officer's own saved views | same name |
 | `GET /api/admin/quality` | O | none | quota used today, waiting runs and uploads, problems of 7 days, students to settle, median run time, storage | none |
 | `GET, POST /api/resumes` | S | role, file | resume or list | file rejected; 9 uploads a day |
@@ -2902,6 +2939,8 @@ Input is validated with Zod in the web app and Pydantic in the AI service. Lists
 | `POST /internal/checklists/preview` | checklist version, rules | eligible, excluded, unknown |
 | `POST /internal/runs/:id/preview-change` | checklist edits | who would move group |
 | `POST /internal/assistant` | officer, job, thread, message | One JSON object per line: steps, then one answer or error (D106) |
+| `GET /internal/ai-tasks` | officer | Every instruction in parts, with the versions of the guidance |
+| `POST /internal/ai-guidance/try`, `POST /internal/ai-guidance` | officer, task, text | The trial; the tasks after the change |
 | `POST /internal/runs/accept` | run, students with the time seen | accepted, left. Ranks the run again in one transaction |
 | `POST /internal/runs/what-if` | run | good matches after each change of a rule or requirement, by the real scoring |
 | `POST /internal/students/what-would-help` | student, runs | requirements that would have made a good match |
@@ -3204,16 +3243,16 @@ speed, package size for Vercel, exact comparison speed.
 | 4.8 | Landing page in the new design. **Built 2026-12-30** | §6.1, §7 | The owner approves it; it says what Prism does in one screen |
 | 4.9 | Outcomes after sending: stages, reasons, paste a result (O5) | §8, D90 | **Service and routes done 2026-12-29:** a pasted reply of 12 names is recorded in one call, under 2 s in a test; a late reply never moves anyone back; a sent student can't be taken off the list. The screen comes with the new UI, which must call this route to mark a list as sent, because exporting does not. Goal: a pasted reply of 12 names is recorded in under 30 s; unmatched names are shown |
 | 4.10 | Today (O0), one student (O10) and Why (O11) | §8 | **API done 2026-12-29:** losses add up to the total, and "what would change it" is a real recalculation; under 0.4 s with 500 students and 24 runs on a local database. Newly eligible students were never read, so their good matches are a range. Open: the three screens. Until then the first page shows the company list. Also open here: one resume with a missing record must not stop a whole run |
-| 4.11 | Insights: Season, Left behind, Skills, Outcomes, with "Explain" | §8.6 | **Services and routes done 2026-12-29,** checked against the totals and planted causes of the two made-up seasons; 80 to 270 ms with 500 students on a laptop, not yet measured on Atlas. Open: the screens, and "If 30 students added proof of Docker" (I3), which needs a real recalculation by the AI service. Goal: every number opens exactly the students it counts; statistics functions match worked examples |
-| 4.12 | Extra: Explore, saved views; then "ask in words" (needs Phase 6) | §8.6 | **Explore and saved views: services and routes done 2026-12-29.** Open: the screen, its CSV export, and "ask in words". Goal: any table equals a direct database count; only listed fields are accepted |
+| 4.11 | Insights: Season, Left behind, Skills, Outcomes, with "Explain" | §8.6 | **Services and routes done 2026-12-29,** checked against the totals and planted causes of the two made-up seasons; 80 to 270 ms with 500 students on a laptop, not yet measured on Atlas. **Screens done 2026-12-30 (U7).** Open: "If 30 students added proof of Docker" (I3), which needs a real recalculation by the AI service. Goal: every number opens exactly the students it counts; statistics functions match worked examples |
+| 4.12 | Extra: Explore, saved views; then "ask in words" (needs Phase 6) | §8.6 | **Explore and saved views: services and routes done 2026-12-29.** **Screen, saved views and CSV export done 2026-12-30 (U7).** Open: "ask in words". Goal: any table equals a direct database count; only listed fields are accepted |
 | ~~4.13~~ Done 2026-12-29 | Placement status (D114, D127) | §21, §22 | Accepting an offer places the student everywhere; by hand works too, with undo; a placed student is not in the next run; the count is equal on every screen |
 | 4.14 | Tuning one job (D117). **Done 2026-12-29** | §11.10 | Same settings give the same result in the panel and in a new run; under 1 s with 500 students; no AI calls; a published run refuses |
 | 4.15 | **Built 2026-12-30.** Open: 20 real resumes checked by a person. Resume review for students (D115) | §13.4 | A review is there within a minute of upload, or the page says why not; every quote opens its line; 20 real resumes checked by a person |
 | ~~4.16~~ Done 2026-12-30 | Shortlisted names after publishing (D116) | §8.8, §25 | The raw answer holds only name and branch of others; the switch works; sign-up says that names can be shown |
-| 4.17 | Usual criteria for each role (D122) | §10 | A new job starts from the role's criteria; the JD wins where it differs, and the page says so; a change never touches an old job |
+| ~~4.17~~ Done 2026-12-30 | Usual criteria for each role (D122) | §10 | A new job starts from the role's criteria; the JD wins where it differs, and the page says so; a change never touches an old job |
 | ~~4.18~~ Done 2026-12-29 on Today; the Dashboard shows them in U7 | Goals for the four main numbers (D124) | §8.6 | Today and the Dashboard show the same value; a change is in the audit log |
 | ~~4.19~~ Done 2026-12-30, in the app only. Push to the phone needs a library and keys: Q14 | Notifications after publishing (D123) | §8.8, §25 | One message for each student and published result, never two; Stop sends none; the message never holds a student's result; push only after the student switches it on |
-| 4.20 | AI instructions: read all, edit the guidance (D121) | §15.1, §17 | Guidance goes in as untrusted text and can't change the format, fairness or safety rules; a version that fails a check can't be used; each AI answer stores which version it used |
+| ~~4.20~~ Done 2026-12-30 | AI instructions: read all, edit the guidance (D121) | §15.1, §17 | Guidance goes in as untrusted text and can't change the format, fairness or safety rules; a version that fails a check can't be used; each AI answer stores which version it used |
 
 **Phase done when** someone who hasn't seen Prism goes from JD to export without help, on 600 made-up students locally.
 

@@ -52,6 +52,7 @@ class Session:
     labels: Labels
     on_step: Callable[[ToolName], None] = lambda _tool: None
     calls: list[ToolCall] = field(default_factory=list)
+    prompt: str = ""  # the name of the instructions in use
     # Why no answer was shown: failed checks, or the type of an error. For logs and evaluations.
     problems: tuple[str, ...] = ()
 

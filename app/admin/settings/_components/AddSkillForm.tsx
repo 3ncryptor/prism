@@ -11,7 +11,6 @@ import { Message } from "@/components/ui/Status";
 import { callApi } from "@/lib/http/postJson";
 import type { ErrorCode } from "@/lib/http/result";
 import type { SkillName } from "@/lib/skills";
-import styles from "./SkillForm.module.css";
 
 export function AddSkillForm({ skills }: { skills: SkillName[] }) {
   const router = useRouter();
@@ -35,7 +34,7 @@ export function AddSkillForm({ skills }: { skills: SkillName[] }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className={styles.form}>
+    <form onSubmit={handleSubmit} noValidate className="mt-8 max-w-120">
       <h2>Add a skill</h2>
       {error && !error.fields && <Message tone="bad">{error.message}</Message>}
       <Input label="Skill" name="label" maxLength={40} autoComplete="off" autoFocus error={errorFor("label", error?.fields)} />
@@ -55,7 +54,7 @@ export function AddSkillForm({ skills }: { skills: SkillName[] }) {
         onChange={setImplies}
       />
       {errorFor("implies", error?.fields) && <Message tone="bad">{errorFor("implies", error?.fields)}</Message>}
-      <p className="muted small">It counts from the next matching run, also for resumes that were read before.</p>
+      <p className="mt-4 text-small text-soft">It counts from the next matching run, also for resumes that were read before.</p>
       <FormActions>
         <Button type="submit" look="main" disabled={isSaving}>
           {isSaving ? "Adding…" : "Add skill"}

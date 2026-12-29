@@ -15,6 +15,7 @@ from typing import Any
 from evals.recordings import recorded_gateway
 from prism.gateway.errors import ModelBusy, ModelFailed
 from prism.gateway.faults import CAN_RECOVER
+from prism.gateway.prompt_files import load_prompt
 from prism.gateway.service import Gateway
 from prism.judge.read import ResumeToRead
 from prism.judge.resume_review import Review, review_resume
@@ -70,7 +71,7 @@ def _patiently(gateway: Gateway, case: dict[str, Any]) -> Review:
     failures = 0
     while True:
         try:
-            return review_resume(gateway, resume, case["role"])
+            return review_resume(gateway, resume, case["role"], load_prompt("resume_review.v1"))
         except ModelBusy as busy:
             time.sleep(max(0.5, (busy.retry_at - datetime.now(UTC)).total_seconds()))
         except ModelFailed as failed:

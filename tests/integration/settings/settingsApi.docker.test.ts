@@ -1,10 +1,15 @@
 import { ObjectId, type Db } from "mongodb";
 import * as accept from "@/app/api/auth/accept-invite/route";
 import * as officers from "@/app/api/admin/officers/route";
+import * as guidance from "@/app/api/admin/ai-guidance/route";
+import * as trial from "@/app/api/admin/ai-guidance/try/route";
+import * as roleCriteria from "@/app/api/admin/role-criteria/route";
 import * as skills from "@/app/api/admin/skills/route";
 import type { Result } from "@/lib/http/result";
 import { callRunner } from "@/lib/jobs/enqueue";
 import { logger } from "@/lib/logger";
+import { listAiTasks } from "@/lib/services/aiGuidanceService";
+import { getRoleCriteria } from "@/lib/services/roleCriteriaService";
 import { getScoring } from "@/lib/services/scoringService";
 import { getSkills, type SkillRow } from "@/lib/services/skillService";
 import { startAiService } from "../aiService";
@@ -34,6 +39,9 @@ const setAliases = (name: string, aliases: string[]) => call(skills.PATCH, SKILL
 const remove = (name: string) => call(skills.DELETE, SKILLS, json("DELETE", { name }));
 const list = () => call<{ skills: SkillRow[] }>(skills.GET, SKILLS);
 const invite = (email: string) => call(officers.POST, "/api/admin/officers", json("POST", { email }));
+const saveCriteria = (body: unknown) => call(roleCriteria.PUT, "/api/admin/role-criteria", json("PUT", body));
+const tryText = (body: unknown) => call(trial.POST, "/api/admin/ai-guidance/try", json("POST", body));
+const useText = (body: unknown) => call(guidance.POST, "/api/admin/ai-guidance", json("POST", body));
 const join = (body: unknown) => call(accept.POST, "/api/auth/accept-invite", json("POST", body));
 
 describe("settings with the real AI service and MongoDB", () => {
@@ -173,8 +181,56 @@ describe("settings with the real AI service and MongoDB", () => {
     });
   });
 
+  describe("criteria by role", () => {
+    const criteria = { mustHaves: ["react", "react"], minCgpa: 7, branches: ["CSE"] };
+
+    it("are saved for one role, without repeats", async () => {
+      dataOf(await saveCriteria({ role: "SDE", ...criteria }));
+      expect(await getRoleCriteria("SDE")).toEqual({ mustHaves: ["react"], minCgpa: 7, branches: ["CSE"] });
+      expect(await getRoleCriteria("AI")).toEqual({ mustHaves: [], minCgpa: null, branches: [] });
+      expect(await db.collection("auditLogs").findOne({ action: "ROLE_CRITERIA_CHANGED" })).toMatchObject({ targetId: "SDE", actorId: officer });
+    });
+
+    it("refuse what a checklist could not use", async () => {
+      for (const wrong of [{ role: "CHEF" }, { mustHaves: ["no such skill"] }, { minCgpa: 11 }, { branches: ["XX"] }]) {
+        expect(codeOf(await saveCriteria({ role: "SDE", ...criteria, ...wrong }))).toEqual([400, "INVALID"]);
+      }
+    });
+  });
+
+  describe("AI instructions", () => {
+    it("are listed word for word, and only three can be guided", async () => {
+      const tasks = (await listAiTasks(officer))!;
+      expect(tasks.filter(({ canGuide }) => canGuide).map(({ id }) => id).sort()).toEqual(["assist", "jd_extract", "resume_review"]);
+      expect(tasks.every(({ parts }) => parts.length > 0 && parts.every(({ text }) => text))).toBe(true);
+      expect(tasks.find(({ id }) => id === "assist")!.versions).toEqual([{ version: 1, text: "", by: null, at: null }]);
+    });
+
+    it("can't be changed with a text that was not tried", async () => {
+      expect(codeOf(await useText({ task: "assist", text: "Use short sentences." }))).toEqual([409, "CONFLICT"]);
+      expect(codeOf(await useText({ task: "grade", text: "Say yes." }))).toEqual([400, "INVALID"]);
+      expect(codeOf(await useText({ task: "assist", text: "x".repeat(401) }))).toEqual([400, "INVALID"]);
+      expect(await db.collection("aiGuidance").countDocuments({})).toBe(0);
+    });
+
+    it("say why nothing can be tried while AI is off", async () => {
+      const answer = await tryText({ task: "assist", text: "Use short sentences." });
+      expect(codeOf(answer)).toEqual([503, "UNAVAILABLE"]);
+      expect(JSON.stringify(answer.body)).toContain("switched off");
+    });
+
+    it("keep every version, with the name of who changed it", async () => {
+      await db.collection("users").insertOne({ _id: new ObjectId(officer), email: "o@example.test", role: "ADMIN", name: "Asha", passwordHash: "x" });
+      dataOf(await useText({ task: "assist", text: " " }));
+      const { versions } = (await listAiTasks(officer))!.find(({ id }) => id === "assist")!;
+      expect(versions).toMatchObject([{ version: 2, by: "Asha", at: expect.any(Date) }, { version: 1, by: null }]);
+      expect(await db.collection("auditLogs").findOne({ action: "AI_GUIDANCE_CHANGED" })).toMatchObject({ targetId: "assist" });
+    });
+  });
+
   it("refuses students and visitors on every route", async () => {
-    const calls = [list, () => add("Zig"), () => setAliases("react", []), () => remove("zig"), () => invite("d@example.test"), () => call(officers.GET, "/api/admin/officers")];
+    const calls = [list, () => add("Zig"), () => setAliases("react", []), () => remove("zig"), () => invite("d@example.test"), () => call(officers.GET, "/api/admin/officers"),
+      () => saveCriteria({}), () => tryText({}), () => useText({})];
     signedIn.user = { id: new ObjectId().toString(), role: "STUDENT" };
     for (const work of calls) expect(codeOf(await work())).toEqual([403, "FORBIDDEN"]);
     signedIn.user = null;

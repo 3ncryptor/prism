@@ -70,6 +70,7 @@ class AssistantTurn(Record):
     table: Table | None = None
     changes: tuple[ChecklistChange, ...] = ()  # what previewChange tried, to offer as an edit
     students_searched: int | None = None
+    prompt: str = ""  # the instructions it was answered with
     asked_at: datetime
 
 

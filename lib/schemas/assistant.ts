@@ -27,6 +27,8 @@ const turnFields = {
   table: z.object({ columns: z.array(z.string()), rows: z.array(z.array(z.string())) }).nullable(),
   changes: z.array(z.object({ itemId: z.string(), to: z.enum(["MUST", "CORE", "NICE", "REMOVE"]) })),
   studentsSearched: z.number().nullable(),
+  /** The AI instructions it was answered with. Missing on older turns. */
+  prompt: z.string().default(""),
 };
 
 const eventSchemas = {

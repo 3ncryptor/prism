@@ -26,6 +26,8 @@ FORM = JdForm(
 )
 TEXT = "Tester at Pebble Works\nFor the 2027 batch.\nMust know SQL.\nYou will test our app."
 
+PROMPT = load_prompt("jd_extract.v1")
+
 
 def rig_with(*replies: Any, decisions: Any = ()) -> Rig:
     return make_rig(provider=FakeProvider(replies=list(replies), decisions=list(decisions)))
@@ -39,12 +41,12 @@ def sent_text(rig: Rig, call: int = 0) -> str:
 def test_the_draft_gets_the_tested_prompt_and_only_the_matching_boxes() -> None:
     rig = rig_with(draft_reply())
 
-    draft = draft_checklist(rig.gateway, FORM, "Backend Intern", "job-1")
+    draft = draft_checklist(rig.gateway, FORM, "Backend Intern", "job-1", PROMPT)
 
     assert draft.items[0].skills == ["fastapi", "django"]
     model, messages = rig.provider.asked[0]
     assert model == EXTRACT
-    assert messages[0].instructions == load_prompt("jd_extract.v1").text
+    assert messages[0].instructions == PROMPT.text
     assert set(json.loads(sent_text(rig))) == {
         *("title", "role_overview", "looking_for", "good_to_have")
     }
@@ -53,7 +55,7 @@ def test_the_draft_gets_the_tested_prompt_and_only_the_matching_boxes() -> None:
 
 def test_a_draft_with_invented_quotes_is_repaired_once() -> None:
     rig = rig_with(draft_reply(PLANTED_ITEM), draft_reply())
-    assert draft_checklist(rig.gateway, FORM, "", "j").items[0].text == GOOD_ITEM["text"]
+    assert draft_checklist(rig.gateway, FORM, "", "j", PROMPT).items[0].text == GOOD_ITEM["text"]
     assert [call["repair"] for call in rig.store.calls] == [False, True]
 
 
@@ -64,7 +66,7 @@ def test_a_draft_with_invented_quotes_is_repaired_once() -> None:
 )
 def test_two_bad_drafts_are_an_error_not_a_checklist(bad: Any) -> None:
     with pytest.raises(BadAnswer):
-        draft_checklist(rig_with(bad, bad).gateway, FORM, "", "j")
+        draft_checklist(rig_with(bad, bad).gateway, FORM, "", "j", PROMPT)
 
 
 def test_the_check_asks_about_orders_and_every_role() -> None:

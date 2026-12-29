@@ -98,6 +98,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/ai-tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Ai Tasks */
+        get: operations["list_ai_tasks_internal_ai_tasks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/ai-guidance/try": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Try New Guidance */
+        post: operations["try_new_guidance_internal_ai_guidance_try_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/ai-guidance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Use Guidance
+         * @description Makes it the next version. Going back to an old one is the same, with its text.
+         */
+        post: operations["use_guidance_internal_ai_guidance_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/usage": {
         parameters: {
             query?: never;
@@ -230,6 +284,30 @@ export interface components {
             /** Left */
             left: number;
         };
+        /** AiTask */
+        AiTask: {
+            /** Id */
+            id: string;
+            /** Parts */
+            parts: components["schemas"]["InstructionPart"][];
+            /** Canguide */
+            canGuide: boolean;
+            /**
+             * Versions
+             * @default []
+             */
+            versions: components["schemas"]["GuidanceVersion"][];
+            /**
+             * Isinuse
+             * @default true
+             */
+            isInUse: boolean;
+        };
+        /** AiTasks */
+        AiTasks: {
+            /** Tasks */
+            tasks: components["schemas"]["AiTask"][];
+        };
         /** AiUsage */
         AiUsage: {
             /**
@@ -305,6 +383,11 @@ export interface components {
             changes: components["schemas"]["ChecklistChange"][];
             /** Studentssearched */
             studentsSearched?: number | null;
+            /**
+             * Prompt
+             * @default
+             */
+            prompt: string;
             /**
              * Askedat
              * Format: date-time
@@ -506,6 +589,28 @@ export interface components {
              */
             partial: number;
         };
+        /** GuidanceInput */
+        GuidanceInput: {
+            task: components["schemas"]["GuidedTask"];
+            /** Text */
+            text: string;
+        };
+        /**
+         * GuidanceVersion
+         * @description `by` is None for version 1, which comes with Prism and has no guidance.
+         */
+        GuidanceVersion: {
+            /** Version */
+            version: number;
+            /** Text */
+            text: string;
+            /** By */
+            by?: string | null;
+            /** At */
+            at?: string | null;
+        };
+        /** @enum {string} */
+        GuidedTask: "resume_review" | "assist" | "jd_extract";
         /** Health */
         Health: {
             /**
@@ -531,6 +636,13 @@ export interface components {
             runIds: components["schemas"]["Id"][];
         };
         Id: string;
+        /** InstructionPart */
+        InstructionPart: {
+            /** Heading */
+            heading: string;
+            /** Text */
+            text: string;
+        };
         /**
          * ItemChange
          * @description `good` is the difference in good matches. It can be negative.
@@ -758,6 +870,29 @@ export interface components {
         /** @enum {string} */
         ToolName: "searchProof" | "getResult" | "compareStudents" | "previewChange";
         /**
+         * Trial
+         * @description One made-up sample answered without and with the change, and the checks of the change.
+         */
+        Trial: {
+            /** Sample */
+            sample: string;
+            /** Now */
+            now: string;
+            /** Changed */
+            changed: string;
+            /** Checks */
+            checks: components["schemas"]["TrialCheck"][];
+            /** Passed */
+            passed: boolean;
+        };
+        /** TrialCheck */
+        TrialCheck: {
+            /** Name */
+            name: string;
+            /** Passed */
+            passed: boolean;
+        };
+        /**
          * TunePreview
          * @description `comes_in` and `leaves` are about Strong and Good together, against the saved result.
          */
@@ -976,6 +1111,101 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Scoring"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_ai_tasks_internal_ai_tasks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiTasks"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    try_new_guidance_internal_ai_guidance_try_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuidanceInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Trial"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    use_guidance_internal_ai_guidance_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuidanceInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiTasks"];
                 };
             };
             /** @description Default Response */

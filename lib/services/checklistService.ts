@@ -37,7 +37,7 @@ const previewSchema: z.ZodType<ChecklistPreview> = z.object({
 /** Someone else saved or approved it since this officer's page was loaded. Nothing was written. */
 export class ChecklistChangedError extends ApiError {
   constructor() {
-    super("CONFLICT", "Another officer changed these criteria while you were editing.");
+    super("CONFLICT", "Someone else on the team changed these criteria while you were editing.");
     this.name = "ChecklistChangedError";
   }
 }
@@ -81,6 +81,11 @@ export async function approveChecklist(jobId: string, seen: Seen, officerId: str
 /** Who these rules let in. Counted by the AI service, which has the only copy of the rules' logic. */
 export async function previewRules(jobId: string, rules: Rule[], officerId: string): Promise<ChecklistPreview> {
   if (!(await jobRepository.findById(jobId))) throw new JobNotFoundError();
+  return countApplicants(rules, officerId);
+}
+
+/** The same count for rules that belong to no job. */
+export async function countApplicants(rules: Rule[], officerId: string): Promise<ChecklistPreview> {
   try {
     return await callAi("post", "/internal/checklists/preview", {
       actor: { id: officerId, role: "ADMIN" },
@@ -90,7 +95,7 @@ export async function previewRules(jobId: string, rules: Rule[], officerId: stri
     });
   } catch (error) {
     if (!(error instanceof AiServiceError)) throw error;
-    logger.error({ err: error, jobId }, "Students could not be counted");
+    logger.error({ err: error }, "Students could not be counted");
     throw new ApiError("INTERNAL", "Students can't be counted right now. Your criteria are not affected.");
   }
 }
