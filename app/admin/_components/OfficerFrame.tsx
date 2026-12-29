@@ -6,6 +6,7 @@ import type { NavItem } from "@/components/layout/NavLinks";
 
 /** Each Phase 4 feature adds its screen here when the screen works. */
 const LINKS: NavItem[] = [
+  { href: "/admin", label: "Today", icon: "today" },
   { href: "/admin/companies", label: "Companies", icon: "companies", covers: "/admin/jobs" },
   { href: "/admin/students", label: "Students", icon: "students" },
   { href: "/admin/settings", label: "Settings", icon: "settings" },

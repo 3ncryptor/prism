@@ -226,6 +226,21 @@ test("tuning shows who comes in, and using it moves them", async ({ page }) => {
   }
 });
 
+test("Today says what waits, and each line leads to it", async ({ page }) => {
+  await addRun([
+    { name: "Asha Rao", group: "STRONG" },
+    { name: "Kabir Sethi", group: "NEEDS_LOOK", result: { notes: ["HIDDEN_TEXT"], otherwise: "STRONG" } },
+  ]);
+  await openAsOfficer(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/needs? you$/);
+  await expect(page.getByRole("term").filter({ hasText: "Offers per 10 sent" })).toBeVisible();
+  await expectAccessible(page, "today");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectAccessible(page, "today on a phone");
+  await page.getByRole("link", { name: "Settle: Settle 1 student, Acme, AI Engineer Intern" }).first().click();
+  await expect(heading(page, "Kabir Sethi")).toBeVisible();
+});
+
 test("a dot opens its group, and a full season fits", async ({ page }) => {
   const groups = ["STRONG", "GOOD", "PARTIAL", "FEW", "NEEDS_LOOK", "NOT_ELIGIBLE", "NOT_ELIGIBLE", "NOT_ELIGIBLE"] as const;
   const { jobId } = await addRun(Array.from({ length: 160 }, (_, n) => ({ name: `Student ${n}`, group: groups[n % groups.length] })));

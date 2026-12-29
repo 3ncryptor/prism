@@ -62,7 +62,7 @@ export function CompanyList({ companies, now }: { companies: CompanyRow[]; now: 
               Open
             </SortHeading>
             <th scope="col" className={styles.waits}>
-              Checklists
+              Criteria
             </th>
             <SortHeading {...heading("lastActivityAt")} isNumber>
               Last activity
@@ -81,7 +81,7 @@ export function CompanyList({ companies, now }: { companies: CompanyRow[]; now: 
               <td data-number data-label="Open">
                 {company.openJobs}
               </td>
-              <td data-label="Checklists" className={styles.waits}>
+              <td data-label="Criteria" className={styles.waits}>
                 {whatWaits(company)}
               </td>
               <td data-number data-label="Last activity">

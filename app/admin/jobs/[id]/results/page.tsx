@@ -46,7 +46,7 @@ export default async function ResultsPage({ params, searchParams }: PageProps<"/
         }
         action={
           job.shortlisted > 0 && (
-            <ButtonLink look="main" href={`/admin/jobs/${job.id}/shortlist`}>
+            <ButtonLink href={`/admin/jobs/${job.id}/shortlist`}>
               Check the shortlist
             </ButtonLink>
           )
