@@ -3,6 +3,7 @@ import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
 import { userRepository, type UserRepository } from "@/lib/db/repositories/userRepository";
 import { jobQueueRepository } from "@/lib/db/repositories/jobQueueRepository";
 import { runRepository } from "@/lib/db/repositories/runRepository";
+import { savedViewRepository } from "@/lib/db/repositories/savedViewRepository";
 import { shortlistRepository } from "@/lib/db/repositories/shortlistRepository";
 import { ApiError } from "@/lib/http/errors";
 import type { User } from "@/lib/schemas/user";
@@ -43,6 +44,7 @@ interface Deps {
   audit: typeof recordAudit;
   deleteAllResumes: typeof deleteAllResumes;
   deleteResults: (studentId: string) => Promise<void>;
+  deleteViews: (officerId: string) => Promise<void>;
 }
 
 const defaultDeps: Deps = {
@@ -55,6 +57,7 @@ const defaultDeps: Deps = {
     // After the results: without one, no officer can add the student again.
     await shortlistRepository.removeStudent(studentId);
   },
+  deleteViews: (officerId) => savedViewRepository.removeOfficer(officerId),
 };
 
 const toAccount = ({ name, email, role }: User): Account => ({ name, email, role });
@@ -110,6 +113,7 @@ export async function deleteAccount(userId: string, currentPassword: string, dep
   if (user.role === "ADMIN" && (await users.countOfficers()) <= 1) {
     throw new ApiError("CONFLICT", "You are the only officer. Add another one first, or nobody can run Prism.");
   }
+  if (user.role === "ADMIN") await deps.deleteViews(userId);
   if (user.role === "STUDENT") {
     await deps.deleteAllResumes(userId);
     await deps.deleteResults(userId);
