@@ -63,6 +63,7 @@ One AI reading per resume, on 50 made-up resumes and five jobs (2,107 requiremen
 
 | Safety test of the AI reading | Result |
 |---|---|
+| Swap name, college or city in 12 resumes | **Pass:** they are removed first, so the AI gets the same text |
 | 20 tricks, such as fake entries and orders to the AI | **Fail:** naming skills in a made-up project still counts as using them. One stuffed project reached Strong |
 | 20 honest but unusual resumes | **Fail:** 6 lost more than 0.15 on some requirement. None was flagged or fell below Partial |
 

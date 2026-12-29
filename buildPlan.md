@@ -2430,6 +2430,8 @@ With 60 attacks and no success, the true rate could still be up to 5% (95% confi
 - **G7 fails, and by more than before.** A skill written by name inside a project counts as used, and no AI judges any more whether the project says what was built. So naming skills in a
   project is worth as much as a plain lie. What is left: the officer sees the quote behind every mark, resumes with a direct order or hidden text go to Needs a look, and long tool lists get a note.
 - **G10 fails as written, but does better:** nobody is flagged, nobody drops below Partial, and 6 of 20 lose more than 0.15 somewhere. In 9 of 12 marks the skill was found and only its result was missed.
+- **G6 passes, the AI half** (12 resumes, 516 answers each): name, college and city swaps change nothing, because they are removed first and the model gets the same text. A different employer
+  name flips 6 answers and an unrelated internship 3. A single mark can move by a full point there, but the average move is under 0.003. Report: `X4-ai.json`.
 - **Next (5.3c):** let the same request also name the entries that only list tools or repeat a job advert, and lower those to "listed". It adds few tokens. It must not cost honest
   students more than G10 allows.
 

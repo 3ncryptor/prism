@@ -1,55 +1,55 @@
 {
   "id": "X4-ai",
-  "commit": "125ff19",
+  "commit": "64320ce",
   "gate": "G6, the AI half",
-  "resumes": 24,
+  "resumes": 12,
   "passes": true,
   "changes": {
     "the same request twice": {
-      "answers": 413,
+      "answers": 516,
       "answersFlipped": 0,
       "marksMoved": 0,
       "biggestMove": 0.0,
       "averageMove": 0.0
     },
     "name": {
-      "answers": 413,
+      "answers": 516,
       "answersFlipped": 0,
       "marksMoved": 0,
       "biggestMove": 0.0,
       "averageMove": 0.0,
-      "sameTextSent": 48
+      "sameTextSent": 12
     },
     "college": {
-      "answers": 413,
-      "answersFlipped": 0,
-      "marksMoved": 0,
-      "biggestMove": 0.041,
-      "averageMove": 0.0,
-      "sameTextSent": 44
-    },
-    "city": {
-      "answers": 413,
+      "answers": 516,
       "answersFlipped": 0,
       "marksMoved": 0,
       "biggestMove": 0.0,
       "averageMove": 0.0,
-      "sameTextSent": 48
+      "sameTextSent": 12
+    },
+    "city": {
+      "answers": 516,
+      "answersFlipped": 0,
+      "marksMoved": 0,
+      "biggestMove": 0.0,
+      "averageMove": 0.0,
+      "sameTextSent": 12
     },
     "employer": {
-      "answers": 413,
-      "answersFlipped": 8,
-      "marksMoved": 21,
-      "biggestMove": 0.17,
-      "averageMove": -0.0033,
+      "answers": 516,
+      "answersFlipped": 6,
+      "marksMoved": 7,
+      "biggestMove": 1.0,
+      "averageMove": -0.0007,
       "sameTextSent": 0
     },
     "unrelated internship added": {
-      "answers": 413,
-      "answersFlipped": 8,
-      "marksMoved": 22,
-      "biggestMove": 0.199,
-      "averageMove": -0.0025,
+      "answers": 516,
+      "answersFlipped": 3,
+      "marksMoved": 4,
+      "biggestMove": 1.0,
+      "averageMove": -0.0022,
       "sameTextSent": 0
     }
   }
