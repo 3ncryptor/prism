@@ -11,7 +11,7 @@ import { SmtpEmailProvider } from "@/lib/email/smtpEmailProvider";
 import type { SmtpConfig } from "@/lib/config/env";
 import { openTerminal, type Terminal } from "./askInTerminal";
 
-const LIVE_SITE = "https://prism-nu-rosy.vercel.app";
+const LIVE_SITE = "https://prism-av.vercel.app";
 const HOST = process.env.SMTP_HOST || "smtp.gmail.com";
 const PORT = Number(process.env.SMTP_PORT) || 465;
 

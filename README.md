@@ -9,7 +9,7 @@ A placement team often has one day to compare a job description (JD) with hundre
 
 Prism turns the JD into criteria, compares every student with them, and shows the line in the resume behind every mark.
 
-**[Open Prism](https://prism-nu-rosy.vercel.app)** &nbsp;·&nbsp; [How it works](#how-a-match-is-made) &nbsp;·&nbsp; [What we measured](#measured-including-what-failed) &nbsp;·&nbsp; [Run it](#run-it) &nbsp;·&nbsp; [Every decision](buildPlan.md)
+**[Open Prism](https://prism-av.vercel.app)** &nbsp;·&nbsp; [How it works](#how-a-match-is-made) &nbsp;·&nbsp; [What we measured](#measured-including-what-failed) &nbsp;·&nbsp; [Run it](#run-it) &nbsp;·&nbsp; [Every decision](buildPlan.md)
 
 <sub>The first page after a quiet spell can take a few seconds. Every person, company and number in the pictures is made up.</sub>
 
